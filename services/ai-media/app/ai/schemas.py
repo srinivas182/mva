@@ -1,0 +1,175 @@
+"""Request and response contracts for AI generation and checks.
+
+Every generated item is a draft for subject-expert review; nothing here is shown to students.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+Level = Literal[1, 2, 3, 4, 5]
+AnswerType = Literal["single", "multiple", "numerical", "integer"]
+
+
+class TopicContext(BaseModel):
+    exam_code: str = Field(examples=["neet-ug"])
+    exam_name: str = Field(examples=["NEET UG"])
+    subject: str
+    unit: str
+    unit_text: str = Field("", description="Official syllabus text of the unit, used to stay in syllabus")
+    topic: str
+    answer_types: list[AnswerType] = Field(default_factory=lambda: ["single"])
+
+
+class PastQuestionRef(BaseModel):
+    text: str
+    year: int | None = None
+    pattern: str | None = None
+
+
+class Pattern(BaseModel):
+    code: str = Field(description="Short slug, unique within the topic")
+    name: str
+    description: str
+    example_stem: str = ""
+    seen_in_past_papers: bool = False
+
+
+class PatternsRequest(BaseModel):
+    context: TopicContext
+    past_questions: list[PastQuestionRef] = Field(default_factory=list)
+
+
+class PatternsResponse(BaseModel):
+    patterns: list[Pattern] = Field(min_length=1)
+
+
+class Flashcard(BaseModel):
+    front: str
+    back: str
+
+
+class Trap(BaseModel):
+    trap: str
+    why_students_fall: str
+    how_to_avoid: str
+
+
+class ExaminerCard(BaseModel):
+    what_gets_asked: list[str] = Field(min_length=1)
+    common_traps: list[str] = Field(default_factory=list)
+    time_savers: list[str] = Field(default_factory=list)
+
+
+class Scene(BaseModel):
+    order: int
+    narration: str
+    visual: str = Field(description="What appears on screen; name 3D models needed")
+    models_needed: list[str] = Field(default_factory=list)
+    checkpoint_question: str | None = None
+
+
+class TopicPack(BaseModel):
+    notes_markdown: str
+    key_formulas: list[str] = Field(default_factory=list)
+    flashcards: list[Flashcard] = Field(min_length=1)
+    tips: list[str] = Field(default_factory=list)
+    traps: list[Trap] = Field(default_factory=list)
+    examiner_card: ExaminerCard
+    lesson_script: list[Scene] = Field(min_length=1)
+
+
+class Option(BaseModel):
+    label: str = Field(examples=["A"])
+    text: str
+    is_correct: bool
+    why_tempting: str | None = Field(None, description="For wrong options: the misconception that makes it tempting")
+
+
+class Question(BaseModel):
+    pattern_code: str
+    level: Level
+    answer_type: AnswerType = "single"
+    stem: str
+    options: list[Option] = Field(default_factory=list)
+    numerical_answer: float | None = None
+    tolerance: float | None = None
+    hints: list[str] = Field(min_length=1)
+    solution_steps: list[str] = Field(min_length=1)
+    concept: str = ""
+    estimated_seconds: int = 90
+
+    @model_validator(mode="after")
+    def _answer_shape(self) -> Question:
+        if self.answer_type in ("single", "multiple"):
+            correct = [o for o in self.options if o.is_correct]
+            if len(self.options) < 2 or not correct:
+                raise ValueError("choice questions need options with at least one correct answer")
+            if self.answer_type == "single" and len(correct) != 1:
+                raise ValueError("single-answer questions need exactly one correct option")
+            if any(not o.is_correct and not o.why_tempting for o in self.options):
+                raise ValueError("every wrong option needs why_tempting")
+        elif self.numerical_answer is None:
+            raise ValueError("numerical questions need numerical_answer")
+        return self
+
+    def correct_key(self) -> str:
+        if self.answer_type in ("single", "multiple"):
+            return ",".join(sorted(o.label for o in self.options if o.is_correct))
+        return str(self.numerical_answer)
+
+
+class QuestionsRequest(BaseModel):
+    context: TopicContext
+    pattern: Pattern
+    level: Level
+    count: int = Field(2, ge=1, le=10)
+    avoid_stems: list[str] = Field(default_factory=list, description="Existing stems to avoid repeating")
+
+
+class QuestionsResponse(BaseModel):
+    questions: list[Question]
+
+
+class SolveRequest(BaseModel):
+    context: TopicContext
+    question: Question
+
+
+class SolveResponse(BaseModel):
+    answer: str = Field(description="Option labels comma-separated, or the number")
+    matches_key: bool
+    expected: str
+    reasoning: str = ""
+
+
+class SyllabusCheckRequest(BaseModel):
+    context: TopicContext
+    text: str
+
+
+class SyllabusCheckResponse(BaseModel):
+    in_syllabus: bool
+    reason: str
+
+
+class TagCandidate(BaseModel):
+    id: int
+    subject: str
+    unit: str
+    topic: str
+
+
+class TagRequest(BaseModel):
+    exam_name: str
+    question: str
+    candidates: list[TagCandidate] = Field(min_length=1)
+
+
+class TagResponse(BaseModel):
+    topic_id: int
+    pattern_name: str
+    difficulty: Level
+    concept: str = ""

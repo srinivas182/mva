@@ -23,6 +23,8 @@ export interface NavItem {
 
 export interface SharedData {
     name: string;
+    flash: { success?: string | null };
+    can: { manage: boolean; review: boolean };
     quote: { message: string; author: string };
     auth: Auth;
     [key: string]: unknown;

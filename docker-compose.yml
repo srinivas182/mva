@@ -31,7 +31,8 @@ services:
 
   worker:
     build: ./backend
-    command: ["php", "artisan", "queue:work", "--tries=3"]
+    # generation jobs can run for several minutes; retry_after (REDIS_QUEUE_RETRY_AFTER) must be longer than --timeout
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=900"]
     env_file: ./backend/.env
     environment:
       DB_HOST: postgres
@@ -41,6 +42,10 @@ services:
   ai-media:
     build: ./services/ai-media
     ports: ["8001:8001"]
+    environment:
+      # Without a key the service runs in offline mode and produces clearly marked sample content.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-claude-sonnet-5-5}
 
 volumes:
   pgdata:

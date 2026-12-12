@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\PortalRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -36,6 +37,17 @@ class UserFactory extends Factory
     /**
      * Indicate that the model's email address should be unverified.
      */
+    public function hqAdmin(): static
+    {
+        return $this->state(fn () => ['role' => PortalRole::HqAdmin]);
+    }
+
+    /** @param list<string> $subjects */
+    public function expert(array $subjects): static
+    {
+        return $this->state(fn () => ['role' => PortalRole::SubjectExpert, 'expert_subjects' => $subjects]);
+    }
+
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [

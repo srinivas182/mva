@@ -1,0 +1,48 @@
+<?php
+
+use App\Http\Controllers\Hq\ExamController;
+use App\Http\Controllers\Hq\GenerationController;
+use App\Http\Controllers\Hq\PastPaperController;
+use App\Http\Controllers\Hq\PatternCatalogueController;
+use App\Http\Controllers\Hq\SyllabusImportController;
+use App\Http\Controllers\Hq\TopicController;
+use App\Http\Controllers\Review\ReviewController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Content pipeline (Sprint 1): HQ sets up exams, syllabi and past papers and runs generation;
+| subject experts review everything before it can reach students.
+*/
+
+Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
+    Route::get('exams', [ExamController::class, 'index'])->name('exams.index');
+    Route::post('exams', [ExamController::class, 'store'])->name('exams.store');
+    Route::get('exams/{exam}', [ExamController::class, 'show'])->name('exams.show');
+    Route::get('exams/{exam}/patterns', PatternCatalogueController::class)->name('exams.patterns');
+
+    Route::post('exams/{exam}/syllabus', [SyllabusImportController::class, 'store'])->name('syllabus-imports.store');
+    Route::get('syllabus-imports/{syllabusImport}', [SyllabusImportController::class, 'show'])->name('syllabus-imports.show');
+    Route::put('syllabus-imports/{syllabusImport}', [SyllabusImportController::class, 'update'])->name('syllabus-imports.update');
+    Route::post('syllabus-imports/{syllabusImport}/confirm', [SyllabusImportController::class, 'confirm'])->name('syllabus-imports.confirm');
+
+    Route::get('topics/{topic}', [TopicController::class, 'show'])->name('topics.show');
+    Route::post('topics/{topic}/link', [TopicController::class, 'link'])->name('topics.link');
+    Route::post('topics/{topic}/unlink', [TopicController::class, 'unlink'])->name('topics.unlink');
+    Route::post('generation', [GenerationController::class, 'store'])->name('generation.store');
+
+    Route::get('exams/{exam}/papers', [PastPaperController::class, 'index'])->name('papers.index');
+    Route::post('exams/{exam}/papers', [PastPaperController::class, 'store'])->name('papers.store');
+    Route::get('papers/{pastPaper}', [PastPaperController::class, 'show'])->name('papers.show');
+    Route::post('papers/{pastPaper}/retag', [PastPaperController::class, 'retag'])->name('papers.retag');
+    Route::put('past-questions/{pastQuestion}', [PastPaperController::class, 'updateQuestion'])->name('past-questions.update');
+});
+
+Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('review')->name('review.')->group(function () {
+    Route::get('/', [ReviewController::class, 'index'])->name('index');
+    Route::get('questions/{question}', [ReviewController::class, 'showQuestion'])->name('questions.show');
+    Route::post('questions/{question}/decision', [ReviewController::class, 'decideQuestion'])->name('questions.decide');
+    Route::put('questions/{question}', [ReviewController::class, 'updateQuestion'])->name('questions.update');
+    Route::get('items/{item}', [ReviewController::class, 'showItem'])->name('items.show');
+    Route::post('items/{item}/decision', [ReviewController::class, 'decideItem'])->name('items.decide');
+    Route::put('items/{item}', [ReviewController::class, 'updateItem'])->name('items.update');
+});

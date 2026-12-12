@@ -42,6 +42,11 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
+            'flash' => ['success' => fn () => $request->session()->get('success')],
+            'can' => [
+                'manage' => fn () => (bool) $request->user()?->can('manage-content'),
+                'review' => fn () => (bool) $request->user()?->can('review-content'),
+            ],
             'auth' => [
                 'user' => $request->user(),
             ],

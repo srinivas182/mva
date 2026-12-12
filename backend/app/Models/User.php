@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\PortalRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -22,6 +23,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'expert_subjects',
     ];
 
     /**
@@ -44,6 +47,32 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => PortalRole::class,
+            'expert_subjects' => 'array',
         ];
+    }
+
+    public function isHqAdmin(): bool
+    {
+        return $this->role === PortalRole::HqAdmin;
+    }
+
+    public function isSubjectExpert(): bool
+    {
+        return $this->role === PortalRole::SubjectExpert;
+    }
+
+    /**
+     * HQ admins review everything; subject experts review only their subjects
+     * (matched by subject name, e.g. "Physics"), across every exam.
+     */
+    public function canReviewSubject(string $subject): bool
+    {
+        if ($this->isHqAdmin()) {
+            return true;
+        }
+
+        return $this->isSubjectExpert()
+            && in_array(mb_strtolower($subject), array_map('mb_strtolower', $this->expert_subjects ?? []), true);
     }
 }
