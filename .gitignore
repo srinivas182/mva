@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+.env
+dist/
+web-build/
+apps/student/.expo/
+apps/student/expo-env.d.ts
+apps/student/ios/
+apps/student/android/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/

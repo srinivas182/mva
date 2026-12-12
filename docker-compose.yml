@@ -1,0 +1,46 @@
+# Local development stack. Application, database and storage stay separate, as in production.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: mva
+      POSTGRES_USER: mva
+      POSTGRES_PASSWORD: mva
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mva -d mva"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      AI_MEDIA_URL: http://ai-media:8001
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  worker:
+    build: ./backend
+    command: ["php", "artisan", "queue:work", "--tries=3"]
+    env_file: ./backend/.env
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+    depends_on: [backend]
+
+  ai-media:
+    build: ./services/ai-media
+    ports: ["8001:8001"]
+
+volumes:
+  pgdata:

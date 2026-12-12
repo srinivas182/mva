@@ -1,0 +1,35 @@
+# Sprint plan — 26 two-week sprints (Sprint 0–25, about 12 months)
+
+Team: product owner/BA, UI/UX, 2 Laravel, 1 React portals, 2 React Native (Expo), 1 AI (Python), 1 media/3D, 1 QA, 0.5 DevOps.
+Every sprint starts and ends with the leader review (see `CLAUDE.md`).
+
+| Sprint | Phase | Deliverables |
+| --- | --- | --- |
+| S0 | Set-up | Monorepo, CI, Expo EAS config, Docker, architecture, ADRs, data model, design tokens and budgets, accounts checklist, video provider test plan |
+| S1 | Prove it | Content pipeline v1: exam setup, curriculum tree, generation, automatic checks, review queue; 2 pilot chapters |
+| S2 | Prove it | Media pipeline v1 (TTS, Three.js/Manim, HeyGen clips, FFmpeg, HLS); 3D model library and automatic model check; 3D scene builder v1; video provider decision. **Gate 1** |
+| S3 | Build MVP | OTP login, roles, consent, device binding; HQ configuration and Integrations page with feature gating; onboarding (NEET / JEE / both) and diagnostic |
+| S4 | Build MVP | Planner and replanning (single and dual track); lesson player, offline encrypted downloads, 3D viewer, content protection; student web app |
+| S5 | Build MVP | Adaptive practice ladder, hints, solutions, distractor rationale, confidence tagging, mistake notebook, spaced revision, flashcards, examiner card |
+| S6 | Build MVP | Topic/unit/weekly tests; mock engine v1; analysis; mastery states; coverage gate |
+| S7 | Build MVP | Ask Mayura; payments, subscriptions, invoices, GST; code redemption; parent WhatsApp bot v1; notifications |
+| S8 | Build MVP | Referral programme and commission ledger; security hardening; low-end device performance; Play Store beta. **Gate 2** |
+| S9 | Pilot | Partner portal (codes, seats, earnings); payouts and KYC; misuse alerts |
+| S10 | Pilot | College faculty portal; batches; college, open and friends study groups; mentor dashboard |
+| S11 | Pilot | Wellbeing tools, check-ins, automatic encouragement, Saathi with crisis protocol, counsellor portal and booking |
+| S12 | Pilot | Contributor uploads, AI quality report, HQ approval and automatic production; sync; feedback loops incl. 3D reports |
+| S13 | Pilot | OMR mode with camera scoring; laptop/web mocks; Mayura Exam Day; exam-day checklist |
+| S14 | Pilot | Pilot hardening; outcome dashboards; pilot analysis. **Gate 3** |
+| S15 | Scale | Parametric templates; background question refresh; freshness buffer; dedupe at scale |
+| S16 | Scale | Item analytics and calibration; lesson quality scores; predicted score with normalisation |
+| S17 | Scale | Examiner exercises; explain-it-back; improvement promise; 3D problem scenes |
+| S18 | Scale | Past-paper library with video solutions; board exam track; repeater track |
+| S19 | Scale | JEE Main track: Maths pipeline, numerical answers, JEE Main mock layout; doubt escalation to lecturers |
+| S20 | Scale | JEE Advanced: multiple-correct, paragraph, matrix match, integer/numerical formats with partial marking; Advanced paper mocks |
+| S21 | Scale | After-results guide and college predictor; scholarship finder |
+| S22 | Scale | Talent search with light proctoring; scholarship seats; CSR impact reports |
+| S23 | Scale | Alumni mentors; shared-tablet mode; optional live doubt sessions |
+| S24 | Scale | iOS public release; second-language readiness; accessibility audit |
+| S25 | Scale | Load testing, security audit, DPDP review, release v1.0 |
+
+Content production (expert review, 3D models at about 100 a month) runs alongside every sprint.
