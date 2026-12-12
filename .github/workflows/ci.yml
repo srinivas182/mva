@@ -1,0 +1,158 @@
+# CI for the monorepo.
+# - Draft PRs run only quick lint/static checks.
+# - Ready PRs run the full suite once. Nothing re-runs on main after merge.
+# - Each part runs only when its folder (or a shared dependency) changed.
+# - Superseded runs are cancelled automatically.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      backend: ${{ steps.f.outputs.backend }}
+      portals: ${{ steps.f.outputs.portals }}
+      student: ${{ steps.f.outputs.student }}
+      shared: ${{ steps.f.outputs.shared }}
+      aimedia: ${{ steps.f.outputs.aimedia }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: f
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            backend:
+              - 'backend/app/**'
+              - 'backend/bootstrap/**'
+              - 'backend/config/**'
+              - 'backend/database/**'
+              - 'backend/routes/**'
+              - 'backend/tests/**'
+              - 'backend/composer.*'
+              - 'backend/phpunit.xml'
+            portals:
+              - 'backend/resources/**'
+              - 'backend/package*.json'
+              - 'backend/vite.config.*'
+              - 'backend/tsconfig.json'
+              - 'backend/eslint.config.js'
+            student:
+              - 'apps/student/**'
+              - 'packages/shared/**'
+              - 'package*.json'
+            shared:
+              - 'packages/shared/**'
+            aimedia:
+              - 'services/ai-media/**'
+
+  backend-quick:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', tools: composer:v2, coverage: none }
+      - uses: actions/cache@v4
+        with:
+          path: backend/vendor
+          key: vendor-${{ hashFiles('backend/composer.lock') }}
+      - run: composer install --no-interaction --no-scripts --prefer-dist
+      - run: vendor/bin/pint --test
+
+  backend-tests:
+    needs: [changes, backend-quick]
+    if: needs.changes.outputs.backend == 'true' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', tools: composer:v2, coverage: none }
+      - uses: actions/cache@v4
+        with:
+          path: backend/vendor
+          key: vendor-${{ hashFiles('backend/composer.lock') }}
+      - run: composer install --no-interaction --no-scripts --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+
+  portals:
+    needs: changes
+    if: needs.changes.outputs.portals == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run types
+      - run: npm run lint:check
+      - run: npm run format:check
+      - if: github.event.pull_request.draft == false
+        run: npm run build
+
+  student:
+    needs: changes
+    if: needs.changes.outputs.student == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm --workspace apps/student run types
+      - run: npx eslint .
+        working-directory: apps/student
+      - if: github.event.pull_request.draft == false
+        run: npm --workspace apps/student run test
+      - if: github.event.pull_request.draft == false
+        name: Web build (same codebase as Android and iOS)
+        run: npx expo export --platform web --output-dir dist
+        working-directory: apps/student
+
+  shared:
+    needs: changes
+    if: needs.changes.outputs.shared == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm --workspace packages/shared run types
+      - if: github.event.pull_request.draft == false
+        run: npm --workspace packages/shared run test
+
+  ai-media:
+    needs: changes
+    if: needs.changes.outputs.aimedia == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults: { run: { working-directory: services/ai-media } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13', cache: pip, cache-dependency-path: services/ai-media/pyproject.toml }
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - if: github.event.pull_request.draft == false
+        run: pytest -q

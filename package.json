@@ -1,0 +1,17 @@
+{
+  "name": "mayura-virtual-academy",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "student:web": "npm --workspace apps/student run web",
+    "student:types": "npm --workspace apps/student run types",
+    "shared:test": "npm --workspace packages/shared run test",
+    "check": "npm --workspaces --if-present run types && npm --workspaces --if-present run lint && npm --workspaces --if-present run test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
