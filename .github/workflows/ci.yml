@@ -162,5 +162,8 @@ jobs:
         with: { python-version: '3.13', cache: pip, cache-dependency-path: services/ai-media/pyproject.toml }
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
+      # pdftotext (poppler) is used for syllabus and past-paper PDFs; the tests read the official syllabi
+      - if: github.event.pull_request.draft == false
+        run: sudo apt-get install -y --no-install-recommends poppler-utils
       - if: github.event.pull_request.draft == false
         run: pytest -q

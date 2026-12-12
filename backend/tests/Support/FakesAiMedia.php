@@ -1,0 +1,103 @@
+<?php
+
+namespace Tests\Support;
+
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Fakes the Python AI service with responses shaped like the real ones.
+ * Set $solveMatches to false to simulate the independent solve disagreeing with the key.
+ */
+trait FakesAiMedia
+{
+    protected bool $solveMatches = true;
+
+    protected int $questionCounter = 0;
+
+    /** When set, the patterns endpoint fails with this AI provider error. */
+    protected ?string $patternsError = null;
+
+    protected bool $readable = true;
+
+    protected function fakeAiMedia(): void
+    {
+        $base = rtrim((string) config('services.ai_media.url'), '/');
+        Http::preventStrayRequests();
+        Http::fake([
+            "{$base}/v1/ai/status" => Http::response(['provider' => 'test-ai', 'offline' => false]),
+            "{$base}/v1/syllabus/parse" => Http::response($this->sampleTree()),
+            "{$base}/v1/generate/patterns" => fn () => $this->patternsError ? Http::response(['detail' => $this->patternsError], 502) : Http::response(['patterns' => [
+                ['code' => 'lens-formula', 'name' => 'Lens formula numericals', 'description' => 'Find v, u or f', 'example_stem' => 'Find v', 'seen_in_past_papers' => true],
+                ['code' => 'sign-convention', 'name' => 'Sign convention traps', 'description' => 'Signs of u, v, f', 'example_stem' => 'Which sign', 'seen_in_past_papers' => false],
+            ]]),
+            "{$base}/v1/generate/topic-pack" => Http::response([
+                'notes_markdown' => '# Lenses\nA lens bends light.',
+                'key_formulas' => ['1/v - 1/u = 1/f'],
+                'flashcards' => [['front' => 'Power unit?', 'back' => 'Dioptre']],
+                'tips' => ['Draw the ray diagram first.'],
+                'traps' => [['trap' => 'Sign of u', 'why_students_fall' => 'Forget direction', 'how_to_avoid' => 'Measure from the lens']],
+                'examiner_card' => ['what_gets_asked' => ['Image position'], 'common_traps' => [], 'time_savers' => []],
+                'lesson_script' => [['order' => 1, 'narration' => 'Light enters a lens.', 'visual' => 'Convex lens', 'models_needed' => ['convex lens'], 'checkpoint_question' => null]],
+            ]),
+            "{$base}/v1/generate/questions" => function (Request $request) {
+                $data = $request->data();
+                $questions = [];
+                for ($i = 0; $i < $data['count']; $i++) {
+                    $n = ++$this->questionCounter;
+                    $questions[] = [
+                        'pattern_code' => $data['pattern']['code'], 'level' => $data['level'], 'answer_type' => 'single',
+                        'stem' => "Question {$n}: an object is placed {$n} cm from a convex lens of focal length 10 cm; where is the image?",
+                        'options' => [
+                            ['label' => 'A', 'text' => "{$n}0 cm", 'is_correct' => true, 'why_tempting' => null],
+                            ['label' => 'B', 'text' => "{$n}1 cm", 'is_correct' => false, 'why_tempting' => 'Sign slip'],
+                            ['label' => 'C', 'text' => "{$n}2 cm", 'is_correct' => false, 'why_tempting' => 'Used mirror formula'],
+                            ['label' => 'D', 'text' => "{$n}3 cm", 'is_correct' => false, 'why_tempting' => 'Inverted fraction'],
+                        ],
+                        'numerical_answer' => null, 'tolerance' => null, 'hints' => ['Use the lens formula.'],
+                        'solution_steps' => ['1/v = 1/f + 1/u'], 'concept' => 'Lens formula', 'estimated_seconds' => 90,
+                    ];
+                }
+
+                return Http::response(['questions' => $questions]);
+            },
+            "{$base}/v1/check/solve" => fn () => Http::response([
+                'answer' => $this->solveMatches ? 'A' : 'B', 'expected' => 'A', 'matches_key' => $this->solveMatches, 'reasoning' => 'r',
+            ]),
+            "{$base}/v1/check/syllabus" => Http::response(['in_syllabus' => true, 'reason' => 'Lens formula is in Optics']),
+            "{$base}/v1/check/readability" => fn () => Http::response(['words' => 20, 'sentences' => 2, 'avg_sentence_words' => 10,
+                'flesch_reading_ease' => $this->readable ? 70 : 20, 'ok' => $this->readable, 'issues' => $this->readable ? [] : ['Hard to read']]),
+            "{$base}/v1/papers/extract" => Http::response([
+                'questions' => [
+                    ['number' => 1, 'stem' => 'A convex lens of focal length 20 cm forms an image; find the object distance.', 'options' => ['30 cm', '10 cm', '40 cm', '15 cm'], 'answer' => '1', 'needs_review' => false, 'review_reason' => null],
+                    ['number' => 2, 'stem' => 'See figure', 'options' => [], 'answer' => null, 'needs_review' => true, 'review_reason' => 'Question text too short'],
+                ],
+                'answers_found' => 1, 'needs_review' => 1,
+            ]),
+            "{$base}/v1/papers/tag" => function (Request $request) {
+                $candidate = collect($request->data()['candidates'])->first(fn ($c) => str_contains(strtolower($c['topic']), 'lens'))
+                    ?? $request->data()['candidates'][0];
+
+                return Http::response(['topic_id' => $candidate['id'], 'pattern_name' => 'Lens formula numericals', 'difficulty' => 3, 'concept' => 'Lens formula']);
+            },
+        ]);
+    }
+
+    protected function sampleTree(): array
+    {
+        return [
+            'style' => 'units', 'title' => 'Syllabus', 'removed_lines' => 12, 'warnings' => [],
+            'subjects' => [
+                ['name' => 'Physics', 'order' => 1, 'units' => [
+                    ['label' => '16', 'title' => 'Optics', 'order' => 1, 'section' => null,
+                        'text' => 'Reflection of light, spherical mirrors. Thin lens formula and lens maker formula.',
+                        'topics' => [['title' => 'Reflection of light, spherical mirrors, mirror formula', 'order' => 1], ['title' => 'Thin lens formula and lens maker formula', 'order' => 2]]],
+                ]],
+                ['name' => 'Biology', 'order' => 2, 'units' => [
+                    ['label' => '3', 'title' => 'Cell Structure and Function', 'order' => 1, 'section' => null, 'text' => 'Cell theory.',
+                        'topics' => [['title' => 'Cell theory and cell as the basic unit of life', 'order' => 1]]],
+                ]],
+            ],
+        ];
+    }
+}

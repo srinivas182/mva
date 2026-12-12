@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ReviewStatus;
+use App\Models\Concerns\Reviewable;
+use App\Support\TextFingerprint;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * A generated practice question. It is flagged for the reviewer when any automatic check
+ * fails (independent solve disagrees, near-duplicate, out of syllabus, hard to read).
+ */
+class Question extends Model
+{
+    use Reviewable;
+
+    protected $attributes = ['version' => 1];
+
+    protected $fillable = [
+        'topic_id', 'pattern_id', 'level', 'answer_type', 'stem', 'options', 'numerical_answer', 'tolerance',
+        'hints', 'solution_steps', 'concept', 'estimated_seconds', 'fingerprint', 'status', 'flagged', 'checks',
+        'version', 'source', 'provider', 'generation_run_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => ReviewStatus::class,
+            'options' => 'array',
+            'hints' => 'array',
+            'solution_steps' => 'array',
+            'checks' => 'array',
+            'flagged' => 'boolean',
+            'numerical_answer' => 'float',
+            'tolerance' => 'float',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Question $q) {
+            $q->fingerprint = TextFingerprint::hash($q->comparableText());
+        });
+    }
+
+    public function snapshotFields(): array
+    {
+        return [
+            'level', 'answer_type', 'stem', 'options', 'numerical_answer', 'tolerance', 'hints', 'solution_steps',
+            'concept', 'status',
+        ];
+    }
+
+    public function topic(): BelongsTo
+    {
+        return $this->belongsTo(Topic::class);
+    }
+
+    public function pattern(): BelongsTo
+    {
+        return $this->belongsTo(Pattern::class);
+    }
+
+    public function comparableText(): string
+    {
+        $options = collect($this->options ?? [])->pluck('text')->implode(' ');
+
+        return trim($this->stem.' '.$options);
+    }
+
+    public function correctKey(): string
+    {
+        if (in_array($this->answer_type, ['single', 'multiple'], true)) {
+            return collect($this->options ?? [])->where('is_correct', true)->pluck('label')->sort()->implode(',');
+        }
+
+        return (string) $this->numerical_answer;
+    }
+
+    /** Shape expected by the AI service. */
+    public function toAi(): array
+    {
+        return [
+            'pattern_code' => $this->pattern?->code ?? 'manual',
+            'level' => $this->level,
+            'answer_type' => $this->answer_type,
+            'stem' => $this->stem,
+            'options' => $this->options ?? [],
+            'numerical_answer' => $this->numerical_answer,
+            'tolerance' => $this->tolerance,
+            'hints' => $this->hints ?: ['-'],
+            'solution_steps' => $this->solution_steps ?: ['-'],
+            'concept' => (string) $this->concept,
+            'estimated_seconds' => $this->estimated_seconds,
+        ];
+    }
+}

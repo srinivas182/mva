@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\TextFingerprint;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class PastQuestion extends Model
+{
+    protected $fillable = [
+        'past_paper_id', 'number', 'stem', 'options', 'answer', 'topic_id', 'pattern_name', 'difficulty', 'concept',
+        'fingerprint', 'needs_review', 'review_reason', 'tagged_by',
+    ];
+
+    protected function casts(): array
+    {
+        return ['options' => 'array', 'needs_review' => 'boolean'];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (PastQuestion $q) {
+            $q->fingerprint = TextFingerprint::hash($q->stem.' '.implode(' ', $q->options ?? []));
+        });
+    }
+
+    public function paper(): BelongsTo
+    {
+        return $this->belongsTo(PastPaper::class, 'past_paper_id');
+    }
+
+    public function topic(): BelongsTo
+    {
+        return $this->belongsTo(Topic::class);
+    }
+}

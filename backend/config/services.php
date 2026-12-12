@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'ai_media' => [
+        // Python AI and media service (services/ai-media). AI provider keys are configured there for
+        // now and move to HQ → Integrations in Sprint 3.
+        'url' => env('AI_MEDIA_URL', 'http://127.0.0.1:8001'),
+    ],
+
 ];

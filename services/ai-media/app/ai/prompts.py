@@ -1,0 +1,95 @@
+"""Prompts. Kept in one place so subject experts can review the instructions given to the model."""
+
+from __future__ import annotations
+
+from app.ai.schemas import TopicContext
+
+SYSTEM = (
+    "You are a senior subject expert and paper setter for Indian competitive exams (NEET UG, JEE Main, "
+    "JEE Advanced), writing for Mayura Virtual Academy. Students are mostly from rural India, studying in "
+    "English as a second language: use short, plain sentences and explain every idea from first principles. "
+    "Stay strictly inside the official syllabus text you are given and align with NCERT Class 11-12. "
+    "Use SI units and standard notation. Everything you write is a draft that a human subject expert will "
+    "review; accuracy matters more than length. Never copy questions from past papers or coaching material: "
+    "write original questions that test the same idea."
+)
+
+LEVELS = {
+    1: "L1 Recall: direct recall or a one-line formula use.",
+    2: "L2 Apply: one-step application of a single concept.",
+    3: "L3 Exam standard: multi-step, typical of real exam questions.",
+    4: "L4 Tough: combines concepts or hides a trap; the hardest common exam level.",
+    5: "L5 Beyond: harder than most past questions; prepares the student for anything the examiner can ask.",
+}
+
+
+def context_block(c: TopicContext) -> str:
+    return (
+        f"Exam: {c.exam_name}\nSubject: {c.subject}\nUnit: {c.unit}\nTopic: {c.topic}\n"
+        f"Official syllabus text for the unit:\n{c.unit_text or '(not provided)'}"
+    )
+
+
+def patterns_prompt(c: TopicContext, past: list[str]) -> str:
+    past_block = "\n".join(f"- {p}" for p in past[:40]) or "(no past questions tagged yet)"
+    return (
+        f"{context_block(c)}\n\nPast exam questions on this topic:\n{past_block}\n\n"
+        "Think like the paper setter. List EVERY distinct question pattern the examiner can ask on this topic: "
+        "the kinds of questions, not individual questions. Include patterns seen in the past questions "
+        "(mark seen_in_past_papers true) and patterns that are in the syllabus but not yet asked. "
+        "Usually 6 to 15 patterns. Give each a short code slug, a name, a one-line description and an example stem."
+    )
+
+
+def topic_pack_prompt(c: TopicContext, patterns: list[str]) -> str:
+    return (
+        f"{context_block(c)}\n\nKnown question patterns: {', '.join(patterns) or '(none yet)'}\n\n"
+        "Write the topic pack:\n"
+        "- notes_markdown: clear notes that build understanding step by step, with a worked example.\n"
+        "- key_formulas, 8-15 flashcards, tips (time savers), traps (what students get wrong, why, how to avoid).\n"
+        "- examiner_card: what gets asked, common traps, time savers.\n"
+        "- lesson_script: 6-12 scenes for an animated 3D lesson of about 8-10 minutes. Each scene has narration, "
+        "what is shown on screen, the 3D models needed (generic names, e.g. 'convex lens', 'animal cell'), and "
+        "an optional checkpoint question that checks understanding before moving on."
+    )
+
+
+def questions_prompt(
+    c: TopicContext, pattern_name: str, pattern_desc: str, level: int, count: int, avoid: list[str]
+) -> str:
+    avoid_block = "\n".join(f"- {s[:200]}" for s in avoid[:30]) or "(none)"
+    types = ", ".join(c.answer_types)
+    return (
+        f"{context_block(c)}\n\nPattern: {pattern_name} — {pattern_desc}\nLevel: {LEVELS[level]}\n"
+        f"Allowed answer types: {types}\n\nWrite {count} original questions of this pattern at this level.\n"
+        "Rules: four options labelled A-D for choice questions; exactly one correct for 'single'. For EVERY wrong "
+        "option, why_tempting names the misconception or slip that makes a student choose it. Give 1-3 graded "
+        "hints that do not reveal the answer, and a step-by-step solution a weak student can follow. "
+        "Check your own arithmetic. Do not repeat these existing questions:\n"
+        f"{avoid_block}"
+    )
+
+
+def solve_prompt(c: TopicContext, stem: str, options: list[str], answer_type: str) -> str:
+    opts = "\n".join(options) or "(numerical answer)"
+    return (
+        f"{context_block(c)}\n\nSolve this question independently and carefully.\n\n{stem}\n{opts}\n\n"
+        f"Answer type: {answer_type}. Return the answer as option labels (comma-separated) or a number, "
+        "plus brief reasoning. Set matches_key to false and expected to an empty string; the caller compares."
+    )
+
+
+def syllabus_check_prompt(c: TopicContext, text: str) -> str:
+    return (
+        f"{context_block(c)}\n\nIs the following content fully inside the official syllabus text above? "
+        f"Content needing knowledge outside it is out of syllabus.\n\n{text[:3000]}"
+    )
+
+
+def tag_prompt(exam: str, question: str, candidates: list[str]) -> str:
+    return (
+        f"Exam: {exam}\nQuestion:\n{question[:3000]}\n\nCandidate topics (id: subject / unit / topic):\n"
+        + "\n".join(candidates)
+        + "\n\nPick the single best topic id, name the question pattern in a few words, rate difficulty 1-5 "
+        "(1 recall … 5 beyond exam level) and name the core concept."
+    )
