@@ -99,6 +99,14 @@ jobs:
     defaults: { run: { working-directory: backend } }
     steps:
       - uses: actions/checkout@v4
+      # The portals import ziggy-js from vendor/tightenco/ziggy, so PHP packages are needed.
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', tools: composer:v2, coverage: none }
+      - uses: actions/cache@v4
+        with:
+          path: backend/vendor
+          key: vendor-${{ hashFiles('backend/composer.lock') }}
+      - run: composer install --no-interaction --no-scripts --prefer-dist
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
       - run: npm ci --no-audit --no-fund
