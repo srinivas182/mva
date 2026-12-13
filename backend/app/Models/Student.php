@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -26,6 +27,16 @@ class Student extends Authenticatable
         return $this->hasMany(StudentDevice::class);
     }
 
+    public function profile(): HasOne
+    {
+        return $this->hasOne(StudentProfile::class);
+    }
+
+    public function diagnostics(): HasMany
+    {
+        return $this->hasMany(Diagnostic::class);
+    }
+
     public function consents(): HasMany
     {
         return $this->hasMany(Consent::class);
@@ -42,13 +53,21 @@ class Student extends Authenticatable
         return $months <= 18 * 12;
     }
 
-    /** What the app should show next. Onboarding and diagnostic steps are added in 3C. */
+    /** What the app should show next: consent → onboarding → diagnostic (one per track) → home. */
     public function nextStep(): string
     {
-        return match ($this->consent_state) {
-            'granted' => 'home',
-            'parent_pending' => 'parent_consent',
-            default => 'consent',
-        };
+        if ($this->consent_state === 'parent_pending') {
+            return 'parent_consent';
+        }
+        if ($this->consent_state !== 'granted') {
+            return 'consent';
+        }
+        $profile = $this->profile;
+        if (! $profile) {
+            return 'onboarding';
+        }
+        $done = $this->diagnostics()->where('status', 'completed')->pluck('track')->all();
+
+        return array_diff($profile->tracks(), $done) ? 'diagnostic' : 'home';
     }
 }

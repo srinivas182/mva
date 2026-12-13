@@ -35,7 +35,7 @@ class ConsentTest extends TestCase
         $this->getJson('/api/v1/consent/notice')->assertOk()->assertJson(['version' => PrivacyNotice::VERSION])->assertJsonStructure(['collected', 'purposes', 'promises']);
         $this->postJson('/api/v1/consent', ['name' => 'Ravi', 'birth_year' => 2007, 'birth_month' => 1, 'notice_version' => 'old', 'accept' => true])
             ->assertJsonValidationErrors(['notice_version' => 'The notice has changed']);
-        $this->consent(2007, 1)->assertOk()->assertJson(['student' => ['minor' => false, 'consent_state' => 'granted', 'next' => 'home']]);
+        $this->consent(2007, 1)->assertOk()->assertJson(['student' => ['minor' => false, 'consent_state' => 'granted', 'next' => 'onboarding']]);
         $c = Consent::first();
         $this->assertSame(['student', 'granted', PrivacyNotice::VERSION, 'in_app'], [$c->given_by, $c->status, $c->notice_version, $c->method]);
         $this->assertArrayHasKey('ip', $c->evidence);
