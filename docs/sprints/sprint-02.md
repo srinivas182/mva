@@ -152,3 +152,25 @@ Student app lesson player, offline downloads and interactive 3D in the app (Spri
 | Separate media worker so long builds never slow the portals | Done |
 
 Local check: a 43-second Thin lens lesson built end to end in 42 seconds on CPU (1280×720, 9.4 MB for all qualities).
+
+## Progress — Sprint 2D (13 Dec 2026)
+**Leaders and gaps for this part:** Allen, Aakash, Physics Wallah and Unacademy mostly stream from big CDNs and app players tuned for cities. Students on BSNL or Vi in villages see long starts, buffering and unreadable boards at low quality. None of them publishes how their videos play on weak rural networks. MVA chooses its provider by measuring on the phones and networks our students actually use, and checks that labels and formulas stay readable at low quality.
+
+| Item | Status |
+| --- | --- |
+| HQ connects Bunny Stream and VdoCipher (keys encrypted, tested on save) | Done — needs trial accounts |
+| Copy a built lesson to both, with captions; progress tracked; out-of-date copies flagged after a rebuild | Done |
+| Tester link for village phones: no login, about 4 KB of script, blind "Video 1, 2, 3", shuffled order, measures start time, buffering, picture height and network type; two quick questions | Done |
+| Comparison by provider and by network, latest results, open or close the link | Done |
+| Cost at 1k / 10k / 50k students with editable prices (checked 13 Dec 2026) | Done |
+| Decision recorded in HQ and ADR 0004 | Ready — waiting for field results |
+| Gate 1 page: pilot chapters, per-topic readiness (pack, scenes, lesson video, trap clips, questions L1–L5), minutes, models, cost per lesson, judges' scorecards (five criteria, go / fix), HQ decision | Done — waiting for content approval and judging |
+| Portals stay up when the AI service is down (fixed a dashboard crash found while testing) | Done |
+
+**Still needed for Gate 1:**
+- Bunny Stream and VdoCipher trial accounts.
+- Testers in two villages.
+- The AI key, so topic packs and questions can be generated for both pilot chapters.
+- Voice and HeyGen keys, so videos have a real voice.
+- Expert approval of packs, scenes and videos.
+- Scorecards from Srini and the experts.

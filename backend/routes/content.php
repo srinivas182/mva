@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\GateController;
 use App\Http\Controllers\Hq\ExamController;
 use App\Http\Controllers\Hq\GenerationController;
 use App\Http\Controllers\Hq\PastPaperController;
@@ -10,6 +11,8 @@ use App\Http\Controllers\Media\LessonSceneController;
 use App\Http\Controllers\Media\LessonVideoController;
 use App\Http\Controllers\Media\MediaSettingsController;
 use App\Http\Controllers\Media\ModelLibraryController;
+use App\Http\Controllers\Media\VideoTestController;
+use App\Http\Controllers\PlayTestController;
 use App\Http\Controllers\Review\ReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -104,4 +107,39 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('videos')-
     Route::post('{video}/notes/{note}/resolve', [LessonVideoController::class, 'resolve'])->name('notes.resolve');
     Route::post('{video}/decision', [LessonVideoController::class, 'decide'])->name('decide');
     Route::get('{video}/files/{path}', [LessonVideoController::class, 'file'])->where('path', '.*')->name('file');
+});
+
+/*
+| Sprint 2D: video provider field test (Bunny Stream vs VdoCipher) and Gate 1.
+*/
+
+Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq/video-test')->name('hq.video-test.')->group(function () {
+    Route::get('/', [VideoTestController::class, 'index'])->name('index');
+    Route::post('hosts', [VideoTestController::class, 'saveHost'])->name('hosts.save');
+    Route::post('hosts/{integration}/test', [VideoTestController::class, 'testHost'])->name('hosts.test');
+    Route::post('videos/{video}/publish', [VideoTestController::class, 'publish'])->name('publish');
+    Route::post('hostings/{hosting}/refresh', [VideoTestController::class, 'refresh'])->name('refresh');
+    Route::post('tests', [VideoTestController::class, 'storeTest'])->name('store');
+    Route::get('tests/{test}', [VideoTestController::class, 'show'])->name('show');
+    Route::post('tests/{test}/toggle', [VideoTestController::class, 'toggle'])->name('toggle');
+    Route::post('costs', [VideoTestController::class, 'saveCosts'])->name('costs');
+    Route::post('decision', [VideoTestController::class, 'decide'])->name('decide');
+});
+
+// Testers' page: no login; the random link is the key. Rate-limited.
+Route::middleware('throttle:120,1')->prefix('t/{code}')->where(['code' => '[a-z0-9]{24}'])->name('playtest.')->group(function () {
+    Route::get('/', [PlayTestController::class, 'show'])->name('show');
+    Route::get('play/{video}/{provider}', [PlayTestController::class, 'play'])->whereIn('provider', ['bunny', 'vdocipher', 'mva'])->name('play');
+    Route::get('hls/{video}/{path}', [PlayTestController::class, 'hls'])->where('path', '.*')->name('hls')->withoutMiddleware('throttle:120,1');
+    Route::post('results', [PlayTestController::class, 'store'])->middleware('throttle:30,1')->name('store');
+});
+
+Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('gate')->name('gate.')->group(function () {
+    Route::get('/', [GateController::class, 'show'])->name('show');
+    Route::post('units/{unit}/score', [GateController::class, 'score'])->name('score');
+    Route::middleware('can:manage-content')->group(function () {
+        Route::post('units', [GateController::class, 'units'])->name('units');
+        Route::post('rates', [GateController::class, 'rates'])->name('rates');
+        Route::post('decision', [GateController::class, 'decide'])->name('decide');
+    });
 });

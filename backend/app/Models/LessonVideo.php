@@ -44,6 +44,11 @@ class LessonVideo extends Model
         return $this->belongsTo(ContentItem::class, 'content_item_id');
     }
 
+    public function hostings(): HasMany
+    {
+        return $this->hasMany(VideoHosting::class);
+    }
+
     public function notes(): HasMany
     {
         return $this->hasMany(VideoNote::class)->orderBy('at_seconds');
