@@ -77,6 +77,8 @@ class ModelLibraryController extends Controller
                 'inspection' => $model->inspection, 'error' => $model->error, 'review_note' => $model->review_note,
                 'reviewer' => $model->reviewer?->name, 'reviewed_at' => $model->reviewed_at?->toDateTimeString(),
                 'used_in' => $model->request?->used_in ?? [], 'file_url' => route('models.file', $model),
+                'previews' => collect($model->previews ?? [])->keys()->mapWithKeys(fn ($v) => [$v => route('models.preview', [$model, $v])]),
+                'look_check' => $model->look_check,
             ],
             'canReview' => $request->user()->canReviewSubject((string) $model->subject),
         ]);
@@ -90,6 +92,15 @@ class ModelLibraryController extends Controller
         return Storage::disk('local')->response($model->deliveryPath(), "{$model->id}.glb", [
             'Content-Type' => 'model/gltf-binary', 'Cache-Control' => 'private, max-age=600',
         ]);
+    }
+
+    public function preview(Request $request, ModelAsset $model, string $view): StreamedResponse
+    {
+        $this->authorizeView($request, $model);
+        $path = $model->previews[$view] ?? null;
+        abort_unless($path, 404);
+
+        return Storage::disk('local')->response($path, "{$view}.png", ['Content-Type' => 'image/png', 'Cache-Control' => 'private, max-age=3600']);
     }
 
     public function review(Request $request, ModelAsset $model, ModelLibrary $library): RedirectResponse

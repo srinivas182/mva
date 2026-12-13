@@ -14,6 +14,7 @@ from typing import Annotated
 import httpx
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
 from app.ai import service
 from app.ai.llm import LLM, LLMError, get_llm
@@ -45,6 +46,8 @@ from app.media_providers import (
     synthesise,
 )
 from app.models3d import Inspection, ModelError, inspect_glb, optimise, optimiser_available
+from app.render3d import renderer_available, turntable
+from app.scenes import LookCheckRequest, LookCheckResult, SceneDocOut, SceneDraftRequest, ai_draft, look_check
 from app.syllabus import SyllabusTree, parse_pdf, pdf_to_pages
 from app.text_checks import ExtractedQuestion, Readability, extract_questions, parse_answer_key, readability
 
@@ -252,3 +255,30 @@ def avatar_test(req: AvatarRequest) -> AvatarResult:
         return heygen_avatars(req)
     except (ProviderError, httpx.HTTPError) as e:
         raise HTTPException(status_code=502, detail=str(e)) from e
+
+
+# ------------------------------------------------------------------ scenes and look-check
+
+
+@app.post("/v1/models/turntable")
+async def models_turntable(file: Annotated[UploadFile, File()]) -> dict[str, str]:
+    """Four PNG views (base64) rendered with the shared scene engine."""
+    data = await _read_model(file)
+    if not renderer_available():
+        raise HTTPException(status_code=503, detail="3D renderer is not installed on the AI service")
+    try:
+        # Playwright's sync API must not run on the event loop
+        return await run_in_threadpool(turntable, data)
+    except ModelError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+@app.post("/v1/models/look-check")
+def models_look_check(req: LookCheckRequest, llm: LLMDep) -> LookCheckResult:
+    return _run(lambda: look_check(llm, req))
+
+
+@app.post("/v1/generate/scene-draft")
+def generate_scene_draft(req: SceneDraftRequest, llm: LLMDep) -> dict:
+    doc: SceneDocOut = _run(lambda: ai_draft(llm, req))
+    return doc.model_dump(by_alias=True, exclude_none=True)

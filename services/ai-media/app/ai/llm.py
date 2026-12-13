@@ -26,7 +26,14 @@ class LLM(Protocol):
     name: str
     offline: bool
 
-    def json(self, system: str, prompt: str, schema: type[T], max_tokens: int = 4000) -> T: ...
+    def json(
+        self,
+        system: str,
+        prompt: str,
+        schema: type[T],
+        max_tokens: int = 4000,
+        images: list[tuple[str, str]] | None = None,
+    ) -> T: ...
 
 
 def _extract_json(text: str) -> str:
@@ -48,7 +55,14 @@ class AnthropicLLM:
         self.name = f"anthropic:{model}"
         self.client = client or httpx.Client(timeout=180)
 
-    def _call(self, system: str, prompt: str, max_tokens: int) -> str:
+    def _call(self, system: str, prompt: str, max_tokens: int, images: list[tuple[str, str]] | None = None) -> str:
+        content: list[dict] | str = prompt
+        if images:
+            content = [
+                {"type": "image", "source": {"type": "base64", "media_type": mime, "data": data}}
+                for mime, data in images
+            ]
+            content.append({"type": "text", "text": prompt})
         r = self.client.post(
             "https://api.anthropic.com/v1/messages",
             headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
@@ -56,14 +70,21 @@ class AnthropicLLM:
                 "model": self.model,
                 "max_tokens": max_tokens,
                 "system": system,
-                "messages": [{"role": "user", "content": prompt}],
+                "messages": [{"role": "user", "content": content}],
             },
         )
         if r.status_code >= 400:
             raise LLMError(f"AI provider error {r.status_code}: {r.text[:300]}")
         return "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text")
 
-    def json(self, system: str, prompt: str, schema: type[T], max_tokens: int = 4000) -> T:
+    def json(
+        self,
+        system: str,
+        prompt: str,
+        schema: type[T],
+        max_tokens: int = 4000,
+        images: list[tuple[str, str]] | None = None,
+    ) -> T:
         shape = json.dumps(schema.model_json_schema())
         full = f"{prompt}\n\nReply with one JSON object only, matching this JSON schema:\n{shape}"
         last_error = ""
@@ -72,6 +93,7 @@ class AnthropicLLM:
                 system,
                 full if not last_error else f"{full}\n\nYour previous reply was invalid: {last_error}",
                 max_tokens,
+                images,
             )
             try:
                 return schema.model_validate_json(_extract_json(text))
@@ -86,7 +108,14 @@ class OfflineLLM:
     name = "offline-sample"
     offline = True
 
-    def json(self, system: str, prompt: str, schema: type[T], max_tokens: int = 4000) -> T:  # pragma: no cover
+    def json(
+        self,
+        system: str,
+        prompt: str,
+        schema: type[T],
+        max_tokens: int = 4000,
+        images: list[tuple[str, str]] | None = None,
+    ) -> T:  # pragma: no cover
         raise LLMError("offline provider has no model")
 
 

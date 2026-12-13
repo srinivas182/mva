@@ -154,4 +154,28 @@ class AiMediaClient
 
         return $response->json();
     }
+
+    /** Four PNG views (base64) of a stored model, or null when the renderer is not installed. */
+    public function turntable(string $path): ?array
+    {
+        $response = $this->http(180)->attach('file', Storage::disk('local')->get($path), 'model.glb')->post('/v1/models/turntable');
+        if ($response->status() === 503) {
+            return null;
+        }
+        if ($response->failed()) {
+            throw new RuntimeException('Model preview failed: '.$response->json('detail', $response->body()));
+        }
+
+        return $response->json();
+    }
+
+    public function lookCheck(array $payload): array
+    {
+        return $this->post('/v1/models/look-check', $payload, 120);
+    }
+
+    public function sceneDraft(array $payload): array
+    {
+        return $this->post('/v1/generate/scene-draft', $payload, 180);
+    }
 }

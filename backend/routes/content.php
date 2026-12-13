@@ -72,5 +72,22 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('models')-
     Route::post('/', [ModelLibraryController::class, 'store'])->name('store');
     Route::get('{model}', [ModelLibraryController::class, 'show'])->name('show');
     Route::get('{model}/file', [ModelLibraryController::class, 'file'])->name('file');
+    Route::get('{model}/preview/{view}', [ModelLibraryController::class, 'preview'])->whereIn('view', ['front', 'side', 'top', 'three_quarter'])->name('preview');
     Route::post('{model}/review', [ModelLibraryController::class, 'review'])->name('review');
+});
+
+/*
+| Sprint 2B: lessons and their 3D scenes (builder). HQ edits; subject experts review.
+*/
+
+use App\Http\Controllers\Media\LessonSceneController;
+
+Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('lessons')->name('lessons.')->group(function () {
+    Route::get('/', [LessonSceneController::class, 'index'])->name('index');
+    Route::get('{item}', [LessonSceneController::class, 'show'])->name('show');
+    Route::post('{item}/draft', [LessonSceneController::class, 'draft'])->name('draft');
+    Route::get('{item}/scenes/{index}', [LessonSceneController::class, 'builder'])->whereNumber('index')->name('builder');
+    Route::put('{item}/scenes/{index}', [LessonSceneController::class, 'save'])->whereNumber('index')->name('save');
+    Route::post('{item}/scenes/{index}/submit', [LessonSceneController::class, 'submit'])->whereNumber('index')->name('submit');
+    Route::post('{item}/scenes/{index}/decision', [LessonSceneController::class, 'decide'])->whereNumber('index')->name('decide');
 });

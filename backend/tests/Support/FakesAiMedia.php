@@ -22,6 +22,8 @@ trait FakesAiMedia
 
     protected bool $optimiserMissing = false;
 
+    protected bool $rendererMissing = false;
+
     protected function inspection(int $triangles, int $texture, int $bytes): array
     {
         $violations = [];
@@ -101,6 +103,23 @@ trait FakesAiMedia
             "{$base}/v1/models/optimise" => fn () => $this->optimiserMissing
                 ? Http::response(['detail' => 'not installed'], 503)
                 : Http::response(['inspection' => $this->inspection(45000, 1024, 900_000), 'glb_base64' => base64_encode('glTF-optimised')]),
+            "{$base}/v1/models/turntable" => fn () => $this->rendererMissing
+                ? Http::response(['detail' => 'not installed'], 503)
+                : Http::response(['front' => base64_encode('png-front'), 'side' => base64_encode('png-side'), 'top' => base64_encode('png-top'), 'three_quarter' => base64_encode('png-3q')]),
+            "{$base}/v1/models/look-check" => Http::response(['verdict' => 'looks_right', 'notes' => 'Shape and parts match a convex lens.', 'issues' => []]),
+            "{$base}/v1/generate/scene-draft" => function (Request $r) {
+                $d = $r->data();
+                $objects = [];
+                $events = [];
+                foreach ($d['models'] as $i => $m) {
+                    $objects[] = ['id' => 'model-'.($i + 1), 'kind' => 'model', 'name' => $m['name'], 'modelId' => $m['id'], 'position' => [0, 0, 0], 'rotation' => [0, 0, 0], 'scale' => 1];
+                    $events[] = ['t' => 0.5, 'action' => 'show', 'target' => 'model-'.($i + 1)];
+                }
+                $objects[] = ['id' => 'rays-1', 'kind' => 'rays', 'optic' => 'convex_lens', 'focalLength' => 10, 'objectDistance' => 20, 'objectHeight' => 3, 'position' => [0, 0, 0.5]];
+
+                return Http::response(['version' => 1, 'duration' => $d['duration'], 'background' => '#eef3f4', 'camera' => 'front', 'objects' => $objects,
+                    'events' => [...$events, ['t' => 1, 'action' => 'camera', 'preset' => 'three_quarter']]]);
+            },
             "{$base}/v1/papers/extract" => Http::response([
                 'questions' => [
                     ['number' => 1, 'stem' => 'A convex lens of focal length 20 cm forms an image; find the object distance.', 'options' => ['30 cm', '10 cm', '40 cm', '15 cm'], 'answer' => '1', 'needs_review' => false, 'review_reason' => null],

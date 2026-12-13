@@ -127,4 +127,13 @@ Student app lesson player, offline downloads and interactive 3D in the app (Spri
 | Shopping list: models from lesson scripts merged across topics and exams, CGTrader prompts with separate parts and expert-check flag, copy prompt, mark generated, monthly allowance (100) with "left this month" | Done |
 | Model library: GLB upload linked to the shopping list, inspection, automatic optimisation, phone-budget meters, named parts, 3D preview, "AI-generated 3D illustration" label | Done |
 | Approval: HQ or subject expert; anatomy and fine-detail models need a subject expert; over-budget models cannot be approved; reject needs a note | Done |
-| Turntable previews and AI look-check | Sprint 2B |
+
+## Progress — Sprint 2B (13 Dec 2026)
+| Item | Status |
+| --- | --- |
+| Shared scene engine (`packages/scene-engine`): scene format, timeline, optics ray diagrams from the lens/mirror formulas, three.js renderer, validation — one engine for builder, video and app (ADR 0008) | Done |
+| Scene builder: live 3D view, play and scrub, free look, objects (library models, labels that point at named parts, arrows, text/formula cards, ray diagrams), properties, timeline (show, hide, move, rotate, highlight part, explode, camera), save with versions | Done |
+| AI first draft per scene or for the whole lesson; length suggested from the narration; only the subject's library models offered | Done |
+| Expert review of scenes: send for review, approve or ask for changes; approval needs every model used to be approved; edits send a scene back to draft | Done |
+| Turntable previews (four views rendered with the same engine) and AI look-check of each model | Done — look-check runs when the AI key is connected |
+| Interactive scene in the student app | Sprint 4 (same engine) |
