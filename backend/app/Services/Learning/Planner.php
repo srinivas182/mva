@@ -1,0 +1,288 @@
+<?php
+
+namespace App\Services\Learning;
+
+use App\Models\AppSetting;
+use App\Models\Diagnostic;
+use App\Models\Exam;
+use App\Models\PlanTask;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\Unit;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * The daily planner (Sprint 4A).
+ *
+ * - Built from the starting map(s), the daily study time and the exam path(s). Chapters that are
+ *   "building" come first, then new, then not checked; strong chapters get practice only.
+ * - Subjects are interleaved so a day is never one subject only.
+ * - NEET + JEE: a Physics or Chemistry chapter that appears in both syllabuses is planned once
+ *   and counts for both.
+ * - Each practice starts at a level from the map (new L1, building L2, strong L3); it rises with
+ *   right answers in the practice itself (Sprint 5).
+ * - A revision comes back a few days after the practice (spaced revision).
+ * - Missed days: unfinished tasks are re-spread over the next few days (HQ rule, default 3), with
+ *   a daily cap so nothing piles up, and a kind note from Gargi. Never a red mark.
+ */
+class Planner
+{
+    public const DEFAULTS = [
+        'spread_days' => 3,       // missed work is spread over this many days, starting today
+        'max_overload_pct' => 125, // a day may hold up to this share of the student's daily time
+        'horizon_days' => 14,     // how far ahead the plan is kept filled
+        'lesson_minutes' => 12,
+        'practice_minutes' => 20,
+        'revise_minutes' => 10,
+        'revise_after_days' => 3,
+    ];
+
+    private const ORDER = ['building' => 0, 'new' => 1, 'not_checked' => 2, 'strong' => 3];
+
+    private const LEVEL = ['building' => 2, 'new' => 1, 'not_checked' => 1, 'strong' => 3];
+
+    public function rules(): array
+    {
+        return array_merge(self::DEFAULTS, array_intersect_key((array) AppSetting::get('planner.rules', []), self::DEFAULTS));
+    }
+
+    public static function today(): CarbonImmutable
+    {
+        return CarbonImmutable::now('Asia/Kolkata')->startOfDay();
+    }
+
+    /** Today's plan, after moving missed work forward and topping up the horizon. */
+    public function day(Student $student, ?CarbonImmutable $today = null): array
+    {
+        $today ??= self::today();
+        $moved = $this->replan($student, $today);
+        $this->extend($student, $today);
+
+        $tasks = PlanTask::query()->where('student_id', $student->id)->whereDate('day', $today->toDateString())->orderBy('position')->get();
+        $week = PlanTask::query()->where('student_id', $student->id)
+            ->whereBetween('day', [$today->subDays(6)->toDateString(), $today->toDateString()])
+            ->get()->groupBy(fn (PlanTask $t) => $t->day->toDateString());
+
+        $first = $tasks->firstWhere('status', 'planned');
+        $note = match (true) {
+            $moved === 1 => __('planner.moved_one'),
+            $moved > 1 => __('planner.moved_many', ['count' => $moved]),
+            $tasks->isNotEmpty() && ! $first => __('planner.all_done'),
+            default => null,
+        };
+
+        return [
+            'date' => $today->toDateString(),
+            'tasks' => $tasks->map->toApi()->values()->all(),
+            'minutes' => ['planned' => (int) $tasks->sum('minutes'), 'done' => (int) $tasks->where('status', 'done')->sum('minutes')],
+            'note' => $note,
+            'focus' => $first ? __('planner.focus', ['title' => $first->title]) : ($tasks->isEmpty() ? __('planner.rest_day') : null),
+            'week' => collect(range(6, 0))->map(function (int $back) use ($today, $week) {
+                $d = $today->subDays($back)->toDateString();
+                $rows = $week->get($d, collect());
+
+                return ['date' => $d, 'planned' => (int) $rows->sum('minutes'), 'done' => (int) $rows->where('status', 'done')->sum('minutes')];
+            })->all(),
+        ];
+    }
+
+    /** The next few days, for the week view. */
+    public function upcoming(Student $student, int $days = 7, ?CarbonImmutable $today = null): array
+    {
+        $today ??= self::today();
+        $tasks = PlanTask::query()->where('student_id', $student->id)
+            ->whereBetween('day', [$today->toDateString(), $today->addDays($days - 1)->toDateString()])
+            ->orderBy('day')->orderBy('position')->get()->groupBy(fn (PlanTask $t) => $t->day->toDateString());
+
+        return collect(range(0, $days - 1))->map(fn (int $i) => [
+            'date' => $d = $today->addDays($i)->toDateString(),
+            'tasks' => $tasks->get($d, collect())->map->toApi()->values()->all(),
+        ])->all();
+    }
+
+    public function complete(PlanTask $task): PlanTask
+    {
+        if ($task->status !== 'done') {
+            $task->update(['status' => 'done', 'done_at' => now()]);
+        }
+
+        return $task;
+    }
+
+    /**
+     * Moves unfinished tasks from past days into the next few days. Returns how many moved.
+     * Each goes to the lightest day in the window that stays under the cap; if none has room it
+     * goes to the first day after the window with room.
+     */
+    public function replan(Student $student, CarbonImmutable $today): int
+    {
+        $missed = PlanTask::query()->where('student_id', $student->id)->where('status', 'planned')
+            ->whereDate('day', '<', $today->toDateString())->orderBy('day')->orderBy('position')->get();
+        if ($missed->isEmpty()) {
+            return 0;
+        }
+        $rules = $this->rules();
+        $cap = $this->capacity($student) * $rules['max_overload_pct'] / 100;
+        $load = fn (string $d) => (int) PlanTask::query()->where('student_id', $student->id)->whereDate('day', $d)->sum('minutes');
+
+        DB::transaction(function () use ($missed, $today, $rules, $cap, $load) {
+            foreach ($missed as $task) {
+                $window = collect(range(0, max(1, (int) $rules['spread_days']) - 1))->map(fn ($i) => $today->addDays($i)->toDateString());
+                $target = $window->map(fn ($d) => ['d' => $d, 'load' => $load($d)])
+                    ->filter(fn ($x) => $cap >= $x['load'] + $task->minutes)->sortBy('load')->first()['d'] ?? null;
+                for ($i = $window->count(); $target === null; $i++) {
+                    $d = $today->addDays($i)->toDateString();
+                    if ($load($d) + $task->minutes <= $cap || $i > 60) {
+                        $target = $d;
+                    }
+                }
+                $position = (int) PlanTask::query()->where('student_id', $task->student_id)->whereDate('day', $target)->max('position') + 1;
+                $task->update(['day' => $target, 'position' => $position, 'moved_from' => $task->moved_from ?? $task->day]);
+            }
+        });
+
+        return $missed->count();
+    }
+
+    /** Keeps the plan filled up to the horizon with chapters not yet planned. */
+    public function extend(Student $student, CarbonImmutable $today): void
+    {
+        $rules = $this->rules();
+        $end = $today->addDays((int) $rules['horizon_days'] - 1);
+        $planned = PlanTask::query()->where('student_id', $student->id)->get(['unit_id', 'kind', 'day', 'minutes']);
+        $have = $planned->map(fn ($t) => $t->unit_id.':'.$t->kind)->flip();
+        $queue = $this->queue($student)->reject(fn ($u) => $have->has($u['unit_id'].':practice'))->values();
+        if ($queue->isEmpty()) {
+            return;
+        }
+        $cap = $this->capacity($student);
+        $load = $planned->groupBy(fn ($t) => $t->day->toDateString())->map->sum('minutes');
+        $day = $today;
+        $revisions = []; // date => [items]
+        $rows = [];
+        $add = function (CarbonImmutable $d, array $item) use (&$rows, &$load) {
+            $key = $d->toDateString();
+            $rows[] = $item + ['day' => $key];
+            $load[$key] = ($load[$key] ?? 0) + $item['minutes'];
+        };
+
+        foreach ($queue as $unit) {
+            $tasks = [];
+            if ($unit['state'] !== 'strong' && ! $have->has($unit['unit_id'].':lesson')) {
+                $tasks[] = ['kind' => 'lesson', 'minutes' => (int) $rules['lesson_minutes'], 'level' => null];
+            }
+            $tasks[] = ['kind' => 'practice', 'minutes' => (int) $rules['practice_minutes'], 'level' => self::LEVEL[$unit['state']]];
+            foreach ($tasks as $t) {
+                while (true) {
+                    $key = $day->toDateString();
+                    foreach ($revisions[$key] ?? [] as $rev) {
+                        $add($day, $rev);
+                    }
+                    unset($revisions[$key]);
+                    if (($load[$key] ?? 0) + $t['minutes'] <= $cap || ($load[$key] ?? 0) === 0) {
+                        break;
+                    }
+                    $day = $day->addDay();
+                }
+                if ($day->gt($end)) {
+                    break 2;
+                }
+                $add($day, $t + $this->base($unit));
+                if ($t['kind'] === 'practice') {
+                    $revisions[$day->addDays((int) $rules['revise_after_days'])->toDateString()][] =
+                        ['kind' => 'revise', 'minutes' => (int) $rules['revise_minutes'], 'level' => null] + $this->base($unit);
+                }
+            }
+        }
+        foreach ($revisions as $d => $items) {
+            if ($d <= $end->toDateString()) {
+                foreach ($items as $rev) {
+                    $rows[] = $rev + ['day' => $d];
+                }
+            }
+        }
+
+        DB::transaction(function () use ($rows, $student) {
+            foreach ($rows as $row) {
+                $position = (int) PlanTask::query()->where('student_id', $student->id)->whereDate('day', $row['day'])->max('position') + 1;
+                PlanTask::query()->firstOrCreate(
+                    ['student_id' => $student->id, 'unit_id' => $row['unit_id'], 'kind' => $row['kind']],
+                    $row + ['position' => $position, 'status' => 'planned'],
+                );
+            }
+        });
+    }
+
+    /** Minutes a day the student chose in onboarding. */
+    private function capacity(Student $student): int
+    {
+        return max(30, (int) ($student->profile?->daily_minutes ?? 60));
+    }
+
+    private function base(array $unit): array
+    {
+        return ['unit_id' => $unit['unit_id'], 'subject' => $unit['subject'], 'title' => $unit['title'], 'tracks' => $unit['tracks']];
+    }
+
+    /**
+     * Every chapter of the student's exam path(s), in the order they should be learned:
+     * by map state, then syllabus order, with subjects interleaved.
+     *
+     * @return Collection<int, array{unit_id:int, subject:string, title:string, tracks:array, state:string}>
+     */
+    public function queue(Student $student): Collection
+    {
+        $profile = $student->profile;
+        if (! $profile) {
+            return collect();
+        }
+        $chapters = []; // key: subject|title
+        foreach ($profile->tracks() as $track) {
+            $exam = Exam::query()->where('code', DiagnosticEngine::TRACK_EXAM[$track] ?? '')->first();
+            if (! $exam) {
+                continue;
+            }
+            $map = Diagnostic::query()->where('student_id', $student->id)->where('track', $track)->where('status', 'completed')->latest('id')->first()?->result;
+            $states = collect();
+            foreach ($map['subjects'] ?? [] as $part) {
+                foreach ($part['units'] as $u) {
+                    $states->put($u['unit_id'], $u['state']);
+                }
+            }
+            $subjects = Subject::query()->where('exam_id', $exam->id)->orderBy('position')->get();
+            foreach ($subjects as $subject) {
+                foreach (Unit::query()->where('subject_id', $subject->id)->orderBy('position')->get() as $u) {
+                    $key = mb_strtolower($subject->name).'|'.preg_replace('/[^a-z0-9]+/', ' ', mb_strtolower($u->title));
+                    $state = $states->get($u->id, 'not_checked');
+                    if (isset($chapters[$key])) { // shared NEET + JEE chapter: planned once, counts for both
+                        $chapters[$key]['tracks'][] = $track;
+                        if (self::ORDER[$state] < self::ORDER[$chapters[$key]['state']]) {
+                            $chapters[$key]['state'] = $state;
+                        }
+
+                        continue;
+                    }
+                    $chapters[$key] = [
+                        'unit_id' => $u->id, 'subject' => $subject->name, 'title' => $u->title, 'tracks' => [$track],
+                        'state' => $state, 'order' => count($chapters),
+                    ];
+                }
+            }
+        }
+
+        // Within each subject: by state, then syllabus order. Then take one from each subject in turn.
+        $bySubject = collect($chapters)->groupBy('subject')->map(fn (Collection $c) => $c->sort(fn ($a, $b) => [self::ORDER[$a['state']], $a['order']] <=> [self::ORDER[$b['state']], $b['order']])->values());
+        $out = collect();
+        for ($i = 0; $bySubject->contains(fn ($c) => $c->has($i)); $i++) {
+            foreach ($bySubject as $list) {
+                if ($list->has($i)) {
+                    $out->push(collect($list[$i])->except('order')->all());
+                }
+            }
+        }
+
+        return $out;
+    }
+}

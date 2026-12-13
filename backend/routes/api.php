@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\OnboardingController;
+use App\Http\Controllers\Api\V1\PlanController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,4 +40,11 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.')->group(fu
     Route::get('diagnostics/{diagnostic}/next', [OnboardingController::class, 'next'])->name('diagnostics.next');
     Route::post('diagnostics/{diagnostic}/answers', [OnboardingController::class, 'answer'])->middleware('throttle:60,1')->name('diagnostics.answer');
     Route::get('diagnostics/{diagnostic}/map', [OnboardingController::class, 'map'])->name('diagnostics.map');
+});
+
+// The daily plan: after onboarding.
+Route::middleware(['auth:sanctum', 'student:consented'])->prefix('plan')->name('api.plan.')->group(function () {
+    Route::get('today', [PlanController::class, 'today'])->name('today');
+    Route::get('week', [PlanController::class, 'week'])->name('week');
+    Route::post('tasks/{task}/done', [PlanController::class, 'done'])->middleware('throttle:60,1')->name('done');
 });

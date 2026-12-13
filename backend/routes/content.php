@@ -7,6 +7,7 @@ use App\Http\Controllers\Hq\GenerationController;
 use App\Http\Controllers\Hq\IntegrationController;
 use App\Http\Controllers\Hq\PastPaperController;
 use App\Http\Controllers\Hq\PatternCatalogueController;
+use App\Http\Controllers\Hq\PlannerController;
 use App\Http\Controllers\Hq\StudentController;
 use App\Http\Controllers\Hq\SyllabusImportController;
 use App\Http\Controllers\Hq\TopicController;
@@ -178,6 +179,8 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
     Route::post('integrations/sample-mode', [IntegrationController::class, 'sampleMode'])->name('integrations.sample-mode');
     Route::post('integrations/video-plan', [IntegrationController::class, 'videoPlan'])->name('integrations.video-plan');
 
+    Route::get('planner', [PlannerController::class, 'index'])->name('planner.index');
+    Route::post('planner', [PlannerController::class, 'update'])->name('planner.update');
     Route::get('economics', [EconomicsController::class, 'index'])->name('economics.index');
     Route::post('economics/rates', [EconomicsController::class, 'rates'])->name('economics.rates');
     Route::post('economics/assumptions', [EconomicsController::class, 'assumptions'])->name('economics.assumptions');
