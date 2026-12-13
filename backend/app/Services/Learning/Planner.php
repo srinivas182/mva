@@ -2,7 +2,10 @@
 
 namespace App\Services\Learning;
 
+use App\Enums\ContentType;
+use App\Enums\ReviewStatus;
 use App\Models\AppSetting;
+use App\Models\ContentItem;
 use App\Models\Diagnostic;
 use App\Models\Exam;
 use App\Models\PlanTask;
@@ -73,9 +76,11 @@ class Planner
             default => null,
         };
 
+        $lessons = $this->lessonsFor($tasks->where('kind', 'lesson')->pluck('unit_id')->unique()->all());
+
         return [
             'date' => $today->toDateString(),
-            'tasks' => $tasks->map->toApi()->values()->all(),
+            'tasks' => $tasks->map(fn (PlanTask $t) => $t->toApi() + ['lesson_id' => $t->kind === 'lesson' ? ($lessons[$t->unit_id] ?? null) : null])->values()->all(),
             'minutes' => ['planned' => (int) $tasks->sum('minutes'), 'done' => (int) $tasks->where('status', 'done')->sum('minutes')],
             'note' => $note,
             'focus' => $first ? __('planner.focus', ['title' => $first->title]) : ($tasks->isEmpty() ? __('planner.rest_day') : null),
@@ -213,6 +218,19 @@ class Planner
                 );
             }
         });
+    }
+
+    /** The first approved lesson of each chapter (null until experts approve one). */
+    private function lessonsFor(array $unitIds): array
+    {
+        if ($unitIds === []) {
+            return [];
+        }
+
+        return ContentItem::query()->join('topics', 'topics.id', '=', 'content_items.topic_id')
+            ->where('content_items.type', ContentType::LessonScript)->where('content_items.status', ReviewStatus::Approved)
+            ->whereIn('topics.unit_id', $unitIds)->orderBy('topics.position')->orderBy('content_items.id')
+            ->get(['content_items.id', 'topics.unit_id'])->groupBy('unit_id')->map(fn ($g) => $g->first()->id)->all();
     }
 
     /** Minutes a day the student chose in onboarding. */
