@@ -135,6 +135,31 @@ export class ApiError extends Error {
   }
 }
 
+/** Sprint 4A: the daily plan. Missed tasks are moved forward (moved_from), never marked failed. */
+export type PlanTaskKind = 'lesson' | 'practice' | 'revise';
+export interface PlanTask {
+  id: number;
+  kind: PlanTaskKind;
+  unit_id: number;
+  subject: string;
+  title: string;
+  tracks: ('neet' | 'jee')[];
+  minutes: number;
+  level: number | null;
+  status: 'planned' | 'done';
+  moved_from: string | null;
+}
+export interface PlanDay {
+  date: string;
+  tasks: PlanTask[];
+  minutes: { planned: number; done: number };
+  /** A kind note from Gargi (moved work, or everything done). */
+  note: string | null;
+  /** Today's one thing to focus on; also the morning tip's starting point. */
+  focus: string | null;
+  week: { date: string; planned: number; done: number }[];
+}
+
 export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch, getToken: () => string | null = () => null) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
@@ -239,6 +264,9 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
         skipped,
       }),
     startingMap: (id: number) => call<{ map: StartingMap; student: StudentProfile }>('GET', `/diagnostics/${id}/map`),
+    planToday: () => call<PlanDay>('GET', '/plan/today'),
+    planWeek: () => call<{ days: { date: string; tasks: PlanTask[] }[] }>('GET', '/plan/week'),
+    completeTask: (taskId: number) => call<PlanDay>('POST', `/plan/tasks/${taskId}/done`),
   };
 }
 

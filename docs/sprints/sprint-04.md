@@ -1,0 +1,57 @@
+# Sprint 4 — Planner, lessons, offline, 3D viewer, web app, teachers, website
+
+Approved by Srini on 13 Dec 2026.
+
+## Start-of-sprint review
+
+### What the leaders offer today (checked 13 Dec 2026)
+- **Physics Wallah:** PW Pi (about ₹300 a month): recorded lectures, quizzes, downloadable notes and "Ask AI" inside the video player (typed or spoken). PW Books app (launched 11 July 2026): digital books with AI doubt solving by text and voice. Sources: pw.live (PI OTT guide; PW Books launch).
+- **Allen:** app with personalised schedules, adaptive quizzes, 24×7 doubt help (AI plus faculty), Improvement Book for re-attempting mistakes, flashcards; tests give an All India Rank. Sources: Allen app store listing; allen.in; dlp.allen.ac.in.
+- **Aakash:** Aakash Digital 2.0 with AI performance analysis, live doubt sessions (11 AM–10 PM), progress tracking and parent updates. Sources: Careers360 (March 2025); aakash.ac.in.
+- **Unacademy, Vedantu:** mainly live classes.
+- **SATHEE (IIT Kanpur, government):** free JEE, NEET and SSC coaching with AI tutors, mocks and videos. Source: Google Play listing.
+
+AI doubt help and a "personalised plan" are now standard, and free from SATHEE. MVA must win on what nobody does.
+
+### Their gaps
+Long lectures to watch, nothing to handle; heavy video on weak signal and small phones; ranks and pressure at the centre; batch schedules move on when a student misses days; AI answers without a visible check; parents need an app or a meeting.
+
+### What makes MVA unique in this sprint
+| For | What we build |
+| --- | --- |
+| Students | Lessons of 8–12 minutes in scenes, each ending in a "now you try" 3D moment the student controls; toughness rises inside the lesson after correct answers |
+| Students | 3D scenes drawn by code on the phone (a few MB instead of hundreds); size shown before every download; audio with captions when the signal is weak; next day's lessons downloaded overnight on Wi-Fi |
+| Students | Ask the subject teacher at the exact moment in a lesson; the answer replays the 3D scene with the student's numbers. AI answers are labelled; "this didn't help" and low-confidence answers go to a subject expert |
+| Students | A forgiving daily planner from the starting map, exam date and daily time. A missed day is re-spread over the next 3 days with a kind note from Gargi, never a red mark. Dual track: shared Physics and Chemistry chapters done once |
+| Parents | Sunday WhatsApp message gains "planned days done" (no app, nothing about wellbeing) |
+| Subject experts | Scene-by-scene lesson review with notes; nothing reaches students unapproved |
+| HQ | Planner rules (spread days, daily cap), teacher voice and avatar per subject, download and data use per student (feeds cost per student) |
+| Everyone | Public website (locked v4) on the main domain, built from blocks the Sprint 8 page builder will edit |
+
+### Learner promises
+Adaptive toughness inside every lesson; Gargi's kind replan message when a day is missed; morning and night tip slots filled from the plan (sending starts in Sprint 7).
+
+## Decisions (13 Dec 2026)
+1. Missed day: re-spread over the next 3 days.
+2. Downloads: overnight on Wi-Fi by default, with a mobile-data switch.
+3. Website: main domain, same platform, editable by the page builder.
+4. iPhone: code stays iPhone-ready; App Store release later (Sprint 24 or on demand). Android first.
+5. Price: ₹500 a month stays a placeholder; to be reviewed against PW Pi (₹300) and free SATHEE before launch.
+
+## Parts
+- **4A** Daily planner and replanning (API, HQ rules)
+- **4B** Lesson player, 3D viewer, offline downloads, content protection
+- **4C** AI teacher per subject, Ask-the-teacher, expert queue for answers
+- **4D** App screens (Today, lesson, downloads), student web app, public website
+
+## Progress — Sprint 4A (13 Dec 2026)
+| Item | Status |
+| --- | --- |
+| Daily plan built from the starting map(s), the daily study time and the exam path(s): chapters close to strong first, then new, then not checked; strong chapters get practice only. Subjects take turns each day | Done |
+| Practice starts at a level from the map (new L1, building L2, strong L3); revision comes back 3 days after practice | Done — the level rising inside practice comes with the practice ladder (Sprint 5) |
+| NEET + JEE: a chapter in both syllabuses (same subject, same title, ignoring small wording differences) is planned once and counts for both | Done |
+| Missed days: unfinished tasks are spread over the next 3 days (lightest day first), never more than 125% of the student's daily time; they keep the day they were first planned; Gargi's kind note ("No problem about the days you missed…"). Nothing is ever marked failed | Done |
+| Works before a starting check exists (syllabus order), and needs consent like the rest of learning | Done |
+| Today's focus line for the morning tip; a 7-day record of planned and done minutes (for cheering and the parents' Sunday message) | Done — sending tips in Sprint 7 |
+| API: `GET /plan/today`, `GET /plan/week`, `POST /plan/tasks/{id}/done`; typed calls in the shared client | Done |
+| HQ → Planner rules: spread days, busiest day allowed, plan-ahead days, lesson/practice/revision minutes, revise after | Done |
