@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="/site/site.css?v={{ filemtime(public_path('site/site.css')) }}">
 <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'EducationalOrganization', 'name' => 'Mayura Virtual Academy', 'url' => url('/'), 'logo' => url('/site/logo-mark.png'), 'description' => $page['description']], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 </head>
-<body>
+<body data-theme="{{ $page['theme'] ?? 'ink' }}">
 @include('site.nav')
 <main>
 @foreach ($blocks as $block)
@@ -26,7 +26,7 @@
 </main>
 @include('site.footer')
 <script>
-(()=>{const h=document.querySelector('.hero'),s=[...h.querySelectorAll('.slide')],d=[...h.querySelectorAll('.dots button')];let i=0,t;
+(()=>{const h=document.querySelector('.hero');if(!h)return;const s=[...h.querySelectorAll('.slide')],d=[...h.querySelectorAll('.dots button')];let i=0,t;
 const go=n=>{s[i].classList.remove('on');d[i].classList.remove('on');i=(n+s.length)%s.length;s[i].classList.add('on');d[i].classList.add('on')};
 d.forEach((b,n)=>b.onclick=()=>{go(n);start()});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;

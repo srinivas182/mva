@@ -19,4 +19,5 @@ EXPOSE 8000
 # 3D models and past papers can be large uploads
 RUN printf "upload_max_filesize=100M\npost_max_size=110M\nmemory_limit=512M\n" > /usr/local/etc/php/conf.d/uploads.ini
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# Website pictures uploaded in the page builder are served from public/storage (Sprint 8B).
+CMD ["sh", "-c", "php artisan storage:link --force >/dev/null 2>&1; exec php artisan serve --host=0.0.0.0 --port=8000"]

@@ -74,3 +74,40 @@ Approved by Srini on 13 Dec 2026, with one change: student invites can reward ca
 - partner earnings, the floor, encryption, refund reversal, payout with TDS, the statement.
 
 Backend: 193 passed.
+
+## Progress — Sprint 8B (14 Dec 2026)
+
+**HQ → Website: the page builder.**
+- **Every block is editable.** The eight blocks of the locked v4 landing page now read every word from data, including the parts that were fixed text in the template: why-join exams and gains, the teacher cards and sample chat, the parents' WhatsApp example. Their artwork and number of items stay as designed.
+- **Five general blocks** for new pages: text section, feature grid, picture and text, questions and answers (with FAQ data for search engines), and a call-to-action band.
+- **Three brand themes:** Mayura ink, Lagoon light and Gold dawn.
+- **Editing:** add, move and remove blocks, with an editor for each block built from its fields, character counts, and a phone and desktop preview of the saved draft (never indexed by search engines).
+- **AI drafts from an idea** (`/v1/ai/site-draft`):
+  - **block text** in the Mayura voice: student-first, no ranks, no pressure, AI teachers named after the scholars. Shown for review before "Use this draft", and trimmed to the block's limits.
+  - **a theme suggestion:** only the brand themes.
+  - **illustrations:** SVG in brand colours, cleaned of scripts, event handlers, links, external references and entities.
+- **Pictures:** upload JPEG, PNG or WebP up to 2 MB.
+- **Approval:**
+  - Save draft → Ask for approval → Approve and publish, or Send back with a note.
+  - The live page changes only on publishing.
+  - An HQ switch can require a different person to approve (off while the team is small).
+- **Versions:** every published version is kept, with **Revert to this** in one click. Pages can be taken off the website, with their history kept.
+- **New pages** live at their own address (for example `/fees`), through Laravel's fallback route, so an app address such as `/login` or `/dashboard` always wins. Reserved paths are refused.
+- **Safety:** text is always escaped; links must be `https://`, a site path, `mailto:` or `tel:`. A pasted `<script>` shows as text.
+- **Deployment:** the Docker image links public storage at start, so uploaded pictures are served.
+
+**Also added:** `docs/design/website-v4/MVA-landing-page-v4.pdf`, a vector PDF of the landing page with one full-width page per section (desktop with all three hero slides, then phone).
+
+**Fix:** drafting a theme or an illustration failed, because no block type comes with those; caught by the tests.
+
+**Tests:** `PageBuilderTest`, 6 tests:
+- nothing goes live before approval; the preview is not indexed;
+- every designed block renders from data;
+- revert and the second-approver rule;
+- a new page with general blocks: unsafe links refused, script escaped, fixed item counts kept, taken off the website, app routes win;
+- AI drafts trimmed, themes limited to the brand ones, SVG cleaned, entities refused;
+- uploads, and only HQ can edit.
+
+Backend: 199 passed. AI service: 56 passed.
+
+**Checked on screen:** the HQ Website list and the editor with its phone preview.

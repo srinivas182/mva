@@ -26,6 +26,8 @@ from app.ai.schemas import (
     QuestionsRequest,
     QuestionsResponse,
     Scene,
+    SiteDraftRequest,
+    SiteDraftResponse,
     SolveRequest,
     SolveResponse,
     SyllabusCheckRequest,
@@ -385,3 +387,62 @@ def ask_mayura(llm: LLM, req: MayuraRequest) -> MayuraResponse:
     if out.subject not in subjects:
         out.subject = "General"
     return out
+
+
+def _sample_fields(fields: dict) -> dict:
+    """Clearly marked sample values that fit the block's fields (used while the AI is not connected)."""
+    out: dict = {}
+    for name, f in fields.items():
+        kind = f.get("type")
+        if kind in ("text", "textarea"):
+            out[name] = f"[Sample] {f.get('label', name)}"[: int(f.get("max", 120))]
+        elif kind == "list":
+            n = f.get("fixed") or max(1, f.get("min", 1))
+            out[name] = [_sample_fields(f.get("item", {})) for _ in range(n)]
+        elif kind == "choice":
+            out[name] = next(iter(f.get("options", {"": ""})))
+        else:
+            out[name] = ""
+    return out
+
+
+def site_draft(llm: LLM, req: SiteDraftRequest) -> SiteDraftResponse:
+    """Page builder drafts (Sprint 8B): block text, a theme choice or an illustration."""
+    if llm.offline:
+        if req.kind == "theme":
+            return SiteDraftResponse(
+                theme=next(iter(req.themes), "ink"), note="[Sample] The first theme, while the AI is not connected."
+            )
+        if req.kind == "illustration":
+            svg = (
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420"><rect width="560" height="420" '
+                'fill="#F4F8F8"/>'
+                '<circle cx="280" cy="210" r="120" fill="#16A3A5" opacity=".25"/><circle cx="280" cy="210" r="70" '
+                'fill="#0E6B73"/>'
+                '<path d="M120 330 C 220 280, 340 280, 440 330" stroke="#F2B233" stroke-width="8" fill="none" '
+                'stroke-linecap="round"/></svg>'
+            )
+            return SiteDraftResponse(svg=svg, note="[Sample] A teal circle over a gold path.")
+        return SiteDraftResponse(
+            data=_sample_fields(req.fields), note="[Sample] Sample text while the AI is not connected."
+        )
+    if req.kind == "theme":
+        out = llm.json(
+            prompts.SITE_VOICE,
+            prompts.site_theme_prompt(req.idea, req.themes, req.page_title),
+            SiteDraftResponse,
+            max_tokens=300,
+        )
+        if out.theme not in req.themes:
+            out.theme = next(iter(req.themes), "ink")
+        return out
+    if req.kind == "illustration":
+        return llm.json(
+            prompts.SITE_VOICE, prompts.site_illustration_prompt(req.idea), SiteDraftResponse, max_tokens=6000
+        )
+    return llm.json(
+        prompts.SITE_VOICE,
+        prompts.site_block_prompt(req.idea, req.block_label, req.fields, req.current, req.page_title),
+        SiteDraftResponse,
+        max_tokens=4000,
+    )

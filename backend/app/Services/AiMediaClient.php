@@ -156,6 +156,12 @@ class AiMediaClient
         return $this->post('/v1/ai/ask', $payload, 60);
     }
 
+    /** Page builder drafts (Sprint 8B): block text, a theme or an illustration from an idea. */
+    public function siteDraft(array $payload): array
+    {
+        return $this->post('/v1/ai/site-draft', $payload, 120);
+    }
+
     /** Ask Mayura (Sprint 7B): a doubt from anywhere, with an optional photo of the question. */
     public function mayura(array $payload): array
     {

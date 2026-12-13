@@ -274,3 +274,39 @@ footer .p{color:#B9D0D2}
  .day .moment p{color:#3E5A63}
  .day .moment.night p{color:#C9D3F0}
 }
+
+/* Sprint 8B: general blocks from the page builder, in three brand themes */
+body{--gen-bg:var(--mist);--gen-fg:var(--ink);--gen-muted:#3E5A63;--gen-accent:var(--peacock);--gen-card:#fff;--gen-band:var(--ink)}
+body[data-theme=lagoon]{--gen-bg:#EAF6F6;--gen-accent:var(--lagoon);--gen-band:#0B3B44}
+body[data-theme=dawn]{--gen-bg:#FFF8EA;--gen-accent:#B57F0D;--gen-band:#2B1E05}
+.gen{background:var(--gen-bg);color:var(--gen-fg);padding:120px 0}
+.gen + .gen{padding-top:0}
+.gen h2{font-family:Sora,sans-serif;font-size:48px;line-height:1.08;font-weight:800;max-width:860px;margin:0}
+.gen p{font-size:19px;line-height:1.65;color:var(--gen-muted);max-width:68ch;margin:20px 0 0}
+.gen .sub{margin-top:20px}
+.wrap.narrow{width:820px}
+.gen-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px}
+.gen-card{background:var(--gen-card);border-radius:24px;padding:32px;box-shadow:0 1px 0 rgba(7,26,36,.06)}
+.gen-card h3{font-family:Sora,sans-serif;font-size:21px;margin:0;display:flex;gap:12px;align-items:center;color:var(--gen-fg)}
+.gen-card h3 i{width:10px;height:10px;border-radius:50%;background:var(--gen-accent);flex:none}
+.gen-card p{font-size:16px;margin-top:12px}
+.gen-two{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.gen-media.flip .gen-art{order:2}
+.gen-art img,.gen-art svg{width:100%;height:auto;border-radius:28px;display:block}
+.gen-faq details{border-bottom:1px solid rgba(7,26,36,.12);padding:22px 0}
+.gen-faq details:first-of-type{margin-top:40px}
+.gen-faq summary{cursor:pointer;font-family:Sora,sans-serif;font-weight:700;font-size:20px;list-style:none;color:var(--gen-fg)}
+.gen-faq summary::after{content:'+';float:right;color:var(--gen-accent)}
+.gen-faq details[open] summary::after{content:'–'}
+.gen-faq details p{margin-top:12px;font-size:17px}
+.gen-cta{background:var(--gen-band);color:#fff;padding:96px 0}
+.gen-cta .wrap{display:flex;align-items:center;justify-content:space-between;gap:40px}
+.gen-cta p{color:#BFD6D8}
+.gen :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (max-width: 900px){
+ .gen{padding:72px 0}.wrap.narrow{width:auto}
+ .gen h2{font-size:32px}.gen p{font-size:17px}
+ .gen-cards{grid-template-columns:1fr;gap:16px;margin-top:32px}
+ .gen-two{grid-template-columns:1fr;gap:32px}.gen-media.flip .gen-art{order:0}
+ .gen-cta .wrap{flex-direction:column;align-items:flex-start}
+}

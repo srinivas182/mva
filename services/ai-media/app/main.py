@@ -30,6 +30,8 @@ from app.ai.schemas import (
     PatternsResponse,
     QuestionsRequest,
     QuestionsResponse,
+    SiteDraftRequest,
+    SiteDraftResponse,
     SolveRequest,
     SolveResponse,
     SyllabusCheckRequest,
@@ -216,6 +218,11 @@ def generate_questions(req: QuestionsRequest, llm: LLMDep) -> QuestionsResponse:
 @app.post("/v1/ai/ask")
 def ai_ask(req: AskRequest, llm: LLMDep) -> AskResponse:
     return _run(lambda: service.ask_teacher(llm, req))
+
+
+@app.post("/v1/ai/site-draft")
+def ai_site_draft(req: SiteDraftRequest, llm: LLMDep) -> SiteDraftResponse:
+    return _run(lambda: service.site_draft(llm, req))
 
 
 @app.post("/v1/ai/mayura")

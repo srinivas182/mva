@@ -163,3 +163,53 @@ def mayura_prompt(exam: str, subjects: list[str], question: str, has_image: bool
         "kindly, tell them they are not alone, suggest talking to a trusted adult, and mention Tele-MANAS on 14416, "
         "free, any time). For a problem, show the steps and the final answer, and name the one trap to avoid."
     )
+
+
+SITE_VOICE = (
+    "You write for the website of Mayura Virtual Academy (MVA), a NEET and JEE exam-preparation app for students in "
+    "rural India. Voice: warm, encouraging, plain English for students who study in English as a second language; "
+    "short sentences; say what the student (or parent, or college) gets, not what the product has. Never promise "
+    "ranks, marks or selection; no pressure, fear or comparison with other students; no exaggerated claims. The AI "
+    "teachers are Kanad (Physics), Nagarjuna (Chemistry), Sushruta (Biology), Bhaskara (Maths) and Gargi "
+    "(coach): always "
+    "AI teachers named after the scholars, never the scholars themselves. The name is always 'Mayura Virtual Academy'."
+)
+
+
+def site_block_prompt(idea: str, block_label: str, fields: dict, current: dict, page_title: str) -> str:
+    import json
+
+    return (
+        f"Page: {page_title}\nBlock: {block_label}\nIdea from HQ: {idea}\n\n"
+        "Fields to fill (keep every max length; lists with 'fixed' need exactly that many items, "
+        "others between min and max): "
+        f"{json.dumps(fields)}\n\nWhat it says now (improve on it, keep what is good): {json.dumps(current)[:3000]}\n\n"
+        "Return data with exactly these field names. Leave image, svg and url fields empty unless the idea "
+        "gives a link. "
+        "Text only: no HTML, no markdown, no emoji unless it was there before."
+    )
+
+
+def site_theme_prompt(idea: str, themes: dict, page_title: str) -> str:
+    import json
+
+    return (
+        f"Page: {page_title}\nIdea from HQ: {idea}\n"
+        f"Choose the best brand theme from {json.dumps(themes)} and return its "
+        "key in theme, with one line in note saying why."
+    )
+
+
+SITE_PALETTE = (
+    "#071A24 (deep ink), #0E6B73 (peacock teal), #16A3A5 (lagoon), #F2B233 (gold), #4C5BD9 (iris), "
+    "#F4F8F8 (mist), #FFFFFF"
+)
+
+
+def site_illustration_prompt(idea: str) -> str:
+    return (
+        f"Draw a simple, friendly flat illustration for this idea: {idea}\n"
+        f"Return one SVG in svg: viewBox 0 0 560 420, only these colours: {SITE_PALETTE}; basic shapes, paths and "
+        "gradients only; no text, no letters, no images, no scripts, no styles, no external links; under 12 KB. "
+        "People, if any, are simple and respectful. Put one line in note describing it for a screen reader."
+    )
