@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ConsentController;
+use App\Http\Controllers\Api\V1\OnboardingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -28,4 +29,14 @@ Route::middleware(['auth:sanctum', 'student'])->name('api.')->group(function () 
     Route::post('consent', [ConsentController::class, 'store'])->name('consent.store');
     Route::post('consent/parent', [ConsentController::class, 'requestParent'])->middleware('throttle:6,1')->name('consent.parent');
     Route::post('consent/withdraw', [ConsentController::class, 'withdraw'])->name('consent.withdraw');
+});
+
+// Onboarding and the starting check: only after consent is complete.
+Route::middleware(['auth:sanctum', 'student:consented'])->name('api.')->group(function () {
+    Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
+    Route::post('onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
+    Route::post('diagnostics', [OnboardingController::class, 'startDiagnostic'])->name('diagnostics.start');
+    Route::get('diagnostics/{diagnostic}/next', [OnboardingController::class, 'next'])->name('diagnostics.next');
+    Route::post('diagnostics/{diagnostic}/answers', [OnboardingController::class, 'answer'])->middleware('throttle:60,1')->name('diagnostics.answer');
+    Route::get('diagnostics/{diagnostic}/map', [OnboardingController::class, 'map'])->name('diagnostics.map');
 });

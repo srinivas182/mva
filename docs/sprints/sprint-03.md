@@ -132,3 +132,13 @@ Student-facing app screens wait for the Gate 1 result. The server side, HQ pages
 | Unit economics: price → GST → net → refunds → gateway → AI, video, messages, servers, team, content production → margin; highest commission that keeps the target margin (as a share of net); 20/30/50% examples; measured figures replace estimates once 20 students are active; editable rates (Claude Sonnet 5.5 $2/$10 and Haiku 5.5 $0.10/$0.50 per million tokens; WhatsApp and SMS per message) | Done |
 
 Note: the VdoCipher usage file format and the Bunny statistics fields will be confirmed with the trial accounts.
+
+## Progress — Sprint 3C (13 Dec 2026)
+| Item | Status |
+| --- | --- |
+| Onboarding API (after consent): NEET, JEE or both; class (11, 12, repeater); exam year; daily study time; morning and night tip times; quiet hours; notification permission. Next step after consent: onboarding → starting check (one per exam path) → home | Done |
+| Starting check: expert-approved questions only (L1–L4), never repeated. Each subject starts at L1; a correct answer moves up a level, a wrong answer or "I haven't learnt this yet" moves down. Questions rotate across chapters. About 8 questions per subject (about 25–30 minutes per exam path). Correct answers are never sent to the app | Done |
+| Pause and resume: the same check and the same question come back; time used is recorded | Done |
+| Starting map, with no score, rank or percentile: each chapter is strong, building, new or not checked yet. It opens with what the student already knows and gives a first-week focus (building chapters first, then one new chapter) | Done |
+| If teachers have not approved enough questions yet, the app is told to let the student start learning and take the check later | Done |
+| Shared API client: onboarding, check and starting-map calls for the app screens (3D, after Gate 1) | Done |

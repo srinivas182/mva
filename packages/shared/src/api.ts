@@ -28,7 +28,7 @@ export interface OtpChallenge {
   other_channel: Channel | null;
 }
 
-export type NextStep = 'consent' | 'parent_consent' | 'home';
+export type NextStep = 'consent' | 'parent_consent' | 'onboarding' | 'diagnostic' | 'home';
 export type ConsentState = 'needed' | 'parent_pending' | 'granted' | 'withdrawn';
 
 export interface StudentProfile {
@@ -53,6 +53,66 @@ export interface PrivacyNotice {
   purposes: Record<string, string>;
   promises: string[];
   contact: string;
+}
+
+export type ExamChoice = 'neet' | 'jee' | 'both';
+
+export interface OnboardingProfile {
+  exam_choice: ExamChoice;
+  class_level: 'class_11' | 'class_12' | 'repeater';
+  exam_year: number;
+  daily_minutes: number;
+  /** HH:MM, India time. */
+  tip_morning: string;
+  tip_night: string;
+  quiet_start: string;
+  quiet_end: string;
+  notifications_ok: boolean;
+}
+
+export interface DiagnosticSummary {
+  id: number;
+  track: 'neet' | 'jee';
+  status: 'in_progress' | 'completed';
+  subjects: string[];
+  minutes_used: number;
+}
+
+/** A question on screen. Correct answers are never sent to the app. */
+export interface DiagnosticStep {
+  question: {
+    id: number;
+    stem: string;
+    answer_type: 'single' | 'multiple' | 'numerical';
+    options: { label: string; text: string }[];
+  };
+  subject: string;
+  progress: {
+    subject_index: number;
+    subjects: number;
+    asked_in_subject: number;
+    subject_total: number;
+    asked: number;
+    total: number;
+  };
+}
+
+export type ChapterState = 'strong' | 'building' | 'new' | 'not_checked';
+
+/** The result: no score or rank, just where to start. */
+export interface StartingMap {
+  message: string;
+  subjects: {
+    subject: string;
+    units: { unit_id: number; title: string; state: ChapterState }[];
+    counts: Partial<Record<ChapterState, number>>;
+  }[];
+  first_week: {
+    unit_id: number;
+    subject: string;
+    title: string;
+    why: string;
+  }[];
 }
 
 export class ApiError extends Error {
@@ -98,22 +158,86 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
 
   return {
     health: () => call<HealthResponse>('GET', '/health'),
-    requestOtp: (phone: string, device: DeviceInfo, channel?: Channel) => call<OtpChallenge>('POST', '/auth/otp', { phone, device, channel }),
+    requestOtp: (phone: string, device: DeviceInfo, channel?: Channel) =>
+      call<OtpChallenge>('POST', '/auth/otp', { phone, device, channel }),
     resendOtp: (challengeId: number, device: DeviceInfo, channel?: Channel) =>
-      call<OtpChallenge>('POST', `/auth/otp/${challengeId}/resend`, { device, channel }),
+      call<OtpChallenge>('POST', `/auth/otp/${challengeId}/resend`, {
+        device,
+        channel,
+      }),
     /** A 409 ApiError with code "device_switch_needed" means: ask, then call again with switchDevice. */
     verifyOtp: (challengeId: number, code: string, device: DeviceInfo, switchDevice = false) =>
-      call<SignInResult>('POST', '/auth/verify', { challenge_id: challengeId, code, device, switch_device: switchDevice }),
-    me: () => call<{ student: StudentProfile; switches_left: number; device: { id: number; kind: string; model: string | null } | null }>('GET', '/me'),
+      call<SignInResult>('POST', '/auth/verify', {
+        challenge_id: challengeId,
+        code,
+        device,
+        switch_device: switchDevice,
+      }),
+    me: () =>
+      call<{
+        student: StudentProfile;
+        switches_left: number;
+        device: { id: number; kind: string; model: string | null } | null;
+      }>('GET', '/me'),
     logout: () => call<{ ok: true }>('POST', '/auth/logout'),
     notice: () => call<PrivacyNotice>('GET', '/consent/notice'),
     consent: (name: string, birthYear: number, birthMonth: number, noticeVersion: string) =>
-      call<{ student: StudentProfile }>('POST', '/consent', { name, birth_year: birthYear, birth_month: birthMonth, notice_version: noticeVersion, accept: true }),
+      call<{ student: StudentProfile }>('POST', '/consent', {
+        name,
+        birth_year: birthYear,
+        birth_month: birthMonth,
+        notice_version: noticeVersion,
+        accept: true,
+      }),
     requestParentConsent: (parentPhone: string, relation: 'mother' | 'father' | 'guardian', channel?: Channel) =>
-      call<{ status: string; sent_to: string; method: string; expires_at: string }>('POST', '/consent/parent', { parent_phone: parentPhone, relation, channel }),
+      call<{
+        status: string;
+        sent_to: string;
+        method: string;
+        expires_at: string;
+      }>('POST', '/consent/parent', {
+        parent_phone: parentPhone,
+        relation,
+        channel,
+      }),
     consentStatus: () =>
-      call<{ student: StudentProfile; parent: { status: string; sent_to: string | null; relation: string | null } | null }>('GET', '/consent'),
+      call<{
+        student: StudentProfile;
+        parent: {
+          status: string;
+          sent_to: string | null;
+          relation: string | null;
+        } | null;
+      }>('GET', '/consent'),
     withdrawConsent: () => call<{ ok: true }>('POST', '/consent/withdraw', { confirm: true }),
+    onboarding: () =>
+      call<{
+        profile: OnboardingProfile | null;
+        options: {
+          exam_choice: Record<ExamChoice, string>;
+          class_level: Record<string, string>;
+          exam_year: number[];
+          daily_minutes: number[];
+          defaults: Record<string, string>;
+        };
+      }>('GET', '/onboarding'),
+    saveOnboarding: (profile: OnboardingProfile) => call<{ student: StudentProfile }>('POST', '/onboarding', profile),
+    /** Starts or resumes the check; a 409 ApiError with code "diagnostic_not_ready" means: let the student start learning. */
+    startDiagnostic: (track: 'neet' | 'jee') =>
+      call<{ diagnostic: DiagnosticSummary; next: DiagnosticStep | null }>('POST', '/diagnostics', { track }),
+    nextQuestion: (id: number) => call<{ diagnostic: DiagnosticSummary; next: DiagnosticStep | null }>('GET', `/diagnostics/${id}/next`),
+    answer: (id: number, questionId: number, answer: string | string[] | number | null, seconds: number, skipped = false) =>
+      call<{
+        done: boolean;
+        next: DiagnosticStep | null;
+        diagnostic: DiagnosticSummary;
+      }>('POST', `/diagnostics/${id}/answers`, {
+        question_id: questionId,
+        answer,
+        seconds,
+        skipped,
+      }),
+    startingMap: (id: number) => call<{ map: StartingMap; student: StudentProfile }>('GET', `/diagnostics/${id}/map`),
   };
 }
 
