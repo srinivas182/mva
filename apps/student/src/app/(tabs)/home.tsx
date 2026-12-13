@@ -118,7 +118,10 @@ export default function Home() {
     if (task.kind === 'lesson') {
       if (task.lesson_id && (!offline || saved.includes(task.lesson_id)))
         router.push({ pathname: '/lesson/[id]', params: { id: String(task.lesson_id) } });
-    } else router.push('/practise');
+    } else if (task.kind === 'test') router.push({ pathname: '/exam', params: { kind: 'weekly', task: String(task.id) } });
+    else if (task.unit_id)
+      router.push({ pathname: '/practice', params: { kind: task.kind, task: String(task.id), unit: String(task.unit_id) } });
+    else router.push('/practise');
   };
 
   const subline = (task: PlanTask) =>
@@ -127,8 +130,10 @@ export default function Home() {
         ? t.home.sub.lesson(task.minutes) + (saved.includes(task.lesson_id) ? ` · ${t.home.saved}` : '')
         : t.home.noLessonYet
       : task.kind === 'practice'
-        ? t.home.sub.practice(task.minutes)
-        : t.home.sub.revise(task.subject, task.minutes);
+        ? (task.reason ?? t.home.sub.practice(task.minutes))
+        : task.kind === 'test'
+          ? t.home.sub.test(task.minutes)
+          : t.home.sub.revise(task.subject, task.minutes);
 
   return (
     <Page>

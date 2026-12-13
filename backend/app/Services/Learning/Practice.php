@@ -389,13 +389,14 @@ class Practice
             ->where('practice_attempts.student_id', $student->id)->whereNotNull('questions.pattern_id')
             ->selectRaw('practice_attempts.unit_id as u, count(distinct questions.pattern_id) as n')->groupBy('practice_attempts.unit_id')->pluck('n', 'u');
         $levels = PracticeSession::query()->where('student_id', $student->id)->whereNotNull('unit_id')->orderBy('id')->get(['unit_id', 'level'])->pluck('level', 'unit_id');
+        $mastery = app(Mastery::class)->states($student, $unitIds, $chapters->pluck('state', 'unit_id')->all());
 
         return [
             'mistakes' => $this->mistakes->counts($student),
             'chapters' => $chapters->filter(fn ($c) => ($available[$c['unit_id']] ?? 0) > 0)->map(fn ($c) => [
                 'unit_id' => $c['unit_id'], 'subject' => $c['subject'], 'title' => $c['title'], 'state' => $c['state'],
                 'level' => $levels[$c['unit_id']] ?? null, 'types_met' => (int) ($met[$c['unit_id']] ?? 0), 'types_total' => (int) ($types[$c['unit_id']] ?? 0),
-                'questions' => (int) $available[$c['unit_id']],
+                'questions' => (int) $available[$c['unit_id']], 'mastery' => $mastery[$c['unit_id']]['state'] ?? 'not_started',
             ])->values()->all(),
             'max_level' => (int) $this->rules()['max_level'],
         ];

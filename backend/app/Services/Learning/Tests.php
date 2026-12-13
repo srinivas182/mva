@@ -366,7 +366,13 @@ class Tests
                 }
             }
             $a->update(['status' => 'submitted', 'submitted_at' => now(), 'late' => $late, 'score' => (int) $rows->sum('marks')]);
-            $a->update(['analysis' => $this->analyse($a->fresh())]);
+            $analysis = $this->analyse($a->fresh());
+            // The chapters to fix go straight into the next few days of the plan.
+            $fix = collect($analysis['to_fix'])->filter(fn ($c) => $c['wrong'] + $c['blank'] >= 2 || ($c['questions'] > 0 && $c['right'] / $c['questions'] < 0.6))
+                ->take(3)->pluck('unit_id')->all();
+            $label = mb_strtolower(explode(' · ', $a->title)[0]);
+            $analysis['planned'] = $fix ? app(Planner::class)->focus(Student::find($a->student_id), $fix, __('planner.from_test', ['title' => $label, 'date' => now('Asia/Kolkata')->format('j M')])) : [];
+            $a->update(['analysis' => $analysis]);
             if ($a->plan_task_id && ($task = PlanTask::find($a->plan_task_id))) {
                 app(Planner::class)->complete($task);
             }

@@ -8,11 +8,14 @@ import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
 
-const PILL: Record<ChapterRow['state'], { bg: string; fg: string }> = {
+/** Where the student stands in each chapter (Sprint 6 mastery): never a score. */
+const PILL: Record<ChapterRow['mastery'], { bg: string; fg: string }> = {
+  mastered: { bg: '#0E6B73', fg: '#FFFFFF' },
   strong: { bg: '#E3F7E8', fg: '#1E7A43' },
-  building: { bg: '#FDF0D2', fg: '#8A5A00' },
-  new: { bg: '#E8EAFB', fg: '#3B4AB8' },
-  not_checked: { bg: '#EEF3F4', fg: '#4B6670' },
+  practising: { bg: '#FDF0D2', fg: '#8A5A00' },
+  learning: { bg: '#E8EAFB', fg: '#3B4AB8' },
+  needs_refresh: { bg: '#FFE9DF', fg: '#B2401A' },
+  not_started: { bg: '#EEF3F4', fg: '#4B6670' },
 };
 
 /** Learn: every chapter of the student's exam, by subject, with where they stand (never a score). */
@@ -60,8 +63,8 @@ export default function Learn() {
                   <Text style={styles.title}>{c.title}</Text>
                   <Text style={styles.small}>{c.lesson_done ? t.learn.lessonDone : open ? t.learn.lessonReady : t.learn.lessonSoon}</Text>
                 </View>
-                <View style={[styles.pill, { backgroundColor: PILL[c.state].bg }]}>
-                  <Text style={[styles.pillText, { color: PILL[c.state].fg }]}>{t.map.states[c.state]}</Text>
+                <View style={[styles.pill, { backgroundColor: PILL[c.mastery].bg }]}>
+                  <Text style={[styles.pillText, { color: PILL[c.mastery].fg }]}>{t.mastery[c.mastery]}</Text>
                 </View>
               </Pressable>
             );

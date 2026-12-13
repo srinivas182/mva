@@ -86,16 +86,18 @@ export default function Practise() {
                 <Text style={styles.title}>
                   {t.home.kinds[task.kind]}: {task.title}
                 </Text>
-                <Text style={styles.small}>
-                  {task.subject} · {T.minutes(task.minutes)}
-                </Text>
+                <Text style={styles.small}>{task.reason ?? `${task.subject} · ${T.minutes(task.minutes)}`}</Text>
               </View>
               {task.status === 'done' ? (
                 <Text style={styles.tick}>✓</Text>
               ) : (
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => open({ kind: task.kind, task: String(task.id), unit: String(task.unit_id) })}
+                  onPress={() =>
+                    task.kind === 'test'
+                      ? router.push({ pathname: '/exam', params: { kind: 'weekly', task: String(task.id) } })
+                      : open({ kind: task.kind, task: String(task.id), unit: String(task.unit_id) })
+                  }
                   style={styles.go}
                 >
                   <Text style={styles.goText}>{T.start}</Text>
@@ -121,7 +123,8 @@ export default function Practise() {
               <View style={styles.flex}>
                 <Text style={styles.title}>{c.title}</Text>
                 <Text style={styles.small}>
-                  {c.subject} · {c.level ? T.levelNow(c.level) : T.notStarted}
+                  {c.subject} · {t.mastery[c.mastery]}
+                  {c.level ? ` · ${T.levelNow(c.level)}` : ''}
                 </Text>
               </View>
               <Ladder level={c.level ?? 0} max={overview.max_level} dark={false} small />

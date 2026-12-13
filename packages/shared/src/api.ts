@@ -1,3 +1,4 @@
+import type { MasteryState } from './domain.ts';
 /**
  * API client shared by the student app and portals. Every route is versioned under /api/v1.
  * Student calls send the bearer token from sign-in; errors carry the server's message and code.
@@ -136,11 +137,12 @@ export class ApiError extends Error {
 }
 
 /** Sprint 4A: the daily plan. Missed tasks are moved forward (moved_from), never marked failed. */
-export type PlanTaskKind = 'lesson' | 'practice' | 'revise';
+export type PlanTaskKind = 'lesson' | 'practice' | 'revise' | 'test';
 export interface PlanTask {
   id: number;
   kind: PlanTaskKind;
-  unit_id: number;
+  /** Null for a weekly test (it covers the week's chapters). */
+  unit_id: number | null;
   subject: string;
   title: string;
   tracks: ('neet' | 'jee')[];
@@ -148,6 +150,8 @@ export interface PlanTask {
   level: number | null;
   status: 'planned' | 'done';
   moved_from: string | null;
+  /** Why the task is here, e.g. "From your mini mock on 14 Dec". */
+  reason?: string | null;
   /** Lesson tasks: the chapter's first approved lesson (null until experts approve one). */
   lesson_id?: number | null;
 }
@@ -213,6 +217,7 @@ export interface ChapterRow {
   tracks: ('neet' | 'jee')[];
   lesson_id: number | null;
   lesson_done: boolean;
+  mastery: MasteryState;
 }
 
 /** Sprint 4C: a doubt to the subject's AI teacher. Every answer is AI; experts may add theirs. */
@@ -305,6 +310,7 @@ export interface PracticeChapter {
   types_met: number;
   types_total: number;
   questions: number;
+  mastery: MasteryState;
 }
 export interface PracticeOverview {
   mistakes: { due: number; open: number; fixed: number };
