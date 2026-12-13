@@ -36,3 +36,29 @@ export const MeIcon = ({ color, size = 24 }: P) => (
     <Path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
   </Svg>
 );
+export const AskIcon = ({ color, size = 24 }: P) => (
+  <Svg {...base(size, color)}>
+    <Path d="M4 5h16v11H9l-5 4z" />
+    <Path d="M10 9a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1" />
+    <Circle cx="12" cy="13.6" r="0.4" />
+  </Svg>
+);
+export const MicIcon = ({ color, size = 24 }: P) => (
+  <Svg {...base(size, color)}>
+    <Path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z" />
+    <Path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+  </Svg>
+);
+export const CameraIcon = ({ color, size = 24 }: P) => (
+  <Svg {...base(size, color)}>
+    <Path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    <Circle cx="12" cy="13" r="3.5" />
+  </Svg>
+);
+export const GalleryIcon = ({ color, size = 24 }: P) => (
+  <Svg {...base(size, color)}>
+    <Path d="M4 4h16v16H4z" />
+    <Path d="M4 16l5-5 4 4 3-3 4 4" />
+    <Circle cx="15.5" cy="8.5" r="1.5" />
+  </Svg>
+);

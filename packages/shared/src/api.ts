@@ -223,6 +223,14 @@ export interface ChapterRow {
 /** Sprint 4C: a doubt to the subject's AI teacher. Every answer is AI; experts may add theirs. */
 export interface Doubt {
   id: number;
+  /** Where it was asked: inside a lesson (Ask Kanad) or in Ask Mayura (Sprint 7B). */
+  source: 'lesson' | 'mayura';
+  via: 'text' | 'voice' | 'photo';
+  subject: string;
+  /** The student attached a photo of the question; open it with doubtPhotoUrl. */
+  photo: boolean;
+  /** The question as the AI read it from the photo. */
+  photo_text: string | null;
   lesson_id: number | null;
   scene_index: number | null;
   teacher: string;
@@ -499,14 +507,15 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
 
   async function call<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
     const token = getToken();
+    const form = typeof FormData !== 'undefined' && body instanceof FormData;
     const res = await fetchImpl(`${root}${path}`, {
       method,
       headers: {
         Accept: 'application/json',
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined && !form ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : form ? (body as FormData) : JSON.stringify(body),
     });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok && !(path === '/health' && res.status === 503)) {
@@ -602,6 +611,12 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
     ask: (lessonId: number, sceneIndex: number, question: string) =>
       call<{ doubt: Doubt }>('POST', `/lessons/${lessonId}/ask`, { scene_index: sceneIndex, question }),
     doubts: (lessonId?: number) => call<{ doubts: Doubt[] }>('GET', `/doubts${lessonId ? `?lesson=${lessonId}` : ''}`),
+    /** Sprint 7B: Ask Mayura. Pass a FormData with question, via and/or photo. */
+    askMayura: (body: FormData) => call<{ doubt: Doubt }>('POST', '/ask', body),
+    mayuraTeachers: () => call<{ teachers: { subject: string; teacher: string; key: string }[] }>('GET', '/ask/teachers'),
+    mayuraDoubts: () => call<{ doubts: Doubt[] }>('GET', '/doubts?source=mayura'),
+    /** The student's own photo (needs the bearer token, so fetch it rather than linking it). */
+    doubtPhotoUrl: (id: number) => `${root}/doubts/${id}/photo`,
     doubtFeedback: (id: number, helpful: boolean) => call<{ doubt: Doubt }>('POST', `/doubts/${id}/feedback`, { helpful }),
     planChapters: () => call<{ subjects: { subject: string; chapters: ChapterRow[] }[] }>('GET', '/plan/chapters'),
     planWeek: () => call<{ days: { date: string; tasks: PlanTask[] }[] }>('GET', '/plan/week'),

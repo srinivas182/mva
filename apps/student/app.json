@@ -34,6 +34,24 @@
           "color": "#0E6B73",
           "defaultChannel": "tips"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Mayura uses the camera so you can photograph a question and ask about it.",
+          "photosPermission": "Mayura opens your photos only when you choose a question to ask about.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Mayura uses the microphone so you can ask a question by speaking.",
+          "speechRecognitionPermission": "Mayura turns your spoken question into text.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
       ]
     ],
     "scheme": "mayura",

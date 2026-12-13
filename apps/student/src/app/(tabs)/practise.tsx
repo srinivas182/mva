@@ -35,6 +35,7 @@ export default function Practise() {
 
   return (
     <Screen
+      tabbed
       hero={
         <>
           <HeroTitle>{T.title}</HeroTitle>

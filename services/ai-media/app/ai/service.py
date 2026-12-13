@@ -13,6 +13,8 @@ from app.ai.schemas import (
     AskShow,
     ExaminerCard,
     Flashcard,
+    MayuraRequest,
+    MayuraResponse,
     ModelPrompt,
     ModelPromptsRequest,
     ModelPromptsResponse,
@@ -332,4 +334,54 @@ def ask_teacher(llm: LLM, req: AskRequest) -> AskResponse:
         out.kind = "upset"
     if out.kind not in ("study", "off_topic", "upset"):
         out.kind = "study"
+    return out
+
+
+_SUBJECT_WORDS = {
+    "Physics": ("lens", "force", "velocity", "current", "voltage", "mirror", "wave", "momentum", "gravity", "energy"),
+    "Chemistry": ("mole", "bond", "acid", "reaction", "atom", "orbital", "ph ", "isomer", "oxidation", "salt"),
+    "Biology": ("cell", "gene", "plant", "enzyme", "blood", "dna", "photosynthesis", "heart", "kidney", "species"),
+    "Mathematics": ("integral", "derivative", "matrix", "probability", "equation", "limit", "vector", "log"),
+}
+
+
+def ask_mayura(llm: LLM, req: MayuraRequest) -> MayuraResponse:
+    """Answers a doubt from anywhere in the app as the right AI teacher (Sprint 7B)."""
+    q = req.question.lower()
+    subjects = [t.subject for t in req.teachers]
+    upset = any(w in q for w in _UPSET)
+    if llm.offline:
+        if upset:
+            return MayuraResponse(
+                subject="General",
+                answer=(
+                    "I am Mayura, an AI helper, and I am glad you told me. You are not alone. "
+                    "Please talk to a trusted adult today, or call Tele-MANAS on 14416 (free, any time)."
+                ),
+                confidence=1.0,
+                kind="upset",
+            )
+        guess = next((s for s in subjects for w in _SUBJECT_WORDS.get(s, ()) if w in q), subjects[0])
+        teacher = next(t.teacher for t in req.teachers if t.subject == guess)
+        return MayuraResponse(
+            subject=guess,
+            question_text="[Sample: the photo would be read here]" if req.image_base64 else "",
+            answer=f"[Sample answer from {teacher}, an AI teacher, while the AI is not connected] Step by step.",
+            confidence=0.4 if "not sure" in q else 0.9,
+            kind="study",
+        )
+    images = [(req.image_type, req.image_base64)] if req.image_base64 and req.image_type else None
+    out = llm.json(
+        prompts.mayura_system([(t.subject, t.teacher) for t in req.teachers]),
+        prompts.mayura_prompt(req.exam, subjects, req.question, images is not None, req.recent),
+        MayuraResponse,
+        max_tokens=1100,
+        images=images,
+    )
+    if upset and out.kind != "upset":  # never rely on the model alone for a student in distress
+        out.kind = "upset"
+    if out.kind not in ("study", "off_topic", "upset"):
+        out.kind = "study"
+    if out.subject not in subjects:
+        out.subject = "General"
     return out

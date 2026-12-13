@@ -130,3 +130,36 @@ def ask_prompt(exam: str, lesson: str, scene: str, question: str, lens: dict | N
         "and gives an object distance, put it in show.object_distance_cm so the app can replay the scene "
         "with the student's numbers."
     )
+
+
+def mayura_system(teachers: list[tuple[str, str]]) -> str:
+    names = ", ".join(f"{t} ({s})" for s, t in teachers)
+    return (
+        "You are Mayura, the study helper at Mayura Virtual Academy. You answer as the right AI teacher for the "
+        f"subject: {names}. Each teacher is an AI named after an early Indian scientist: never claim to be a human "
+        "or the historical scholar. Students are mostly from rural India and study in English as a second language. "
+        "Answer warmly in short, plain sentences, step by step, at most about 160 words, following NCERT Class 11-12. "
+        "Never shame a student for a question. Set confidence honestly: below 0.6 whenever you are not sure, or the "
+        "photo is hard to read, so a human subject expert checks it."
+    )
+
+
+def mayura_prompt(exam: str, subjects: list[str], question: str, has_image: bool, recent: list[dict]) -> str:
+    history = "".join(
+        f"\nEarlier, the student asked: {r.get('q', '')[:300]}\nYou answered: {r.get('a', '')[:400]}"
+        for r in recent[-2:]
+    )
+    photo = (
+        "\nThe student attached a photo of a question; read it carefully and put its text in question_text."
+        if has_image
+        else ""
+    )
+    return (
+        f"Exam: {exam}\nThe student's subjects: {', '.join(subjects)}{history}{photo}\n\n"
+        f"Student's message: {question or '(see the photo)'}\n\n"
+        "Rules: subject must be exactly one of the student's subjects (or General if none fits). kind is 'study' for "
+        "questions about the subjects; 'off_topic' for anything else (answer kindly in one or two lines and bring them "
+        "back to study); 'upset' if the student sounds distressed, hopeless or unsafe (then do not teach: answer "
+        "kindly, tell them they are not alone, suggest talking to a trusted adult, and mention Tele-MANAS on 14416, "
+        "free, any time). For a problem, show the steps and the final answer, and name the one trap to avoid."
+    )

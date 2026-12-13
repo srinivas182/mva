@@ -62,6 +62,7 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('review')-
     Route::post('items/{item}/decision', [ReviewController::class, 'decideItem'])->name('items.decide');
     Route::put('items/{item}', [ReviewController::class, 'updateItem'])->name('items.update');
     Route::get('doubts', [DoubtQueueController::class, 'index'])->name('doubts.index');
+    Route::get('doubts/{doubt}/photo', [DoubtQueueController::class, 'photo'])->name('doubts.photo');
     Route::post('doubts/{doubt}/answer', [DoubtQueueController::class, 'answer'])->name('doubts.answer');
 });
 

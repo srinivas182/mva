@@ -26,11 +26,14 @@ export function Screen({
   footer,
   hero,
   action,
+  tabbed,
 }: {
   children: ReactNode;
   footer?: ReactNode;
   hero?: ReactNode;
   action?: ReactNode;
+  /** On a tab: leaves room under the content for the Ask Mayura button. */
+  tabbed?: boolean;
 }) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -44,7 +47,7 @@ export function Screen({
             {hero ? <View style={styles.hero}>{hero}</View> : null}
           </View>
         </View>
-        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.body, tabbed && styles.tabbed]} keyboardShouldPersistTaps="handled">
           <View style={styles.column}>{children}</View>
         </ScrollView>
         {footer && (
@@ -62,11 +65,23 @@ export function Screen({
  * bottom corners, a scrolling body on mist (or on ink for the welcome screen), and a footer
  * that sits on the page colour.
  */
-export function Page({ children, footer, band, dark }: { children?: ReactNode; footer?: ReactNode; band?: ReactNode; dark?: boolean }) {
+export function Page({
+  children,
+  footer,
+  band,
+  dark,
+  tabbed,
+}: {
+  children?: ReactNode;
+  footer?: ReactNode;
+  band?: ReactNode;
+  dark?: boolean;
+  tabbed?: boolean;
+}) {
   return (
     <SafeAreaView style={[styles.safe, dark && styles.dark]} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.pageScroll} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.pageScroll, tabbed && styles.tabbed]} keyboardShouldPersistTaps="handled">
           {band ? (
             <View style={styles.band}>
               <View style={styles.column}>{band}</View>
@@ -225,6 +240,7 @@ const styles = StyleSheet.create({
   dark: { backgroundColor: colors.primaryDeep },
   grow: { flexGrow: 1 },
   pageScroll: { flexGrow: 1 },
+  tabbed: { paddingBottom: 88 },
   band: {
     backgroundColor: colors.primaryDeep,
     paddingHorizontal: 22,

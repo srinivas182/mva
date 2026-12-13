@@ -146,7 +146,7 @@ export default function Home() {
           : t.home.sub.revise(task.subject, task.minutes);
 
   return (
-    <Page>
+    <Page tabbed>
       <View style={styles.top}>
         <View style={styles.flex}>
           <Text style={styles.date}>{dateLine}</Text>
