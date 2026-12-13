@@ -210,3 +210,79 @@ Play Store beta, everything that can be prepared before the company's Play Conso
 **Needs the real accounts and a real phone (on the checklist):** D-U-N-S number, Play Console organisation account, EAS project, internal testing track, the pre-launch report, and the 4 GB phone checks (download size, cold start, notifications, voice, camera, payment).
 
 Backend: 208 passed (3 new: account deletion, legal pages, reviewers' sign-in). App: 28 passed. AI service: 56 passed.
+
+## Gate 2 (14 Dec 2026)
+
+**What Gate 2 asks:** the full student journey works with demo content, and the security checklist is done for everything that can be done before deployment.
+
+### The student journey, run end to end on the local server
+
+A new student (an adult, choosing NEET and JEE) went through every step against the real API with the demo content, then deleted the account:
+
+| Step | Result |
+|---|---|
+| Sign in with a code; device bound | ✅ |
+| Privacy notice v2 and consent | ✅ |
+| Onboarding: NEET and JEE, Class 12, 3 hours a day, tip times | ✅ |
+| NEET starting check (24 questions) and the starting map | ✅ encouraging message, no score |
+| Today, this week and chapters | ✅ the plan starts with the weakest chapter |
+| Lesson by Kanad, progress saved, a doubt asked inside the lesson | ✅ |
+| Practice: hints, answers, explanations of the tempting wrong options | ✅ **toughness climbed from level 1 to 5** as answers were right; wrong answers went to the notebook |
+| Mistake notebook, flashcards, examiner card, offline practice pack | ✅ |
+| Chapter test: answered, submitted, marked (+4 / −1) and reviewed | ✅ 43 of 60, matches the marking by hand |
+| Ask Mayura (typed) to the right AI teacher | ✅ |
+| Night tip | ✅ named the day's work, **cheered a light day and a light week**, and brought back the notebook question as **tonight's trap** |
+| Plan, free days, invite code, invoices | ✅ trial of 7 days, invite code shown |
+| Report a problem | ✅ |
+| Delete my account | ✅ signed out; the token stops working |
+
+**Two problems found and fixed in this gate:**
+1. A student who chose NEET and JEE was sent to the JEE starting check at every app start, even though that check had no questions yet (and the same for any check still being prepared). Now the app goes to a check only when it can be taken; when its questions are approved, the next app start offers it.
+2. A new practice sitting or test answered without its status on the first call. Both now say "active" / "in progress" straight away.
+
+**Not shown with today's demo content (needs the syllabus and question bank, after deployment):**
+- Mini mocks and full mocks: the local server has only a few NEET chapters, so the papers cannot be filled. The paper rules (NEET pattern, sections, marking, never sending answers) are covered by automated tests.
+- The JEE starting check: no JEE questions in the demo content yet.
+Both come with the syllabus import from the NTA papers and the first question production, which start after deployment.
+
+### Security checklist
+
+41 items done (`docs/security/checklist.md`). Open, all for deployment or launch:
+- 🟡 expiry for student sign-in tokens, to settle with the penetration test;
+- ⏳ encrypted backups with a tested restore;
+- ⏳ the same browser protections on the student web app's host;
+- outside penetration test before launch (Sprint 25).
+
+**Gate 2: passed**, with the mocks and JEE check to be shown again once the real syllabus is in.
+
+## End-of-sprint review (14 Dec 2026)
+
+### Where MVA stands against the leaders
+- **Invites:** PW pays up to ₹10,000 a referral and Unacademy gives 5% off. MVA rewards with free days or cashback (HQ chooses), with a monthly cap, no leaderboard and no bank details asked of students, so invites stay pressure-free.
+- **Website:** the leaders' sites are built by their tech teams. MVA's HQ edits every public page with blocks, AI drafts, approval and one-click revert.
+- **Low-end phones:** PW and Unacademy are heavy apps on 4 GB phones. MVA adapts on its own (Light mode, lower frame rate, stepping down when slow), keeps one subject per list and fails the build if the app grows past its budget.
+- **Trust:** two-step sign-in for staff, an audit log of every staff change, and account deletion that keeps only what the law needs.
+
+### Requirements
+
+| Requirement | Status |
+|---|---|
+| Referral programme: student invites with free days, **cashback or both (HQ's choice, the agreed addition)** | ✅ 8A |
+| Partner commission ledger, capped at the margin floor; payouts with TDS | ✅ 8A (partner portal is Sprint 9) |
+| Website page builder: blocks, AI drafts of text, images and themes, approval, versions, revert | ✅ 8B |
+| Security hardening: two-step sign-in, headers, CSP, audit log, dependency audit, checklist | ✅ 8C (pen test in S25) |
+| Low-end phone performance with budgets in CI | ✅ 8D (real-phone numbers in the Play beta) |
+| Play Store beta: deletion, privacy v2, legal pages, store-safe build, listing, Data safety | ✅ prepared in 8E; upload waits for the D-U-N-S number and Play Console account |
+| Gate 2 | ✅ passed, as above |
+
+### Learner promises in this sprint
+- **Toughness rises with correct answers:** checked again end to end (level 1 → 5).
+- **Cheering when a day or week goes down:** the night tip did it for both.
+- **Morning and night tips with traps:** the night tip brought back the student's own mistake as the trap to think about.
+
+### Waiting for Srini
+1. How plans are bought in the Android app: Play billing only, Play billing plus Razorpay (India user choice billing), or website only. Until decided, store builds show no Pay button.
+2. The refund policy: full refund within 7 days of the first payment, money back in 5–7 working days.
+3. D-U-N-S number and the Play Console organisation account.
+
+Backend: 208 passed. App: 28 passed. AI service: 56 passed. Scene engine: 15 passed.

@@ -221,7 +221,7 @@ class Tests
 
         return DB::transaction(function () use ($student, $kind, $exam, $unit, $task, $layout, $sections, $marking, $taken) {
             $attempt = TestAttempt::create([
-                'student_id' => $student->id, 'exam_id' => $exam->id, 'kind' => $kind, 'unit_id' => $unit?->id, 'plan_task_id' => $task?->id,
+                'student_id' => $student->id, 'status' => 'in_progress', 'exam_id' => $exam->id, 'kind' => $kind, 'unit_id' => $unit?->id, 'plan_task_id' => $task?->id,
                 'title' => $layout['title'], 'paper' => ['sections' => $sections, 'marking' => $marking], 'minutes' => $layout['minutes'],
                 'started_at' => now(), 'deadline_at' => now()->addMinutes($layout['minutes']), 'max_score' => count($taken) * $marking['right'],
             ]);

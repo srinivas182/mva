@@ -74,11 +74,14 @@ Status: ✅ done · 🟡 partly, with what is left · ⏳ planned (sprint)
 | --- | --- | --- |
 | STORAGE: the token in the Android Keystore or iOS Keychain; offline packs encrypted | ✅ | `lib/storage.ts`, offline packs |
 | CRYPTO: platform crypto only | ✅ | `expo-crypto` |
-| AUTH: answers and solutions never reach the phone before the student answers | ✅ | Practice and test APIs |
+| AUTH: answers never reach the phone before the student answers | ✅ for tests and the starting check. Offline practice packs carry answers so practice works without data; they are encrypted on the phone and only for chapters the student opens | Practice and test APIs |
 | NETWORK: HTTPS only | ✅ Android cleartext off in release builds (check in the EAS build) | `app.json` |
 | PLATFORM: screen capture blocked during lessons and tests | ✅ | `components/lesson/Protect.tsx` |
 | RESILIENCE: rooted phones are not blocked (rural students often use older phones); content protection relies on the server | ✅ by decision | — |
 | PRIVACY: no ads, no trackers, Play target audience 16–17 and 18+ | ✅ | 8E |
+| PRIVACY: account deletion in the app and on the web; learning data erased, legal records kept without identity | ✅ | `AccountDeletion`, `/delete-account` |
+| PLATFORM: only the permissions the app uses (camera, microphone, notifications); storage, media and overlay blocked | ✅ | `app.json` |
+| Store reviewers' sign-in: one dedicated number, fixed code, off unless both settings are present; no message sent | ✅ | `OtpService::isReviewPhone` |
 
 ## Still to do
 - Outside penetration test before launch (Sprint 25).

@@ -94,7 +94,7 @@ class Practice
                 throw new HttpResponseException(response()->json(['message' => 'Nothing to fix today. Your notebook is all caught up.', 'code' => 'nothing_due'], 409));
             }
 
-            return PracticeSession::create(['student_id' => $student->id, 'kind' => 'mistakes', 'size' => count($queue), 'queue' => $queue, 'level_start' => 1, 'level' => 1, 'level_best' => 1]);
+            return PracticeSession::create(['student_id' => $student->id, 'status' => 'active', 'kind' => 'mistakes', 'size' => count($queue), 'queue' => $queue, 'level_start' => 1, 'level' => 1, 'level_best' => 1]);
         }
 
         if ($this->pool($unit->id)->isEmpty()) {
@@ -111,7 +111,7 @@ class Practice
         $level = max(1, min((int) $rules['max_level'], $level));
 
         return PracticeSession::create([
-            'student_id' => $student->id, 'unit_id' => $unit->id, 'plan_task_id' => $task?->id, 'kind' => $kind,
+            'student_id' => $student->id, 'status' => 'active', 'unit_id' => $unit->id, 'plan_task_id' => $task?->id, 'kind' => $kind,
             'size' => (int) ($kind === 'revise' ? $rules['revise_size'] : $rules['session_size']),
             'level_start' => $level, 'level' => $level, 'level_best' => $level,
         ]);
