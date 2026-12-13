@@ -15,6 +15,8 @@ class Integration extends Model
 
     public const KIND_AVATAR = 'avatar';
 
+    public const KIND_VIDEO_HOST = 'video_host';
+
     protected $fillable = [
         'kind', 'provider', 'credentials', 'settings', 'is_active', 'last_checked_at', 'last_check_ok',
         'last_check_message', 'updated_by',

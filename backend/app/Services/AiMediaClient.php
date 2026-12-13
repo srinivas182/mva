@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
@@ -46,7 +47,12 @@ class AiMediaClient
 
     public function status(): array
     {
-        $response = $this->http(10)->get('/v1/ai/status');
+        try {
+            $response = $this->http(10)->get('/v1/ai/status');
+        } catch (ConnectionException) {
+            // The AI service is down or restarting: pages still load and show it as unavailable.
+            return ['provider' => 'unavailable', 'offline' => true];
+        }
 
         return $response->successful() ? $response->json() : ['provider' => 'unavailable', 'offline' => true];
     }
@@ -142,7 +148,11 @@ class AiMediaClient
 
     public function voices(): array
     {
-        $response = $this->http(10)->get('/v1/voice/voices');
+        try {
+            $response = $this->http(10)->get('/v1/voice/voices');
+        } catch (ConnectionException) {
+            return [];
+        }
 
         return $response->successful() ? $response->json() : [];
     }

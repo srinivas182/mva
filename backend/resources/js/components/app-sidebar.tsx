@@ -3,7 +3,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Box, Clapperboard, ClipboardCheck, GraduationCap, LayoutGrid, Mic } from 'lucide-react';
+import { Box, Clapperboard, ClipboardCheck, Flag, GraduationCap, LayoutGrid, Mic, Signal } from 'lucide-react';
 import AppLogo from './app-logo';
 
 export function AppSidebar() {
@@ -14,6 +14,8 @@ export function AppSidebar() {
     if (can?.review) items.push({ title: 'Lessons', url: '/lessons', icon: Clapperboard });
     if (can?.review) items.push({ title: '3D models', url: '/models', icon: Box });
     if (can?.manage) items.push({ title: 'Voice and presenter', url: '/hq/media', icon: Mic });
+    if (can?.manage) items.push({ title: 'Video provider test', url: '/hq/video-test', icon: Signal });
+    if (can?.review) items.push({ title: 'Gate 1', url: '/gate', icon: Flag });
 
     return (
         <Sidebar collapsible="icon" variant="inset">
