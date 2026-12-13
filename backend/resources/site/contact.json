@@ -1,0 +1,14 @@
+{
+    "slug": "contact",
+    "title": "Contact us · Mayura Virtual Academy",
+    "description": "How to reach Mayura Virtual Academy.",
+    "blocks": [
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Contact us",
+                "body": "Mayura Virtual Academy is run by MCSpoorthi IT Solutions Private Limited, trading as Mayura Consultancy Services, Chintamani, Karnataka, India.\n\nEmail: hello@mayuravirtualacademy.in\nStudents: use Help in the app.\nColleges, schools and partners: write to us and we will call you back.\n\nGrievance Officer (privacy and complaints): hello@mayuravirtualacademy.in. We reply within 7 days."
+            }
+        }
+    ]
+}

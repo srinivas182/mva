@@ -1,0 +1,63 @@
+{
+    "slug": "privacy",
+    "title": "Privacy policy · Mayura Virtual Academy",
+    "description": "How Mayura Virtual Academy collects, uses and protects students' and parents' information.",
+    "blocks": [
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Privacy policy",
+                "body": "Last updated: 14 December 2026.\n\nMayura Virtual Academy (MVA) is run by MCSpoorthi IT Solutions Private Limited, trading as Mayura Consultancy Services, in Karnataka, India. This policy explains what we collect, why, who helps us, and your choices. It follows India's Digital Personal Data Protection Act, 2023 and its Rules."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "What we collect",
+                "body": "• Your mobile number, name, and month and year of birth.\n• If you are under 18: your parent or guardian's name and mobile number, and their consent.\n• What you study and how you answer questions, so lessons and practice adapt to you.\n• Questions you ask the AI teachers, including photos of questions you choose to send. Speaking is turned into text on your phone; your voice is never recorded or sent to us.\n• If you pay: your state (for the GST invoice) and a record of each payment. Card and UPI details are handled by Razorpay and never reach us.\n• Your phone model, a random number for the app on your phone (to keep one active phone per account) and, if you allow tips, a notification address.\n\nWe do not collect your location, contacts, or anything from other apps."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Why we use it",
+                "body": "• To run your lessons, practice, tests and study plan, and adapt them to how you answer.\n• To show your progress to you, and a short weekly summary of effort to your parent on WhatsApp (marks only if you choose to share them).\n• To keep your account safe: sign-in codes, one active phone, records of sign-ins.\n• To take payments, issue GST invoices and give invite rewards.\n• To answer your questions and fix problems you report.\n\nWe never sell your information, never show advertising, and never use it to rank you against other students."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Children and parents",
+                "body": "Most students are under 18. We ask a parent or guardian for consent before a student under 18 can start, and the parent can withdraw it at any time. We do not track children's behaviour for advertising and do not send them targeted advertising. Conversations about wellbeing are never shown to lecturers, partners or parents, except in a safety emergency."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Who helps us",
+                "body": "We share only what each service needs to do its job for us:\n• Razorpay: payments.\n• Meta (WhatsApp) and MSG91 (SMS): sign-in codes, consent links and parent summaries.\n• Expo and Google or Apple: app notifications.\n• Our AI provider: to write answers to questions and prepare lessons. Questions and photos sent to it are not used to train its models.\n• Our video and cloud hosting providers, with your data stored in India.\nThey may not use your information for anything else."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "How long we keep it",
+                "body": "We keep your information while your account is active. When you delete your account or consent is withdrawn, we delete your learning data, questions, photos and devices. We keep only what the law asks us to: payment records and GST invoices (8 years), the fact that consent was given, and security records."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Your rights",
+                "body": "You (or your parent, if you are under 18) can see, correct and delete your information, withdraw consent, and nominate someone to act for you. Delete your account any time in the app: Me → Delete my account, or see /delete-account. For anything else, or to raise a complaint, write to our Grievance Officer at hello@mayuravirtualacademy.in. We reply within 7 days. You may also complain to the Data Protection Board of India."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Changes",
+                "body": "If we change what we collect or why, we update this page and ask for consent again in the app before using your information in the new way."
+            }
+        }
+    ]
+}

@@ -34,7 +34,7 @@
 </head>
 <body>
 <div class="band">
-    <div class="brand"><img src="/logo.svg" alt="" aria-hidden="true">Mayura Virtual Academy</div>
+    <div class="brand"><img src="/site/logo-mark.png" alt="" aria-hidden="true">Mayura Virtual Academy</div>
     <h1>{{ $p['package'] }}</h1>
     <p>{{ $p['monthly'] ? 'Renews every month. Cancel any time in the app; the days you paid for stay.' : 'Paid once. No auto-renew.' }}</p>
 </div>

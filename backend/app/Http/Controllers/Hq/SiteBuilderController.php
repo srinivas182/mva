@@ -29,7 +29,9 @@ class SiteBuilderController extends Controller
 {
     public function index(PageBuilder $builder): Response
     {
-        $builder->page('home'); // the locked design becomes editable on first visit
+        foreach (glob(resource_path('site/*.json')) ?: [] as $file) {
+            $builder->page(basename($file, '.json')); // home and the legal pages become editable on first visit
+        }
 
         return Inertia::render('hq/site/index', [
             'pages' => SitePage::query()->orderByRaw("case when slug = 'home' then 0 else 1 end")->orderBy('slug')->get()->map(fn (SitePage $p) => [

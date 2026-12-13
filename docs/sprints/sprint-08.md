@@ -182,3 +182,31 @@ Backend: 205 passed.
 **Not possible here:** the APK download size (budget 40 MB) and cold start (budget 3 s) need the EAS build and a real 4 GB phone. They are on the Play beta checklist (8E).
 
 Backend: 205 passed. App: 28 passed. Scene engine: 15 passed.
+
+## Progress — Sprint 8E (14 Dec 2026)
+
+Play Store beta, everything that can be prepared before the company's Play Console account exists. Full listing, Data safety answers and release checklist: `docs/store/play-store.md`.
+
+**Delete my account (Google Play requires it in the app and on the web).**
+- In the app: Me → Delete my account, confirmed by typing DELETE; the student is signed out everywhere.
+- On the web: `/delete-account` explains the same steps, and how to ask by email without the app (we confirm it is them with a code to the registered number).
+- Deleted: plans, answers, tests, notebook, doubts and their photos, tips, devices, parent links, invites and sign-in codes.
+- Kept without identity: payments and GST invoices (8 years under GST rules), the fact that consent was given (without the parent's number), problem reports (no longer linked) and the security log.
+- The number is freed, so the student can start again as a new account.
+
+**Privacy notice v2 and the legal pages.**
+- The privacy notice (version `2026-12-v2`) now covers payments, photos sent to Ask Mayura, speech turned into text on the phone, the notification address, the install ID, the AI provider and account deletion.
+- New public pages, editable in HQ → Site like every other page: `/privacy`, `/terms`, `/refunds`, `/contact`, `/delete-account`; linked from the footer.
+- **Refund policy (proposed, needs Srini's confirmation):** full refund within 7 days of the first payment; refunds reach the student in 5–7 working days.
+
+**Store-safe Android build.**
+- Storage, media, overlay and media-location permissions are blocked; the microphone stays for speaking a question.
+- The server address comes from the build (`API_BASE_URL`); staging and production builds stop if it is missing or not https.
+- **In-app buying is off in store builds** (`IN_APP_PAYMENTS=off` by default outside development). Google Play requires Play billing for plans bought inside the app (in India, our own billing may be offered alongside it), and the app may not send students to a web checkout. Until the Sprint 9 decision, the Android Plans screen shows the plan, codes and invoices but no prices or Pay button. The website keeps Razorpay.
+- **Reviewers' sign-in:** Google's reviewers cannot receive our codes, so one dedicated number with a fixed 6-digit code can sign in while `STORE_REVIEW_PHONE` and `STORE_REVIEW_CODE` are set on the server. It is off otherwise, and no message is sent to that number.
+
+**Listing assets.** Feature graphic (1024×500) and six phone screenshots in `docs/store/`. Demo badges are visible in them, which is right for the beta; retake with real chapters before production.
+
+**Needs the real accounts and a real phone (on the checklist):** D-U-N-S number, Play Console organisation account, EAS project, internal testing track, the pre-launch report, and the 4 GB phone checks (download size, cold start, notifications, voice, camera, payment).
+
+Backend: 208 passed (3 new: account deletion, legal pages, reviewers' sign-in). App: 28 passed. AI service: 56 passed.

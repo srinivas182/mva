@@ -33,7 +33,7 @@ class OtpService
         $this->checkVolume($phone);
         $channel = $this->pickChannel($channel);
         OtpChallenge::query()->where('phone', $phone)->whereNull('consumed_at')->update(['consumed_at' => now()]);
-        $code = $this->newCode();
+        $code = $this->newCode($phone);
         $challenge = OtpChallenge::create([
             'phone' => $phone, 'purpose' => 'login', 'code_hash' => $this->hash($phone, $code), 'channel' => $channel,
             'device_uid' => $deviceUid, 'ip' => $ip, 'last_sent_at' => now(), 'expires_at' => now()->addMinutes(self::TTL_MINUTES),
@@ -57,7 +57,7 @@ class OtpService
             throw ValidationException::withMessages(['code' => 'Too many codes sent. Start again in a few minutes.']);
         }
         $this->checkVolume($challenge->phone);
-        $code = $this->newCode();
+        $code = $this->newCode($challenge->phone);
         $challenge->update([
             'channel' => $this->pickChannel($channel ?? $challenge->channel), 'code_hash' => $this->hash($challenge->phone, $code),
             'sends' => $challenge->sends + 1, 'attempts' => 0, 'last_sent_at' => now(), 'expires_at' => now()->addMinutes(self::TTL_MINUTES),
@@ -108,6 +108,9 @@ class OtpService
 
     private function send(OtpChallenge $challenge, string $code): void
     {
+        if (self::isReviewPhone($challenge->phone)) {
+            return; // the store reviewers' account: no message is sent; its code is in the store notes
+        }
         try {
             $this->messenger->sendOtp($challenge->phone, $code, $challenge->channel);
         } catch (Throwable $e) {
@@ -123,9 +126,25 @@ class OtpService
         }
     }
 
-    private function newCode(): string
+    private function newCode(?string $phone = null): string
     {
+        if ($phone !== null && self::isReviewPhone($phone)) {
+            return (string) config('mva.store_review.code');
+        }
+
         return str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Sprint 8E: Google Play and Apple reviewers cannot receive our WhatsApp or SMS codes, so one
+     * dedicated number (never a real person's) can sign in with a fixed code — only while
+     * STORE_REVIEW_PHONE and a 6-digit STORE_REVIEW_CODE are set on the server. Off by default.
+     */
+    public static function isReviewPhone(string $phone): bool
+    {
+        $review = (string) config('mva.store_review.phone');
+
+        return $review !== '' && preg_match('/^\d{6}$/', (string) config('mva.store_review.code')) === 1 && hash_equals(Phone::normalise($review) ?? '', $phone);
     }
 
     private function hash(string $phone, string $code): string
