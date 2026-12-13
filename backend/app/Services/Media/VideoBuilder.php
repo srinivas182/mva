@@ -10,6 +10,7 @@ use App\Models\LessonVideo;
 use App\Models\ModelAsset;
 use App\Services\AiMediaClient;
 use App\Services\Costs\Usage;
+use App\Services\Learning\Teachers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -47,43 +48,55 @@ class VideoBuilder
     }
 
     /** Active narration voice, or the offline sample voice (timed silence) when none is connected. */
-    public static function voice(): array
+    /** The narration voice; a subject's AI teacher may have its own voice (HQ → Teachers). */
+    public static function voice(?string $subject = null): array
     {
         $voice = Integration::active(Integration::KIND_VOICE);
         if (! $voice) {
             return ['provider' => 'offline', 'api_key' => '', 'region' => null, 'voice' => '', 'rate' => 0.95];
         }
+        $teacher = $subject !== null ? Teachers::forSubject($subject) : null;
 
         return [
             'provider' => $voice->provider, 'api_key' => $voice->credentials['api_key'] ?? '',
-            'region' => $voice->credentials['region'] ?? null, 'voice' => $voice->settings['voice'] ?? '',
+            'region' => $voice->credentials['region'] ?? null, 'voice' => $teacher['voice'] ?? null ?: ($voice->settings['voice'] ?? ''),
             'rate' => (float) ($voice->settings['rate'] ?? 0.95),
         ];
     }
 
     /** HeyGen presenter when connected and chosen; otherwise a title card with the presenter's name. */
-    public static function presenter(): array
+    /**
+     * HeyGen presenter when connected and chosen; otherwise a title card with the presenter's
+     * name. For a subject, the presenter is that subject's AI teacher (Kanad for Physics …),
+     * with the teacher's own avatar and voice when HQ set them.
+     */
+    public static function presenter(?string $subject = null): array
     {
         $avatar = Integration::active(Integration::KIND_AVATAR);
         $settings = $avatar?->settings ?? [];
-        $ready = $avatar && ! empty($avatar->credentials['api_key']) && ! empty($settings['avatar_id']) && ! empty($settings['voice_id']);
+        $teacher = $subject !== null ? Teachers::forSubject($subject) : null;
+        $avatarId = $teacher['avatar_id'] ?? null ?: ($settings['avatar_id'] ?? null);
+        $voiceId = $teacher['heygen_voice_id'] ?? null ?: ($settings['voice_id'] ?? null);
+        $ready = $avatar && ! empty($avatar->credentials['api_key']) && ! empty($avatarId) && ! empty($voiceId);
 
         return [
-            'name' => $settings['presenter_name'] ?? MediaSettings::DEFAULT_PRESENTER,
+            'name' => $teacher ? $teacher['name'] : ($settings['presenter_name'] ?? MediaSettings::DEFAULT_PRESENTER),
             'use_for' => $settings['use_for'] ?? ['opening', 'summary', 'encouragement'],
-            'heygen' => $ready ? ['api_key' => $avatar->credentials['api_key'], 'avatar_id' => $settings['avatar_id'], 'voice_id' => $settings['voice_id']] : null,
+            'heygen' => $ready ? ['api_key' => $avatar->credentials['api_key'], 'avatar_id' => $avatarId, 'voice_id' => $voiceId] : null,
         ];
     }
 
     public static function defaultSettings(ContentItem $script): array
     {
         $topic = $script->group->title;
-        $presenter = self::presenter()['name'];
+        $presenter = self::presenter($script->group?->subject)['name'];
         $first = strtok($presenter, ' ') ?: $presenter;
+        $teacher = Teachers::forSubject($script->group?->subject);
+        $who = $teacher['key'] === 'coach' ? $first : "{$first}, your AI {$teacher['subject']} teacher";
 
         return [
             'presenter' => true,
-            'opening_line' => "Namaste! I am {$first}. In this lesson, we will understand {$topic}, step by step.",
+            'opening_line' => "Namaste! I am {$who}. In this lesson, we will understand {$topic}, step by step.",
             'closing_line' => "That is {$topic}. Remember the traps we saw, and try the practice questions next.",
             'encouragement_line' => 'Every question you try makes you stronger. You can do this!',
         ];
@@ -119,8 +132,8 @@ class VideoBuilder
     public function plan(LessonVideo $video): array
     {
         $script = $video->script()->with('group')->firstOrFail();
-        $voice = self::voice();
-        $presenter = self::presenter();
+        $voice = self::voice($script->group?->subject);
+        $presenter = self::presenter($script->group?->subject);
         $settings = $video->settings ?? [];
         $voiceKey = [$voice['provider'], $voice['voice'], $voice['rate']];
         $segments = [];
@@ -179,7 +192,7 @@ class VideoBuilder
     {
         $plan = $this->plan($video);
         $previous = collect($video->plan ?? [])->keyBy('key');
-        $voice = self::voice();
+        $voice = self::voice($video->script()->with('group')->first()?->group?->subject);
         $costs = ['tts_characters' => 0, 'avatar_seconds' => 0.0, 'render_seconds' => 0.0];
         $video->update(['status' => 'building', 'error' => null, 'progress' => ['done' => 0, 'total' => count($plan) + 1, 'step' => 'Starting']]);
 

@@ -7,6 +7,7 @@ import { RayDiagram2D } from '@/components/lesson/RayDiagram2D';
 import { ScenePlayer } from '@/components/lesson/ScenePlayer';
 import type { PlayerEvent, ScenePlayerHandle } from '@/components/lesson/sceneHtml';
 import { Protect } from '@/components/lesson/Protect';
+import { AskTeacher } from '@/components/lesson/AskTeacher';
 import { TryIt } from '@/components/lesson/TryIt';
 import { Watermark } from '@/components/lesson/Watermark';
 import { LogoRing } from '@/components/brand';
@@ -234,6 +235,16 @@ export default function LessonScreen() {
           <Lead>{scene.checkpoint}</Lead>
         </Card>
       ) : null}
+
+      <AskTeacher
+        api={api}
+        lessonId={lesson.id}
+        sceneIndex={idx}
+        teacher={lesson.teacher.name}
+        onShow={(show) => {
+          if (lens && show.object === lens.id) move(show.object_distance_cm);
+        }}
+      />
 
       {lens ? (
         <TryIt

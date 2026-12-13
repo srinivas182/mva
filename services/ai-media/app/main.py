@@ -20,6 +20,8 @@ from starlette.concurrency import run_in_threadpool
 from app.ai import service
 from app.ai.llm import LLM, USAGE, AnthropicLLM, LLMError, get_llm
 from app.ai.schemas import (
+    AskRequest,
+    AskResponse,
     ModelPromptsRequest,
     ModelPromptsResponse,
     PatternsRequest,
@@ -207,6 +209,11 @@ def generate_questions(req: QuestionsRequest, llm: LLMDep) -> QuestionsResponse:
 
 
 # -------------------------------------------------------------------------- checks
+
+
+@app.post("/v1/ai/ask")
+def ai_ask(req: AskRequest, llm: LLMDep) -> AskResponse:
+    return _run(lambda: service.ask_teacher(llm, req))
 
 
 @app.post("/v1/check/solve")

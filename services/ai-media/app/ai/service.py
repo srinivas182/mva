@@ -8,6 +8,9 @@ import re
 from app.ai import prompts
 from app.ai.llm import LLM
 from app.ai.schemas import (
+    AskRequest,
+    AskResponse,
+    AskShow,
     ExaminerCard,
     Flashcard,
     ModelPrompt,
@@ -279,3 +282,54 @@ def model_prompts(llm: LLM, req: ModelPromptsRequest) -> ModelPromptsResponse:
             else ModelPrompt(name=m.name, prompt=f"Scientifically accurate 3D model of a {m.name}.")
         )
     return ModelPromptsResponse(prompts=result)
+
+
+_UPSET = (
+    "die",
+    "suicide",
+    "kill myself",
+    "hopeless",
+    "give up on life",
+    "cant go on",
+    "can't go on",
+    "hurt myself",
+    "no point living",
+)
+
+
+def ask_teacher(llm: LLM, req: AskRequest) -> AskResponse:
+    """Answers a student's doubt as the subject's AI teacher (Sprint 4C)."""
+    q = req.question.lower()
+    upset = any(w in q for w in _UPSET)
+    if llm.offline:
+        if upset:
+            return AskResponse(
+                answer=(
+                    f"I am {req.teacher}, an AI teacher, and I am glad you told me. You are not alone. "
+                    "Please talk to a trusted adult today, or call Tele-MANAS on 14416 (free, any time)."
+                ),
+                confidence=1.0,
+                kind="upset",
+            )
+        m = re.search(r"(\d+(?:\.\d+)?)\s*cm", q)
+        show = AskShow(object_distance_cm=float(m.group(1))) if (m and req.lens) else None
+        return AskResponse(
+            answer=(
+                f"[Sample answer from {req.teacher}, an AI teacher, while the AI is not connected] "
+                f"Let us go step by step. {req.scene_text[:160]}"
+            ),
+            confidence=0.4 if "not sure" in q else 0.9,
+            kind="study",
+            show=show,
+        )
+    out = llm.json(
+        prompts.ask_system(req.teacher, req.subject),
+        prompts.ask_prompt(req.exam, req.lesson_title, req.scene_text, req.question, req.lens),
+        AskResponse,
+        max_tokens=900,
+    )
+    if upset and out.kind != "upset":  # never rely on the model alone for a student in distress
+        out.kind = "upset"
+    if out.kind not in ("study", "off_topic", "upset"):
+        out.kind = "study"
+    return out
