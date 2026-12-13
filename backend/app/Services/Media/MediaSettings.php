@@ -90,8 +90,9 @@ class MediaSettings
         $integration->fill([
             'credentials' => $credentials,
             'settings' => [
-                'presenter_name' => $data['presenter_name'] ?: self::DEFAULT_PRESENTER,
+                'presenter_name' => ($data['presenter_name'] ?? null) ?: self::DEFAULT_PRESENTER,
                 'avatar_id' => $data['avatar_id'] ?? null,
+                'voice_id' => $data['voice_id'] ?? null,
                 'use_for' => array_values($data['use_for'] ?? ['opening', 'summary', 'encouragement']),
             ],
             'is_active' => (bool) ($data['activate'] ?? true),

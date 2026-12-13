@@ -24,6 +24,8 @@ services:
       DB_HOST: postgres
       REDIS_HOST: redis
       AI_MEDIA_URL: http://ai-media:8001
+      MEDIA_ROOT: /srv/media
+    volumes: [media:/srv/media]
     ports: ["8000:8000"]
     depends_on:
       postgres: { condition: service_healthy }
@@ -37,6 +39,21 @@ services:
     environment:
       DB_HOST: postgres
       REDIS_HOST: redis
+      MEDIA_ROOT: /srv/media
+    volumes: [media:/srv/media]
+    depends_on: [backend]
+
+  # Lesson videos take long to render; they run on their own queue with a long timeout.
+  worker-media:
+    build: ./backend
+    command: ["php", "artisan", "queue:work", "redis-media", "--queue=media", "--tries=1", "--timeout=3600"]
+    env_file: ./backend/.env
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      QUEUE_MEDIA_CONNECTION: redis-media
+      MEDIA_ROOT: /srv/media
+    volumes: [media:/srv/media]
     depends_on: [backend]
 
   ai-media:
@@ -48,6 +65,10 @@ services:
       # Without a key the service runs in offline mode and produces clearly marked sample content.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-claude-sonnet-5-5}
+      MEDIA_ROOT: /srv/media
+    volumes: [media:/srv/media]
 
 volumes:
   pgdata:
+  # Shared by the backend and the AI & media service for narration, renders and lesson videos
+  media:

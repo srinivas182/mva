@@ -6,6 +6,10 @@ use App\Http\Controllers\Hq\PastPaperController;
 use App\Http\Controllers\Hq\PatternCatalogueController;
 use App\Http\Controllers\Hq\SyllabusImportController;
 use App\Http\Controllers\Hq\TopicController;
+use App\Http\Controllers\Media\LessonSceneController;
+use App\Http\Controllers\Media\LessonVideoController;
+use App\Http\Controllers\Media\MediaSettingsController;
+use App\Http\Controllers\Media\ModelLibraryController;
 use App\Http\Controllers\Review\ReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -51,9 +55,6 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('review')-
 | Sprint 2A: voice and presenter settings, 3D model library and CGTrader shopping list.
 */
 
-use App\Http\Controllers\Media\MediaSettingsController;
-use App\Http\Controllers\Media\ModelLibraryController;
-
 Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
     Route::get('media', [MediaSettingsController::class, 'show'])->name('media.show');
     Route::post('media/voice', [MediaSettingsController::class, 'saveVoice'])->name('media.voice');
@@ -80,8 +81,6 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('models')-
 | Sprint 2B: lessons and their 3D scenes (builder). HQ edits; subject experts review.
 */
 
-use App\Http\Controllers\Media\LessonSceneController;
-
 Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('lessons')->name('lessons.')->group(function () {
     Route::get('/', [LessonSceneController::class, 'index'])->name('index');
     Route::get('{item}', [LessonSceneController::class, 'show'])->name('show');
@@ -90,4 +89,19 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('lessons')
     Route::put('{item}/scenes/{index}', [LessonSceneController::class, 'save'])->whereNumber('index')->name('save');
     Route::post('{item}/scenes/{index}/submit', [LessonSceneController::class, 'submit'])->whereNumber('index')->name('submit');
     Route::post('{item}/scenes/{index}/decision', [LessonSceneController::class, 'decide'])->whereNumber('index')->name('decide');
+    Route::post('{item}/video', [LessonVideoController::class, 'build'])->name('video.build');
+    Route::post('{item}/trap-clips', [LessonVideoController::class, 'buildTraps'])->name('traps.build');
+});
+
+/*
+| Sprint 2C: lesson videos and trap clips — watch, note, approve.
+*/
+
+Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('videos')->name('videos.')->group(function () {
+    Route::get('{video}', [LessonVideoController::class, 'show'])->name('show');
+    Route::post('{video}/submit', [LessonVideoController::class, 'submit'])->name('submit');
+    Route::post('{video}/notes', [LessonVideoController::class, 'note'])->name('notes.store');
+    Route::post('{video}/notes/{note}/resolve', [LessonVideoController::class, 'resolve'])->name('notes.resolve');
+    Route::post('{video}/decision', [LessonVideoController::class, 'decide'])->name('decide');
+    Route::get('{video}/files/{path}', [LessonVideoController::class, 'file'])->where('path', '.*')->name('file');
 });

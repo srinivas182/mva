@@ -66,6 +66,7 @@ class MediaSettingsController extends Controller
             'api_key' => ['nullable', 'string', 'max:500'],
             'presenter_name' => ['nullable', 'string', 'max:60'],
             'avatar_id' => ['nullable', 'string', 'max:120'],
+            'voice_id' => ['nullable', 'string', 'max:120'],
             'use_for' => ['nullable', 'array'],
             'use_for.*' => [Rule::in(['opening', 'summary', 'encouragement'])],
             'activate' => ['boolean'],

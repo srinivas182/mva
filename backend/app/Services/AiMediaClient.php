@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -26,10 +27,21 @@ class AiMediaClient
     {
         $response = $this->http($timeout)->post($path, $payload);
         if ($response->failed()) {
-            throw new RuntimeException("AI service {$path} failed ({$response->status()}): ".$response->json('detail', $response->body()));
+            throw new RuntimeException("AI service {$path} failed ({$response->status()}): ".self::detail($response));
         }
 
         return $response->json();
+    }
+
+    /** FastAPI errors carry a string, or a list of field problems for invalid requests. */
+    private static function detail(Response $response): string
+    {
+        $detail = $response->json('detail', $response->body());
+        if (is_array($detail)) {
+            return collect($detail)->map(fn ($d) => is_array($d) ? implode('.', $d['loc'] ?? []).': '.($d['msg'] ?? '') : (string) $d)->implode('; ');
+        }
+
+        return mb_substr((string) $detail, 0, 500);
     }
 
     public function status(): array
@@ -46,7 +58,7 @@ class AiMediaClient
             ->attach('file', Storage::disk('local')->get($path), basename($path))
             ->post('/v1/syllabus/parse');
         if ($response->failed()) {
-            throw new RuntimeException('Syllabus parsing failed: '.$response->json('detail', $response->body()));
+            throw new RuntimeException('Syllabus parsing failed: '.self::detail($response));
         }
 
         return $response->json();
@@ -60,7 +72,7 @@ class AiMediaClient
         }
         $response = $request->post('/v1/papers/extract');
         if ($response->failed()) {
-            throw new RuntimeException('Paper extraction failed: '.$response->json('detail', $response->body()));
+            throw new RuntimeException('Paper extraction failed: '.self::detail($response));
         }
 
         return $response->json();
@@ -122,7 +134,7 @@ class AiMediaClient
             return null;
         }
         if ($response->failed()) {
-            throw new RuntimeException('Model optimisation failed: '.$response->json('detail', $response->body()));
+            throw new RuntimeException('Model optimisation failed: '.self::detail($response));
         }
 
         return $response->json();
@@ -149,7 +161,7 @@ class AiMediaClient
     {
         $response = $this->http($timeout)->attach('file', Storage::disk('local')->get($path), basename($path))->post($endpoint);
         if ($response->failed()) {
-            throw new RuntimeException($response->json('detail', $response->body()));
+            throw new RuntimeException(self::detail($response));
         }
 
         return $response->json();
@@ -163,7 +175,7 @@ class AiMediaClient
             return null;
         }
         if ($response->failed()) {
-            throw new RuntimeException('Model preview failed: '.$response->json('detail', $response->body()));
+            throw new RuntimeException('Model preview failed: '.self::detail($response));
         }
 
         return $response->json();
@@ -177,5 +189,42 @@ class AiMediaClient
     public function sceneDraft(array $payload): array
     {
         return $this->post('/v1/generate/scene-draft', $payload, 180);
+    }
+
+    public function mediaStatus(): array
+    {
+        $response = $this->http(10)->get('/v1/media/status');
+
+        return $response->successful() ? $response->json() : ['ffmpeg' => false, 'renderer' => false];
+    }
+
+    public function narrate(array $voice, array $lines, string $outDir): array
+    {
+        return $this->post('/v1/media/narrate', ['voice' => $voice, 'lines' => $lines, 'out_dir' => $outDir], 600);
+    }
+
+    public function renderScene(array $payload): array
+    {
+        return $this->post('/v1/media/render-scene', $payload, 3600);
+    }
+
+    public function avatarStart(array $payload): array
+    {
+        return $this->post('/v1/media/avatar/start', $payload, 60);
+    }
+
+    public function avatarStatus(array $payload): array
+    {
+        return $this->post('/v1/media/avatar/status', $payload, 60);
+    }
+
+    public function fetchClip(array $payload): array
+    {
+        return $this->post('/v1/media/fetch-clip', $payload, 900);
+    }
+
+    public function assemble(array $payload): array
+    {
+        return $this->post('/v1/media/assemble', $payload, 3600);
     }
 }

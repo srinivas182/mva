@@ -137,3 +137,18 @@ Student app lesson player, offline downloads and interactive 3D in the app (Spri
 | Expert review of scenes: send for review, approve or ask for changes; approval needs every model used to be approved; edits send a scene back to draft | Done |
 | Turntable previews (four views rendered with the same engine) and AI look-check of each model | Done — look-check runs when the AI key is connected |
 | Interactive scene in the student app | Sprint 4 (same engine) |
+
+## Progress — Sprint 2C (13 Dec 2026)
+| Item | Status |
+| --- | --- |
+| Narration: script split into sentences, each voiced with the connected voice (Azure or Google); exact caption timings from the audio. With no voice connected a silent sample is built and the video is marked "sample" | Done — real voice when the key is connected |
+| Presenter "Kavya Ma'am" (HeyGen) for opening, summary and encouragement; a branded title card is used until HeyGen is connected | Done — HeyGen when key, avatar and voice ID are set |
+| 3D scenes rendered with the same engine as the builder (ADR 0009), timed to the narration | Done |
+| Assembly: parts joined, loudness evened, captions (WebVTT), streaming ladder 240p / 360p / 480p / 720p plus audio-only for very weak networks | Done |
+| Smart rebuild: only parts whose scene, narration or voice changed are made again (checked: 2 of 4 parts reused) | Done |
+| Trap clips: one short clip per common trap ("Watch out … students fall for it because … to avoid it …") | Done |
+| Expert review of videos: watch, add notes at a moment (tied to that part), resolve notes, approve or ask for changes; approval needs a real voice, an approved script and approved scenes | Done |
+| Build cost record per video (voice characters, presenter seconds, render time, storage) | Done |
+| Separate media worker so long builds never slow the portals | Done |
+
+Local check: a 43-second Thin lens lesson built end to end in 42 seconds on CPU (1280×720, 9.4 MB for all qualities).
