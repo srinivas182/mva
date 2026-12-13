@@ -121,3 +121,28 @@ Each student action has its own rate limit.
 - HQ rules.
 
 Full backend suite: 146 passed.
+
+## Progress — Sprint 5B (13 Dec 2026)
+- **Practise tab:**
+  - today's practice and revision from the plan, each with Start;
+  - every chapter with approved questions, showing:
+    - the level reached on a small ladder;
+    - a bar of question types met (for example, "3 of 6 question types met");
+    - Practise and Examiner card buttons.
+- **Practice sitting** (`app/practice.tsx`):
+  - **Band:** the chapter, "Question 4 of 15", a progress bar, and the ladder of five rising steps lit to the level (the new step lifts when the level goes up; still with reduced motion).
+  - **Tags** on the question: Demo, Back from your notebook, and the examiner's question type.
+  - **Before checking:**
+    - two-step hints ("Need a hint?", then "One more hint");
+    - an optional "How sure are you?" (Sure / Think so / Guessing);
+    - "Not learnt yet" and Check.
+  - **After checking:**
+    - Right! or Not this time, with Gargi's words;
+    - the right option ticked and the student's choice marked;
+    - "Why not B?" under every wrong option;
+    - the worked solution steps and the idea;
+    - for a new mistake, "Why did this one go wrong?" chips and the date it comes back.
+  - **Summary:** the climb (Level 2 → 4), question types met, mistakes in the notebook and mistakes fixed, then how many were answered right. No percentage or rank.
+- **Examiner card screen:** what gets asked, every question type (past-paper count or "Not asked yet: be ready for it", met or not met), traps with why students fall and how to avoid them, and time savers.
+- **`lib/ladder.ts`:** the level rule and answer check, the same as the server's (used offline in 5D), with tests.
+- **Checked on the web build:** sign-in, starting check, Practise tab, examiner card, hints, confidence, right and wrong feedback, cause tag, stop and summary.

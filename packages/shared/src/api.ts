@@ -235,6 +235,122 @@ export interface Doubt {
   asked_at: string | null;
 }
 
+/** Sprint 5: practice. Answers, hints and solutions never arrive before the student answers. */
+export type Confidence = 'sure' | 'think' | 'guess';
+export type AnswerType = 'single' | 'multiple' | 'numerical' | 'integer';
+export type PracticeKind = 'practice' | 'revise' | 'mistakes';
+export interface PracticeQuestion {
+  id: number;
+  stem: string;
+  answer_type: AnswerType;
+  options: { label: string; text: string }[];
+  level: number;
+  /** The examiner's question type, e.g. "Find where the image forms". */
+  kind: string | null;
+  /** How many hints there are (two steps). */
+  hints: number;
+  estimated_seconds: number;
+  /** Demo content: always labelled in the app. */
+  demo: boolean;
+  /** A mistake coming back from the notebook. */
+  from_notebook: boolean;
+}
+export interface PracticeStep {
+  question: PracticeQuestion;
+  progress: { asked: number; total: number; level: number; max_level: number };
+}
+export interface PracticeResult {
+  attempt_id: number;
+  correct: boolean;
+  skipped: boolean;
+  /** Choice questions: the right labels. Number questions: the value and tolerance. */
+  answer: string[] | { value: number; tolerance: number };
+  options: { label: string; text: string; correct: boolean; chosen: boolean; why_not: string | null }[];
+  solution: string[];
+  concept: string | null;
+  level: { from: number; to: number };
+  /** Gargi's words. */
+  cheer: string;
+  notebook: { added: true; returns_on: string; ask_cause: boolean } | { status: 'right' | 'fixed' } | null;
+}
+export interface PracticeSummary {
+  message: string;
+  answered: number;
+  right: number;
+  level_start: number;
+  level_best: number;
+  types_met: number;
+  to_fix: number;
+  fixed: number;
+}
+export interface PracticeState {
+  session: {
+    id: number;
+    kind: PracticeKind;
+    unit_id: number | null;
+    chapter: string | null;
+    status: 'active' | 'completed';
+    level: number;
+  };
+  next: PracticeStep | null;
+  summary: PracticeSummary | null;
+}
+export interface PracticeChapter {
+  unit_id: number;
+  subject: string;
+  title: string;
+  state: ChapterState;
+  /** The level reached so far (null before the first sitting). */
+  level: number | null;
+  types_met: number;
+  types_total: number;
+  questions: number;
+}
+export interface PracticeOverview {
+  mistakes: { due: number; open: number; fixed: number };
+  chapters: PracticeChapter[];
+  max_level: number;
+  flashcards_due: number;
+}
+export type MistakeCause = 'concept' | 'formula' | 'calculation' | 'misread' | 'trap' | 'time' | 'guessed' | 'new';
+export interface MistakeItem {
+  id: number;
+  question_id: number;
+  stem: string;
+  concept: string | null;
+  chapter: string | null;
+  cause: MistakeCause | null;
+  sure_but_wrong: boolean;
+  returns_on: string;
+  due: boolean;
+  right_in_a_row: number;
+}
+export interface Notebook {
+  counts: { due: number; open: number; fixed: number; to_fix: number };
+  groups: { cause: MistakeCause | 'untagged'; label: string; items: MistakeItem[] }[];
+  fixed_recently: { id: number; stem: string; chapter: string | null }[];
+  causes: { key: MistakeCause; label: string }[];
+}
+export interface Flashcard {
+  item_id: number;
+  card: number;
+  front: string;
+  back: string;
+  box: number;
+  chapter: string | null;
+  demo: boolean;
+}
+export interface ExaminerCard {
+  chapter: string;
+  ready: boolean;
+  what_gets_asked: string[];
+  common_traps: string[];
+  time_savers: string[];
+  traps: { trap: string; why_students_fall: string; how_to_avoid: string }[];
+  types: { name: string; description: string | null; in_past_papers: boolean; times_asked: number; met: boolean }[];
+  demo: boolean;
+}
+
 export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch, getToken: () => string | null = () => null) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
@@ -362,6 +478,36 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
         offline?: boolean;
       },
     ) => call<{ progress: LessonProgress }>('POST', `/lessons/${id}/progress`, p),
+    practice: () => call<PracticeOverview>('GET', '/practice'),
+    /** Starts or resumes a sitting. A 409 ApiError: "practice_not_ready" or "nothing_due". */
+    startPractice: (p: { kind: PracticeKind; unit_id?: number; plan_task_id?: number }) =>
+      call<PracticeState>('POST', '/practice/sessions', p),
+    practiceSession: (id: number) => call<PracticeState>('GET', `/practice/sessions/${id}`),
+    practiceHint: (id: number, questionId: number) =>
+      call<{ hint: string; index: number; total: number }>('POST', `/practice/sessions/${id}/hint`, { question_id: questionId }),
+    practiceAnswer: (
+      id: number,
+      a: {
+        question_id: number;
+        answer: string | string[] | number | null;
+        confidence: Confidence | null;
+        seconds: number;
+        skipped?: boolean;
+      },
+    ) =>
+      call<{ result: PracticeResult; next: PracticeStep | null; summary: PracticeSummary | null }>(
+        'POST',
+        `/practice/sessions/${id}/answers`,
+        a,
+      ),
+    stopPractice: (id: number) => call<{ summary: PracticeSummary | null }>('POST', `/practice/sessions/${id}/stop`),
+    mistakeCause: (attemptId: number, cause: MistakeCause) =>
+      call<{ ok: true }>('POST', `/practice/attempts/${attemptId}/cause`, { cause }),
+    notebook: () => call<Notebook>('GET', '/mistakes'),
+    examiner: (unitId: number) => call<ExaminerCard>('GET', `/units/${unitId}/examiner`),
+    flashcards: () => call<{ cards: Flashcard[]; total: number; mastered: number }>('GET', '/flashcards'),
+    reviewCard: (itemId: number, card: number, knew: boolean) =>
+      call<{ box: number; due_on: string }>('POST', '/flashcards/review', { item_id: itemId, card, knew }),
   };
 }
 
