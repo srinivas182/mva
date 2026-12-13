@@ -16,7 +16,9 @@ import { Button, Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Loading, Scr
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
-import { loadDownloaded, queue, removeDownload } from '@/lib/offline';
+import { deviceTier } from '@/lib/device';
+import type { Tier } from '@/lib/deviceTier';
+import { loadDownloaded, queue, removeDownload, setSettings } from '@/lib/offline';
 import { lensIn } from '@/lib/tryit';
 
 /**
@@ -37,9 +39,14 @@ export default function LessonScreen() {
   const [moved, setMoved] = useState<{ idx: number; d: number } | null>(null);
   const [level, setLevel] = useState(1);
   const [finished, setFinished] = useState(false);
+  const [quality, setQuality] = useState<Tier | null>(null);
   const player = useRef<ScenePlayerHandle>(null);
   const booted = useRef(false);
   const stats = useRef({ right: 0, wrong: 0, since: 0 });
+
+  useEffect(() => {
+    deviceTier().then(setQuality, () => setQuality('normal')); // Sprint 8D: light mode on low-end phones
+  }, []);
 
   useEffect(() => {
     stats.current.since = Date.now();
@@ -62,11 +69,11 @@ export default function LessonScreen() {
   const show3d = !!scene?.doc && mode === '3d' && !noGl;
 
   const loadScene = useCallback(() => {
-    if (!lesson || !scene?.doc || !booted.current) return;
+    if (!lesson || !scene?.doc || !booted.current || !quality) return;
     const models = offlineModels ?? Object.fromEntries(lesson.models.map((m) => [String(m.id), m.url]));
-    player.current?.send({ type: 'load', doc: scene.doc, models, autoplay: true });
+    player.current?.send({ type: 'load', doc: scene.doc, models, autoplay: true, quality });
     setPlaying(true);
-  }, [lesson, scene, offlineModels]);
+  }, [lesson, scene, offlineModels, quality]);
 
   useEffect(() => {
     loadScene();
@@ -80,6 +87,7 @@ export default function LessonScreen() {
         loadScene();
       } else if (e.type === 'end') setPlaying(false);
       else if (e.type === 'nogl') setNoGl(true);
+      else if (e.type === 'quality') setSettings({ steppedDown: true }).catch(() => undefined); // next lessons start light
     },
     [loadScene],
   );

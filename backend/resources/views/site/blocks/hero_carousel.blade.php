@@ -135,6 +135,6 @@
   <div class="roster"><span><i class="av">K</i>Kanad</span><span><i class="av">N</i>Nagarjuna</span><span><i class="av">S</i>Sushruta</span><span><i class="av">B</i>Bhaskara</span><span><i class="av">G</i>Gargi</span></div>
  </div>
 </div>
-<div class="dots" role="tablist"><button class="on" aria-label="Show slide 1"></button><button aria-label="Show slide 2"></button><button aria-label="Show slide 3"></button></div>
+<div class="dots" role="group" aria-label="Choose a slide"><button class="on" aria-label="Show slide 1"></button><button aria-label="Show slide 2"></button><button aria-label="Show slide 3"></button></div>
 </section>
 <!-- WHY JOIN -->

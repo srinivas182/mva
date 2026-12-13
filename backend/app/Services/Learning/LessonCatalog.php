@@ -37,7 +37,7 @@ class LessonCatalog
         $topics = Topic::query()->where('unit_id', $unit->id)->orderBy('position')->pluck('id');
 
         return Publishing::items(ContentItem::query()->where('type', ContentType::LessonScript))
-            ->whereIn('topic_id', $topics)->orderBy('topic_id')->orderBy('id')->get();
+            ->whereIn('topic_id', $topics)->with(['group', 'topic.unit.subject'])->orderBy('topic_id')->orderBy('id')->get(); // one query each, not one per lesson
     }
 
     public function forUnit(Unit $unit, Student $student): array

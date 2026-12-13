@@ -2,7 +2,8 @@ import { type Access, colors, type Invite, type MyReport, radius, spacing } from
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, Switch, Text, View } from 'react-native';
-import { Button, Card, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
+import { Button, Card, Chip, Chips, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
+import type { LiteSetting } from '@/lib/deviceTier';
 import { t } from '@/i18n/en';
 import {
   canDownloadNow,
@@ -24,6 +25,7 @@ export default function Me() {
   const [exam, setExam] = useState<string | null>(null);
   const [items, setItems] = useState<DownloadMeta[]>(() => listDownloads());
   const [mobileData, setMobileData] = useState(false);
+  const [lite, setLite] = useState<LiteSetting>('auto');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -33,7 +35,10 @@ export default function Me() {
   const [parent, setParent] = useState<{ linked: boolean; parent: string | null; share_marks: boolean } | null>(null);
 
   useEffect(() => {
-    getSettings().then((s) => setMobileData(s.mobileData));
+    getSettings().then((s) => {
+      setMobileData(s.mobileData);
+      setLite(s.lite);
+    });
     api.onboarding().then(
       (o) => setExam(o.profile ? (t.me.exam[o.profile.exam_choice] ?? null) : null),
       () => undefined,
@@ -198,6 +203,24 @@ export default function Me() {
         ) : (
           <Lead muted>{t.me.webOnly}</Lead>
         )}
+      </Card>
+
+      <Card>
+        <Label>{t.lite.title}</Label>
+        <Lead muted>{t.lite.lead}</Lead>
+        <Chips>
+          {(['auto', 'on', 'off'] as const).map((v) => (
+            <Chip
+              key={v}
+              label={t.lite.options[v]}
+              selected={lite === v}
+              onPress={() => {
+                setLite(v);
+                setSettings({ lite: v, steppedDown: false });
+              }}
+            />
+          ))}
+        </Chips>
       </Card>
 
       {reports.length > 0 ? (

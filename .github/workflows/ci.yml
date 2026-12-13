@@ -141,6 +141,11 @@ jobs:
         name: Web build (same codebase as Android and iOS)
         run: npx expo export --platform web --output-dir dist
         working-directory: apps/student
+      # Sprint 8D: the Android app's code and built-in assets stay within the low-end phone budget.
+      - if: github.event.pull_request.draft == false
+        name: Android bundle size budget
+        run: npx expo export --platform android --output-dir dist-android && node --experimental-strip-types scripts/check-bundle.mjs dist-android
+        working-directory: apps/student
 
   shared:
     needs: changes

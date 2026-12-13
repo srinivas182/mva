@@ -10,6 +10,12 @@ export const appBudgets = {
   videoStartMs3g: 3000,
   rebufferRatioMax: 0.01,
   offlineDaysMax: 7,
+  /** Sprint 8D: the app's code bundle (Hermes bytecode) and its built-in pictures and fonts, checked in CI. */
+  androidJsBundleMb: 6,
+  androidAssetsMb: 3,
+  /** Sprint 8D: light mode on phones below this memory or Android version (see apps/student/src/lib/deviceTier.ts). */
+  lowEndMemoryGb: 4.5,
+  sceneFpsLowEnd: 30,
 } as const;
 
 export const modelBudgets = {

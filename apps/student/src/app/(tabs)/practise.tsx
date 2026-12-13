@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ladder } from '@/components/practice/Ladder';
-import { Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
+import { Card, Chip, Chips, ErrorText, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
@@ -19,6 +19,8 @@ export default function Practise() {
   const { api } = useSession();
   const [today, setToday] = useState<PlanTask[] | null>(null);
   const [overview, setOverview] = useState<PracticeOverview | null>(null);
+  const [pick, setPick] = useState<string | null>(null);
+  const subjectsOf = [...new Set((overview?.chapters ?? []).map((c) => c.subject))];
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
@@ -118,51 +120,61 @@ export default function Practise() {
         ) : (
           <Lead muted>{T.chaptersLead}</Lead>
         )}
-        {overview?.chapters.map((c) => (
-          <View key={c.unit_id} style={styles.chapter}>
-            <View style={styles.chapterHead}>
-              <View style={styles.flex}>
-                <Text style={styles.title}>{c.title}</Text>
-                <Text style={styles.small}>
-                  {c.subject} · {t.mastery[c.mastery]}
-                  {c.level ? ` · ${T.levelNow(c.level)}` : ''}
-                </Text>
-              </View>
-              <Ladder level={c.level ?? 0} max={overview.max_level} dark={false} small />
-            </View>
-            {c.types_total > 0 ? (
-              <View style={styles.typesRow}>
-                <View style={styles.track}>
-                  <View style={[styles.fill, { width: `${Math.round((c.types_met / c.types_total) * 100)}%` }]} />
+        {subjectsOf.length > 1 ? (
+          <Chips>
+            {subjectsOf.map((sub) => (
+              <Chip key={sub} label={sub} selected={(pick ?? subjectsOf[0]) === sub} onPress={() => setPick(sub)} />
+            ))}
+          </Chips>
+        ) : null}
+        {/* One subject at a time (Sprint 8D), so a low-end phone draws a short list. */}
+        {overview?.chapters
+          .filter((c) => subjectsOf.length < 2 || c.subject === (pick ?? subjectsOf[0]))
+          .map((c) => (
+            <View key={c.unit_id} style={styles.chapter}>
+              <View style={styles.chapterHead}>
+                <View style={styles.flex}>
+                  <Text style={styles.title}>{c.title}</Text>
+                  <Text style={styles.small}>
+                    {c.subject} · {t.mastery[c.mastery]}
+                    {c.level ? ` · ${T.levelNow(c.level)}` : ''}
+                  </Text>
                 </View>
-                <Text style={styles.small}>{T.types(c.types_met, c.types_total)}</Text>
+                <Ladder level={c.level ?? 0} max={overview.max_level} dark={false} small />
               </View>
-            ) : null}
-            <View style={styles.actions}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => open({ kind: 'practice', unit: String(c.unit_id) })}
-                style={[styles.action, styles.actionMain]}
-              >
-                <Text style={[styles.actionText, styles.actionMainText]}>{T.practiseThis}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push({ pathname: '/examiner/[unit]', params: { unit: String(c.unit_id) } })}
-                style={styles.action}
-              >
-                <Text style={styles.actionText}>{T.examiner}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push({ pathname: '/exam', params: { kind: 'chapter', unit: String(c.unit_id) } })}
-                style={styles.action}
-              >
-                <Text style={styles.actionText}>{t.tests.chapterTest}</Text>
-              </Pressable>
+              {c.types_total > 0 ? (
+                <View style={styles.typesRow}>
+                  <View style={styles.track}>
+                    <View style={[styles.fill, { width: `${Math.round((c.types_met / c.types_total) * 100)}%` }]} />
+                  </View>
+                  <Text style={styles.small}>{T.types(c.types_met, c.types_total)}</Text>
+                </View>
+              ) : null}
+              <View style={styles.actions}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => open({ kind: 'practice', unit: String(c.unit_id) })}
+                  style={[styles.action, styles.actionMain]}
+                >
+                  <Text style={[styles.actionText, styles.actionMainText]}>{T.practiseThis}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push({ pathname: '/examiner/[unit]', params: { unit: String(c.unit_id) } })}
+                  style={styles.action}
+                >
+                  <Text style={styles.actionText}>{T.examiner}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push({ pathname: '/exam', params: { kind: 'chapter', unit: String(c.unit_id) } })}
+                  style={styles.action}
+                >
+                  <Text style={styles.actionText}>{t.tests.chapterTest}</Text>
+                </Pressable>
+              </View>
             </View>
-          </View>
-        ))}
+          ))}
       </View>
     </Screen>
   );
