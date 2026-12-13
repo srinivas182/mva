@@ -9,11 +9,11 @@ Every sprint starts and ends with the leader review (see `CLAUDE.md`).
 | S1 | Prove it | Content pipeline v1: exam setup, curriculum tree, generation, automatic checks, review queue; 2 pilot chapters |
 | S2 | Prove it | Media pipeline v1 (TTS, Three.js/Manim, HeyGen clips, FFmpeg, HLS); 3D model library and automatic model check; 3D scene builder v1; video provider decision. **Gate 1** |
 | S3 | Build MVP | OTP login, roles, consent, device binding; HQ configuration and Integrations page with feature gating; onboarding (NEET / JEE / both) and diagnostic |
-| S4 | Build MVP | Planner and replanning (single and dual track); lesson player, offline encrypted downloads, 3D viewer, content protection; student web app |
+| S4 | Build MVP | Planner and replanning (single and dual track); lesson player, offline encrypted downloads, 3D viewer, content protection; student web app; one AI teacher per subject (Kanad, Nagarjuna, Sushruta, Bhaskara; Gargi as coach); public website (locked v4 design) built from shared blocks |
 | S5 | Build MVP | Adaptive practice ladder, hints, solutions, distractor rationale, confidence tagging, mistake notebook, spaced revision, flashcards, examiner card |
 | S6 | Build MVP | Topic/unit/weekly tests; mock engine v1; analysis; mastery states; coverage gate |
 | S7 | Build MVP | Ask Mayura; payments, subscriptions, invoices, GST; package editor showing cost per student and margin; code redemption; parent WhatsApp bot v1; notifications; **morning and night tips** (personalised from the day's plan, mistakes and traps) |
-| S8 | Build MVP | Referral programme and commission ledger (commission % checked against the margin floor); security hardening; low-end device performance; Play Store beta. **Gate 2** |
+| S8 | Build MVP | Referral programme and commission ledger (commission % checked against the margin floor); **website page builder** (edit any page's blocks and text; AI drafts of sections, images and themes from an idea; review and approval before publishing; version history with revert); security hardening; low-end device performance; Play Store beta. **Gate 2** |
 | S9 | Pilot | Partner portal (codes, seats, earnings); payouts and KYC; misuse alerts |
 | S10 | Pilot | College faculty portal; batches; college, open and friends study groups; mentor dashboard |
 | S11 | Pilot | Wellbeing tools, check-ins, automatic encouragement when a day or week goes down, Saathi with crisis protocol, counsellor portal and booking |
@@ -32,4 +32,4 @@ Every sprint starts and ends with the leader review (see `CLAUDE.md`).
 | S24 | Scale | iOS public release; second-language readiness; accessibility audit |
 | S25 | Scale | Load testing, security audit, DPDP review, release v1.0 |
 
-Content production (expert review, 3D models at about 100 a month) runs alongside every sprint.
+Content production (expert review, 3D models at about 100 a month) starts after the full platform is built and deployed (decision 13 Dec 2026). **Gate 1** (two finished pilot chapters judged by Srini and the experts) therefore moves to just before the pilot; all sprints until then are built and tested with clearly marked demo content.

@@ -212,6 +212,7 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
     withdrawConsent: () => call<{ ok: true }>('POST', '/consent/withdraw', { confirm: true }),
     onboarding: () =>
       call<{
+        checks: { id: number; track: 'neet' | 'jee'; status: 'in_progress' | 'completed' }[];
         profile: OnboardingProfile | null;
         options: {
           exam_choice: Record<ExamChoice, string>;

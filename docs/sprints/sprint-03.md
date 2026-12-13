@@ -142,3 +142,42 @@ Note: the VdoCipher usage file format and the Bunny statistics fields will be co
 | Starting map, with no score, rank or percentile: each chapter is strong, building, new or not checked yet. It opens with what the student already knows and gives a first-week focus (building chapters first, then one new chapter) | Done |
 | If teachers have not approved enough questions yet, the app is told to let the student start learning and take the check later | Done |
 | Shared API client: onboarding, check and starting-map calls for the app screens (3D, after Gate 1) | Done |
+
+## Progress — Sprint 3D (13 Dec 2026)
+| Item | Status |
+| --- | --- |
+| Student app screens: sign-in, code, consent, parent link, onboarding, starting check, starting map, home (Android, iOS and web from one codebase) | Done — tested end to end on web against the API (adult and under-18 journeys) |
+| Brand: Srini's original MVA logo rebuilt as a sharp vector (`docs/design/brand`); app icon, Android adaptive icon, splash and favicon made from it; logo in the header with no tile; logo inside the progress ring in the check and on the starting map | Done |
+| Look: deep ink, peacock, lagoon, gold, iris; Sora headings and Manrope text (Baloo 2 removed); rounded header band, pill buttons and choices, soft cards | Done |
+| Starting check: no re-take once done; onboarding returns which checks are finished | Done |
+| Landing page design locked: v4 (hero carousel of three student stories, why join with the three exams, the golden-thread loop, a student's day, made for the village, the five AI teachers, parents on WhatsApp, colleges and partners) | Locked — built in Sprint 4, editable with the page builder from Sprint 8 |
+
+## Decisions added in Sprint 3 (13 Dec 2026)
+- Finish every sprint with demo content first, then deploy (domain and DigitalOcean ready), then produce content chapter by chapter. Gate 1 moves to just before the pilot.
+- Ultra-modern, student-first design; the old feather "eye" mark is replaced by the original MVA logo.
+- One AI teacher per subject, named after India's first scientists (Kanad, Nagarjuna, Sushruta, Bhaskara, and Gargi as coach). Labelled as AI; every lesson still approved by a subject expert. Built in Sprint 4.
+- Website page builder: every page editable from HQ, AI drafts from an idea (text, images, theme), approval before publishing, version history with revert. Built in Sprint 8. AI images never pass as real students or real reviews.
+
+## End-of-sprint review — Sprint 3
+**What the leaders do.** Allen, Aakash, Physics Wallah and Unacademy all sign in by phone OTP, ask for class and exam, and most offer a scholarship or admission test that ends in a score and an all-India rank. Their apps follow a city-coaching look: dense home screens full of batches, banners and offers.
+
+**Their gaps.** The first experience is a sales funnel and a rank, which scares many first-generation rural students away; consent for under-18 students is a tick box; their apps assume good data; doubt help depends on human faculty hours.
+
+**What MVA now does differently.** A calm, branded first five minutes: WhatsApp sign-in, plain-English consent with a real parent link for under-18s, a 25–30 minute starting check with no score or rank whose questions get harder with every right answer, and a starting map that opens with what the student already knows. Usage and cost are measured from day one so the price and commission stay sustainable.
+
+**Learner promises.** Adaptive toughness is live in the starting check. Morning and night tip times are chosen in onboarding (tips themselves arrive in Sprint 7). Cheering: every check screen encourages, and the map opens with strengths; automatic cheer when a day or week goes down arrives in Sprint 11.
+
+**Status of every requirement and agreed addition**
+| Requirement | Status |
+| --- | --- |
+| WhatsApp OTP first, SMS backup | Done (dev mode until the Meta and MSG91 accounts are connected in HQ) |
+| Parent consent by WhatsApp link | Done — lawyer review of the notice and parent page before launch |
+| One phone plus web, 2 self-service moves in 30 days | Done |
+| 25–30 minute diagnostic, no score | Done |
+| Video cost card on the HQ dashboard | Done — needs Bunny or VdoCipher keys |
+| Package cost per student and commission on net revenue | Done (unit economics page); package editor in Sprint 7 |
+| HQ Integrations with feature locks | Done |
+| App screens in the approved brand | Done |
+| Landing page | Design locked; build in Sprint 4 |
+| Per-subject AI teachers | Planned, Sprint 4 |
+| Page builder with AI, approval and versions | Planned, Sprint 8 |

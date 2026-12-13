@@ -38,8 +38,8 @@ class DiagnosticEngine
         if (! $profile || ! in_array($track, $profile->tracks(), true)) {
             throw ValidationException::withMessages(['track' => 'Choose this exam in your profile first.']);
         }
-        if ($open = $student->diagnostics()->where('track', $track)->where('status', 'in_progress')->latest('id')->first()) {
-            return $open; // resume where they paused
+        if ($existing = $student->diagnostics()->where('track', $track)->latest('id')->first()) {
+            return $existing; // resume where they paused, or show the finished map (no retakes in Sprint 3)
         }
         $exam = Exam::query()->where('code', self::TRACK_EXAM[$track])->first();
         $subjects = $exam ? Subject::query()->where('exam_id', $exam->id)->orderBy('position')->get() : collect();
