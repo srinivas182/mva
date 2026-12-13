@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ConsentController;
+use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\PlanController;
 use Illuminate\Support\Facades\Route;
@@ -48,3 +49,12 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('plan')->name('
     Route::get('week', [PlanController::class, 'week'])->name('week');
     Route::post('tasks/{task}/done', [PlanController::class, 'done'])->middleware('throttle:60,1')->name('done');
 });
+
+// Lessons (Sprint 4B): expert-approved only.
+Route::middleware(['auth:sanctum', 'student:consented'])->name('api.lessons.')->group(function () {
+    Route::get('units/{unit}/lessons', [LessonController::class, 'unit'])->name('unit');
+    Route::get('lessons/{lesson}', [LessonController::class, 'show'])->name('show');
+    Route::post('lessons/{lesson}/progress', [LessonController::class, 'progress'])->middleware('throttle:120,1')->name('progress');
+});
+// Model files load inside the 3D view, which cannot send the app's token: a signed link instead.
+Route::get('models/{model}.glb', [LessonController::class, 'model'])->middleware('signed')->name('api.lessons.model');

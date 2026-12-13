@@ -8,7 +8,8 @@
   "scripts": {
     "types": "tsc --noEmit",
     "test": "node --test --experimental-strip-types src/*.test.ts",
-    "build:browser": "esbuild src/browser.ts --bundle --format=iife --global-name=MVAScene --minify --target=es2020 --outfile=dist/scene-engine.js"
+    "build:browser": "esbuild src/browser.ts --bundle --format=iife --global-name=MVAScene --minify --target=es2020 --outfile=dist/scene-engine.js",
+    "build:player": "esbuild src/player.ts --bundle --format=iife --minify --target=es2019 --outfile=dist/scene-player.js && node scripts/embed-player.mjs"
   },
   "dependencies": {
     "three": "^0.180.0"

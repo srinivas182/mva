@@ -55,3 +55,15 @@ Adaptive toughness inside every lesson; Gargi's kind replan message when a day i
 | Today's focus line for the morning tip; a 7-day record of planned and done minutes (for cheering and the parents' Sunday message) | Done — sending tips in Sprint 7 |
 | API: `GET /plan/today`, `GET /plan/week`, `POST /plan/tasks/{id}/done`; typed calls in the shared client | Done |
 | HQ → Planner rules: spread days, busiest day allowed, plan-ahead days, lesson/practice/revision minutes, revise after | Done |
+
+## Progress — Sprint 4B (13 Dec 2026)
+| Item | Status |
+| --- | --- |
+| Lesson API: a chapter's lessons, the player payload, progress, model files. Only approved lessons, approved scenes and approved models reach students; a scene whose model is not approved plays as captions | Done |
+| The plan's lesson tasks open the chapter's first approved lesson; finishing a lesson ticks off the plan task | Done |
+| Lesson player on Android, iOS and web: scene by scene, the same 3D engine as HQ (touch to turn), captions, "think about it" question, 3D/2D switch, 2D ray diagram when the phone has no 3D | Done — ADR 0010 |
+| "Now you try" for lens scenes: move the object (f/2 … 3f) and watch the rays; four levels from the lens formula, harder after each right answer, a hint and an easier step after a wrong one | Done — tested on web end to end |
+| AI teacher label on every lesson ("Kanad, your AI Physics teacher"); "AI-generated 3D illustration" label when an AI model is used; demo lessons labelled | Done |
+| Content protection: screenshots and recording blocked on Android and iOS; a moving watermark with the masked number on every platform | Done |
+| Downloads measured per student (cost per student); size shown in the lesson list | Done — overnight Wi-Fi downloads and offline play are 4B part 2 |
+| Demo lesson seeder (convex lens, marked as demo) | Done |

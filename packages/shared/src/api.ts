@@ -148,6 +148,8 @@ export interface PlanTask {
   level: number | null;
   status: 'planned' | 'done';
   moved_from: string | null;
+  /** Lesson tasks: the chapter's first approved lesson (null until experts approve one). */
+  lesson_id?: number | null;
 }
 export interface PlanDay {
   date: string;
@@ -158,6 +160,49 @@ export interface PlanDay {
   /** Today's one thing to focus on; also the morning tip's starting point. */
   focus: string | null;
   week: { date: string; planned: number; done: number }[];
+}
+
+/** Sprint 4B: lessons. Only expert-approved lessons, scenes and models reach the app. */
+export interface LessonScene {
+  index: number;
+  narration: string;
+  duration: number;
+  /** The 3D scene (scene-engine format), or null: show the captions on a plain card. */
+  doc:
+    | ({ objects: { id: string; kind: string; optic?: string; focalLength?: number; objectDistance?: number }[] } & Record<string, unknown>)
+    | null;
+  checkpoint: string | null;
+}
+export interface LessonProgress {
+  scene_index: number;
+  completed: boolean;
+  try_level: number;
+  percent: number;
+}
+export interface Lesson {
+  id: number;
+  title: string;
+  subject: string;
+  unit_id: number | null;
+  teacher: { name: string; label: string; tribute: string };
+  minutes: number;
+  scenes: LessonScene[];
+  models: { id: number; bytes: number; url: string; label: string | null }[];
+  video: ({ provider: string } & Record<string, unknown>) | null;
+  download: { bytes: number; version: number };
+  /** Demo content: always labelled in the app. */
+  sample: boolean;
+  watermark: string | null;
+}
+export interface LessonSummary {
+  id: number;
+  title: string;
+  minutes: number;
+  scenes: number;
+  download_bytes: number;
+  has_video: boolean;
+  sample: boolean;
+  progress: LessonProgress;
 }
 
 export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch, getToken: () => string | null = () => null) {
@@ -267,6 +312,21 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
     planToday: () => call<PlanDay>('GET', '/plan/today'),
     planWeek: () => call<{ days: { date: string; tasks: PlanTask[] }[] }>('GET', '/plan/week'),
     completeTask: (taskId: number) => call<PlanDay>('POST', `/plan/tasks/${taskId}/done`),
+    unitLessons: (unitId: number) =>
+      call<{ unit: { id: number; title: string }; lessons: LessonSummary[] }>('GET', `/units/${unitId}/lessons`),
+    lesson: (id: number, download = false) => call<{ lesson: Lesson }>('GET', `/lessons/${id}${download ? '?download=1' : ''}`),
+    lessonProgress: (
+      id: number,
+      p: {
+        scene_index: number;
+        seconds?: number;
+        try_level?: number;
+        try_right?: number;
+        try_wrong?: number;
+        completed?: boolean;
+        offline?: boolean;
+      },
+    ) => call<{ progress: LessonProgress }>('POST', `/lessons/${id}/progress`, p),
   };
 }
 

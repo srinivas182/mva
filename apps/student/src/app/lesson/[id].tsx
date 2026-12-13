@@ -1,0 +1,274 @@
+import type { Lesson } from '@mva/shared';
+import { colors, radius, spacing } from '@mva/shared';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { RayDiagram2D } from '@/components/lesson/RayDiagram2D';
+import { ScenePlayer } from '@/components/lesson/ScenePlayer';
+import type { PlayerEvent, ScenePlayerHandle } from '@/components/lesson/sceneHtml';
+import { Protect } from '@/components/lesson/Protect';
+import { TryIt } from '@/components/lesson/TryIt';
+import { Watermark } from '@/components/lesson/Watermark';
+import { LogoRing } from '@/components/brand';
+import { Button, Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Loading, Screen } from '@/components/ui';
+import { t } from '@/i18n/en';
+import { useSession } from '@/lib/session';
+import { fonts } from '@/lib/theme';
+import { lensIn } from '@/lib/tryit';
+
+/**
+ * The lesson player (Sprint 4B): scene by scene, with the 3D scene (or the 2D view on phones
+ * without 3D), captions, a "think about it" question, and "now you try" for lens scenes.
+ * Screenshots and recording are blocked on phones; a moving watermark shows the masked number.
+ */
+export default function LessonScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { api } = useSession();
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [idx, setIdx] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [mode, setMode] = useState<'3d' | '2d'>('3d');
+  const [noGl, setNoGl] = useState(false);
+  const [moved, setMoved] = useState<{ idx: number; d: number } | null>(null);
+  const [level, setLevel] = useState(1);
+  const [finished, setFinished] = useState(false);
+  const player = useRef<ScenePlayerHandle>(null);
+  const booted = useRef(false);
+  const stats = useRef({ right: 0, wrong: 0, since: 0 });
+
+  useEffect(() => {
+    stats.current.since = Date.now();
+    api.lesson(Number(id)).then(
+      (r) => setLesson(r.lesson),
+      () => setError(t.common.somethingWrong),
+    );
+  }, [api, id]);
+
+  const scene = lesson?.scenes[idx] ?? null;
+  const lens = lensIn(scene?.doc ?? null);
+  const show3d = !!scene?.doc && mode === '3d' && !noGl;
+
+  const loadScene = useCallback(() => {
+    if (!lesson || !scene?.doc || !booted.current) return;
+    const models = Object.fromEntries(lesson.models.map((m) => [String(m.id), m.url]));
+    player.current?.send({ type: 'load', doc: scene.doc, models, autoplay: true });
+    setPlaying(true);
+  }, [lesson, scene]);
+
+  useEffect(() => {
+    loadScene();
+  }, [loadScene]);
+  const distance = moved?.idx === idx ? moved.d : null;
+
+  const onEvent = useCallback(
+    (e: PlayerEvent) => {
+      if (e.type === 'boot') {
+        booted.current = true;
+        loadScene();
+      } else if (e.type === 'end') setPlaying(false);
+      else if (e.type === 'nogl') setNoGl(true);
+    },
+    [loadScene],
+  );
+
+  const save = useCallback(
+    (sceneIndex: number, completed = false) => {
+      if (!lesson) return;
+      const seconds = Math.round((Date.now() - stats.current.since) / 1000);
+      stats.current.since = Date.now();
+      api
+        .lessonProgress(lesson.id, {
+          scene_index: sceneIndex,
+          seconds,
+          try_level: level,
+          try_right: stats.current.right,
+          try_wrong: stats.current.wrong,
+          completed,
+        })
+        .catch(() => undefined);
+      stats.current.right = 0;
+      stats.current.wrong = 0;
+    },
+    [api, lesson, level],
+  );
+
+  if (error) {
+    return (
+      <Screen>
+        <ErrorText>{error}</ErrorText>
+        <Button title={t.lesson.back} kind="secondary" onPress={() => router.back()} />
+      </Screen>
+    );
+  }
+  if (!lesson || !scene) return <Loading />;
+
+  if (finished) {
+    return (
+      <Screen
+        hero={
+          <View style={styles.center}>
+            <LogoRing size={110} glow />
+            <HeroTitle>{t.lesson.doneTitle}</HeroTitle>
+          </View>
+        }
+        footer={<Button title={t.lesson.backToday} onPress={() => router.replace('/home')} />}
+      >
+        <Lead>{t.lesson.doneBody(lesson.teacher.name)}</Lead>
+      </Screen>
+    );
+  }
+
+  const last = idx === lesson.scenes.length - 1;
+  const move = (d: number) => {
+    setMoved({ idx, d });
+    if (lens) player.current?.send({ type: 'rays', id: lens.id, objectDistance: d });
+  };
+
+  return (
+    <Screen
+      hero={
+        <>
+          <Text style={styles.teacher}>{lesson.teacher.label}</Text>
+          <HeroTitle>{lesson.title}</HeroTitle>
+          <HeroLead>{t.lesson.scene(idx + 1, lesson.scenes.length)}</HeroLead>
+        </>
+      }
+      footer={
+        <View style={styles.controls}>
+          <View style={styles.flex}>
+            <Button title={t.lesson.back} kind="secondary" disabled={idx === 0} onPress={() => setIdx(idx - 1)} />
+          </View>
+          <View style={styles.flex}>
+            <Button
+              title={last ? t.lesson.finish : t.lesson.next}
+              onPress={() => {
+                if (last) {
+                  save(idx, true);
+                  setFinished(true);
+                } else {
+                  save(idx + 1);
+                  setIdx(idx + 1);
+                }
+              }}
+            />
+          </View>
+        </View>
+      }
+    >
+      <Protect />
+      {lesson.sample ? <Text style={styles.demo}>{t.lesson.demo}</Text> : null}
+
+      <View style={styles.stage}>
+        {show3d ? (
+          <ScenePlayer ref={player} onEvent={onEvent} />
+        ) : lens ? (
+          <View style={styles.flat}>
+            <RayDiagram2D
+              optic={lens.optic}
+              f={lens.f}
+              d={distance ?? Number(scene.doc?.objects.find((o) => o.id === lens.id)?.objectDistance ?? 2 * lens.f)}
+            />
+          </View>
+        ) : (
+          <View style={[styles.flat, styles.captionStage]}>
+            <Text style={styles.captionBig}>{scene.narration}</Text>
+          </View>
+        )}
+        <Watermark text={lesson.watermark} />
+        {scene.doc ? (
+          <View style={styles.toggle}>
+            {(['3d', '2d'] as const).map((m) => (
+              <Pressable
+                key={m}
+                accessibilityRole="button"
+                onPress={() => setMode(m)}
+                style={[styles.toggleBtn, mode === m && styles.toggleOn]}
+              >
+                <Text style={[styles.toggleText, mode === m && styles.toggleTextOn]}>{m === '3d' ? t.lesson.view3d : t.lesson.view2d}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+      </View>
+
+      {show3d ? (
+        <View style={styles.row}>
+          <Text style={styles.small}>{t.lesson.turn}</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              player.current?.send({ type: playing ? 'pause' : 'play' });
+              setPlaying(!playing);
+            }}
+          >
+            <Text style={styles.link}>{playing ? t.lesson.pause : t.lesson.replay}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {noGl && scene.doc ? <Lead muted>{t.lesson.noGl}</Lead> : null}
+      {lesson.models.some((m) => m.label) && show3d ? <Text style={styles.small}>{t.lesson.aiModel}</Text> : null}
+
+      <Card>
+        <Lead>{scene.narration}</Lead>
+      </Card>
+
+      {scene.checkpoint ? (
+        <Card>
+          <Label>{t.lesson.think}</Label>
+          <Lead>{scene.checkpoint}</Lead>
+        </Card>
+      ) : null}
+
+      {lens ? (
+        <TryIt
+          key={`${idx}-${level}`}
+          optic={lens.optic}
+          f={lens.f}
+          level={level}
+          onMove={move}
+          onAnswer={(correct, next) => {
+            if (correct) stats.current.right += 1;
+            else stats.current.wrong += 1;
+            setLevel(next);
+          }}
+        />
+      ) : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  center: { alignItems: 'center', gap: spacing.md },
+  teacher: { color: colors.gold, fontFamily: fonts.strong, fontSize: 14 },
+  demo: {
+    color: '#8A5A00',
+    backgroundColor: '#FFF4D9',
+    borderRadius: radius.md,
+    padding: spacing.md,
+    fontFamily: fonts.bodyBold,
+    fontSize: 13,
+  },
+  stage: { height: 300, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#eef3f4' },
+  flat: { flex: 1, justifyContent: 'center', padding: spacing.md },
+  captionStage: { backgroundColor: colors.primaryDeep, padding: spacing.xl },
+  captionBig: { color: '#fff', fontFamily: fonts.heading, fontSize: 20, lineHeight: 28 },
+  toggle: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    flexDirection: 'row',
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderRadius: 99,
+    padding: 3,
+  },
+  toggleBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99 },
+  toggleOn: { backgroundColor: colors.primaryDeep },
+  toggleText: { fontFamily: fonts.strong, fontSize: 12, color: colors.primaryDeep },
+  toggleTextOn: { color: '#fff' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  small: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
+  link: { color: colors.primary, fontFamily: fonts.strong, fontSize: 14 },
+  controls: { flexDirection: 'row', gap: spacing.md, width: '100%' },
+});

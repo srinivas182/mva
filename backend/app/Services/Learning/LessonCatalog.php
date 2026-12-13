@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Services\Learning;
+
+use App\Enums\ContentType;
+use App\Enums\ReviewStatus;
+use App\Models\AppSetting;
+use App\Models\ContentItem;
+use App\Models\LessonProgress;
+use App\Models\LessonScene;
+use App\Models\LessonVideo;
+use App\Models\ModelAsset;
+use App\Models\PlanTask;
+use App\Models\Student;
+use App\Models\Topic;
+use App\Models\Unit;
+use App\Models\VideoHosting;
+use App\Services\Identity\Phone;
+use App\Services\Media\LessonScenes;
+use App\Services\Video\VideoHosts;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\URL;
+use Throwable;
+
+/**
+ * Lessons for students (Sprint 4B). Only expert-approved lesson scripts are shown, and inside
+ * them only approved 3D scenes and approved models. A scene without an approved 3D scene plays
+ * as captions on a plain card, so a lesson never shows unchecked material.
+ */
+class LessonCatalog
+{
+    public function __construct(private readonly VideoHosts $hosts) {}
+
+    /** @return Collection<int, ContentItem> */
+    public function approvedForUnit(Unit $unit): Collection
+    {
+        $topics = Topic::query()->where('unit_id', $unit->id)->orderBy('position')->pluck('id');
+
+        return ContentItem::query()->where('type', ContentType::LessonScript)->where('status', ReviewStatus::Approved)
+            ->whereIn('topic_id', $topics)->orderBy('topic_id')->orderBy('id')->get();
+    }
+
+    public function forUnit(Unit $unit, Student $student): array
+    {
+        $items = $this->approvedForUnit($unit);
+        $progress = LessonProgress::query()->where('student_id', $student->id)->whereIn('content_item_id', $items->pluck('id'))->get()->keyBy('content_item_id');
+
+        return $items->map(function (ContentItem $item) use ($progress) {
+            $p = $this->payload($item);
+
+            return [
+                'id' => $item->id, 'title' => $p['title'], 'minutes' => $p['minutes'], 'scenes' => count($p['scenes']),
+                'download_bytes' => $p['download']['bytes'], 'has_video' => $p['video'] !== null, 'sample' => $p['sample'],
+                'progress' => $this->progressOf($progress->get($item->id), count($p['scenes'])),
+            ];
+        })->values()->all();
+    }
+
+    /** Everything the player needs, for streaming or for a download. */
+    public function payload(ContentItem $item, ?Student $student = null): array
+    {
+        abort_unless($item->type === ContentType::LessonScript && $item->status === ReviewStatus::Approved, 404);
+        $docs = LessonScene::query()->where('content_item_id', $item->id)->where('status', 'approved')->get()->keyBy('scene_index');
+        $modelIds = [];
+        $scenes = collect($item->body['scenes'] ?? [])->values()->map(function (array $s, int $i) use ($docs, &$modelIds) {
+            $doc = $docs->get($i)?->doc;
+            foreach ($doc['objects'] ?? [] as $o) {
+                if (($o['kind'] ?? null) === 'model') {
+                    $modelIds[] = (int) $o['modelId'];
+                }
+            }
+
+            return [
+                'index' => $i,
+                'narration' => (string) ($s['narration'] ?? ''),
+                'duration' => (float) ($docs->get($i)?->duration ?: LessonScenes::durationFor((string) ($s['narration'] ?? ''))),
+                'doc' => $doc,
+                'checkpoint' => $s['checkpoint_question'] ?? null,
+            ];
+        })->all();
+
+        $models = ModelAsset::query()->whereIn('id', array_unique($modelIds))->where('status', 'approved')->get();
+        $approvedIds = $models->pluck('id')->all();
+        foreach ($scenes as &$scene) { // a model that is not approved is never sent; the scene falls back to captions
+            if ($scene['doc'] && collect($scene['doc']['objects'])->contains(fn ($o) => ($o['kind'] ?? null) === 'model' && ! in_array((int) $o['modelId'], $approvedIds, true))) {
+                $scene['doc'] = null;
+            }
+        }
+        unset($scene);
+
+        $subject = (string) ($item->group?->subject ?? $item->topic?->unit?->subject?->name ?? '');
+        $teacher = config('teachers.subjects.'.mb_strtolower($subject)) ?? config('teachers.coach');
+        $modelRows = $models->map(fn (ModelAsset $m) => [
+            'id' => $m->id, 'bytes' => (int) ($m->optimised_bytes ?: $m->original_bytes),
+            'url' => URL::temporarySignedRoute('api.lessons.model', now()->addHours(12), ['model' => $m->id]),
+            'label' => str_contains((string) $m->source, 'ai') ? 'AI-generated 3D illustration' : null,
+        ])->values()->all();
+        $json = strlen((string) json_encode($scenes));
+        $seconds = array_sum(array_column($scenes, 'duration'));
+
+        return [
+            'id' => $item->id,
+            'title' => (string) ($item->body['title'] ?? $item->group?->title ?? 'Lesson'),
+            'subject' => $subject,
+            'unit_id' => $item->topic?->unit_id,
+            'teacher' => ['name' => $teacher['name'], 'label' => "{$teacher['name']}, your AI {$subject} teacher", 'tribute' => $teacher['tribute']],
+            'minutes' => max(1, (int) ceil($seconds / 60)),
+            'scenes' => $scenes,
+            'models' => $modelRows,
+            'video' => $student ? $this->video($item) : null,
+            'download' => ['bytes' => $json + array_sum(array_column($modelRows, 'bytes')), 'version' => $item->version],
+            'sample' => (bool) ($item->body['sample'] ?? AppSetting::get('content.sample_mode', true)),
+            'watermark' => $student ? Phone::mask($student->phone).' · MVA'.str_pad((string) $student->id, 6, '0', STR_PAD_LEFT) : null,
+        ];
+    }
+
+    /** The narrated video, when it is approved and ready at the chosen provider. Streams only. */
+    private function video(ContentItem $item): ?array
+    {
+        $video = LessonVideo::query()->where('content_item_id', $item->id)->where('kind', 'lesson')->where('status', 'approved')->first();
+        if (! $video) {
+            return null;
+        }
+        $provider = AppSetting::get('video.provider');
+        $hosting = VideoHosting::query()->where('lesson_video_id', $video->id)->where('status', 'ready')
+            ->when($provider, fn ($q) => $q->where('provider', $provider))->first();
+        if (! $hosting) {
+            return null;
+        }
+        try {
+            return ['provider' => $hosting->provider] + $this->hosts->playback($hosting, 3 * 3600);
+        } catch (Throwable) {
+            return null; // the 3D scenes and captions still play
+        }
+    }
+
+    public function progressOf(?LessonProgress $p, int $scenes): array
+    {
+        return [
+            'scene_index' => $p?->scene_index ?? 0, 'completed' => (bool) $p?->completed_at, 'try_level' => $p?->try_level ?? 1,
+            'percent' => $p ? ($p->completed_at ? 100 : (int) round(100 * min($p->scene_index, max(1, $scenes)) / max(1, $scenes))) : 0,
+        ];
+    }
+
+    /** Saves progress (also from a downloaded copy). Finishing a lesson ticks off the plan's lesson task for the chapter. */
+    public function record(ContentItem $item, Student $student, array $data): array
+    {
+        $payload = $this->payload($item);
+        $p = LessonProgress::query()->firstOrNew(['student_id' => $student->id, 'content_item_id' => $item->id]);
+        $p->fill([
+            'scene_index' => max((int) $p->scene_index, min((int) $data['scene_index'], max(0, count($payload['scenes']) - 1))),
+            'seconds' => (int) $p->seconds + (int) ($data['seconds'] ?? 0),
+            'try_level' => max((int) ($p->try_level ?: 1), (int) ($data['try_level'] ?? 1)),
+            'try_right' => (int) $p->try_right + (int) ($data['try_right'] ?? 0),
+            'try_wrong' => (int) $p->try_wrong + (int) ($data['try_wrong'] ?? 0),
+            'offline' => (bool) ($data['offline'] ?? false),
+        ]);
+        if (($data['completed'] ?? false) && ! $p->completed_at) {
+            $p->completed_at = now();
+            if ($payload['unit_id']) {
+                PlanTask::query()->where('student_id', $student->id)->where('unit_id', $payload['unit_id'])->where('kind', 'lesson')
+                    ->where('status', 'planned')->update(['status' => 'done', 'done_at' => now()]);
+            }
+        }
+        $p->save();
+
+        return $this->progressOf($p, count($payload['scenes']));
+    }
+}
