@@ -229,6 +229,7 @@ class PracticeTest extends TestCase
     {
         $this->assertSame([], $this->getJson('/api/v1/flashcards')->assertOk()->json('cards'));
         $this->start();
+        $this->assertSame(8, $this->getJson('/api/v1/practice')->json('flashcards_due')); // new cards count before the deck is opened
         $cards = $this->getJson('/api/v1/flashcards')->assertOk()->json();
         $this->assertCount(8, $cards['cards']);
         $this->assertTrue($cards['cards'][0]['demo']);

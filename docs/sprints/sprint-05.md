@@ -146,3 +146,31 @@ Full backend suite: 146 passed.
 - **Examiner card screen:** what gets asked, every question type (past-paper count or "Not asked yet: be ready for it", met or not met), traps with why students fall and how to avoid them, and time savers.
 - **`lib/ladder.ts`:** the level rule and answer check, the same as the server's (used offline in 5D), with tests.
 - **Checked on the web build:** sign-in, starting check, Practise tab, examiner card, hints, confidence, right and wrong feedback, cause tag, stop and summary.
+
+## Progress — Sprint 5C (13 Dec 2026)
+- **Practise tab:** two tiles at the top:
+  - **Mistake notebook:** mistakes to fix today, or how many are in the notebook;
+  - **Flashcards:** cards due today.
+
+  A tile has a gold edge when something is due.
+- **Mistake notebook screen:**
+  - **Header:** to fix today, in the notebook, and fixed.
+  - **Mistakes grouped by why they went wrong:** "Not sorted yet" for untagged ones.
+  - **Each mistake shows:**
+    - the question;
+    - "You were sure" (a misconception: these come first);
+    - "Right once: one more";
+    - "Due today" or the day it comes back;
+    - the chapter.
+  - **Fixed recently:** a list of mistakes that have left the notebook.
+  - **"Fix 3 now":** starts a mistake round.
+- **Flashcards screen:**
+  - one card at a time, counted "1 of 8";
+  - tap to turn the card;
+  - Knew it (comes back later) or Not yet (comes back tomorrow);
+  - five small bars show how well the card is known;
+  - an end screen with how many cards are well known.
+
+  The turn animation is skipped when reduced motion is on, and there is no score.
+- **Fix:** the Practise tab now counts new flashcards from a newly started chapter before the deck is opened (it showed 0). A test covers it.
+- **Checked on the web build:** Practise tiles, the notebook with due mistakes, a mistake round, a flashcard front and back, and "Knew it".

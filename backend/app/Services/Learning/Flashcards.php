@@ -100,10 +100,9 @@ class Flashcards
         return $row;
     }
 
+    /** Cards due today, new cards from newly started chapters included (at most the daily number). */
     public function dueCount(Student $student, ?CarbonImmutable $today = null): int
     {
-        $today ??= Planner::today();
-
-        return FlashcardReview::query()->where('student_id', $student->id)->whereDate('due_on', '<=', $today->toDateString())->count();
+        return count($this->due($student, $today)['cards']);
     }
 }
