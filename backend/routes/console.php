@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\Costs\VideoCosts;
+use App\Services\Learning\Tips;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -18,3 +19,10 @@ Artisan::command('mva:sync-usage {--date= : Day to sync, default yesterday}', fu
 })->purpose('Store yesterday\'s video GB for the cost reports');
 
 Schedule::command('mva:sync-usage')->dailyAt('06:30')->timezone('UTC')->withoutOverlapping();
+
+// Morning and night tips from Gargi (Sprint 7A): built and sent at each student's chosen times.
+Artisan::command('mva:send-tips', function (Tips $tips) {
+    $this->info('Tips built: '.$tips->sendDue());
+})->purpose('Build and send the morning and night tips that are due');
+
+Schedule::command('mva:send-tips')->everyFiveMinutes()->withoutOverlapping();
