@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\DoubtController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\PlanController;
+use App\Http\Controllers\Api\V1\PracticeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -60,6 +61,20 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.lessons.')->
     Route::post('lessons/{lesson}/ask', [DoubtController::class, 'ask'])->middleware('throttle:ask-teacher')->name('ask');
     Route::get('doubts', [DoubtController::class, 'index'])->name('doubts');
     Route::post('doubts/{doubt}/feedback', [DoubtController::class, 'feedback'])->name('doubts.feedback');
+});
+// Practice (Sprint 5): the ladder, mistake notebook, flashcards and examiner card.
+Route::middleware(['auth:sanctum', 'student:consented'])->name('api.practice.')->group(function () {
+    Route::get('practice', [PracticeController::class, 'overview'])->name('overview');
+    Route::post('practice/sessions', [PracticeController::class, 'start'])->name('start');
+    Route::get('practice/sessions/{session}', [PracticeController::class, 'show'])->name('show');
+    Route::post('practice/sessions/{session}/hint', [PracticeController::class, 'hint'])->middleware('throttle:practice-hint')->name('hint');
+    Route::post('practice/sessions/{session}/answers', [PracticeController::class, 'answer'])->middleware('throttle:practice-answer')->name('answer');
+    Route::post('practice/sessions/{session}/stop', [PracticeController::class, 'stop'])->name('stop');
+    Route::post('practice/attempts/{attempt}/cause', [PracticeController::class, 'cause'])->middleware('throttle:practice-answer')->name('cause');
+    Route::get('mistakes', [PracticeController::class, 'notebook'])->name('mistakes');
+    Route::get('units/{unit}/examiner', [PracticeController::class, 'examiner'])->name('examiner');
+    Route::get('flashcards', [PracticeController::class, 'flashcards'])->name('flashcards');
+    Route::post('flashcards/review', [PracticeController::class, 'review'])->middleware('throttle:practice-answer')->name('flashcards.review');
 });
 // Model files load inside the 3D view, which cannot send the app's token: a signed link instead.
 Route::get('models/{model}.glb', [LessonController::class, 'model'])->middleware('signed')->name('api.lessons.model');

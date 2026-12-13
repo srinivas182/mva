@@ -187,6 +187,7 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
     Route::post('teachers', [TeacherController::class, 'update'])->name('teachers.update');
     Route::get('planner', [PlannerController::class, 'index'])->name('planner.index');
     Route::post('planner', [PlannerController::class, 'update'])->name('planner.update');
+    Route::post('planner/practice', [PlannerController::class, 'practice'])->name('planner.practice');
     Route::get('economics', [EconomicsController::class, 'index'])->name('economics.index');
     Route::post('economics/rates', [EconomicsController::class, 'rates'])->name('economics.rates');
     Route::post('economics/assumptions', [EconomicsController::class, 'assumptions'])->name('economics.assumptions');
