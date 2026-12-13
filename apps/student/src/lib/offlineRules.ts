@@ -49,13 +49,14 @@ export function friendlySize(bytes: number): string {
 
 /** Chapters whose practice pack should be on the phone: practice and revision in the next few days. */
 export function practiceAhead(
-  days: { date: string; tasks: { kind: string; status: string; unit_id: number }[] }[],
+  days: { date: string; tasks: { kind: string; status: string; unit_id: number | null }[] }[],
   ahead = AHEAD_DAYS,
 ): number[] {
   const ids: number[] = [];
   for (const day of days.slice(0, ahead)) {
     for (const t of day.tasks) {
-      if ((t.kind === 'practice' || t.kind === 'revise') && t.status !== 'done' && !ids.includes(t.unit_id)) ids.push(t.unit_id);
+      if ((t.kind === 'practice' || t.kind === 'revise') && t.status !== 'done' && t.unit_id !== null && !ids.includes(t.unit_id))
+        ids.push(t.unit_id);
     }
   }
   return ids;

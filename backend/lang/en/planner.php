@@ -7,5 +7,7 @@ return [
     'all_done' => 'Everything planned for today is done. That is real progress. Rest well.',
     'focus' => 'Today: :title. Start here and the rest of the day follows.',
     'rest_day' => 'Nothing planned today. A short revision or a rest both count.',
-    'kinds' => ['lesson' => 'Learn', 'practice' => 'Practise', 'revise' => 'Revise'],
+    'kinds' => ['lesson' => 'Learn', 'practice' => 'Practise', 'revise' => 'Revise', 'test' => 'Test'],
+    'weekly_test' => 'Weekly test',
+    'from_test' => 'From your :title on :date',
 ];

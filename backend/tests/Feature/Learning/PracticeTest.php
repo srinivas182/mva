@@ -262,7 +262,7 @@ class PracticeTest extends TestCase
     {
         $state = $this->start();
         $o = $this->getJson('/api/v1/practice')->assertOk()->json();
-        $this->assertEquals(['unit_id' => $this->unit->id, 'questions' => 18, 'types_total' => 6, 'level' => 1], array_intersect_key($o['chapters'][0], array_flip(['unit_id', 'questions', 'types_total', 'level'])));
+        $this->assertEquals(['unit_id' => $this->unit->id, 'questions' => 24, 'types_total' => 6, 'level' => 1], array_intersect_key($o['chapters'][0], array_flip(['unit_id', 'questions', 'types_total', 'level'])));
 
         Sanctum::actingAs($this->makeStudent('+919811111111'), ['study']);
         $this->getJson("/api/v1/practice/sessions/{$state['session']['id']}")->assertNotFound();
@@ -331,7 +331,7 @@ class PracticeTest extends TestCase
     {
         AppSetting::put('content.publishing', ['expert_approval' => true]); // strict mode: experts approve first
         $pack = $this->getJson("/api/v1/units/{$this->unit->id}/practice-pack")->assertOk()->json();
-        $this->assertCount(18, $pack['questions']);
+        $this->assertCount(24, $pack['questions']);
         $this->assertSame(['session_size' => 15, 'revise_size' => 10, 'max_level' => 5, 'down_after_wrong' => 2], $pack['rules']);
         $q = collect($pack['questions'])->firstWhere('answer_type', 'single');
         $this->assertSame([Question::find($q['id'])->correctKey()], $q['answer']);
@@ -340,7 +340,7 @@ class PracticeTest extends TestCase
         $this->assertTrue($q['demo']);
         // Unapproved questions never travel.
         Question::query()->whereKey($q['id'])->update(['status' => 'in_review']);
-        $this->assertCount(17, $this->getJson("/api/v1/units/{$this->unit->id}/practice-pack")->json('questions'));
+        $this->assertCount(23, $this->getJson("/api/v1/units/{$this->unit->id}/practice-pack")->json('questions'));
     }
 
     public function test_offline_answers_sync_once_are_checked_again_and_feed_the_notebook(): void

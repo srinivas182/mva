@@ -14,7 +14,7 @@ use App\Models\Unit;
 use Illuminate\Database\Seeder;
 
 /**
- * DEMO CONTENT, for building and testing practice only (decision 13 Dec 2026): 18 questions on
+ * DEMO CONTENT, for building and testing practice only (decision 13 Dec 2026): 24 questions on
  * image formation by a convex lens (L1–L5, six question types, every answer format), flashcards,
  * traps and an examiner card. Questions are marked source "demo" and the app labels them
  * "Demo question". Real questions are generated and expert-approved after deployment.
@@ -145,6 +145,25 @@ class DemoPracticeSeeder extends Seeder
             ['level' => 4, 'pattern' => 'magnification', 'type' => 'multiple', 'stem' => 'A convex lens forms a virtual image. Which of these are true? (Choose all that apply.)',
                 'options' => ['A' => ['The object is inside the focal length', true], 'B' => ['The magnification is positive and more than 1', true], 'C' => ['The image is inverted', 'A virtual image from a convex lens is upright.'], 'D' => ['The image can be caught on a screen', 'Virtual images cannot be caught on a screen.']],
                 'hints' => ['When does a convex lens give a virtual image?', 'Think of a magnifying glass.'], 'solution' => ['Virtual images form only when the object is inside f.', 'They are upright (m positive) and magnified (m > 1), and cannot be caught on a screen.'], 'concept' => 'Virtual image of a convex lens'],
+            // More single-answer questions, so a NEET chapter test (single answers only) can be built from the demo.
+            ['level' => 2, 'pattern' => 'image_position', 'type' => 'single', 'stem' => 'A convex lens has focal length 15 cm. An object is 30 cm in front of it. Where is the image?',
+                'options' => ['A' => ['30 cm on the other side', true], 'B' => ['15 cm on the other side', 'The image is at f only when the object is very far away.'], 'C' => ['10 cm on the other side', 'This adds 1/15 and 1/30: the sign of u was dropped.'], 'D' => ['30 cm on the same side', 'An object outside f gives a real image on the other side.']],
+                'hints' => ['u = −30 cm, f = +15 cm.', '1/v = 1/15 − 1/30.'], 'solution' => ['1/v = 1/f + 1/u = 1/15 − 1/30 = 1/30.', 'v = 30 cm on the other side: the object is at 2f, so the image is at 2f.'], 'concept' => 'Lens formula'],
+            ['level' => 2, 'pattern' => 'lens_power', 'type' => 'single', 'stem' => 'What is the power of a concave lens of focal length 25 cm?',
+                'options' => ['A' => ['−4 D', true], 'B' => ['+4 D', 'A concave lens has negative power.'], 'C' => ['−0.04 D', 'This uses f in centimetres; power needs metres.'], 'D' => ['−25 D', 'Power is 1/f, not f.']],
+                'hints' => ['The sign comes from the kind of lens.', 'f = −0.25 m.'], 'solution' => ['f = −25 cm = −0.25 m for a concave lens.', 'P = 1/f = −4 D.'], 'concept' => 'P = 1/f (f in metres)'],
+            ['level' => 3, 'pattern' => 'magnification', 'type' => 'single', 'stem' => 'A convex lens forms a real image twice the size of the object. The object is 15 cm from the lens. How far is the image?',
+                'options' => ['A' => ['30 cm', true], 'B' => ['7.5 cm', 'The image is twice as far, not half as far.'], 'C' => ['15 cm', 'That would be the same size (m = −1).'], 'D' => ['45 cm', 'This adds u and v; the image distance alone is asked.']],
+                'hints' => ['A real image from a lens is inverted: m = −2.', 'm = v/u, so v = −2 × u.'], 'solution' => ['m = v/u = −2 and u = −15 cm.', 'v = −2 × (−15) = 30 cm on the other side.'], 'concept' => 'm = v/u'],
+            ['level' => 3, 'pattern' => 'image_nature', 'type' => 'single', 'stem' => 'An object is placed exactly at the focus of a convex lens. The image is:',
+                'options' => ['A' => ['at infinity, real, inverted and very large', true], 'B' => ['at 2f, the same size', 'That happens when the object is at 2f.'], 'C' => ['at f on the other side', 'That happens when the object is very far away.'], 'D' => ['virtual and upright', 'That happens when the object is inside f, not at f.']],
+                'hints' => ['Put u = −f into the lens formula.', '1/v = 1/f − 1/f = 0.'], 'solution' => ['1/v = 1/f + 1/u = 1/f − 1/f = 0, so v is infinite.', 'The rays leave parallel: the image forms at infinity, real, inverted and very large.'], 'concept' => 'Object at f'],
+            ['level' => 4, 'pattern' => 'lens_combination', 'type' => 'single', 'stem' => 'A convex lens of focal length 20 cm is in contact with a concave lens of focal length 40 cm. The pair is a:',
+                'options' => ['A' => ['converging lens of focal length 40 cm', true], 'B' => ['diverging lens of focal length 40 cm', 'The convex lens is the stronger one, so the pair converges.'], 'C' => ['converging lens of focal length 13.3 cm', 'This adds the powers as if both lenses converged: 5 + 2.5.'], 'D' => ['converging lens of focal length 60 cm', 'Focal lengths do not add; powers do.']],
+                'hints' => ['Change each focal length to power.', '+5 D and −2.5 D.'], 'solution' => ['P1 = +5 D, P2 = −2.5 D, so P = +2.5 D.', 'f = 1/2.5 m = 40 cm, converging.'], 'concept' => 'Powers add'],
+            ['level' => 4, 'pattern' => 'moving_object', 'type' => 'single', 'stem' => 'An object moves from 2f towards f in front of a convex lens. The image:',
+                'options' => ['A' => ['moves from 2f out towards infinity and grows', true], 'B' => ['moves towards the lens and shrinks', 'This is the opposite: a closer object gives a farther, bigger image.'], 'C' => ['stays at 2f', 'v changes whenever u changes.'], 'D' => ['becomes virtual at once', 'The image becomes virtual only once the object is inside f.']],
+                'hints' => ['Where is the image at 2f? And at f?', 'At 2f: image at 2f. At f: image at infinity.'], 'solution' => ['Object at 2f: image at 2f, same size.', 'Object at f: image at infinity.', 'So the image moves away and grows.'], 'concept' => 'Object and image move the same way'],
             // L5
             ['level' => 5, 'pattern' => 'lens_combination', 'type' => 'numerical', 'stem' => 'Two convex lenses, f1 = 10 cm and f2 = 20 cm, are 10 cm apart. An object is 30 cm in front of the first lens. How far from the second lens is the final image, in cm?', 'value' => 4,
                 'hints' => ['First find the image made by lens 1.', 'That image (15 cm behind lens 1) lies 5 cm beyond lens 2: it is a virtual object for lens 2, u2 = +5 cm.'], 'solution' => ['Lens 1: 1/v1 = 1/10 − 1/30, so v1 = 15 cm.', 'That is 5 cm beyond lens 2, so for lens 2, u2 = +5 cm.', '1/v2 = 1/20 + 1/5 = 5/20, so v2 = 4 cm.'], 'concept' => 'Lenses apart: image of one is the object of the next'],

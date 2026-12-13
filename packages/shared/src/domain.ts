@@ -18,7 +18,8 @@ export function tracksFor(choice: TrackChoice): ExamTrack[] {
   }
 }
 
-export const masteryStates = ['not_started', 'learning', 'practised', 'mastered', 'retained'] as const;
+/** Where a student stands in a chapter (Sprint 6; the backend's Mastery service). Never a score. */
+export const masteryStates = ['not_started', 'learning', 'practising', 'strong', 'mastered', 'needs_refresh'] as const;
 export type MasteryState = (typeof masteryStates)[number];
 
 /** L1 Foundation, L2 Exam standard, L3 Tough, L4 Beyond exam, L5 Surprise. */

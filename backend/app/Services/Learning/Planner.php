@@ -8,6 +8,7 @@ use App\Models\ContentItem;
 use App\Models\Diagnostic;
 use App\Models\Exam;
 use App\Models\PlanTask;
+use App\Models\PracticeSession;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Unit;
@@ -62,6 +63,7 @@ class Planner
         $today ??= self::today();
         $moved = $this->replan($student, $today);
         $this->extend($student, $today);
+        $this->weeklyTest($student, $today);
 
         $tasks = PlanTask::query()->where('student_id', $student->id)->whereDate('day', $today->toDateString())->orderBy('position')->get();
         $week = PlanTask::query()->where('student_id', $student->id)
@@ -153,6 +155,68 @@ class Planner
         return $missed->count();
     }
 
+    /**
+     * The weekly test (Sprint 6): once the student has studied in the last two weeks, the next
+     * weekly test day (Sunday by default, HQ can change it) gets a "Weekly test" task.
+     */
+    public function weeklyTest(Student $student, CarbonImmutable $today): void
+    {
+        $plan = app(Tests::class)->plan();
+        $weekday = (int) ($plan['weekly']['day'] ?? 0);
+        $day = $today->addDays(($weekday - $today->dayOfWeek + 7) % 7);
+        $active = PlanTask::query()->where('student_id', $student->id)->where('status', 'done')->where('done_at', '>=', $today->subDays(14))->exists()
+            || PracticeSession::query()->where('student_id', $student->id)->where('created_at', '>=', $today->subDays(14))->exists();
+        if (! $active || PlanTask::query()->where('student_id', $student->id)->where('kind', 'test')->whereDate('day', $day->toDateString())->exists()) {
+            return;
+        }
+        $position = (int) PlanTask::query()->where('student_id', $student->id)->whereDate('day', $day->toDateString())->max('position') + 1;
+        PlanTask::create([
+            'student_id' => $student->id, 'day' => $day->toDateString(), 'position' => $position, 'kind' => 'test', 'unit_id' => null,
+            'subject' => 'All subjects', 'title' => __('planner.weekly_test'), 'tracks' => $student->profile?->tracks() ?? [],
+            'minutes' => (int) ($plan['weekly']['minutes'] ?? 45), 'status' => 'planned',
+        ]);
+    }
+
+    /**
+     * Chapters a test showed need work (Sprint 6): their practice comes back within the next few
+     * days (the lightest days first), with the reason shown on the task. Returns what was planned.
+     *
+     * @param  array<int, int>  $unitIds
+     * @return array<int, array{unit_id: int, title: string, day: string}>
+     */
+    public function focus(Student $student, array $unitIds, string $reason, ?CarbonImmutable $today = null): array
+    {
+        $today ??= self::today();
+        $rules = $this->rules();
+        $cap = $this->capacity($student) * $rules['max_overload_pct'] / 100;
+        $queue = $this->queue($student)->keyBy('unit_id');
+        $planned = [];
+        foreach ($unitIds as $unitId) {
+            $unit = $queue->get($unitId);
+            if (! $unit) {
+                continue;
+            }
+            $days = collect(range(1, 3))->map(fn ($i) => $today->addDays($i)->toDateString());
+            $target = $days->map(fn ($d) => ['d' => $d, 'load' => (int) PlanTask::query()->where('student_id', $student->id)->whereDate('day', $d)->sum('minutes')])
+                ->sortBy(fn ($x) => [$cap < $x['load'] + (int) $rules['practice_minutes'] ? 1 : 0, $x['load']])->first()['d'];
+            $task = PlanTask::query()->firstOrNew(['student_id' => $student->id, 'unit_id' => $unitId, 'kind' => 'practice']);
+            if ($task->exists && $task->status === 'planned' && $task->day->toDateString() <= $target) {
+                $task->update(['reason' => $reason]);
+                $planned[] = ['unit_id' => $unitId, 'title' => $unit['title'], 'day' => $task->day->toDateString()];
+
+                continue;
+            }
+            $position = (int) PlanTask::query()->where('student_id', $student->id)->whereDate('day', $target)->max('position') + 1;
+            $task->fill($this->base($unit) + [
+                'day' => $target, 'position' => $position, 'minutes' => (int) $rules['practice_minutes'],
+                'level' => $task->level ?? self::LEVEL[$unit['state']], 'status' => 'planned', 'done_at' => null, 'moved_from' => null, 'reason' => $reason,
+            ])->save();
+            $planned[] = ['unit_id' => $unitId, 'title' => $unit['title'], 'day' => $target];
+        }
+
+        return $planned;
+    }
+
     /** Keeps the plan filled up to the horizon with chapters not yet planned. */
     public function extend(Student $student, CarbonImmutable $today): void
     {
@@ -233,12 +297,14 @@ class Planner
         $lessons = $this->lessonsFor($queue->pluck('unit_id')->all());
         $done = PlanTask::query()->where('student_id', $student->id)->where('kind', 'lesson')->where('status', 'done')->pluck('unit_id')->flip();
         $order = Unit::query()->whereIn('id', $queue->pluck('unit_id'))->pluck('position', 'id');
+        $mastery = app(Mastery::class)->states($student, $queue->pluck('unit_id')->all(), $queue->pluck('state', 'unit_id')->all());
 
         return $queue->groupBy('subject')->map(fn (Collection $units, string $subject) => [
             'subject' => $subject,
             'chapters' => $units->sortBy(fn ($u) => $order[$u['unit_id']] ?? 0)->map(fn ($u) => [
                 'unit_id' => $u['unit_id'], 'title' => $u['title'], 'state' => $u['state'], 'tracks' => $u['tracks'],
                 'lesson_id' => $lessons[$u['unit_id']] ?? null, 'lesson_done' => $done->has($u['unit_id']),
+                'mastery' => $mastery[$u['unit_id']]['state'] ?? 'not_started',
             ])->values()->all(),
         ])->values()->all();
     }

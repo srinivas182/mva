@@ -151,3 +151,38 @@ Backend: 161 passed.
 **`lib/examState.ts`:** the five palette states, counts, merging the phone's copy with the server's, and the clock. Tested; the app has 25 tests.
 
 **Checked on the web build:** Practise → Tests and mocks → chapter test → answer, mark and save → palette → submit → result → review.
+
+## Progress — Sprint 6C (14 Dec 2026)
+**Mastery** (`Services/Learning/Mastery.php`). Every chapter has a state, never a score:
+- **Not started.**
+- **Learning:** a lesson done or begun.
+- **Practising:** practice or test answers in the chapter.
+- **Strong:** level 4 reached in practice, or one qualifying sitting, or strong on the starting map.
+- **Mastered**, using the existing rule (BR-04, `isMastered`):
+  - every question type of the chapter met;
+  - two qualifying sittings at least 3 days apart;
+  - a qualifying sitting is practice or a chapter test with at least 5 answers, ≥ 80% right overall and ≥ 60% right at levels 4–5.
+- **Needs a refresh:** strong or mastered, but not practised for 21 days, or the latest test on the chapter went under 50%.
+- HQ can change the numbers (`mastery.rules`).
+
+**Where students see it:** Learn shows each chapter's state as a coloured label. The Practise chapter rows show the state and the level.
+
+**Weekly test in the plan:**
+- once the student has studied in the last two weeks, the next weekly test day (Sunday by default) gets a "Weekly test" task, with no chapter, 45 minutes;
+- Today opens it straight in the exam screen and ticks it off when it is submitted.
+
+**Results feed the plan:**
+- after any test, up to three chapters that need work (2 or more wrong or left, or under 60%) get practice in the next three days, on the lightest days first;
+- a chapter practised earlier comes back;
+- the task shows why: "From your chapter test on 14 Dec";
+- the result screen lists the chapters to fix and says practice for them is now in the plan.
+
+**Today:** practice tasks open the practice sitting straight away.
+
+**Demo content:** 6 more demo single-answer questions, so a NEET chapter test (single answers only) can be built from the demo chapter. The demo chapter now has 24 questions.
+
+**Shared:** the Sprint 0 placeholder mastery states are replaced by these six.
+
+**Tests:** `MasteryTest` adds 4 tests (not started → mastered → needs a refresh; level 4 counts as strong; the weekly test on Sunday; test → plan with the reason). Backend: 165 passed; app: 25 passed.
+
+**Checked on the web build:** Today with the weekly test, Learn with mastery labels, and a chapter test result with the chapters planned.
