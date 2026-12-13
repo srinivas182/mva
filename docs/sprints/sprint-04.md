@@ -91,3 +91,34 @@ Adaptive toughness inside every lesson; Gargi's kind replan message when a day i
 | A student who sounds distressed gets care, not teaching (trusted adult, Tele-MANAS 14416); the message is private and never shown to experts, lecturers, partners or parents | Done — full wellbeing support (Saathi, counsellors) is Sprint 11 |
 | AI tokens for each question count as that student's running cost | Done |
 | Fix: each student action now has its own rate limit (they shared one counter, so a busy starting check blocked asking the teacher) | Done, with a regression test |
+
+## Progress — Sprint 4D (13 Dec 2026)
+| Item | Status |
+| --- | --- |
+| Public website on the main domain from the same platform: the locked v4 landing page served at `/` as fast server-rendered HTML (about 32 KB plus 19 KB CSS, self-hosted fonts), with search and sharing tags | Done |
+| Built from blocks (hero carousel, why join, learning loop, a student's day, made for the village, teachers, parents, final call and partners); every heading, line and list comes from page data, ready for the Sprint 8 page builder. A published page in the database replaces the default; drafts never show; only known blocks render; all text is escaped | Done |
+| Phones: one column, readable dawn-to-night day section, hero scene below the text | Done — checked at 390 px and 1440 px |
+| Links from HQ settings: student web app (default `/app/`), Android link (Play Store from Sprint 8), contact; the price line shows only once HQ sets it (price decision pending) | Done |
+
+**Deployment notes (for after all sprints):** serve the student web app at `MVA_APP_URL` (default `/app/`; set Expo's web base URL to match); set `site.android_url` once the Play Store listing exists; Privacy and Terms pages come with the DPDP review.
+
+## End-of-sprint review — Sprint 4 (13 Dec 2026)
+**Leaders (as checked at the start of the sprint):** Physics Wallah (PW Pi at about ₹300 a month with Ask AI in the video player; PW Books with AI doubts by text and voice), Allen (personalised schedules, adaptive quizzes, AI plus faculty doubts, Improvement Book), Aakash Digital 2.0 (AI analysis, live doubt hours, parent updates), Unacademy and Vedantu (live classes) and SATHEE (free, government-backed, AI tutors). AI doubt help and a "personalised plan" are now standard.
+
+**Their gaps that MVA now closes:** nothing to handle in a lesson (MVA: 3D scenes the student turns and "now you try" steps from the lens formula); heavy video on weak networks (MVA: 3D drawn on the phone, a few MB, encrypted overnight Wi-Fi downloads, captions); schedules that move on without the student (MVA: missed work re-spread over 3 days with a kind note); AI answers nobody checks (MVA: labelled AI, unsure or unhelpful answers go to subject experts); ranks and pressure (MVA: none).
+
+**Learner promises:** toughness rises after right answers in the starting check and inside every lens lesson; Gargi's kind note when days are missed; the morning focus line is ready for tips (sending in Sprint 7); a distressed student gets care and privacy.
+
+**Status of every requirement and agreed addition**
+| Requirement | Status |
+| --- | --- |
+| Planner and replanning, single and dual track | Done (4A) |
+| Lesson player and 3D viewer, 2D fallback | Done (4B) — check on a real Android phone with the Play Store test build |
+| Offline encrypted downloads (Wi-Fi by default, mobile-data switch), outbox, offline Today | Done (4B part 2) — overnight timing is decided by the phone |
+| Content protection (screen capture blocked on phones, moving watermark) | Done |
+| Student web app (same codebase; streams only) | Done |
+| AI teacher per subject, HQ voices and avatars, Ask Kanad, expert queue | Done (4C) — real answers once the Claude key is added in HQ |
+| Bottom bar and screens matching the approved mock-ups; one-logo welcome with five messages | Done |
+| Public website (v4) on the main domain, from blocks | Done (4D) |
+| Page builder (AI drafts, approval, versions) | Planned, Sprint 8 |
+| Price | Decision pending (placeholder hidden on the website) |
