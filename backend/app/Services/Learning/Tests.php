@@ -77,7 +77,7 @@ class Tests
      *
      * @return array{title: string, minutes: int, marking: array, parts: array<int, array{label: string, subject: string, types: array, count: int, units: array}>}
      */
-    public function layout(Student $student, string $kind, Exam $exam, ?Unit $unit = null): array
+    public function layout(?Student $student, string $kind, Exam $exam, ?Unit $unit = null): array
     {
         $bp = $this->blueprint($exam);
         $plan = $this->plan();
@@ -114,6 +114,7 @@ class Tests
         }
 
         // Weekly: chapters worked on in the last 7 days, plus up to two older ones due for revision.
+        abort_unless($student !== null, 422);
         $recent = $this->recentUnits($student, 7);
         $older = $this->recentUnits($student, 60)->diff($recent)->take(2);
         $units = $recent->concat($older)->unique()->values();
@@ -473,5 +474,46 @@ class Tests
             'history' => TestAttempt::query()->where('student_id', $student->id)->where('status', 'submitted')->latest('id')->limit(20)->get()
                 ->map(fn (TestAttempt $t) => ['id' => $t->id, 'kind' => $t->kind, 'title' => $t->title, 'score' => $t->score, 'max' => $t->max_score, 'date' => $t->submitted_at?->toDateString(), 'change' => $t->analysis['change'] ?? null])->all(),
         ];
+    }
+
+    /**
+     * HQ coverage view: for each exam, whether a mini mock and a full mock can be built from the
+     * live bank (need and have per part), and for each chapter whether a chapter test can.
+     */
+    public function coverageReport(): array
+    {
+        return Exam::query()->orderBy('id')->get()->filter(fn (Exam $e) => $this->blueprint($e) !== null)->map(function (Exam $exam) {
+            $papers = collect(['mini_mock', 'mock'])->map(fn ($kind) => ['kind' => $kind] + $this->coverage($this->layout(null, $kind, $exam)))->all();
+            $chapters = collect($this->blueprint($exam)['sections'])->flatMap(fn ($section) => $this->sectionUnits($exam, $section)->map(function ($unitId) use ($exam, $section) {
+                $unit = Unit::find($unitId);
+                $c = $this->coverage($this->layout(null, 'chapter', $exam, $unit));
+
+                return ['unit_id' => $unitId, 'subject' => $section['subject'], 'title' => $unit->title, 'ready' => $c['ready'],
+                    'need' => array_sum(array_column($c['parts'], 'need')), 'have' => array_sum(array_map(fn ($p) => min($p['have'], $p['need']), $c['parts'])), 'parts' => $c['parts']];
+            }))->values();
+
+            return [
+                'exam' => ['id' => $exam->id, 'code' => $exam->code, 'name' => $this->blueprint($exam)['name']],
+                'papers' => $papers,
+                'chapters' => $chapters->all(),
+                'chapters_ready' => $chapters->where('ready', true)->count(),
+            ];
+        })->values()->all();
+    }
+
+    /**
+     * The week in one line for the parent's Sunday message (sent from Sprint 7): whether the weekly
+     * test was done and which chapters became strong or mastered. Never marks or rank.
+     */
+    public function parentWeek(Student $student): array
+    {
+        $since = now()->subDays(7);
+        $done = TestAttempt::query()->where('student_id', $student->id)->where('kind', 'weekly')->where('status', 'submitted')->where('submitted_at', '>=', $since)->exists();
+        $units = app(Planner::class)->queue($student)->pluck('unit_id')->all();
+        $now = app(Mastery::class)->states($student, $units);
+        $before = app(Mastery::class)->states($student, $units, [], $since);
+        $better = collect($now)->filter(fn ($m, $u) => in_array($m['state'], ['strong', 'mastered'], true) && ! in_array($before[$u]['state'] ?? 'not_started', ['strong', 'mastered'], true))->keys();
+
+        return ['weekly_test_done' => $done, 'chapters_strong' => Unit::query()->whereIn('id', $better)->pluck('title')->all()];
     }
 }
