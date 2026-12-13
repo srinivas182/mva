@@ -3,6 +3,7 @@
 namespace Tests\Feature\Learning;
 
 use App\Enums\ReviewStatus;
+use App\Models\AppSetting;
 use App\Models\Exam;
 use App\Models\Mistake;
 use App\Models\PlanTask;
@@ -14,6 +15,8 @@ use App\Models\Subject;
 use App\Models\TestAttempt;
 use App\Models\Topic;
 use App\Models\Unit;
+use App\Models\User;
+use App\Services\Learning\Tests;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -206,5 +209,41 @@ class TestsTest extends TestCase
         $units = Question::query()->whereIn('id', array_column($this->all($test), 'id'))->with('topic')->get()->pluck('topic.unit_id')->unique()->sort()->values()->all();
         $this->assertSame([$this->units['neet-ug:Physics:1']->id, $this->units['neet-ug:Biology:2']->id], $units);
         $this->assertSame(45, $test['minutes']);
+    }
+
+    public function test_hq_sees_coverage_and_changes_patterns_settings_and_mastery(): void
+    {
+        $admin = User::factory()->hqAdmin()->create();
+        $this->actingAs($admin)->get('/hq/tests')->assertOk()->assertInertia(fn ($p) => $p->component('hq/tests/index')
+            ->where('coverage.0.exam.code', 'neet-ug')
+            ->where('coverage.0.papers.0.kind', 'mini_mock')->where('coverage.0.papers.0.ready', true)
+            ->where('coverage.0.papers.1.ready', false)->where('coverage.0.papers.1.parts.0', ['label' => 'Physics', 'need' => 45, 'have' => 30])
+            ->where('coverage.0.chapters_ready', 6)->where('plan.weekly.day', 0)->where('mastery.overall', 0.8));
+
+        $plan = ['chapter' => ['questions' => 10, 'minutes' => 15], 'weekly' => ['questions' => 20, 'minutes' => 30, 'day' => 6],
+            'mini_mock' => ['scale' => 0.2], 'late_grace_minutes' => 30, 'level_mix' => [1 => 10, 2 => 20, 3 => 40, 4 => 20, 5 => 5]];
+        $this->actingAs($admin)->post('/hq/tests/plan', $plan)->assertSessionHasErrors('level_mix');
+        $plan['level_mix'][5] = 10;
+        $this->actingAs($admin)->post('/hq/tests/plan', $plan)->assertSessionHasNoErrors();
+        $this->assertSame(6, app(Tests::class)->plan()['weekly']['day']);
+
+        // The full NEET paper made smaller (e.g. a change by the exam body): it is now ready.
+        $this->actingAs($admin)->post('/hq/tests/blueprints/neet-ug', ['minutes' => 120, 'marking' => ['right' => 4, 'wrong' => -1], 'counts' => [[30], [30], [30]]])->assertSessionHasNoErrors();
+        $this->assertSame(120, app(Tests::class)->blueprint(Exam::where('code', 'neet-ug')->first())['minutes']);
+        Sanctum::actingAs($this->student, ['study']);
+        $this->postJson('/api/v1/tests', ['kind' => 'mock'])->assertOk()->assertJsonPath('test.minutes', 120);
+
+        $this->actingAs($admin)->post('/hq/tests/mastery', ['overall' => 0.75, 'tough' => 0.5, 'min_days' => 2, 'min_answers' => 5, 'refresh_days' => 30])->assertSessionHasNoErrors();
+        $this->actingAs(User::factory()->create())->get('/hq/tests')->assertForbidden();
+    }
+
+    public function test_the_parents_week_says_whether_the_weekly_test_was_done_without_marks(): void
+    {
+        $this->assertSame(['weekly_test_done' => false, 'chapters_strong' => []], app(Tests::class)->parentWeek($this->student));
+        AppSetting::put('tests.plan', ['weekly' => ['questions' => 10]]);
+        PracticeSession::create(['student_id' => $this->student->id, 'unit_id' => $this->units['neet-ug:Physics:1']->id, 'kind' => 'practice', 'size' => 15, 'status' => 'completed', 'level_best' => 4]);
+        $test = $this->postJson('/api/v1/tests', ['kind' => 'weekly'])->assertOk()->json('test');
+        $this->postJson("/api/v1/tests/{$test['id']}/submit", ['responses' => collect($this->all($test))->map(fn ($q) => ['question_id' => $q['id'], 'answer' => 'A'])->all()])->assertOk();
+        $this->assertSame(['weekly_test_done' => true, 'chapters_strong' => ['Physics 1']], app(Tests::class)->parentWeek($this->student));
     }
 }

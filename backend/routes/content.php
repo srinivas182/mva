@@ -12,6 +12,7 @@ use App\Http\Controllers\Hq\ReportController;
 use App\Http\Controllers\Hq\StudentController;
 use App\Http\Controllers\Hq\SyllabusImportController;
 use App\Http\Controllers\Hq\TeacherController;
+use App\Http\Controllers\Hq\TestSettingsController;
 use App\Http\Controllers\Hq\TopicController;
 use App\Http\Controllers\Media\LessonSceneController;
 use App\Http\Controllers\Media\LessonVideoController;
@@ -189,6 +190,10 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
     Route::get('planner', [PlannerController::class, 'index'])->name('planner.index');
     Route::post('planner', [PlannerController::class, 'update'])->name('planner.update');
     Route::post('planner/practice', [PlannerController::class, 'practice'])->name('planner.practice');
+    Route::get('tests', [TestSettingsController::class, 'index'])->name('tests.index');
+    Route::post('tests/plan', [TestSettingsController::class, 'plan'])->name('tests.plan');
+    Route::post('tests/mastery', [TestSettingsController::class, 'mastery'])->name('tests.mastery');
+    Route::post('tests/blueprints/{code}', [TestSettingsController::class, 'blueprint'])->name('tests.blueprint');
     Route::get('economics', [EconomicsController::class, 'index'])->name('economics.index');
     Route::post('economics/rates', [EconomicsController::class, 'rates'])->name('economics.rates');
     Route::post('economics/assumptions', [EconomicsController::class, 'assumptions'])->name('economics.assumptions');

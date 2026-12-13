@@ -186,3 +186,53 @@ Backend: 161 passed.
 **Tests:** `MasteryTest` adds 4 tests (not started → mastered → needs a refresh; level 4 counts as strong; the weekly test on Sunday; test → plan with the reason). Backend: 165 passed; app: 25 passed.
 
 **Checked on the web build:** Today with the weekly test, Learn with mastery labels, and a chapter test result with the chapters planned.
+
+## Progress — Sprint 6D (14 Dec 2026)
+**HQ → Tests and mastery** (`/hq/tests`):
+- **Coverage:** for each exam, whether a mini mock and a full mock can be built from live questions, with "have of need" for each section in red when short. Chapter tests ready in N of M chapters, and the list of chapters that are short. Live means passed the checks and not hidden by reports.
+- **Test settings:**
+  - chapter test questions and minutes;
+  - weekly test questions, minutes and day (Sunday);
+  - mini mock share of the paper;
+  - level mix (must total 100%);
+  - grace for late papers.
+- **Exam patterns:** minutes, marks if right or wrong, and questions per section, for each exam. Tests already started keep their paper.
+- **Mastery rules:** right overall, right at levels 4–5, days between sittings, answers needed, and days before "Needs a refresh".
+
+**Parent's week** (`Tests::parentWeek`): whether the weekly test was done and which chapters became strong or mastered this week, never marks or rank. The Sunday WhatsApp message to parents uses it from Sprint 7.
+
+**Mastery "as of" a date:** the week's change is measured against how things stood 7 days ago, without touching data.
+
+**Tests:** 2 new (HQ coverage, settings, patterns and mastery; the parent's week). Backend: 167 passed.
+
+## End-of-sprint review — Sprint 6 (14 Dec 2026)
+
+### Status of every requirement and agreed addition
+| Requirement | Status |
+| --- | --- |
+| Topic (chapter), unit and weekly tests | Done: chapter test (a chapter is a syllabus unit, so it covers both "topic" and "unit" tests) and weekly test, in the exam's ratio and marking |
+| Mock engine v1 | Done: mini mock and full mock from one blueprint per exam (NEET 45 / 45 / 90; JEE Main 20 + 5 per subject); no exam-specific screens |
+| Computer-based exam screen (decision 1) | Done: NTA layout with the five palette states, sections, timer, Clear, Mark for review & next, Save & next, submit summary |
+| Timed straight through, nothing lost offline (decision 2) | Done: answers saved on the phone and on the server as the student goes; auto-submit at time up, retried offline; a late paper is still marked |
+| Marks without rank (decision 3) | Done: marks out of the maximum, the change since the student's own last test, trend. No rank anywhere |
+| Weekly test on Sunday, about 45 minutes, HQ can change both (decision 4) | Done: plan task on the weekly day once active; HQ setting |
+| Analysis | Done, the moment the student submits: marks lost to wrong answers, guessing signal, by subject, chapter and question type, chapters to fix, time sinks, easy marks missed, review with solutions and "why not" |
+| Analysis feeds the plan | Done: up to 3 chapters get practice in the next 3 days with the reason shown |
+| Mastery states | Done: six states, BR-04 rule for Mastered, Needs a refresh; on Learn and Practise; HQ thresholds |
+| Coverage gate | Done: papers built only from a covering live bank; students see "being prepared"; HQ sees the shortfall per section and chapter |
+| Parents: weekly test done, chapters strong | Data ready (`parentWeek`); the WhatsApp message itself comes with the parent bot in Sprint 7 |
+
+### Learner promises
+- **Adaptive:** chapter tests centre on the student's level in the chapter; weekly tests follow the week's chapters; mocks use a fair fixed level mix; unseen questions first.
+- **Cheering:** Gargi on every result: first test ("measured against you, never anyone else"), up, or down ("a lower test is information, not a verdict … your plan already has it").
+- **Tips:** the traps from the latest test and the night-before-mock note are ready as tip material for the morning and night tips (sending starts in Sprint 7).
+
+### What leaders do and where MVA now stands
+- **Allen and Aakash:** analysis can take up to 48 hours and centres on the All India Rank. MVA analyses in seconds, compares the student only with their own past, and changes the next three days of the plan.
+- **PW:** offers many mocks, mostly with the same rank and topper comparison. MVA gives the real NTA computer-based screen on the student's own phone, ahead of NEET's expected move to computer-based testing, and works through a dropped signal.
+- **Coverage gate:** students never get a half-empty paper.
+
+### Still open (not blocking)
+- **Content:** full mocks need the full question bank, produced after deployment; the coverage page shows exactly what is short.
+- **Real Android check:** the exam screen's file storage, plus the items carried over from Sprints 4 and 5.
+- **Paper OMR mode:** Sprint 13, as planned.
