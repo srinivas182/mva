@@ -79,7 +79,10 @@ export default function TwoFactor({ enabled, required, setup, recovery_left, cod
                                 <li>Scan this code with it, or type the key.</li>
                                 <li>Enter the 6-digit code the app shows.</li>
                             </ol>
-                            <div className="w-[218px] rounded-md border bg-white p-2 [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: setup.qr }} />
+                            <div
+                                className="w-[218px] rounded-md border bg-white p-2 [&_svg]:h-auto [&_svg]:w-full"
+                                dangerouslySetInnerHTML={{ __html: setup.qr }}
+                            />
                             <p className="font-mono text-xs break-all">{setup.secret}</p>
                             <div className="grid max-w-xs gap-2">
                                 <Label htmlFor="code">Code from the app</Label>
