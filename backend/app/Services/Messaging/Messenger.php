@@ -109,6 +109,34 @@ class Messenger
         }
     }
 
+    /** An SMS from a DLT-registered MSG91 template (HQ → Integrations → SMS). Returns sent, failed or logged. */
+    public function smsTemplate(string $phone, string $settingKey, array $vars, string $purpose): string
+    {
+        $i = $this->integration('sms');
+        if (! $i) {
+            if ($this->devMode()) {
+                Log::info("[dev sms] to {$phone}: {$settingKey} ".json_encode($vars));
+
+                return 'logged';
+            }
+
+            return 'failed';
+        }
+        if (empty($i->settings[$settingKey])) {
+            return 'failed'; // the template is not registered yet
+        }
+        try {
+            $this->sms($i, $phone, (string) $i->settings[$settingKey], $vars);
+            Usage::add('message', 'student', 'msg91', 'sms', 1, $purpose);
+
+            return 'sent';
+        } catch (\Throwable $e) {
+            Log::warning('SMS template failed', ['purpose' => $purpose, 'error' => $e->getMessage()]);
+
+            return 'failed';
+        }
+    }
+
     /** A free-form reply inside the 24 hours after the person wrote to us (free under WhatsApp's rules). */
     public function whatsappText(string $phone, string $text): string
     {

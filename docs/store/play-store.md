@@ -94,7 +94,7 @@ developer", which Google does not count as sharing.
 | Device or other IDs (random install ID for one-active-phone rule; push token) | Yes | Required (push token optional) | App functionality, Fraud prevention and security |
 | Location, contacts, calendar, messages, files, web history, health, email | **No** | — | — |
 
-Card and UPI details are entered on Razorpay's page and never reach MVA, so "Financial info → Payment info" is **No**.
+Card and UPI details are entered on Razorpay's page on the website and never reach MVA or the app, so "Financial info → Payment info" is **No**. "Purchase history" stays **Yes**: the app shows the plan and invoices.
 
 Permissions the release build asks for: INTERNET, CAMERA (Ask Mayura photo), RECORD_AUDIO (speak a question;
 transcribed on the phone), POST_NOTIFICATIONS (tips), VIBRATE. Storage, media, overlay and media-location
@@ -120,17 +120,10 @@ Company and accounts (Srini)
 - [ ] D-U-N-S number for MCSpoorthi IT Solutions Pvt Ltd (free, about 5–10 working days).
 - [ ] Google Play Console **organisation** account in the company name (one-time US$25), verified with D-U-N-S.
 - [ ] Expo account and EAS project for `apps/student`; note the project ID (needed for push notifications).
-- [ ] **Decide how plans are bought in the Android app** (Sprint 9 start review). Google Play's Payments policy
-      requires Play billing for digital content bought inside a Play app, and the app may not link to a web
-      checkout or tell students to buy elsewhere. In India, developers may offer their own billing (Razorpay)
-      **alongside** Play billing through the user choice billing APIs; Google's fee is then 4% lower on those
-      purchases and the transactions are reported to Google within 24 hours. Options:
-      1. Play billing only (simplest; Google's fee on every app purchase).
-      2. Play billing + Razorpay through user choice billing (students pick; more work).
-      3. No buying in the app; plans bought on the website, and the app only shows the plan and codes.
-      Until then store builds are built with `IN_APP_PAYMENTS=off` (the default outside development): the Plans
-      screen shows no prices or Pay button and does not mention the website. Codes and invites still work.
-      The website (`/plans` on the web app) keeps Razorpay checkout.
+- [x] **How plans are bought** (decided 14 Dec 2026): on the website only. The app is consumption-only: it never
+      sells, shows prices or links to a checkout, and its plan texts never say where to buy. Google Play allows this
+      for any app, including paid services. Payment links go to students and parents outside the app (WhatsApp, SMS),
+      which Play also allows. So the Play listing needs no in-app products, and Google takes no fee.
 
 Build (developer)
 - [ ] `eas env:create --name API_BASE_URL --value https://api.mayuravirtualacademy.in --environment production`

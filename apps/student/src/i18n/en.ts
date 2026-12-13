@@ -607,7 +607,7 @@ export const en = {
     title: 'Your plan',
     lead: 'Everything Mayura has, for the exam you chose. Prices include GST.',
     needed: 'Your free days are over. Choose a plan or enter a code to keep going. Your plan, notes and progress are all saved.',
-    open: 'Everything is free while we get ready. Plans open soon.',
+    open: 'Everything is free while we get ready.',
     trial: (days: number) => (days === 1 ? '1 free day left' : `${days} free days left`),
     trialNote: 'No payment details needed during your free days.',
     active: (name: string | null) => (name ? `You are on ${name}` : 'Your plan is active'),
@@ -631,7 +631,10 @@ export const en = {
     notYet:
       'We have not received the payment yet. If money was taken, it shows here within a few minutes, or it is refunded automatically.',
     soon: 'Payments open soon. You can keep studying for now.',
-    notHere: 'Plans cannot be bought in this version of the app yet. Your free days and codes work as usual.',
+    // Sprint 9A: the phone app never sells or points to where to buy (store rules), so these stay neutral.
+    leadApp: 'Your plan, codes and invoices.',
+    neededApp: 'Your free days are over. If you have a code, enter it below. Your plan, notes and progress are all saved.',
+    endedApp: 'Your access has ended. If you have a code, enter it below. Your notes and progress are saved.',
     code: 'Have a code from a friend, your school or a partner?',
     codePlaceholder: 'Enter the code',
     invited: (days: number, from: string) => `Welcome! ${days} extra free days, thanks to ${from}.`,

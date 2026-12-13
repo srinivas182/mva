@@ -11,6 +11,8 @@ use App\Models\PlanTask;
 use App\Models\PracticeAttempt;
 use App\Models\Student;
 use App\Models\TestAttempt;
+use App\Services\Billing\Access;
+use App\Services\Billing\Billing;
 use App\Services\Learning\Planner;
 use App\Services\Learning\Tests;
 use Carbon\CarbonImmutable;
@@ -125,7 +127,7 @@ class ParentBot
         }
         $word = strtoupper((string) preg_replace('/[^A-Za-z]/', '', (string) strtok(trim($text), " \n")));
         $kind = match ($word) {
-            'PLAN' => 'plan', 'STOP', 'UNSUBSCRIBE' => 'stop', 'START', 'RESUME' => 'start', 'HELP' => 'help', default => 'other',
+            'PLAN' => 'plan', 'PAY', 'RENEW', 'FEES' => 'pay', 'STOP', 'UNSUBSCRIBE' => 'stop', 'START', 'RESUME' => 'start', 'HELP' => 'help', default => 'other',
         };
         $names = $contacts->map(fn (ParentContact $p) => trim(strtok((string) $p->student->name, ' ') ?: 'your child'))->join(', ', ' and ');
         foreach ($contacts as $c) {
@@ -136,6 +138,7 @@ class ParentBot
         }
         $reply = match ($kind) {
             'plan' => $contacts->map(fn (ParentContact $p) => $this->planText($p))->join("\n\n"),
+            'pay' => $contacts->map(fn (ParentContact $p) => $this->payText($p))->join("\n\n"),
             'stop' => __('parents.stop'),
             'start' => __('parents.start', ['names' => $names]),
             default => __('parents.help', ['names' => $names, 'contact' => AppSetting::get('parents.contact') ?: __('parents.help_contact')]),
@@ -144,6 +147,21 @@ class ParentBot
         ParentMessage::query()->create(['parent_contact_id' => $contacts->first()->id, 'direction' => 'out', 'kind' => $kind === 'other' ? 'help' : $kind, 'status' => $status]);
 
         return $kind;
+    }
+
+    /** Sprint 9A: "PAY": where the plan stands and a 7-day website pay link (the app itself never sells). */
+    public function payText(ParentContact $contact): string
+    {
+        $first = trim(strtok((string) $contact->student->name, ' ') ?: 'Your child');
+        $status = app(Access::class)->status($contact->student);
+        if (! $status['payments_open']) {
+            return __('parents.pay_soon', ['name' => $first]);
+        }
+        $line = $status['state'] === 'ended'
+            ? __('parents.pay_ended', ['name' => $first])
+            : __('parents.pay_left', ['name' => $first, 'days' => $status['days_left']]);
+
+        return $line."\n".__('parents.pay_link', ['link' => Billing::payLink($contact->student)]);
     }
 
     /** "PLAN": the next 7 days, chapter by chapter. No marks, nothing about wellbeing. */

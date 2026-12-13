@@ -1,3 +1,4 @@
+import { paymentsHere } from '@/lib/config';
 import { type Access, colors, type Invite, type MyReport, radius, spacing } from '@mva/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -91,7 +92,9 @@ export default function Me() {
                     ? t.plans.open
                     : access.state === 'past_due'
                       ? t.plans.pastDue
-                      : t.plans.ended}
+                      : paymentsHere
+                        ? t.plans.ended
+                        : t.plans.endedApp}
           </Text>
         </View>
         <Text style={styles.link}>›</Text>

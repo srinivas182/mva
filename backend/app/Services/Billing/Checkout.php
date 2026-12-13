@@ -20,13 +20,19 @@ class Checkout
 {
     public function __construct(private readonly Razorpay $razorpay, private readonly Access $access, private readonly Invoices $invoices) {}
 
-    /** The packages for the student's exam choice, cheapest per month first within each kind. */
+    /**
+     * The packages for the student's exam choice: one-time plans first (no extra autopay fee), monthly
+     * autopay only when HQ has switched it on.
+     */
     public function packagesFor(Student $student)
     {
         $tracks = collect($student->profile?->tracks() ?? ['neet'])->sort()->values()->all();
+        $autopay = Billing::settings()['autopay'];
 
         return Package::query()->where('active', true)->orderBy('sort')->orderBy('id')->get()
-            ->filter(fn (Package $p) => collect($p->exams)->sort()->values()->all() === $tracks)->values();
+            ->filter(fn (Package $p) => collect($p->exams)->sort()->values()->all() === $tracks)
+            ->filter(fn (Package $p) => $autopay || $p->billing !== 'monthly')
+            ->sortBy(fn (Package $p) => $p->billing === 'monthly' ? 1 : 0)->values();
     }
 
     /** Starts a checkout: returns the link to open. */
@@ -84,7 +90,7 @@ class Checkout
     public static function safeBack(?string $back, int $paymentId): string
     {
         $allowed = array_filter(array_map('trim', explode(',', (string) config('billing.web_return_origins'))));
-        $ok = $back !== null && (str_starts_with($back, 'mayura://')
+        $ok = $back !== null && (str_starts_with($back, 'mayura://') || $back === route('pay.done')
             || collect($allowed)->contains(fn ($o) => $back === $o || str_starts_with($back, rtrim($o, '/').'/')));
         $base = $ok ? $back : 'mayura://plans';
 

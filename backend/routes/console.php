@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
 use App\Services\Costs\VideoCosts;
 use App\Services\Learning\Tips;
@@ -40,3 +41,9 @@ Artisan::command('mva:referral-rewards', function (Referrals $referrals) {
     $this->info('Referrals settled: '.$referrals->settle());
 })->purpose('Give referral rewards that are due');
 Schedule::command('mva:referral-rewards')->hourly()->withoutOverlapping();
+
+// Sprint 9A: plan reminders with a website pay link (the app never sells). Daily in the early evening, India time.
+Artisan::command('mva:plan-reminders', function (PlanReminders $reminders) {
+    $this->info('Students reminded: '.$reminders->send());
+})->purpose('Remind students and parents before a plan ends, with a website pay link');
+Schedule::command('mva:plan-reminders')->dailyAt('18:30')->timezone('Asia/Kolkata')->withoutOverlapping();

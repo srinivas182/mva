@@ -93,6 +93,7 @@ class BillingController extends Controller
         $d = $request->validate([
             'trial_days' => ['required', 'integer', 'between:0,60'],
             'enforce' => ['required', 'boolean'],
+            'autopay' => ['required', 'boolean'],
             'invoice_prefix' => ['required', 'string', 'regex:/^[A-Z0-9]{2,8}$/'],
             'seller.legal_name' => ['required', 'string', 'max:160'],
             'seller.trade_name' => ['nullable', 'string', 'max:160'],

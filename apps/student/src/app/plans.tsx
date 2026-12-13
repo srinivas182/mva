@@ -140,7 +140,9 @@ export default function Plans() {
           ? `${T.active(access.package)}. ${access.renews ? T.renews(day(access.until)) : T.until(day(access.until))}`
           : access.state === 'past_due'
             ? T.pastDue
-            : T.ended;
+            : paymentsHere
+              ? T.ended
+              : T.endedApp;
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
   return (
@@ -148,7 +150,13 @@ export default function Plans() {
       hero={
         <>
           <HeroTitle>{T.title}</HeroTitle>
-          <HeroLead>{params.needed && access?.state === 'ended' ? T.needed : (status ?? T.lead)}</HeroLead>
+          <HeroLead>
+            {params.needed && access?.state === 'ended'
+              ? paymentsHere
+                ? T.needed
+                : T.neededApp
+              : (status ?? (paymentsHere ? T.lead : T.leadApp))}
+          </HeroLead>
         </>
       }
       footer={<Button title={T.back} kind="secondary" onPress={back} />}
@@ -161,7 +169,7 @@ export default function Plans() {
       {busy === 'checking' ? <Lead muted>{T.checking}</Lead> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
 
-      {paymentsHere ? <Label>{T.choose}</Label> : <Lead muted>{T.notHere}</Lead>}
+      {paymentsHere ? <Label>{T.choose}</Label> : null}
       {paymentsHere && !access?.payments_open && access ? <Lead muted>{T.soon}</Lead> : null}
       {(paymentsHere ? plans : []).map((p) => {
         const on = chosen === p.id;

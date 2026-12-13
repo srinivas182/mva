@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 export const apiBaseUrl: string = (Constants.expoConfig?.extra?.apiBaseUrl as string | undefined) ?? 'http://localhost:8000';
 
 /**
- * Sprint 8E: whether plans can be bought here. Always on the website; in the phone apps only when the
- * build turns it on (IN_APP_PAYMENTS=on), because store rules decide how in-app purchases are paid.
+ * Sprint 9A (decided 14 Dec 2026): students pay on the website only. The phone apps never sell, show
+ * prices or link to a checkout (Google Play allows sign-in-only apps); the student web app can.
  */
-export const paymentsHere: boolean = Platform.OS === 'web' || Constants.expoConfig?.extra?.inAppPayments === true;
+export const paymentsHere: boolean = Platform.OS === 'web';
