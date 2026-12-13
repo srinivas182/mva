@@ -1,8 +1,8 @@
-import { Empty, LEVELS, Page, Section, td, th } from '@/components/content/ui';
+import { CoverageChip, Empty, LEVELS, Page, Section, td, th } from '@/components/content/ui';
 import { Badge } from '@/components/ui/badge';
 import { Link } from '@inertiajs/react';
 
-type Pattern = { id: number; name: string; seen: boolean; frequency: number; levels: Record<string, number> };
+type Pattern = { id: number; name: string; seen: boolean; frequency: number; levels: Record<string, { approved?: number; waiting?: number }> };
 type Props = {
     exam: { id: number; name: string };
     subjects: { name: string; units: { id: number; title: string; topics: { id: number; title: string; patterns: Pattern[] }[] }[] }[];
@@ -67,11 +67,8 @@ export default function Patterns({ exam, subjects }: Props) {
                                                         )}
                                                     </td>
                                                     {[1, 2, 3, 4, 5].map((l) => (
-                                                        <td
-                                                            key={l}
-                                                            className={`${td} text-center tabular-nums ${p.levels[l] ? '' : 'text-rose-500'}`}
-                                                        >
-                                                            {p.levels[l] ?? 0}
+                                                        <td key={l} className={`${td} text-center`}>
+                                                            <CoverageChip approved={p.levels[l]?.approved ?? 0} waiting={p.levels[l]?.waiting ?? 0} />
                                                         </td>
                                                     ))}
                                                 </tr>

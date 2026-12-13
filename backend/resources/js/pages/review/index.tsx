@@ -19,7 +19,7 @@ type Props = {
         flagged: boolean;
         version: number;
     }[];
-    items: { id: number; exam: string | null; subject: string; topic: string; type: string; status: string; version: number; flagged: boolean }[];
+    items: { id: number; exam: string | null; subject: string; topic: string; type: string; status: string; version: number }[];
     counts: { questions: number; items: number; flagged: number };
 };
 
@@ -101,11 +101,6 @@ export default function ReviewIndex({ filters, exams, statuses, questions, items
                         {items.map((i) => (
                             <li key={i.id}>
                                 <Link href={`/review/items/${i.id}`} className="hover:bg-muted/50 flex items-center gap-3 rounded px-2 py-3 text-sm">
-                                    {i.flagged ? (
-                                        <AlertTriangle className="size-4 shrink-0 text-amber-600" aria-label="Hard to read" />
-                                    ) : (
-                                        <span className="size-4 shrink-0" />
-                                    )}
                                     <span className="flex-1">
                                         <span className="font-medium">{i.type}</span>
                                         <span className="text-muted-foreground">

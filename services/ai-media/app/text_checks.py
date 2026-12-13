@@ -36,9 +36,9 @@ def readability(text: str, max_avg_sentence_words: float = 25, min_reading_ease:
     fre = 206.835 - 1.015 * avg - 84.6 * (sum(_syllables(w) for w in words) / len(words))
     issues = []
     if avg > max_avg_sentence_words:
-        issues.append(f"Long sentences (average {avg:.0f} words); aim for under {max_avg_sentence_words:.0f}")
+        issues.append(f"Sentences average {avg:.0f} words; under {max_avg_sentence_words:.0f} is easier for students.")
     if fre < min_reading_ease:
-        issues.append(f"Hard to read (reading ease {fre:.0f}); use shorter, simpler words")
+        issues.append("Simpler everyday words would help where the science allows.")
     return Readability(
         words=len(words),
         sentences=n_sent,

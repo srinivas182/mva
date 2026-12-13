@@ -110,7 +110,7 @@ class ContentGenerator
         return $created;
     }
 
-    /** Readability check for text-heavy pack items. */
+    /** Reading-level advice for text-heavy pack items (never a failure). */
     public function checkItem(ContentItem $item): void
     {
         if (! in_array($item->type, [ContentType::Notes, ContentType::LessonScript, ContentType::Traps], true)) {
@@ -118,9 +118,9 @@ class ContentGenerator
         }
         try {
             $r = $this->ai->readability($item->plainText());
-            $item->forceFill(['checks' => ['readability' => ['passed' => $r['ok'], 'issues' => $r['issues'], 'reading_ease' => $r['flesch_reading_ease']]]])->saveQuietly();
-        } catch (\Throwable $e) {
-            $item->forceFill(['checks' => ['readability' => ['passed' => false, 'error' => mb_substr($e->getMessage(), 0, 300)]]])->saveQuietly();
+            $item->forceFill(['checks' => ['readability' => ['passed' => true, 'advisory' => true, 'tips' => $r['issues'], 'reading_ease' => $r['flesch_reading_ease']]]])->saveQuietly();
+        } catch (\Throwable) {
+            // advice only — nothing to record if the service is unavailable
         }
     }
 

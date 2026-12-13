@@ -60,7 +60,7 @@ class ReviewController extends Controller
             'items' => $kind === 'questions' ? [] : $items->map(fn (ContentItem $i) => [
                 'id' => $i->id, 'subject' => $i->group->subject, 'topic' => $i->topic?->title ?? $i->group->title,
                 'exam' => $i->topic?->unit->subject->exam->name, 'type' => $i->type->label(), 'status' => $i->status->value,
-                'version' => $i->version, 'flagged' => ! ($i->checks['readability']['passed'] ?? true),
+                'version' => $i->version,
             ]),
             'counts' => [
                 'questions' => $questions->count(), 'items' => $items->count(),

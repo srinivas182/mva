@@ -1,4 +1,4 @@
-import { Empty, LEVELS, Page, Section, StatusBadge, td, th } from '@/components/content/ui';
+import { CoverageChip, Empty, LEVELS, Page, Section, StatusBadge, td, th } from '@/components/content/ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Link, router, usePoll } from '@inertiajs/react';
@@ -43,15 +43,7 @@ type Props = {
 };
 
 function Cell({ c }: { c?: { approved?: number; in_review?: number } }) {
-    const a = c?.approved ?? 0;
-    const r = c?.in_review ?? 0;
-    if (!a && !r) return <span className="text-rose-500">0</span>;
-    return (
-        <span className="tabular-nums">
-            <span className="text-emerald-600">{a}</span>
-            {r > 0 && <span className="text-amber-600"> +{r}</span>}
-        </span>
-    );
+    return <CoverageChip approved={c?.approved ?? 0} waiting={c?.in_review ?? 0} />;
 }
 
 export default function TopicShow({ topic, linked, suggestions, patterns, pack, questions, pastQuestions, runs }: Props) {
@@ -99,7 +91,7 @@ export default function TopicShow({ topic, linked, suggestions, patterns, pack, 
 
             <Section
                 title="Question patterns and coverage"
-                description="Every kind of question the examiner can ask on this topic. Green = approved, amber = waiting for review, red = none yet."
+                description="Every kind of question the examiner can ask on this topic. Teal shows approved questions, the amber tag shows ones waiting for review, and red marks a level with none yet."
             >
                 {patterns.length === 0 ? (
                     <Empty>No patterns yet. Generate content to create them from the syllabus and past papers.</Empty>

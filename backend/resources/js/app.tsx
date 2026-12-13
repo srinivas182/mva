@@ -1,3 +1,4 @@
+import '@fontsource-variable/manrope';
 import '../css/app.css';
 
 import { createInertiaApp } from '@inertiajs/react';

@@ -3,11 +3,12 @@ import AppLogoIcon from './app-logo-icon';
 export default function AppLogo() {
     return (
         <>
-            <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-md">
-                <AppLogoIcon className="size-5 fill-current text-white dark:text-black" />
+            <div className="flex aspect-square size-9 items-center justify-center rounded-lg bg-white/10">
+                <AppLogoIcon className="h-6 w-auto" />
             </div>
-            <div className="ml-1 grid flex-1 text-left text-sm">
-                <span className="mb-0.5 truncate leading-none font-semibold">Mayura Virtual Academy</span>
+            <div className="ml-1 grid flex-1 text-left leading-tight">
+                <span className="truncate text-[15px] font-bold text-white">Mayura</span>
+                <span className="text-sidebar-foreground truncate text-xs">Virtual Academy · HQ</span>
             </div>
         </>
     );
