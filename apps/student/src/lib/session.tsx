@@ -1,9 +1,11 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { type ApiClient, createApiClient, type StudentProfile } from '@mva/shared';
 import { apiBaseUrl } from './config';
+import { wipe } from './offline';
 import { storage } from './storage';
 
 const TOKEN = 'mva.token';
+const PROFILE = 'mva.student';
 
 /** The sign-in token lives outside React so the API client can read it at call time. */
 const token: { value: string | null } = { value: null };
@@ -24,13 +26,21 @@ const Ctx = createContext<Session | null>(null);
 async function loadStudent(): Promise<StudentProfile | null> {
   if (!token.value) return null;
   try {
-    return (await api.me()).student;
+    const me = (await api.me()).student;
+    await storage.set(PROFILE, JSON.stringify(me));
+    return me;
   } catch (e) {
     if ((e as { status?: number }).status === 401) {
       token.value = null;
       await storage.remove(TOKEN);
+      return null;
     }
-    return null;
+    // No signal: keep studying with the last known profile (downloaded lessons still play).
+    try {
+      return JSON.parse((await storage.get(PROFILE)) ?? 'null') as StudentProfile | null;
+    } catch {
+      return null;
+    }
   }
 }
 
@@ -58,10 +68,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     ready,
     student,
     api,
-    setStudent,
+    setStudent: (s) => {
+      storage.set(PROFILE, JSON.stringify(s)).catch(() => undefined);
+      setStudent(s);
+    },
     signedIn: async (t, s) => {
       token.value = t;
       await storage.set(TOKEN, t);
+      await storage.set(PROFILE, JSON.stringify(s));
       setStudent(s);
     },
     signOut: async () => {
@@ -72,6 +86,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       }
       token.value = null;
       await storage.remove(TOKEN);
+      await storage.remove(PROFILE);
+      await wipe(); // downloaded lessons belong to this account only
       setStudent(null);
     },
   };

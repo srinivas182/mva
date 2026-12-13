@@ -21,13 +21,26 @@ import { Wordmark } from './brand';
  * Building blocks for the student screens: large touch targets (at least 48 px), high
  * contrast and short lines, for low-cost phones in bright light.
  */
-export function Screen({ children, footer, hero }: { children: ReactNode; footer?: ReactNode; hero?: ReactNode }) {
+export function Screen({
+  children,
+  footer,
+  hero,
+  action,
+}: {
+  children: ReactNode;
+  footer?: ReactNode;
+  hero?: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.brand}>
           <View style={styles.column}>
-            <Wordmark />
+            <View style={styles.headerBar}>
+              <Wordmark />
+              {action}
+            </View>
             {hero ? <View style={styles.hero}>{hero}</View> : null}
           </View>
         </View>
@@ -191,6 +204,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
   },
+  headerBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', width: '100%' },
   hero: { paddingTop: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm },
   heroTitle: {
     color: colors.surface,

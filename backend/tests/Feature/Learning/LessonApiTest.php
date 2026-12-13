@@ -114,6 +114,8 @@ class LessonApiTest extends TestCase
         $today = $this->getJson('/api/v1/plan/today')->assertOk()->json('tasks');
         $this->assertSame(['lesson', $this->lesson->id], [$today[0]['kind'], $today[0]['lesson_id']]);
         $this->assertNull($today[1]['lesson_id']);
+        $week = $this->getJson('/api/v1/plan/week')->assertOk()->json('days.0.tasks');
+        $this->assertSame($this->lesson->id, $week[0]['lesson_id']); // the app downloads ahead from the week view
 
         $this->getJson("/api/v1/lessons/{$this->lesson->id}?download=1")->assertOk();
         $this->assertSame(1, UsageEvent::where('category', 'download')->where('student_id', $this->student->id)->count());
