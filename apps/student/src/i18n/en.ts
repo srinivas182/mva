@@ -21,7 +21,10 @@ export const en = {
     phoneLabel: 'Mobile number',
     phoneHint: '10 digits',
     phoneInvalid: 'Enter a 10-digit Indian mobile number.',
-    send: 'Send code',
+    send: 'Send code on WhatsApp',
+    titleTop: 'From your village',
+    titleBottom: 'to your dream college.',
+    privacyShort: 'No passwords. We use your number only to sign you in.',
     privacy: 'We use your number only to sign you in and keep your account safe.',
   },
   verify: {
@@ -111,6 +114,8 @@ export const en = {
     continue: 'Continue my check',
     notReady: 'Our teachers are still preparing this check. You can start learning now and take it later.',
     skip: "I haven't learnt this yet",
+    skipShort: 'Not learnt yet',
+    label: (exam: string) => `Starting check · ${exam}`,
     submit: 'Next',
     numberLabel: 'Your answer',
     pause: 'Continue later',
@@ -129,6 +134,10 @@ export const en = {
   },
   map: {
     title: 'Your starting map',
+    greet: (name: string | null) => `Great start${name ? `, ${name.split(' ')[0]}` : ''}!`,
+    chips: { strong: (n: number) => `${n} strong`, building: (n: number) => `${n} building`, new: (n: number) => `${n} new` },
+    allChapters: 'All chapters',
+    startWeek: 'Start my first week',
     summary: (strong: number, building: number) =>
       strong > 0
         ? `${strong} chapter${strong === 1 ? '' : 's'} already strong · ${building} close`
@@ -165,6 +174,19 @@ export const en = {
     empty: 'Nothing planned today. A short revision or a rest both count.',
     offline: 'No signal right now. Downloaded lessons still play; your progress is sent when you are back online.',
     saved: 'On your phone',
+    hello: (name: string | null) => `Namaste${name ? `, ${name.split(' ')[0]}` : ''}`,
+    morningTip: (time: string) => `Morning tip · ${time}`,
+    fromGargi: 'From Gargi, your coach',
+    summary: (minutes: number, done: number, total: number) => `${minutes} min · ${done} of ${total} done`,
+    sub: {
+      lesson: (m: number) => `3D lesson · ${m} min`,
+      practice: (m: number) => `Gets harder as you go · ${m} min`,
+      revise: (subject: string, m: number) => `${subject} · ${m} min`,
+    },
+    thisWeek: 'This week',
+    hoursMinutes: (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} m` : `${min} m`),
+    chaptersStrong: 'Chapters strong',
+    of: (n: number) => `of ${n}`,
   },
   tabs: { today: 'Today', learn: 'Learn', practise: 'Practise', me: 'Me' },
   learn: {

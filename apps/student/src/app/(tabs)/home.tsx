@@ -1,21 +1,73 @@
-import type { PlanDay, PlanTask } from '@mva/shared';
-import { colors, radius, spacing } from '@mva/shared';
+import type { ChapterRow, PlanDay, PlanTask } from '@mva/shared';
+import { colors } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
-import { cachePlan, cachedPlan, downloadAhead, flush, listDownloads, queue } from '@/lib/offline';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { LogoMark } from '@/components/brand';
+import { ErrorText, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
+import { cachePlan, cachedPlan, downloadAhead, flush, listDownloads } from '@/lib/offline';
+import { friendlyTime } from '@/lib/rules';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
 
-/** Today: Gargi's note, today's one focus, and the plan. Lessons open from here. */
+const Check = () => (
+  <Svg
+    width={20}
+    height={20}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#166534"
+    strokeWidth={2.6}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <Path d="M5 12l5 5L19 7" />
+  </Svg>
+);
+const Play = ({ color }: { color: string }) => (
+  <Svg width={18} height={18} viewBox="0 0 24 24" fill={color}>
+    <Path d="M7 5v14l12-7z" />
+  </Svg>
+);
+const Pencil = ({ color }: { color: string }) => (
+  <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+    <Path d="M4 20l4-1 11-11-3-3L5 16z" />
+    <Path d="M14 6l3 3" />
+  </Svg>
+);
+const Cards = ({ color }: { color: string }) => (
+  <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+    <Rect x={4} y={5} width={16} height={14} rx={3} />
+    <Path d="M8 10h8M8 14h5" />
+  </Svg>
+);
+const Sun = () => (
+  <Svg
+    width={20}
+    height={20}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={colors.primaryDeep}
+    strokeWidth={2.2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <Circle cx={12} cy={12} r={4} />
+    <Path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </Svg>
+);
+
+/** Today, as in the approved mock-up. Lessons open from here; practice and revision open the Practise tab. */
 export default function Home() {
   const { api, student } = useSession();
+  const [day, setDay] = useState<PlanDay | null>(null);
+  const [strong, setStrong] = useState<{ n: number; of: number } | null>(null);
+  const [tipTime, setTipTime] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
   const [saved, setSaved] = useState<number[]>([]);
-  const [day, setDay] = useState<PlanDay | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -29,6 +81,17 @@ export default function Home() {
             setDay(today);
             setOffline(false);
           }
+          api.planChapters().then(
+            (r) => {
+              const all: ChapterRow[] = r.subjects.flatMap((s) => s.chapters);
+              if (active) setStrong({ n: all.filter((c) => c.state === 'strong').length, of: all.length });
+            },
+            () => undefined,
+          );
+          api.onboarding().then(
+            (o) => active && o.profile && setTipTime(friendlyTime(o.profile.tip_morning)),
+            () => undefined,
+          );
           await downloadAhead(api); // on Wi-Fi (or allowed mobile data) the next days' lessons are saved now
         } catch (e) {
           const cached = cachedPlan();
@@ -46,117 +109,166 @@ export default function Home() {
     }, [api]),
   );
 
+  const current = day?.tasks.find((x) => x.status === 'planned' && (x.kind !== 'lesson' || !!x.lesson_id)) ?? null;
+  const done = day?.tasks.filter((x) => x.status === 'done').length ?? 0;
+  const weekMinutes = day?.week.reduce((n, d) => n + d.done, 0) ?? 0;
+  const dateLine = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+
   const open = (task: PlanTask) => {
-    if (task.kind === 'lesson' && task.lesson_id) router.push({ pathname: '/lesson/[id]', params: { id: String(task.lesson_id) } });
+    if (task.kind === 'lesson') {
+      if (task.lesson_id && (!offline || saved.includes(task.lesson_id)))
+        router.push({ pathname: '/lesson/[id]', params: { id: String(task.lesson_id) } });
+    } else router.push('/practise');
   };
 
+  const subline = (task: PlanTask) =>
+    task.kind === 'lesson'
+      ? task.lesson_id
+        ? t.home.sub.lesson(task.minutes) + (saved.includes(task.lesson_id) ? ` · ${t.home.saved}` : '')
+        : t.home.noLessonYet
+      : task.kind === 'practice'
+        ? t.home.sub.practice(task.minutes)
+        : t.home.sub.revise(task.subject, task.minutes);
+
   return (
-    <Screen
-      hero={
-        <>
-          <HeroTitle>{t.home.greeting(student?.name ?? null)}</HeroTitle>
-          <HeroLead>{day?.focus ?? t.home.partOfDay(new Date().getHours())}</HeroLead>
-        </>
-      }
-    >
+    <Page>
+      <View style={styles.top}>
+        <View style={styles.flex}>
+          <Text style={styles.date}>{dateLine}</Text>
+          <Text accessibilityRole="header" style={styles.hello}>
+            {t.home.hello(student?.name ?? null)}
+          </Text>
+        </View>
+        <LogoMark width={48} />
+      </View>
+
       {error ? <ErrorText>{error}</ErrorText> : null}
-      {offline ? (
-        <Card>
-          <Lead muted>{t.home.offline}</Lead>
-        </Card>
-      ) : null}
-      {day?.note ? (
-        <View style={styles.note}>
-          <Text style={styles.noteFrom}>Gargi</Text>
-          <Text style={styles.noteText}>{day.note}</Text>
+      {offline ? <Text style={styles.offline}>{t.home.offline}</Text> : null}
+
+      {day?.note || day?.focus ? (
+        <View style={styles.tip}>
+          <View style={styles.tipIcon}>
+            <Sun />
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.tipLabel}>{day?.note ? t.home.fromGargi : t.home.morningTip(tipTime ?? '6:30 am')}</Text>
+            <Text style={styles.tipText}>{day?.note ?? day?.focus}</Text>
+          </View>
         </View>
       ) : null}
+
       {day ? (
         <>
-          <View style={styles.row}>
-            <Label>{t.home.today}</Label>
-            <Text style={styles.small}>{t.home.planned(day.minutes.done, day.minutes.planned)}</Text>
+          <View style={styles.planHead}>
+            <Text style={styles.h2}>{t.home.today}</Text>
+            <Text style={styles.meta}>{t.home.summary(day.minutes.planned, done, day.tasks.length)}</Text>
           </View>
-          {day.tasks.length === 0 ? (
-            <Card>
-              <Lead muted>{t.home.empty}</Lead>
-            </Card>
-          ) : null}
-          {day.tasks.map((task) => {
-            const done = task.status === 'done';
-            const canOpen = task.kind === 'lesson' && !!task.lesson_id && !done && (!offline || saved.includes(task.lesson_id));
-            return (
-              <Pressable
-                key={task.id}
-                accessibilityRole="button"
-                disabled={!canOpen}
-                onPress={() => open(task)}
-                style={[styles.task, canOpen && styles.taskLive, done && styles.taskDone]}
-              >
-                <View style={[styles.badge, styles[task.kind]]}>
-                  <Text style={styles.badgeText}>{done ? '✓' : t.home.kinds[task.kind].slice(0, 1)}</Text>
-                </View>
-                <View style={styles.flex}>
-                  <Text style={[styles.taskTitle, canOpen && styles.light, done && styles.struck]}>
-                    {t.home.kinds[task.kind]}: {task.title}
-                  </Text>
-                  <Text style={[styles.small, canOpen && styles.lightMuted]}>
-                    {task.subject} · {task.minutes} min
-                    {task.level ? ` · ${t.home.level(task.level)}` : ''}
-                    {task.moved_from ? ` · ${t.home.moved}` : ''}
-                    {task.lesson_id && saved.includes(task.lesson_id) ? ` · ${t.home.saved}` : ''}
-                  </Text>
-                  {task.kind === 'lesson' && !task.lesson_id && !done ? <Text style={styles.small}>{t.home.noLessonYet}</Text> : null}
-                </View>
-                {!done && task.kind !== 'lesson' ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() =>
-                      api.completeTask(task.id).then(setDay, () => {
-                        queue({ kind: 'done', task: task.id }); // offline: sent later
-                        setDay({ ...day, tasks: day.tasks.map((x) => (x.id === task.id ? { ...x, status: 'done' } : x)) });
-                      })
-                    }
-                    style={styles.doneBtn}
-                  >
-                    <Text style={styles.doneText}>{t.home.markDone}</Text>
-                  </Pressable>
-                ) : null}
-              </Pressable>
-            );
-          })}
+          {day.tasks.length === 0 ? <Text style={styles.meta}>{t.home.empty}</Text> : null}
+          <View style={styles.tasks}>
+            {day.tasks.map((task) => {
+              const isDone = task.status === 'done';
+              const isNow = current?.id === task.id;
+              const iconBg = isDone ? '#E6F4EC' : isNow ? colors.gold : task.kind === 'revise' ? '#EEF0FD' : '#E7F2F3';
+              const iconColor = isNow ? colors.primaryDeep : task.kind === 'revise' ? '#3B48B8' : colors.primary;
+              return (
+                <Pressable
+                  key={task.id}
+                  accessibilityRole="button"
+                  disabled={isDone}
+                  onPress={() => open(task)}
+                  style={[styles.task, isNow ? styles.taskNow : styles.taskIdle]}
+                >
+                  <View style={[styles.icon, { backgroundColor: iconBg }]}>
+                    {isDone ? (
+                      <Check />
+                    ) : task.kind === 'lesson' ? (
+                      <Play color={iconColor} />
+                    ) : task.kind === 'practice' ? (
+                      <Pencil color={iconColor} />
+                    ) : (
+                      <Cards color={iconColor} />
+                    )}
+                  </View>
+                  <View style={styles.flex}>
+                    <Text style={[styles.taskTitle, isNow && styles.white, isDone && styles.struck]}>
+                      {t.home.kinds[task.kind]}: {task.title}
+                    </Text>
+                    <Text style={[styles.taskSub, isNow && styles.taskSubNow]}>
+                      {subline(task)}
+                      {task.moved_from ? ` · ${t.home.moved}` : ''}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+          <View style={styles.tiles}>
+            <View style={styles.tile}>
+              <Text style={styles.tileLabel}>{t.home.thisWeek}</Text>
+              <Text style={styles.tileValue}>{t.home.hoursMinutes(weekMinutes)}</Text>
+            </View>
+            <View style={styles.tile}>
+              <Text style={styles.tileLabel}>{t.home.chaptersStrong}</Text>
+              <Text style={styles.tileValue}>
+                {strong?.n ?? 0} <Text style={styles.tileOf}>{t.home.of(strong?.of ?? 0)}</Text>
+              </Text>
+            </View>
+          </View>
         </>
       ) : null}
-    </Screen>
+    </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, gap: 2 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  small: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
-  note: { backgroundColor: colors.primaryDeep, borderRadius: radius.lg, padding: spacing.xl, gap: 6 },
-  noteFrom: { color: colors.gold, fontFamily: fonts.strong, fontSize: 13 },
-  noteText: { color: '#fff', fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 23 },
-  task: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
+  flex: { flex: 1, minWidth: 0 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 8 },
+  date: { color: colors.textMuted, fontFamily: fonts.strong, fontSize: 13 },
+  hello: { marginTop: 2, color: colors.text, fontFamily: fonts.display, fontSize: 28, letterSpacing: -0.8 },
+  offline: {
+    color: colors.textMuted,
+    fontFamily: fonts.bodyBold,
+    fontSize: 13,
+    backgroundColor: '#EEF3F4',
+    borderRadius: 14,
+    padding: 12,
+    overflow: 'hidden',
   },
-  taskLive: { backgroundColor: colors.primary },
-  taskDone: { opacity: 0.6 },
-  badge: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  lesson: { backgroundColor: colors.gold },
-  practice: { backgroundColor: '#E1F1F1' },
-  revise: { backgroundColor: '#E8EAFB' },
-  badgeText: { fontFamily: fonts.heading, fontSize: 16, color: colors.primaryDeep },
-  taskTitle: { color: colors.text, fontFamily: fonts.heading, fontSize: 16 },
-  light: { color: '#fff' },
-  lightMuted: { color: '#CDE6E7' },
-  struck: { textDecorationLine: 'line-through' },
-  doneBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 99, backgroundColor: colors.background },
-  doneText: { color: colors.primary, fontFamily: fonts.strong, fontSize: 13 },
+  tip: { borderRadius: 26, backgroundColor: colors.primaryDeep, padding: 20, flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
+  tipIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
+  tipLabel: { marginBottom: 4, color: colors.gold, fontFamily: fonts.display, fontSize: 12 },
+  tipText: { color: '#fff', fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
+  planHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 6 },
+  h2: { color: colors.text, fontFamily: fonts.heading, fontSize: 18 },
+  meta: { color: colors.textMuted, fontFamily: fonts.strong, fontSize: 13 },
+  tasks: { gap: 10 },
+  task: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 22 },
+  taskIdle: { backgroundColor: colors.surface, borderWidth: 1, borderColor: '#DDE7E8' },
+  taskNow: {
+    backgroundColor: colors.primary,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.28,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 12 },
+    elevation: 4,
+  },
+  icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  taskTitle: { color: colors.text, fontFamily: fonts.strong, fontSize: 15 },
+  white: { color: '#fff', fontFamily: fonts.display },
+  struck: { color: colors.textMuted, textDecorationLine: 'line-through' },
+  taskSub: { marginTop: 2, color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
+  taskSubNow: { color: '#CFE6E6' },
+  tiles: { flexDirection: 'row', gap: 10 },
+  tile: {
+    flex: 1,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: '#DDE7E8',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+  tileLabel: { color: colors.textMuted, fontFamily: fonts.strong, fontSize: 12 },
+  tileValue: { marginTop: 4, color: colors.text, fontFamily: fonts.display, fontSize: 24 },
+  tileOf: { color: colors.textMuted, fontSize: 15 },
 });

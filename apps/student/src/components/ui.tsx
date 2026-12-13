@@ -57,6 +57,35 @@ export function Screen({
   );
 }
 
+/**
+ * Page shell for screens built to the approved mock-ups: an optional deep-ink band with rounded
+ * bottom corners, a scrolling body on mist (or on ink for the welcome screen), and a footer
+ * that sits on the page colour.
+ */
+export function Page({ children, footer, band, dark }: { children?: ReactNode; footer?: ReactNode; band?: ReactNode; dark?: boolean }) {
+  return (
+    <SafeAreaView style={[styles.safe, dark && styles.dark]} edges={['top', 'bottom']}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={styles.pageScroll} keyboardShouldPersistTaps="handled">
+          {band ? (
+            <View style={styles.band}>
+              <View style={styles.column}>{band}</View>
+            </View>
+          ) : null}
+          <View style={styles.pageBody}>
+            <View style={[styles.column, styles.grow]}>{children}</View>
+          </View>
+        </ScrollView>
+        {footer ? (
+          <View style={styles.pageFooter}>
+            <View style={styles.column}>{footer}</View>
+          </View>
+        ) : null}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
 export function Title({ children }: { children: ReactNode }) {
   return (
     <Text accessibilityRole="header" style={styles.title}>
@@ -193,6 +222,20 @@ export function Loading() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
+  dark: { backgroundColor: colors.primaryDeep },
+  grow: { flexGrow: 1 },
+  pageScroll: { flexGrow: 1 },
+  band: {
+    backgroundColor: colors.primaryDeep,
+    paddingHorizontal: 22,
+    paddingTop: spacing.lg,
+    paddingBottom: 24,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    alignItems: 'center',
+  },
+  pageBody: { flexGrow: 1, paddingHorizontal: 22, paddingTop: 22, paddingBottom: spacing.lg, alignItems: 'center' },
+  pageFooter: { paddingHorizontal: 22, paddingTop: spacing.md, paddingBottom: spacing.xl, alignItems: 'center' },
   flex: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   brand: {
