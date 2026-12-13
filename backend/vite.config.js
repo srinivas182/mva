@@ -4,6 +4,7 @@ import {
     defineConfig
 } from 'vite';
 import tailwindcss from "@tailwindcss/vite";
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
     plugins: [
@@ -15,6 +16,12 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
+    resolve: {
+        alias: {
+            // One scene engine for the HQ builder, the video renderer and the student app
+            '@mva/scene-engine': fileURLToPath(new URL('../packages/scene-engine/src/index.ts', import.meta.url)),
+        },
+    },
     esbuild: {
         jsx: 'automatic',
     },

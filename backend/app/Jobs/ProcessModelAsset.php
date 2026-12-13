@@ -44,6 +44,35 @@ class ProcessModelAsset implements ShouldQueue
             'status' => $inspection['publishable'] ? 'checked' : 'needs_fix',
             'error' => null,
         ])->save();
+
+        $this->previewAndLookCheck($ai, $asset);
+    }
+
+    /** Four rendered views for the library and the AI look-check (does it look like what it should be?). */
+    private function previewAndLookCheck(AiMediaClient $ai, ModelAsset $asset): void
+    {
+        try {
+            $views = $ai->turntable($asset->deliveryPath());
+        } catch (Throwable $e) {
+            $asset->update(['look_check' => ['verdict' => 'not_checked', 'notes' => 'Previews could not be made: '.mb_substr($e->getMessage(), 0, 200), 'issues' => []]]);
+
+            return;
+        }
+        if (! $views) {
+            return; // renderer not installed on this server
+        }
+        $paths = [];
+        foreach ($views as $name => $png) {
+            $paths[$name] = "models/previews/{$asset->id}/{$name}.png";
+            Storage::disk('local')->put($paths[$name], base64_decode($png));
+        }
+        $asset->update(['previews' => $paths]);
+        try {
+            $check = $ai->lookCheck(['name' => $asset->name, 'subject' => $asset->subject, 'prompt' => $asset->prompt, 'views' => $views]);
+        } catch (Throwable $e) {
+            $check = ['verdict' => 'not_checked', 'notes' => 'Look-check could not run: '.mb_substr($e->getMessage(), 0, 200), 'issues' => []];
+        }
+        $asset->update(['look_check' => $check]);
     }
 
     public function failed(Throwable $e): void

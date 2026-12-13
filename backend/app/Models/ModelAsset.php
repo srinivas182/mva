@@ -16,14 +16,15 @@ class ModelAsset extends Model
 
     protected $fillable = [
         'name', 'subject', 'tags', 'source', 'prompt', 'original_path', 'optimised_path', 'original_bytes',
-        'optimised_bytes', 'triangles', 'max_texture', 'parts', 'inspection', 'status', 'high_risk', 'label', 'error',
+        'optimised_bytes', 'triangles', 'max_texture', 'parts', 'inspection', 'previews', 'look_check', 'status', 'high_risk', 'label', 'error',
         'review_note', 'uploaded_by', 'reviewed_by', 'reviewed_at',
     ];
 
     protected function casts(): array
     {
         return [
-            'tags' => 'array', 'parts' => 'array', 'inspection' => 'array', 'high_risk' => 'boolean',
+            'tags' => 'array', 'parts' => 'array', 'inspection' => 'array', 'previews' => 'array', 'look_check' => 'array',
+            'high_risk' => 'boolean',
             'reviewed_at' => 'datetime',
         ];
     }

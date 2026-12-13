@@ -1,0 +1,114 @@
+/**
+ * Lesson scene format (version 1).
+ *
+ * One scene file describes what is on screen for one scene of a lesson script: the objects,
+ * and a timeline of events in seconds that follows the narration. The same file is rendered
+ * to video and runs as an interactive 3D scene in the student app.
+ *
+ * Units: one scene unit ≈ 10 cm. +y is up, the camera looks towards −z from the front.
+ */
+
+export type Vec3 = [number, number, number];
+
+export type CameraPreset = 'front' | 'side' | 'top' | 'three_quarter' | 'close_up' | 'orbit';
+
+export type Optic = 'convex_lens' | 'concave_lens' | 'concave_mirror' | 'convex_mirror';
+
+interface Base {
+    id: string;
+    /** Shown in the builder's object list. */
+    name?: string;
+}
+
+/** An approved model from the 3D library. */
+export interface ModelObject extends Base {
+    kind: 'model';
+    modelId: number;
+    position: Vec3;
+    /** Degrees around x, y, z. */
+    rotation: Vec3;
+    scale: number;
+}
+
+/** A label that points at an object or one of its named parts. */
+export interface LabelObject extends Base {
+    kind: 'label';
+    text: string;
+    position: Vec3;
+    target?: { object: string; part?: string };
+}
+
+export interface ArrowObject extends Base {
+    kind: 'arrow';
+    from: Vec3;
+    to: Vec3;
+    color: string;
+}
+
+/** A short text or formula card, e.g. "1/v − 1/u = 1/f". */
+export interface TextObject extends Base {
+    kind: 'text';
+    text: string;
+    position: Vec3;
+    size: number;
+}
+
+/**
+ * A ray diagram drawn from the lens or mirror formula, so the rays are always correct for the
+ * chosen focal length and object distance (in cm, given as positive magnitudes).
+ */
+export interface RaysObject extends Base {
+    kind: 'rays';
+    optic: Optic;
+    focalLength: number;
+    objectDistance: number;
+    objectHeight: number;
+    position: Vec3;
+}
+
+export type SceneObject = ModelObject | LabelObject | ArrowObject | TextObject | RaysObject;
+
+export type EventAction = 'show' | 'hide' | 'move' | 'rotate' | 'highlight' | 'explode' | 'camera';
+
+export interface SceneEvent {
+    /** Seconds from the start of the scene. */
+    t: number;
+    action: EventAction;
+    /** Object id; not used for camera events. */
+    target?: string;
+    /** move: new position; rotate: new rotation in degrees. */
+    to?: Vec3;
+    /** highlight: the named part (omit for the whole object). */
+    part?: string;
+    /** highlight: colour, or null to clear. */
+    color?: string | null;
+    /** explode: 0 (closed) to 1 (fully apart). */
+    amount?: number;
+    /** camera: preset to move to. */
+    preset?: CameraPreset;
+    /** Seconds the change takes; default 1. */
+    duration?: number;
+}
+
+export interface SceneDoc {
+    version: 1;
+    /** Seconds; follows the narration. */
+    duration: number;
+    background: string;
+    camera: CameraPreset;
+    objects: SceneObject[];
+    events: SceneEvent[];
+}
+
+export const CAMERA_PRESETS: Record<CameraPreset, { position: Vec3; target: Vec3 }> = {
+    front: { position: [0, 1.2, 8], target: [0, 0.6, 0] },
+    side: { position: [8, 1.2, 0], target: [0, 0.6, 0] },
+    top: { position: [0, 9, 0.01], target: [0, 0, 0] },
+    three_quarter: { position: [5.5, 3.5, 5.5], target: [0, 0.6, 0] },
+    close_up: { position: [0, 0.9, 3.5], target: [0, 0.6, 0] },
+    orbit: { position: [6, 2.5, 6], target: [0, 0.6, 0] },
+};
+
+export function emptyScene(duration = 20): SceneDoc {
+    return { version: 1, duration, background: '#eef3f4', camera: 'front', objects: [], events: [] };
+}

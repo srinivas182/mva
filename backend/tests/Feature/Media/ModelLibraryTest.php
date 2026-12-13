@@ -84,6 +84,11 @@ class ModelLibraryTest extends TestCase
         $this->assertSame(['uploaded', $asset->id], [$request->fresh()->status, $request->fresh()->model_asset_id]);
 
         $this->get("/models/{$asset->id}/file")->assertOk()->assertHeader('Content-Type', 'model/gltf-binary');
+        $this->assertSame(['front', 'side', 'top', 'three_quarter'], array_keys($asset->previews));
+        $this->assertSame('png-3q', Storage::disk('local')->get($asset->previews['three_quarter']));
+        $this->assertSame('looks_right', $asset->look_check['verdict']);
+        $this->get("/models/{$asset->id}/preview/front")->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get("/models/{$asset->id}/preview/back")->assertNotFound();
         $this->get("/models/{$asset->id}")->assertOk()->assertInertia(fn ($p) => $p->component('hq/models/show')->where('model.status', 'checked'));
     }
 
@@ -96,6 +101,16 @@ class ModelLibraryTest extends TestCase
         $this->assertSame('needs_fix', $asset->status);
         $this->assertNull($asset->optimised_path);
         $this->post("/models/{$asset->id}/review", ['decision' => 'approve'])->assertSessionHasErrors('model');
+    }
+
+    public function test_without_the_renderer_there_are_no_previews_but_the_model_is_still_checked(): void
+    {
+        $this->rendererMissing = true;
+        $this->actingAs(User::factory()->hqAdmin()->create())->post('/models', ['file' => $this->glb(), 'source' => 'cgtrader_ai', 'subject' => 'Physics', 'name' => 'Lens']);
+        $asset = ModelAsset::sole();
+        $this->assertSame('checked', $asset->status);
+        $this->assertNull($asset->previews);
+        $this->assertNull($asset->look_check);
     }
 
     public function test_only_glb_files_are_accepted(): void

@@ -8,6 +8,7 @@ import { type ReactNode, type TextareaHTMLAttributes } from 'react';
 export type AiStatus = { provider: string; offline: boolean } | null;
 
 const STATUS: Record<string, { label: string; tone: string }> = {
+    draft: { label: 'Draft', tone: 'grey' },
     in_review: { label: 'In review', tone: 'amber' },
     changes_requested: { label: 'Changes requested', tone: 'orange' },
     approved: { label: 'Approved', tone: 'green' },

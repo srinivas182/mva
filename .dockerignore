@@ -1,0 +1,7 @@
+**/node_modules
+**/vendor
+**/.git
+backend/storage
+backend/public/build
+apps/student/dist
+**/__pycache__

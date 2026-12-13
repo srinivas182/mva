@@ -34,6 +34,8 @@ type Props = {
         reviewed_at: string | null;
         used_in: string[];
         file_url: string;
+        previews: Record<string, string>;
+        look_check: { verdict: string; notes: string; issues: string[] } | null;
     };
     canReview: boolean;
 };
@@ -44,6 +46,30 @@ const RULES: Record<string, string> = {
     size: 'File larger than 3 MB',
     external_textures: 'Textures are separate files — export a single GLB',
 };
+
+const VERDICT: Record<string, { label: string; className: string }> = {
+    looks_right: { label: 'Looks right', className: 'text-emerald-700' },
+    doubtful: { label: 'Doubtful — check closely', className: 'text-amber-700' },
+    wrong: { label: 'Looks wrong', className: 'text-rose-700' },
+    not_checked: { label: 'Not checked', className: 'text-muted-foreground' },
+};
+
+function LookCheck({ check }: { check: { verdict: string; notes: string; issues: string[] } }) {
+    const v = VERDICT[check.verdict] ?? VERDICT.not_checked;
+    return (
+        <Section title="AI look-check" description="An AI compared the four views with what the model should be. The expert decides.">
+            <p className={`font-semibold ${v.className}`}>{v.label}</p>
+            <p className="text-muted-foreground mt-1 text-sm">{check.notes}</p>
+            {check.issues.length > 0 && (
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+                    {check.issues.map((i) => (
+                        <li key={i}>{i}</li>
+                    ))}
+                </ul>
+            )}
+        </Section>
+    );
+}
 
 export default function ModelShow({ model, canReview }: Props) {
     usePoll(2500, {}, { autoStart: model.status === 'processing' });
@@ -75,6 +101,24 @@ export default function ModelShow({ model, canReview }: Props) {
                     ) : (
                         <ModelPreview src={model.file_url} alt={model.name} label={model.label} />
                     )}
+                    {Object.keys(model.previews ?? {}).length > 0 && (
+                        <Section title="Four views" description="Rendered automatically; these are what the AI look-check examined.">
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                {Object.entries(model.previews).map(([view, url]) => (
+                                    <figure key={view} className="overflow-hidden rounded-lg border">
+                                        <img
+                                            src={url}
+                                            alt={`${model.name}, ${view.replace('_', ' ')} view`}
+                                            className="aspect-square w-full object-cover"
+                                        />
+                                        <figcaption className="text-muted-foreground px-2 py-1 text-xs capitalize">
+                                            {view.replace('_', ' ')}
+                                        </figcaption>
+                                    </figure>
+                                ))}
+                            </div>
+                        </Section>
+                    )}
                     {model.prompt && (
                         <Section title="CGTrader prompt used">
                             <p className="text-sm leading-relaxed">{model.prompt}</p>
@@ -85,7 +129,7 @@ export default function ModelShow({ model, canReview }: Props) {
                     <Section title="Phone budget" description={model.inspection?.optimised ? 'After automatic optimisation.' : undefined}>
                         <div className="space-y-4">
                             <BudgetMeter label="Triangles" value={model.triangles} limit={50000} />
-                            <BudgetMeter label="Largest texture" value={model.max_texture} limit={1024} format={(n) => `${n}px`} />
+                            <BudgetMeter label="Largest texture" value={model.max_texture} limit={1024} format={(n) => (n ? `${n}px` : 'none')} />
                             <BudgetMeter
                                 label="File size"
                                 value={model.optimised_bytes ?? model.original_bytes}
@@ -110,6 +154,8 @@ export default function ModelShow({ model, canReview }: Props) {
                         )}
                         {model.error && <p className="mt-3 text-sm text-rose-700">{model.error}</p>}
                     </Section>
+
+                    {model.look_check && <LookCheck check={model.look_check} />}
 
                     <Section title="Named parts" description="Parts the scene builder can label, highlight or animate.">
                         {model.parts.length ? (

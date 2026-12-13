@@ -1,0 +1,22 @@
+{
+  "name": "@mva/scene-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One 3D lesson scene format and engine for the HQ builder, the video renderer and the student app.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "types": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types src/*.test.ts",
+    "build:browser": "esbuild src/browser.ts --bundle --format=iife --global-name=MVAScene --minify --target=es2020 --outfile=dist/scene-engine.js"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.180.0",
+    "esbuild": "^0.25.0",
+    "typescript": "~6.0.3"
+  }
+}

@@ -13,5 +13,6 @@
 | [sprints/sprint-00.md](sprints/sprint-00.md) | Sprint 0 review and report |
 | [sprints/sprint-01.md](sprints/sprint-01.md) | Sprint 1 plan, review and report |
 | [content-pipeline.md](content-pipeline.md) | HQ and expert guide to the content pipeline |
+| [sprints/sprint-02.md](sprints/sprint-02.md) | Sprint 2 plan, decisions and progress |
 
 Product scope and requirements: *Mayura Virtual Academy — Project scope* (living doc) and *BRD and SRS v1.2* (PDF).

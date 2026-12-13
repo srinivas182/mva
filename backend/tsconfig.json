@@ -110,8 +110,11 @@
         "baseUrl": ".",
         "paths": {
             "@/*": ["./resources/js/*"],
-            "ziggy-js": ["./vendor/tightenco/ziggy"]
+            "ziggy-js": ["./vendor/tightenco/ziggy"],
+            "@mva/scene-engine": ["../packages/scene-engine/src/index.ts"]
         },
+        "allowImportingTsExtensions": true,
+        "noEmit": true,
         "jsx": "react-jsx"
     },
     "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx"]
