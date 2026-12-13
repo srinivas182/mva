@@ -3,12 +3,13 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Box, Clapperboard, ClipboardCheck, Flag, GraduationCap, LayoutGrid, Mic, Signal } from 'lucide-react';
+import { Box, Clapperboard, ClipboardCheck, Flag, GraduationCap, LayoutGrid, Mic, Signal, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 export function AppSidebar() {
     const { can } = usePage<SharedData>().props;
     const items: NavItem[] = [{ title: 'Dashboard', url: '/dashboard', icon: LayoutGrid }];
+    if (can?.manage) items.push({ title: 'Students', url: '/hq/students', icon: Users });
     if (can?.manage) items.push({ title: 'Exams & content', url: '/hq/exams', icon: GraduationCap });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });
     if (can?.review) items.push({ title: 'Lessons', url: '/lessons', icon: Clapperboard });

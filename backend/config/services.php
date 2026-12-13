@@ -43,4 +43,9 @@ return [
         'avatar_poll_seconds' => (int) env('AVATAR_POLL_SECONDS', 10),
     ],
 
+    'mva' => [
+        // Shown in the privacy notice; set when the grievance officer is appointed.
+        'privacy_contact' => env('MVA_PRIVACY_CONTACT'),
+    ],
+
 ];
