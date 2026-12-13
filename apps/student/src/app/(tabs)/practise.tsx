@@ -44,6 +44,31 @@ export default function Practise() {
     >
       {error ? <ErrorText>{error}</ErrorText> : null}
 
+      {overview ? (
+        <View style={styles.tiles}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/notebook')}
+            style={[styles.tile, overview.mistakes.due > 0 && styles.tileDue]}
+          >
+            <Text style={styles.tileValue}>{overview.mistakes.due}</Text>
+            <Text style={styles.title}>{t.notebook.tile}</Text>
+            <Text style={styles.small}>
+              {overview.mistakes.due ? t.notebook.due(overview.mistakes.due) : t.notebook.open(overview.mistakes.open)}
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/flashcards')}
+            style={[styles.tile, overview.flashcards_due > 0 && styles.tileDue]}
+          >
+            <Text style={styles.tileValue}>{overview.flashcards_due}</Text>
+            <Text style={styles.title}>{t.flashcards.tile}</Text>
+            <Text style={styles.small}>{t.flashcards.due(overview.flashcards_due)}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
       {today && today.length > 0 ? (
         <View style={styles.group}>
           <Label>{T.today}</Label>
@@ -122,6 +147,18 @@ export default function Practise() {
 
 const styles = StyleSheet.create({
   group: { gap: spacing.sm },
+  tiles: { flexDirection: 'row', gap: 10 },
+  tile: {
+    flex: 1,
+    gap: 2,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.surface,
+  },
+  tileDue: { borderColor: colors.gold },
+  tileValue: { color: colors.primaryDeep, fontFamily: fonts.display, fontSize: 26 },
   flex: { flex: 1, gap: 2 },
   row: {
     flexDirection: 'row',
