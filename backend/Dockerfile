@@ -16,4 +16,7 @@ COPY . .
 RUN composer dump-autoload --optimize
 
 EXPOSE 8000
+# 3D models and past papers can be large uploads
+RUN printf "upload_max_filesize=100M\npost_max_size=110M\nmemory_limit=512M\n" > /usr/local/etc/php/conf.d/uploads.ini
+
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

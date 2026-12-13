@@ -102,4 +102,56 @@ class AiMediaClient
     {
         return $this->post('/v1/check/readability', ['text' => $text], 30);
     }
+
+    public function modelPrompts(array $models): array
+    {
+        return $this->post('/v1/generate/model-prompts', ['models' => $models], 300);
+    }
+
+    /** Sends a stored GLB for inspection (size, triangles, textures, named parts, budget). */
+    public function inspectModel(string $path): array
+    {
+        return $this->upload('/v1/models/inspect', $path, 120);
+    }
+
+    /** Returns ['inspection' => [...], 'glb_base64' => '...'], or null when the optimiser is not installed. */
+    public function optimiseModel(string $path): ?array
+    {
+        $response = $this->http(400)->attach('file', Storage::disk('local')->get($path), 'model.glb')->post('/v1/models/optimise');
+        if ($response->status() === 503) {
+            return null;
+        }
+        if ($response->failed()) {
+            throw new RuntimeException('Model optimisation failed: '.$response->json('detail', $response->body()));
+        }
+
+        return $response->json();
+    }
+
+    public function voices(): array
+    {
+        $response = $this->http(10)->get('/v1/voice/voices');
+
+        return $response->successful() ? $response->json() : [];
+    }
+
+    public function testVoice(array $payload): array
+    {
+        return $this->post('/v1/voice/test', $payload, 60);
+    }
+
+    public function testAvatar(array $payload): array
+    {
+        return $this->post('/v1/avatar/test', $payload, 60);
+    }
+
+    private function upload(string $endpoint, string $path, int $timeout): array
+    {
+        $response = $this->http($timeout)->attach('file', Storage::disk('local')->get($path), basename($path))->post($endpoint);
+        if ($response->failed()) {
+            throw new RuntimeException($response->json('detail', $response->body()));
+        }
+
+        return $response->json();
+    }
 }

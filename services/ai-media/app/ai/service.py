@@ -10,6 +10,9 @@ from app.ai.llm import LLM
 from app.ai.schemas import (
     ExaminerCard,
     Flashcard,
+    ModelPrompt,
+    ModelPromptsRequest,
+    ModelPromptsResponse,
     Option,
     Pattern,
     PatternsRequest,
@@ -217,3 +220,62 @@ def tag_question(llm: LLM, req: TagRequest) -> TagResponse:
     if out.topic_id not in {c.id for c in req.candidates}:
         out.topic_id = req.candidates[0].id
     return out
+
+
+ANATOMY_WORDS = {
+    "heart",
+    "kidney",
+    "brain",
+    "lung",
+    "eye",
+    "ear",
+    "skeleton",
+    "neuron",
+    "nephron",
+    "skin",
+    "liver",
+    "tooth",
+    "uterus",
+    "ovary",
+    "testis",
+    "muscle",
+    "bone",
+    "skull",
+    "alveoli",
+    "embryo",
+}
+
+
+def model_prompts(llm: LLM, req: ModelPromptsRequest) -> ModelPromptsResponse:
+    if llm.offline:
+        return ModelPromptsResponse(
+            prompts=[
+                ModelPrompt(
+                    name=m.name,
+                    prompt=(
+                        f"{SAMPLE} Scientifically accurate 3D model of a {m.name} for a {m.subject} lesson; "
+                        "clean educational style, distinct colours per part, separate named parts, no text in "
+                        "textures, centred, plain background, under 50,000 triangles."
+                    ),
+                    parts=[],
+                    high_risk=bool(set(re.findall(r"[a-z]+", m.name.lower())) & ANATOMY_WORDS),
+                )
+                for m in req.models
+            ]
+        )
+    out = llm.json(
+        prompts.SYSTEM,
+        prompts.model_prompts_prompt([(m.name, m.subject, m.used_in) for m in req.models]),
+        ModelPromptsResponse,
+        max_tokens=6000,
+    )
+    by_name = {p.name.lower(): p for p in out.prompts}
+    result = []
+    for m in req.models:  # keep the requested order and names; fall back to a template if the model skipped one
+        p = by_name.get(m.name.lower())
+        result.append(
+            p.model_copy(update={"name": m.name})
+            if p
+            else ModelPrompt(name=m.name, prompt=f"Scientifically accurate 3D model of a {m.name}.")
+        )
+    return ModelPromptsResponse(prompts=result)

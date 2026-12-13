@@ -93,3 +93,16 @@ def tag_prompt(exam: str, question: str, candidates: list[str]) -> str:
         + "\n\nPick the single best topic id, name the question pattern in a few words, rate difficulty 1-5 "
         "(1 recall … 5 beyond exam level) and name the core concept."
     )
+
+
+def model_prompts_prompt(models: list[tuple[str, str, list[str]]]) -> str:
+    lines = "\n".join(f"- {n} ({subj}); used in: {'; '.join(u[:2]) or 'lesson scene'}" for n, subj, u in models)
+    return (
+        "Write a text-to-3D prompt for CGTrader AI for each model below, for animated educational lessons "
+        "for Class 11-12 students. Each prompt must describe: the object and its correct scientific shape and "
+        "proportions; the parts that must be separate pieces (so they can be labelled and animated); clean, "
+        "realistic educational style with clear distinct colours per part; no text, labels or logos in textures; "
+        "neutral pose; centred on a plain background; low-poly friendly (under 50,000 triangles, textures up to "
+        "1024 px). Keep each prompt under 90 words. List the separate parts. Mark high_risk true for human or "
+        "animal anatomy and any shape where a wrong detail would teach a wrong fact.\n\nModels:\n" + lines
+    )
