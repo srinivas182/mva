@@ -1,0 +1,1 @@
+<footer><div class="wrap"><div class="brand"><img src="/site/logo-mark.png" width="40" height="32" alt="" style="width:40px">Mayura Virtual Academy</div><div>A Mayura Consultancy Services initiative</div><div style="display:flex;gap:28px"><a href="{{ $privacyUrl }}">Privacy</a><a href="{{ $termsUrl }}">Terms</a><a href="{{ $contactUrl }}">Contact</a></div></div></footer>

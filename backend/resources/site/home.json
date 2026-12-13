@@ -1,0 +1,236 @@
+{
+    "slug": "home",
+    "title": "Mayura Virtual Academy: NEET and JEE from your village",
+    "description": "3D lessons, practice that grows with you and an AI teacher for every subject. NEET UG, JEE Main and JEE Advanced on any phone, made for rural students.",
+    "blocks": [
+        {
+            "type": "hero_carousel",
+            "data": {
+                "slides": [
+                    {
+                        "kicker": "For NEET UG, JEE Main and JEE Advanced. Pick one, or both.",
+                        "title": "From your village to your dream college.",
+                        "lead": "You don't need a city coaching centre. You need the right lesson, the right question and someone in your corner every day. That fits on the phone in your hand.",
+                        "cta": "Take the free starting check",
+                        "more": "See your day with us",
+                        "note": "25 minutes. No score, no rank. Just where you begin."
+                    },
+                    {
+                        "kicker": "Learn it once. Remember it in the exam hall.",
+                        "title": "Learn every topic.",
+                        "title_em": "Clear every paper.",
+                        "lead": "3D lessons you can turn in your hand, practice that rises with you, and a teacher for every subject who cheers you on, morning and night. Made for every village, on any phone.",
+                        "cta": "Take the free starting check",
+                        "more": "See how it works",
+                        "note": "No score. No rank. Just where to begin."
+                    },
+                    {
+                        "kicker": "Your own teacher for every subject",
+                        "title": "Stuck at 11 pm? Kanad is still awake.",
+                        "lead": "No waiting for tomorrow's class. No feeling shy in front of others. Ask the same doubt ten times and get a patient answer every time.",
+                        "cta": "Take the free starting check",
+                        "more": "Meet your teachers",
+                        "note": "Every teacher is an AI. Every lesson is checked by a subject expert."
+                    }
+                ]
+            }
+        },
+        {
+            "type": "why_join",
+            "data": {
+                "title": "Everything a top coaching centre gives you, without leaving home.",
+                "sub": "Full Class 11 and 12 preparation for the exam that opens your door. Pick one exam or prepare for both together.",
+                "exams": [
+                    {
+                        "name": "NEET UG",
+                        "what": "Physics, Chemistry and Biology, every chapter of the NEET syllabus.",
+                        "opens": "For MBBS, BDS and AYUSH seats"
+                    },
+                    {
+                        "name": "JEE Main",
+                        "what": "Physics, Chemistry and Maths, from the basics to exam speed.",
+                        "opens": "For NITs, IIITs and your JEE Advanced chance"
+                    },
+                    {
+                        "name": "JEE Advanced",
+                        "what": "The deepest, trickiest questions, practised until they feel normal.",
+                        "opens": "For the IITs"
+                    }
+                ],
+                "gains": [
+                    {
+                        "title": "You understand, not just memorise",
+                        "text": "3D lessons you can turn and play with, so hard ideas finally make sense."
+                    },
+                    {
+                        "title": "You are ready for any question",
+                        "text": "Practice climbs with you to the hardest paper level, across every question type the exam uses."
+                    },
+                    {
+                        "title": "You stop losing easy marks",
+                        "text": "Past papers and trap clips show where students slip, before it happens to you."
+                    },
+                    {
+                        "title": "You always know what to do next",
+                        "text": "A daily plan with a tip every morning and night. No guessing, no wasted hours."
+                    },
+                    {
+                        "title": "Your doubts never wait",
+                        "text": "Ask your subject teacher any time, day or night, as often as you need."
+                    },
+                    {
+                        "title": "It fits your family's budget",
+                        "text": "A small monthly fee instead of moving to a city and paying for hostel and coaching."
+                    }
+                ]
+            }
+        },
+        {
+            "type": "learning_loop",
+            "data": {
+                "title": "One loop turns every chapter into marks.",
+                "sub": "Every step listens to how you answer, so your time goes where it helps most.",
+                "steps": [
+                    {
+                        "label": "Watch, then play",
+                        "title": "A 3D lesson you turn in your hand",
+                        "text": "Short scene-by-scene lessons. Then the same scene opens for you: move the object, rotate the lens, and watch the image move. Every model is checked by a subject expert."
+                    },
+                    {
+                        "label": "Practise up",
+                        "title": "Harder the moment you are ready",
+                        "text": "Get it right and the next question steps up, all the way to JEE Advanced. Miss one and you see the idea again, then an easier question. Never a dead end."
+                    },
+                    {
+                        "label": "See the trap",
+                        "title": "Learn how examiners think",
+                        "text": "Short trap clips show the answer most students pick, why it is wrong, and how to spot it next time. For every topic, before the exam does it to you."
+                    },
+                    {
+                        "label": "Morning and night",
+                        "title": "Tips that know your day",
+                        "text": "A morning tip on what to focus on. A night tip on the mistake you nearly made. And when a week feels hard, a cheer that remembers how far you have come."
+                    }
+                ]
+            }
+        },
+        {
+            "type": "student_day",
+            "data": {
+                "title": "Every day, a little closer.",
+                "sub": "You never have to wonder what to study. From the first tip at dawn to the last one before sleep, your day is planned around you.",
+                "moments": [
+                    {
+                        "time": "6:30 am",
+                        "title": "Wake up knowing the one thing to get right today",
+                        "text": "\"Laws of motion today. Draw the forces first, every time.\""
+                    },
+                    {
+                        "time": "4:00 pm",
+                        "title": "See it, then hold it in your hand",
+                        "text": "A 12-minute 3D lesson. Then you turn the lens yourself and watch where the image goes."
+                    },
+                    {
+                        "time": "7:00 pm",
+                        "title": "Questions that grow as you grow",
+                        "text": "Get it right and the next one is harder, right up to JEE Advanced. Miss one and you get a hint, never a dead end."
+                    },
+                    {
+                        "time": "9:00 pm",
+                        "title": "Go to sleep proud of today",
+                        "text": "\"Three in a row on refraction. That is real progress. Rest well.\""
+                    }
+                ]
+            }
+        },
+        {
+            "type": "made_for_village",
+            "data": {
+                "title": "Made for the village, not just the city.",
+                "lead": "You should not need a big city, a laptop or fast internet to become a doctor or an engineer. We built MVA for a low-cost phone in a village, so where you live never decides how far you go.",
+                "facts": [
+                    {
+                        "title": "The lesson keeps playing",
+                        "text": "When the network drops, it steps down to audio with captions instead of stopping."
+                    },
+                    {
+                        "title": "Download tonight, learn tomorrow",
+                        "text": "Save the next day's lessons and practice on Wi-Fi, then study anywhere."
+                    },
+                    {
+                        "title": "Sign in with WhatsApp",
+                        "text": "One code on WhatsApp. No password to forget."
+                    },
+                    {
+                        "title": "You only race yourself",
+                        "text": "No ranks and no comparing with others. Just you, a little stronger each week."
+                    }
+                ]
+            }
+        },
+        {
+            "type": "teachers",
+            "data": {
+                "title": "India's first scientists, now your personal teachers.",
+                "sub": "Long before any coaching centre, these minds explained atoms, metals, the human body and numbers. Their names now teach you, at your pace, whenever you need them.",
+                "list": [
+                    {
+                        "initial": "K",
+                        "name": "Kanad",
+                        "subject": "Physics",
+                        "benefit": "Makes forces, light and motion something you can see.",
+                        "tribute": "Named after the sage who first imagined the atom."
+                    },
+                    {
+                        "initial": "N",
+                        "name": "Nagarjuna",
+                        "subject": "Chemistry",
+                        "benefit": "Turns reactions into patterns you remember.",
+                        "tribute": "Named after the master of metals and reactions."
+                    },
+                    {
+                        "initial": "S",
+                        "name": "Sushruta",
+                        "subject": "Biology",
+                        "benefit": "Takes you inside the body, organ by organ.",
+                        "tribute": "Named after the father of surgery."
+                    },
+                    {
+                        "initial": "B",
+                        "name": "Bhaskara",
+                        "subject": "Maths",
+                        "benefit": "Shows the shortcut behind every long sum.",
+                        "tribute": "Named after the mathematician of Lilavati."
+                    },
+                    {
+                        "initial": "G",
+                        "name": "Gargi",
+                        "subject": "Your coach",
+                        "benefit": "Plans your day and cheers you on when a week feels hard.",
+                        "tribute": "Named after the scholar who questioned the greatest sages."
+                    }
+                ],
+                "note": "Every teacher is an AI, not a real person. Every lesson they give is checked by a real subject expert."
+            }
+        },
+        {
+            "type": "parents",
+            "data": {
+                "title": "Your parents see your effort, every Sunday.",
+                "lead": "One short WhatsApp message: how long you studied, what you made strong, what comes next. They don't need an app. Your private conversations stay yours."
+            }
+        },
+        {
+            "type": "final_cta",
+            "data": {
+                "title": "Your first step takes 25 minutes.",
+                "lead": "Take the free starting check. You get your map of every chapter and your first week's plan.",
+                "android": "Get it on Android",
+                "web": "Use on the web",
+                "partners_title": "Colleges, schools and partners",
+                "partners_text": "Give your students seats, see their progress by subject, and earn from every student you bring.",
+                "partners_cta": "Talk to us"
+            }
+        }
+    ]
+}
