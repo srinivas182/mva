@@ -46,3 +46,31 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('review')-
     Route::post('items/{item}/decision', [ReviewController::class, 'decideItem'])->name('items.decide');
     Route::put('items/{item}', [ReviewController::class, 'updateItem'])->name('items.update');
 });
+
+/*
+| Sprint 2A: voice and presenter settings, 3D model library and CGTrader shopping list.
+*/
+
+use App\Http\Controllers\Media\MediaSettingsController;
+use App\Http\Controllers\Media\ModelLibraryController;
+
+Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
+    Route::get('media', [MediaSettingsController::class, 'show'])->name('media.show');
+    Route::post('media/voice', [MediaSettingsController::class, 'saveVoice'])->name('media.voice');
+    Route::post('media/integrations/{integration}/test-voice', [MediaSettingsController::class, 'testVoice'])->name('media.voice.test');
+    Route::post('media/avatar', [MediaSettingsController::class, 'saveAvatar'])->name('media.avatar');
+    Route::post('media/integrations/{integration}/test-avatar', [MediaSettingsController::class, 'testAvatar'])->name('media.avatar.test');
+
+    Route::get('model-shopping', [ModelLibraryController::class, 'shopping'])->name('models.shopping');
+    Route::post('model-shopping/refresh', [ModelLibraryController::class, 'refresh'])->name('models.shopping.refresh');
+    Route::post('model-shopping/{modelRequest}/generated', [ModelLibraryController::class, 'generated'])->name('models.shopping.generated');
+    Route::post('model-shopping/quota', [ModelLibraryController::class, 'quota'])->name('models.shopping.quota');
+});
+
+Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('models')->name('models.')->group(function () {
+    Route::get('/', [ModelLibraryController::class, 'index'])->name('index');
+    Route::post('/', [ModelLibraryController::class, 'store'])->name('store');
+    Route::get('{model}', [ModelLibraryController::class, 'show'])->name('show');
+    Route::get('{model}/file', [ModelLibraryController::class, 'file'])->name('file');
+    Route::post('{model}/review', [ModelLibraryController::class, 'review'])->name('review');
+});

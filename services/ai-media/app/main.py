@@ -11,12 +11,15 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated
 
+import httpx
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from app.ai import service
 from app.ai.llm import LLM, LLMError, get_llm
 from app.ai.schemas import (
+    ModelPromptsRequest,
+    ModelPromptsResponse,
     PatternsRequest,
     PatternsResponse,
     QuestionsRequest,
@@ -30,7 +33,18 @@ from app.ai.schemas import (
     TopicContext,
     TopicPack,
 )
-from app.budgets import BudgetViolation, ModelMeta, check_model_budget
+from app.budgets import MAX_TEXTURE_SIZE, MAX_TRIANGLES, BudgetViolation, ModelMeta, check_model_budget
+from app.media_providers import (
+    DEFAULT_VOICES,
+    AvatarRequest,
+    AvatarResult,
+    ProviderError,
+    VoiceRequest,
+    VoiceResult,
+    heygen_avatars,
+    synthesise,
+)
+from app.models3d import Inspection, ModelError, inspect_glb, optimise, optimiser_available
 from app.syllabus import SyllabusTree, parse_pdf, pdf_to_pages
 from app.text_checks import ExtractedQuestion, Readability, extract_questions, parse_answer_key, readability
 
@@ -164,3 +178,77 @@ class ReadabilityRequest(BaseModel):
 @app.post("/v1/check/readability")
 def check_readability(req: ReadabilityRequest) -> Readability:
     return readability(req.text)
+
+
+# ------------------------------------------------------------------ 3D model library
+
+MAX_MODEL_BYTES = 80 * 1024 * 1024
+
+
+async def _read_model(upload: UploadFile) -> bytes:
+    data = await upload.read()
+    if len(data) > MAX_MODEL_BYTES:
+        raise HTTPException(status_code=413, detail="Model larger than 80 MB")
+    return data
+
+
+@app.post("/v1/models/inspect")
+async def models_inspect(file: Annotated[UploadFile, File()]) -> Inspection:
+    try:
+        return inspect_glb(await _read_model(file))
+    except ModelError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+class OptimiseResult(BaseModel):
+    inspection: Inspection
+    glb_base64: str
+
+
+@app.post("/v1/models/optimise")
+async def models_optimise(file: Annotated[UploadFile, File()]) -> OptimiseResult:
+    """Returns the optimised GLB (base64) and its inspection."""
+    import base64
+
+    data = await _read_model(file)
+    if not optimiser_available():
+        raise HTTPException(status_code=503, detail="Model optimiser is not installed on the AI service")
+    try:
+        before = inspect_glb(data)
+        with tempfile.TemporaryDirectory() as d:
+            src, dst = Path(d) / "in.glb", Path(d) / "out.glb"
+            src.write_bytes(data)
+            optimise(src, dst, before.triangles, MAX_TRIANGLES, MAX_TEXTURE_SIZE)
+            out = dst.read_bytes()
+        return OptimiseResult(inspection=inspect_glb(out), glb_base64=base64.b64encode(out).decode())
+    except ModelError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+@app.post("/v1/generate/model-prompts")
+def generate_model_prompts(req: ModelPromptsRequest, llm: LLMDep) -> ModelPromptsResponse:
+    return _run(lambda: service.model_prompts(llm, req))
+
+
+# ------------------------------------------------------------------ voice and avatar
+
+
+@app.get("/v1/voice/voices")
+def voice_voices() -> dict[str, list[str]]:
+    return DEFAULT_VOICES
+
+
+@app.post("/v1/voice/test")
+def voice_test(req: VoiceRequest) -> VoiceResult:
+    try:
+        return synthesise(req)
+    except (ProviderError, httpx.HTTPError) as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
+
+
+@app.post("/v1/avatar/test")
+def avatar_test(req: AvatarRequest) -> AvatarResult:
+    try:
+        return heygen_avatars(req)
+    except (ProviderError, httpx.HTTPError) as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e

@@ -173,3 +173,24 @@ class TagResponse(BaseModel):
     pattern_name: str
     difficulty: Level
     concept: str = ""
+
+
+class ModelNeed(BaseModel):
+    name: str = Field(examples=["convex lens"])
+    subject: str
+    used_in: list[str] = Field(default_factory=list, description="Scene narration snippets where the model appears")
+
+
+class ModelPromptsRequest(BaseModel):
+    models: list[ModelNeed] = Field(min_length=1, max_length=40)
+
+
+class ModelPrompt(BaseModel):
+    name: str
+    prompt: str = Field(description="Text to paste into CGTrader AI")
+    parts: list[str] = Field(default_factory=list, description="Parts that should be separate, named meshes")
+    high_risk: bool = Field(False, description="Anatomy or other shapes an expert must glance at")
+
+
+class ModelPromptsResponse(BaseModel):
+    prompts: list[ModelPrompt]

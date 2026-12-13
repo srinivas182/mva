@@ -20,6 +20,25 @@ trait FakesAiMedia
 
     protected bool $readable = true;
 
+    protected bool $optimiserMissing = false;
+
+    protected function inspection(int $triangles, int $texture, int $bytes): array
+    {
+        $violations = [];
+        if ($triangles > 50000) {
+            $violations[] = ['rule' => 'triangles', 'limit' => 50000, 'actual' => $triangles];
+        }
+        if ($texture > 1024) {
+            $violations[] = ['rule' => 'texture', 'limit' => 1024, 'actual' => $texture];
+        }
+        if ($bytes > 3145728) {
+            $violations[] = ['rule' => 'size', 'limit' => 3145728, 'actual' => $bytes];
+        }
+
+        return ['bytes' => $bytes, 'triangles' => $triangles, 'vertices' => $triangles * 3, 'textures' => [], 'max_texture' => $texture,
+            'parts' => ['Lens', 'Principal axis'], 'size' => [1, 1, 1], 'violations' => $violations, 'publishable' => $violations === []];
+    }
+
     protected function fakeAiMedia(): void
     {
         $base = rtrim((string) config('services.ai_media.url'), '/');
@@ -67,6 +86,21 @@ trait FakesAiMedia
             "{$base}/v1/check/syllabus" => Http::response(['in_syllabus' => true, 'reason' => 'Lens formula is in Optics']),
             "{$base}/v1/check/readability" => fn () => Http::response(['words' => 20, 'sentences' => 2, 'avg_sentence_words' => 10,
                 'flesch_reading_ease' => $this->readable ? 70 : 20, 'ok' => $this->readable, 'issues' => $this->readable ? [] : ['Hard to read']]),
+            "{$base}/v1/voice/voices" => Http::response(['azure' => ['en-IN-NeerjaNeural'], 'google' => ['en-IN-Neural2-A']]),
+            "{$base}/v1/voice/test" => fn (Request $r) => $r->data()['api_key'] === 'bad'
+                ? Http::response(['detail' => 'Azure Speech error 401: check key and region'], 502)
+                : Http::response(['provider' => $r->data()['provider'], 'voice' => $r->data()['voice'], 'mime' => 'audio/mpeg', 'audio_base64' => base64_encode('mp3'), 'bytes' => 3]),
+            "{$base}/v1/avatar/test" => Http::response(['connected' => true, 'total' => 2, 'selected_found' => true, 'avatars' => [
+                ['avatar_id' => 'av1', 'name' => 'Teacher', 'gender' => 'female', 'preview_image_url' => null],
+            ]]),
+            "{$base}/v1/generate/model-prompts" => fn (Request $r) => Http::response(['prompts' => array_map(fn ($m) => [
+                'name' => $m['name'], 'prompt' => "Accurate 3D {$m['name']}", 'parts' => ['body'],
+                'high_risk' => str_contains($m['name'], 'heart'),
+            ], $r->data()['models'])]),
+            "{$base}/v1/models/inspect" => fn () => Http::response($this->inspection(60000, 2048, 5_000_000)),
+            "{$base}/v1/models/optimise" => fn () => $this->optimiserMissing
+                ? Http::response(['detail' => 'not installed'], 503)
+                : Http::response(['inspection' => $this->inspection(45000, 1024, 900_000), 'glb_base64' => base64_encode('glTF-optimised')]),
             "{$base}/v1/papers/extract" => Http::response([
                 'questions' => [
                     ['number' => 1, 'stem' => 'A convex lens of focal length 20 cm forms an image; find the object distance.', 'options' => ['30 cm', '10 cm', '40 cm', '15 cm'], 'answer' => '1', 'needs_review' => false, 'review_reason' => null],
