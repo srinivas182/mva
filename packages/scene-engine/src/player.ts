@@ -3,16 +3,17 @@
  * WebView on Android and iOS, and inside an iframe on the web, so all three use the same
  * engine as HQ and the video renderer.
  *
- * Messages in:  { type: 'load', doc, models: { [id]: url } } · play · pause · seek { t }
+ * Messages in:  { type: 'load', doc, models: { [id]: url }, quality? } · play · pause · seek { t }
  *               · rays { id, objectDistance } (the student moves the object) · camera (back to the timeline)
  * Messages out: ready · time { t, duration } · end · nogl (no WebGL: the app shows the 2D view) · error { message }
+ *               · quality { value: 'low' } (the phone was too slow, so the scene stepped down)
  */
 import { SceneEngine } from './engine.ts';
 import type { RaysObject, SceneDoc } from './types.ts';
 
 type Out = { type: string; [k: string]: unknown };
 type In =
-    | { type: 'load'; doc: SceneDoc; models: Record<string, string>; autoplay?: boolean }
+    | { type: 'load'; doc: SceneDoc; models: Record<string, string>; autoplay?: boolean; quality?: 'low' | 'normal' }
     | { type: 'play' }
     | { type: 'pause' }
     | { type: 'seek'; t: number }
@@ -46,9 +47,33 @@ let playing = false;
 let t = 0;
 let last = 0;
 let lastSent = -1;
+// Sprint 8D: low-end phones draw at most 30 frames a second while playing, at 1× pixels without
+// smoothing; any phone whose frames take too long steps down to that by itself.
+let quality: 'low' | 'normal' = 'normal';
+let lastDraw = 0;
+const slow: number[] = [];
+
+function watchSpeed(gap: number): void {
+    if (quality === 'low' || !playing) return;
+    slow.push(gap);
+    if (slow.length < 90) return;
+    const avg = slow.reduce((a, b) => a + b, 0) / slow.length;
+    slow.length = 0;
+    if (avg > 45) {
+        quality = 'low';
+        engine?.setPixelRatio(1);
+        send({ type: 'quality', value: 'low' });
+    }
+}
 
 function frame(now: number): void {
+    if (engine && doc && quality === 'low' && playing && now - lastDraw < 33) {
+        requestAnimationFrame(frame); // keep the clock, skip the drawing
+        return;
+    }
     if (engine && doc) {
+        watchSpeed(now - (lastDraw || now));
+        lastDraw = now;
         if (playing) {
             t = Math.min(doc.duration, t + (now - last) / 1000);
             if (t >= doc.duration) {
@@ -57,7 +82,7 @@ function frame(now: number): void {
             }
             engine.setTime(t);
         } else {
-            engine.render(); // keeps orbit damping smooth while paused
+            engine.renderIfMoving(); // paused: draw only while the camera moves
         }
         if (Math.floor(t * 4) !== lastSent) {
             lastSent = Math.floor(t * 4);
@@ -77,8 +102,17 @@ async function handle(msg: In): Promise<void> {
             }
             const canvas = document.getElementById('c') as HTMLCanvasElement;
             if (!engine) {
-                const ratio = Math.min(window.devicePixelRatio || 1, 2); // cheap phones: never above 2×
-                engine = new SceneEngine({ canvas, width: window.innerWidth, height: window.innerHeight, pixelRatio: ratio, interactive: true, modelUrl: (id) => msg.models[String(id)] ?? '' });
+                quality = msg.quality ?? 'normal';
+                const ratio = quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 2); // cheap phones: never above 2×
+                engine = new SceneEngine({
+                    canvas,
+                    width: window.innerWidth,
+                    height: window.innerHeight,
+                    pixelRatio: ratio,
+                    antialias: quality !== 'low',
+                    interactive: true,
+                    modelUrl: (id) => msg.models[String(id)] ?? '',
+                });
                 window.addEventListener('resize', () => engine?.resize(window.innerWidth, window.innerHeight));
             }
             doc = msg.doc;
@@ -91,6 +125,8 @@ async function handle(msg: In): Promise<void> {
         case 'play':
             if (doc && t >= doc.duration) t = 0;
             playing = true;
+            slow.length = 0; // a pause is not a slow frame
+            lastDraw = 0;
             return;
         case 'pause':
             playing = false;

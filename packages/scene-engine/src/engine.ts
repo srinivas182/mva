@@ -20,6 +20,8 @@ export interface EngineOptions {
     preserveDrawingBuffer?: boolean;
     /** Let the viewer orbit the camera with mouse or touch. */
     interactive?: boolean;
+    /** Smooth edges; off on low-end phones (Sprint 8D). */
+    antialias?: boolean;
 }
 
 const CM = 0.1; // ray diagrams: 1 cm = 0.1 scene units
@@ -154,7 +156,7 @@ export class SceneEngine {
     freeCamera = false;
 
     constructor(private readonly opts: EngineOptions) {
-        this.renderer = new THREE.WebGLRenderer({ canvas: opts.canvas, antialias: true, preserveDrawingBuffer: opts.preserveDrawingBuffer ?? false, alpha: false });
+        this.renderer = new THREE.WebGLRenderer({ canvas: opts.canvas, antialias: opts.antialias ?? true, preserveDrawingBuffer: opts.preserveDrawingBuffer ?? false, alpha: false });
         this.renderer.setPixelRatio(opts.pixelRatio ?? 1);
         this.renderer.setSize(opts.width, opts.height, false);
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -316,6 +318,22 @@ export class SceneEngine {
     render(): void {
         this.controls?.update();
         this.renderer.render(this.scene, this.camera);
+    }
+
+    /**
+     * While paused (Sprint 8D): draw only when the camera is still moving (a finger or damping), so a
+     * still scene costs a phone no GPU or battery. Returns whether a frame was drawn.
+     */
+    renderIfMoving(): boolean {
+        const moved = this.controls?.update() ?? false;
+        if (moved) this.renderer.render(this.scene, this.camera);
+        return moved;
+    }
+
+    /** Fewer pixels for a struggling phone. */
+    setPixelRatio(ratio: number): void {
+        this.renderer.setPixelRatio(ratio);
+        this.render();
     }
 
     resize(width: number, height: number): void {

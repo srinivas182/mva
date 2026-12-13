@@ -9,6 +9,8 @@ import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
 
 const N = t.notebook;
+/** Sprint 8D: each group shows its first few; the rest on request, so long notebooks stay quick. */
+const SHOWN = 5;
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -23,6 +25,7 @@ export default function Notebook() {
   const { api } = useSession();
   const [book, setBook] = useState<NotebookData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [all, setAll] = useState<Record<string, boolean>>({});
 
   useFocusEffect(
     useCallback(() => {
@@ -97,7 +100,7 @@ export default function Notebook() {
             <Text style={styles.groupTitle}>{g.label}</Text>
             <Text style={styles.groupCount}>{g.items.length}</Text>
           </View>
-          {g.items.map((m) => (
+          {(all[g.cause] ? g.items : g.items.slice(0, SHOWN)).map((m) => (
             <View key={m.id} style={[styles.item, m.due && styles.itemDue]}>
               <Text style={styles.stem} numberOfLines={3}>
                 {m.stem}
@@ -110,6 +113,11 @@ export default function Notebook() {
               {m.chapter ? <Text style={styles.chapter}>{m.chapter}</Text> : null}
             </View>
           ))}
+          {!all[g.cause] && g.items.length > SHOWN ? (
+            <Pressable accessibilityRole="button" onPress={() => setAll({ ...all, [g.cause]: true })}>
+              <Text style={styles.more}>{N.showAll(g.items.length)}</Text>
+            </Pressable>
+          ) : null}
         </View>
       ))}
       {book.fixed_recently.length > 0 ? (
@@ -142,6 +150,7 @@ const styles = StyleSheet.create({
   groupHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   groupTitle: { color: colors.text, fontFamily: fonts.heading, fontSize: 16 },
   groupCount: { color: colors.textMuted, fontFamily: fonts.strong, fontSize: 13 },
+  more: { color: colors.primary, fontFamily: fonts.strong, fontSize: 14, paddingVertical: 6 },
   item: { gap: 8, padding: 14, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   itemDue: { borderColor: colors.gold },
   stem: { color: colors.text, fontFamily: fonts.bodyBold, fontSize: 15, lineHeight: 21 },

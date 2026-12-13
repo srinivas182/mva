@@ -12,10 +12,11 @@ export type PlayerEvent =
   | { type: 'time'; t: number; duration: number }
   | { type: 'end' }
   | { type: 'nogl' }
-  | { type: 'error'; message: string };
+  | { type: 'error'; message: string }
+  | { type: 'quality'; value: 'low' };
 
 export type PlayerCommand =
-  | { type: 'load'; doc: unknown; models: Record<string, string>; autoplay?: boolean }
+  | { type: 'load'; doc: unknown; models: Record<string, string>; autoplay?: boolean; quality?: 'low' | 'normal' }
   | { type: 'play' }
   | { type: 'pause' }
   | { type: 'seek'; t: number }

@@ -178,7 +178,7 @@ nav .btn{height:46px;padding:0 22px;font-size:15px}
 .wa{display:grid;gap:12px;width:430px;transform:rotate(-3deg);margin-left:40px}
 .wa .b.him{display:block;box-shadow:0 30px 60px -25px rgba(0,0,0,.7)}
 .wa .b.me{background:#D8FDD2;color:#1b2a30}
-.wa small{color:#7a8a8f}
+.wa small{color:#56666b}
 
 /* ---------- last step ---------- */
 .final{position:relative;height:820px;overflow:hidden;background:linear-gradient(180deg,#0B2436 0%,#27306E 45%,#C8754B 78%,#F2B233 100%)}

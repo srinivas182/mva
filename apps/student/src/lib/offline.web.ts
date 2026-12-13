@@ -1,3 +1,4 @@
+import type { LiteSetting } from './deviceTier';
 import type { ApiClient, Lesson, PlanDay, PracticePack } from '@mva/shared';
 
 /** The web app is a study screen only: it streams and never stores lessons (decision 13 Dec 2026). */
@@ -12,10 +13,28 @@ export interface DownloadMeta {
   expires_at: string;
   models: number[];
 }
-export async function getSettings() {
-  return { mobileData: false };
+export interface PhoneSettings {
+  mobileData: boolean;
+  lite: LiteSetting;
+  steppedDown: boolean;
 }
-export async function setSettings(_: { mobileData: boolean }) {}
+const KEY = 'mva.settings';
+const DEFAULTS: PhoneSettings = { mobileData: false, lite: 'auto', steppedDown: false };
+/** On the web, light mode is remembered in this browser only. */
+export async function getSettings(): Promise<PhoneSettings> {
+  try {
+    return { ...DEFAULTS, ...JSON.parse(window.localStorage.getItem(KEY) ?? '{}') };
+  } catch {
+    return DEFAULTS;
+  }
+}
+export async function setSettings(s: Partial<PhoneSettings>) {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify({ ...(await getSettings()), ...s }));
+  } catch {
+    /* private browsing: not remembered */
+  }
+}
 export async function canDownloadNow() {
   return false;
 }

@@ -151,3 +151,34 @@ Backend: 199 passed. AI service: 56 passed.
 - The registration tests now check that sign-up is closed by default.
 
 Backend: 205 passed.
+
+## Progress — Sprint 8D (14 Dec 2026)
+
+**Light mode for low-end phones.**
+- **When it starts:** automatically on Android phones under about 4.5 GB of memory (4 GB phones report a little under 4 GB) or older than Android 10.
+- **What changes:** 3D at 1× pixels, without edge smoothing, at most 30 frames a second while playing.
+- **Me → Light mode:** Auto, On or Off.
+- **Self-correcting:** if any phone's frames average over 45 ms during a lesson, the scene steps down by itself and the app remembers that for the next lessons.
+- **Rule and tests:** `lib/deviceTier.ts`, with 3 tests.
+
+**3D player on every phone.** While paused, the scene now draws only while the camera is moving (a finger or the easing), so a still scene uses no GPU and saves battery. Before, it redrew 60 times a second even when nothing changed.
+
+**Shorter lists.**
+- Learn and Practise show **one subject at a time**, chosen by subject chips: about 30–45 chapters instead of up to 130 for NEET + JEE.
+- Each group in the mistake notebook shows its first 5, with "Show all".
+
+**Size budgets in CI.** A new step exports the Android app and fails if the code bundle grows past 6 MB or the built-in assets past 3 MB (`appBudgets` in `packages/shared`). Today: 3.88 MB of code (including the 0.6 MB 3D player) and 1.20 MB of assets.
+
+**Server.** Repeated queries inside a loop (N+1) now fail loudly outside production. The two found were fixed by loading related records in one query each:
+- a chapter's lesson list (one query per lesson before);
+- past-paper tagging.
+
+**Website on a throttled phone (Lighthouse, mobile).**
+- **Before:** performance 99, accessibility 90.
+- **After:** performance 99, accessibility 100; main content in 2.0 s, 183 KB in total.
+- **Fixed:** the hero dots used a tab-list role for plain buttons; three small grey texts lacked contrast (now 4.5:1 or more).
+- **Left for the web server at deployment:** gzip or brotli, and long cache lifetimes for `/site/*` and `/build/*`.
+
+**Not possible here:** the APK download size (budget 40 MB) and cold start (budget 3 s) need the EAS build and a real 4 GB phone. They are on the Play beta checklist (8E).
+
+Backend: 205 passed. App: 28 passed. Scene engine: 15 passed.

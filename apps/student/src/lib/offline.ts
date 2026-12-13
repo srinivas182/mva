@@ -1,3 +1,4 @@
+import type { LiteSetting } from './deviceTier';
 import type { ApiClient, Lesson, OfflineSitting, PlanDay, PracticePack } from '@mva/shared';
 import { getRandomBytes } from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
@@ -47,16 +48,26 @@ async function writeSealed(file: File, key: Uint8Array, bytes: Uint8Array): Prom
   await file.write(seal(key, bytes, getRandomBytes(12)));
 }
 
-export async function getSettings(): Promise<{ mobileData: boolean }> {
+/** Phone settings: downloads on mobile data (Sprint 4) and light mode (Sprint 8D). */
+export interface PhoneSettings {
+  mobileData: boolean;
+  lite: LiteSetting;
+  /** A lesson once had to step down because this phone was too slow. */
+  steppedDown: boolean;
+}
+const DEFAULTS: PhoneSettings = { mobileData: false, lite: 'auto', steppedDown: false };
+
+export async function getSettings(): Promise<PhoneSettings> {
   try {
-    return { mobileData: false, ...JSON.parse((await storage.get(SETTINGS)) ?? '{}') };
+    return { ...DEFAULTS, ...JSON.parse((await storage.get(SETTINGS)) ?? '{}') };
   } catch {
-    return { mobileData: false };
+    return DEFAULTS;
   }
 }
 
-export async function setSettings(s: { mobileData: boolean }): Promise<void> {
-  await storage.set(SETTINGS, JSON.stringify(s));
+/** Changes some settings and keeps the rest. */
+export async function setSettings(s: Partial<PhoneSettings>): Promise<void> {
+  await storage.set(SETTINGS, JSON.stringify({ ...(await getSettings()), ...s }));
 }
 
 export async function canDownloadNow(): Promise<boolean> {

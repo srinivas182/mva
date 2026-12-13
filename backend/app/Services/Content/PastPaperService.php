@@ -40,7 +40,7 @@ class PastPaperService
     public function tag(PastQuestion $question): void
     {
         $paper = $question->paper()->with('exam')->first();
-        $units = Unit::query()->with('subject')
+        $units = Unit::query()->with(['subject', 'topics'])
             ->whereHas('subject', fn ($q) => $q->where('exam_id', $paper->exam_id))->get();
         if ($units->isEmpty()) {
             return;

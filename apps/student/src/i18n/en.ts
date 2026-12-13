@@ -315,6 +315,7 @@ export const en = {
     date: (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }),
   },
   notebook: {
+    showAll: (n: number) => `Show all ${n}`,
     title: 'Mistake notebook',
     lead: 'Every mistake comes back after 1, 3, 7 and 14 days. Get it right twice in a row and it leaves.',
     tile: 'Mistake notebook',
@@ -563,6 +564,11 @@ export const en = {
     offline: 'Asking needs the internet. Note your doubt and ask when you are back online.',
     back: 'Back',
     caring: (name: string) => `${name} · here for you`,
+  },
+  lite: {
+    title: 'Light mode',
+    lead: 'Smoother lessons on older or budget phones: simpler 3D, fewer animations, longer battery. Auto turns it on for phones that need it.',
+    options: { auto: 'Auto', on: 'On', off: 'Off' },
   },
   invite: {
     title: 'Invite friends',

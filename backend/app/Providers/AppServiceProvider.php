@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -19,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Sprint 8D: a query inside a loop (N+1) fails loudly outside production, so it is fixed before it slows phones down.
+        Model::preventLazyLoading(! app()->isProduction());
         // Sprint 8C: staff passwords: 10+ characters with letters and numbers, never a leaked one (checked in production).
         Password::defaults(fn () => app()->isProduction()
             ? Password::min(10)->letters()->numbers()->uncompromised()

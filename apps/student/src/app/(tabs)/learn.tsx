@@ -3,7 +3,7 @@ import { colors, radius, spacing } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ErrorText, HeroLead, HeroTitle, Label, Loading, Screen } from '@/components/ui';
+import { Chip, Chips, ErrorText, HeroLead, HeroTitle, Label, Loading, Screen } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
@@ -23,6 +23,7 @@ export default function Learn() {
   const { api } = useSession();
   const [subjects, setSubjects] = useState<{ subject: string; chapters: ChapterRow[] }[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pick, setPick] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -45,33 +46,48 @@ export default function Learn() {
     >
       {error ? <ErrorText>{error}</ErrorText> : null}
       {!subjects && !error ? <Loading /> : null}
-      {subjects?.map((s) => (
-        <View key={s.subject} style={styles.group}>
-          <Label>
-            {s.subject} · {t.learn.teacherOf(s.subject)}
-          </Label>
-          {s.chapters.map((c) => {
-            const open = !!c.lesson_id;
-            return (
-              <Pressable
-                key={c.unit_id}
-                accessibilityRole="button"
-                disabled={!open}
-                onPress={() => c.lesson_id && router.push({ pathname: '/lesson/[id]', params: { id: String(c.lesson_id) } })}
-                style={styles.row}
-              >
-                <View style={styles.flex}>
-                  <Text style={styles.title}>{c.title}</Text>
-                  <Text style={styles.small}>{c.lesson_done ? t.learn.lessonDone : open ? t.learn.lessonReady : t.learn.lessonSoon}</Text>
-                </View>
-                <View style={[styles.pill, { backgroundColor: PILL[c.mastery].bg }]}>
-                  <Text style={[styles.pillText, { color: PILL[c.mastery].fg }]}>{t.mastery[c.mastery]}</Text>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-      ))}
+      {subjects && subjects.length > 1 ? (
+        <Chips>
+          {subjects.map((s) => (
+            <Chip
+              key={s.subject}
+              label={s.subject}
+              selected={(pick ?? subjects[0].subject) === s.subject}
+              onPress={() => setPick(s.subject)}
+            />
+          ))}
+        </Chips>
+      ) : null}
+      {/* One subject at a time (Sprint 8D): about 30–45 rows instead of 130 on a low-end phone. */}
+      {subjects
+        ?.filter((s) => s.subject === (pick ?? subjects[0]?.subject))
+        .map((s) => (
+          <View key={s.subject} style={styles.group}>
+            <Label>
+              {s.subject} · {t.learn.teacherOf(s.subject)}
+            </Label>
+            {s.chapters.map((c) => {
+              const open = !!c.lesson_id;
+              return (
+                <Pressable
+                  key={c.unit_id}
+                  accessibilityRole="button"
+                  disabled={!open}
+                  onPress={() => c.lesson_id && router.push({ pathname: '/lesson/[id]', params: { id: String(c.lesson_id) } })}
+                  style={styles.row}
+                >
+                  <View style={styles.flex}>
+                    <Text style={styles.title}>{c.title}</Text>
+                    <Text style={styles.small}>{c.lesson_done ? t.learn.lessonDone : open ? t.learn.lessonReady : t.learn.lessonSoon}</Text>
+                  </View>
+                  <View style={[styles.pill, { backgroundColor: PILL[c.mastery].bg }]}>
+                    <Text style={[styles.pillText, { color: PILL[c.mastery].fg }]}>{t.mastery[c.mastery]}</Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
     </Screen>
   );
 }
