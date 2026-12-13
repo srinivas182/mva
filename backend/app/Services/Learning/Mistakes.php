@@ -35,18 +35,24 @@ class Mistakes
         ];
     }
 
-    /** A wrong (or skipped) answer: into the notebook, or back to the start of its gaps. */
+    /** A wrong (or skipped) practice answer: into the notebook, or back to the start of its gaps. */
     public function record(PracticeAttempt $attempt, ?CarbonImmutable $today = null): Mistake
+    {
+        return $this->recordAnswer($attempt->student_id, $attempt->question_id, $attempt->unit_id, $attempt->answer, $attempt->skipped, $attempt->confidence, $attempt->id, $today);
+    }
+
+    /** A wrong answer from practice or a test. */
+    public function recordAnswer(int $studentId, int $questionId, ?int $unitId, ?array $answer, bool $skipped = false, ?string $confidence = null, ?int $practiceAttemptId = null, ?CarbonImmutable $today = null): Mistake
     {
         $today ??= Planner::today();
         $rules = $this->rules();
-        $mistake = Mistake::query()->firstOrNew(['student_id' => $attempt->student_id, 'question_id' => $attempt->question_id]);
+        $mistake = Mistake::query()->firstOrNew(['student_id' => $studentId, 'question_id' => $questionId]);
         $mistake->fill([
-            'unit_id' => $attempt->unit_id,
-            'practice_attempt_id' => $attempt->id,
-            'cause' => $attempt->skipped ? 'new' : ($attempt->confidence === 'guess' ? 'guessed' : null),
-            'sure_but_wrong' => $attempt->confidence === 'sure',
-            'wrong_answer' => $attempt->answer,
+            'unit_id' => $unitId,
+            'practice_attempt_id' => $practiceAttemptId,
+            'cause' => $skipped ? 'new' : ($confidence === 'guess' ? 'guessed' : null),
+            'sure_but_wrong' => $confidence === 'sure',
+            'wrong_answer' => $answer,
             'stage' => 0,
             'right_in_a_row' => 0,
             'due_on' => $today->addDays($rules['return_days'][0])->toDateString(),

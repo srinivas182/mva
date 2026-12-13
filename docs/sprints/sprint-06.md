@@ -1,0 +1,114 @@
+# Sprint 6 — Tests, mocks, analysis, mastery, coverage gate
+
+Approved by Srini on 13 Dec 2026 ("Yes").
+
+## Start-of-sprint review
+
+### The exams (checked 13 Dec 2026)
+- **NEET UG 2026:** 180 compulsory single-answer questions (Physics 45, Chemistry 45, Biology 90), 720 marks, 180 minutes, +4 / −1. Pen and paper (OMR). Sources: pw.live, adda247, careers360.
+- **NEET 2027:** the Education Minister announced on 15 May 2026 that NEET UG moves to a computer-based test from 2027. As of 28 Oct 2026 NTA had not notified the mode. Sources: unacademy, collegedunia, careers360.
+- **JEE Main 2026 Paper 1:** 75 questions, 25 per subject (20 single-answer + 5 numerical), 300 marks, +4 / −1 for both kinds. Source: careers360.
+- **NTA computer-based screen:** a question palette with five states (not visited, not answered, answered, marked for review, answered and marked, which is still evaluated). Sources: pw.live, careers360.
+
+### What the leaders offer
+- **Allen:** 25 full-syllabus online tests plus All India tests; results and analysis within 48 hours.
+- **Aakash AIATS:** subject- and topic-level analysis; built around the All India Rank.
+- **PW:** Test Pass with 200+ mocks, unlimited re-attempts, comparison with toppers.
+- **SATHEE:** a free All India test series for JEE Main.
+
+### Their gaps
+- Rank and topper comparison at the centre: pressure.
+- Analysis up to 48 hours later.
+- Analysis names weak topics but does not change the student's next days.
+- Fixed schedules.
+- Practice for the new computer-based NEET mostly at test centres.
+
+### What makes MVA unique in this sprint
+| For | What we build |
+| --- | --- |
+| Students | Chapter test, weekly test, mini mock and full mock, all from one exam blueprint (a new exam is one new blueprint, no new screens) |
+| Students | The NTA computer-based screen on the phone and the web: palette with all five states, mark for review, sections, timer, exact +4 / −1 |
+| Students | Analysis the moment they submit: marks and where they went, marks lost to wrong answers, easy marks left behind, time sinks, by subject, chapter and question type; the chapters to fix go straight into the plan |
+| Students | Mastery for every chapter: Not started → Learning → Practising → Strong → Mastered, plus "Needs a refresh" |
+| HQ | Coverage gate: a paper is built only when the live question bank covers it, otherwise HQ sees what is short. Blueprints and test settings in HQ |
+
+### Learner promises
+- **Adaptive:** chapter tests centre on the student's level; weekly tests follow the week's chapters.
+- **Cheering:** Gargi after a low test ("this shows exactly what to fix next"), with the new plan.
+- **Tips:** the night before a mock, and the traps from the last test.
+
+## Decisions (13 Dec 2026)
+1. The computer-based screen for both NEET and JEE now. The OMR mode stays in Sprint 13.
+2. Full mocks are timed straight through. Answers are saved as the student goes, and a paper sent late (offline) is still marked.
+3. Marks out of 720 or 300, compared only with the student's own past. No rank.
+4. Weekly test on Sunday, about 45 minutes; HQ can change both.
+
+## Parts
+- **6A:** test engine.
+- **6B:** exam screen and analysis in the app.
+- **6C:** mastery, weekly test in the plan, analysis feeding the plan.
+- **6D:** HQ blueprints, test settings and coverage; end review.
+
+## Progress — Sprint 6A (14 Dec 2026)
+
+**Blueprints** (`config/tests.php`, HQ-overridable):
+- NEET UG 45 / 45 / 90 single-answer, 180 minutes;
+- JEE Main 20 + 5 per subject, 180 minutes;
+- marking +4 / −1 / 0.
+
+**Kinds of test:**
+
+| Kind | Questions | Time |
+| --- | --- | --- |
+| Chapter test | 15, in the exam's ratio (JEE: 12 + 3) | 20 minutes |
+| Weekly test | 30, from the week's chapters plus two older ones | 45 minutes |
+| Mini mock | a quarter of the paper | 45 minutes |
+| Full mock | the full paper | full time |
+
+**Building a paper** (`Services/Learning/Tests.php`):
+- **Coverage gate:** a paper is built only when live questions cover every part. Questions that failed a check never count. Otherwise the app gets "being prepared" with the shortfall per part.
+- **Picking questions:**
+  - questions never seen in a test first, then ones not practised in the last 30 days;
+  - a level mix for mocks (5 / 25 / 40 / 25 / 5 %), or around the student's level for chapter tests;
+  - spread over chapters and question types;
+  - easier first within a section.
+- **The paper is frozen at the start.** An open test resumes on any device.
+
+**Answering and marking:**
+- **Saving:** answers, marked for review, visited and seconds are saved as the student goes.
+- **Submit:** marks +4 / −1 / 0; a paper sent after the time (offline) is still marked and noted as late.
+- **After submitting:** wrong answers go into the mistake notebook, right answers progress open mistakes, and the plan task is ticked off.
+
+**Instant analysis:**
+- totals and accuracy;
+- marks lost to wrong answers;
+- by subject, chapter and question type;
+- the chapters to fix;
+- time sinks and easy marks missed;
+- a "guessing" signal;
+- the student's own trend and the change since the last test of the same kind.
+
+There is no rank. **Review** shows every question with the student's answer, the right one, the marks, the worked solution and "why not".
+
+**API:**
+- `GET tests` (what can be taken for each exam, the test in progress, history with change);
+- `POST tests` (start or resume);
+- `GET tests/{id}`;
+- `PUT tests/{id}/responses`;
+- `POST tests/{id}/submit`;
+- `GET tests/{id}/review`.
+
+**Plan tasks:** can now have no chapter (a weekly test) and a reason.
+
+**Tests:** `TestsTest` adds 7 tests covering:
+- the NEET pattern, with no answers sent;
+- save, resume, submit, +4 / −1 and analysis;
+- the coverage gate;
+- JEE numerical marking and the chapter ratio;
+- unseen questions first and the trend;
+- late papers and privacy;
+- the weekly test.
+
+Backend: 161 passed.
+
+**Fix found by the tests:** blank answers were counted as wrong (a loose comparison); the comparison is now strict.

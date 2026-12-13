@@ -1,0 +1,471 @@
+<?php
+
+namespace App\Services\Learning;
+
+use App\Models\AppSetting;
+use App\Models\Exam;
+use App\Models\PlanTask;
+use App\Models\PracticeAttempt;
+use App\Models\PracticeSession;
+use App\Models\Question;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\TestAttempt;
+use App\Models\TestResponse;
+use App\Models\Unit;
+use App\Services\Content\Publishing;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Tests and mocks (Sprint 6).
+ *
+ * - Four kinds, all from one exam blueprint (no screens made for one exam): a chapter test, a
+ *   weekly test of the week's chapters plus older ones due for revision, a mini mock (a quarter
+ *   of the paper) and a full mock in the real pattern (NEET 45/45/90; JEE Main 20 + 5 per subject).
+ * - Coverage gate: a paper is only built when the live question bank covers every part of it.
+ *   Otherwise the student is told it is being prepared and HQ sees exactly what is short.
+ * - Questions the student has not seen come first; levels follow a mix (mocks) or the student's
+ *   level in the chapter (chapter tests); chapters and question types are spread out.
+ * - Answers are saved as the student goes and on submit, so a dropped signal loses nothing. A
+ *   paper submitted after its time (offline) is still marked, and noted as late.
+ * - Marking is the exam's (+4 / −1). Marks are shown, compared only with the student's own past.
+ *   There is no rank. Analysis is ready the moment the student submits.
+ */
+class Tests
+{
+    public const KINDS = ['chapter', 'weekly', 'mini_mock', 'mock'];
+
+    public const TRACK_EXAM = ['neet' => 'neet-ug', 'jee' => 'jee-main'];
+
+    public function __construct(private Mistakes $mistakes) {}
+
+    public function blueprint(Exam $exam): ?array
+    {
+        $saved = (array) AppSetting::get('tests.blueprints', []);
+
+        return $saved[$exam->code] ?? config("tests.blueprints.{$exam->code}");
+    }
+
+    public function plan(): array
+    {
+        return array_replace_recursive(config('tests.plan'), (array) AppSetting::get('tests.plan', []));
+    }
+
+    /** The exams of the student's path(s) that have a blueprint. */
+    public function exams(Student $student): Collection
+    {
+        $codes = collect($student->profile?->tracks() ?? [])->map(fn ($t) => self::TRACK_EXAM[$t] ?? null)->filter();
+
+        return Exam::query()->whereIn('code', $codes)->get()->filter(fn (Exam $e) => $this->blueprint($e) !== null)->values();
+    }
+
+    /** Chapters of a blueprint section: the exam's subjects with that name (or an alias). */
+    private function sectionUnits(Exam $exam, array $section): Collection
+    {
+        $names = collect([$section['subject'], ...($section['aliases'] ?? [])])->map(fn ($n) => mb_strtolower($n));
+        $subjects = Subject::query()->where('exam_id', $exam->id)->get()->filter(fn (Subject $s) => $names->contains(mb_strtolower($s->name)))->pluck('id');
+
+        return Unit::query()->whereIn('subject_id', $subjects)->orderBy('position')->pluck('id');
+    }
+
+    /**
+     * The parts of a paper: label, answer formats, how many questions and which chapters they
+     * come from. Throws 409 when a kind cannot be built for this student yet.
+     *
+     * @return array{title: string, minutes: int, marking: array, parts: array<int, array{label: string, subject: string, types: array, count: int, units: array}>}
+     */
+    public function layout(Student $student, string $kind, Exam $exam, ?Unit $unit = null): array
+    {
+        $bp = $this->blueprint($exam);
+        $plan = $this->plan();
+        $parts = [];
+        if ($kind === 'mock' || $kind === 'mini_mock') {
+            $scale = (float) $plan[$kind]['scale'];
+            foreach ($bp['sections'] as $section) {
+                $units = $this->sectionUnits($exam, $section)->all();
+                foreach ($section['parts'] as $part) {
+                    $parts[] = ['label' => $part['label'], 'subject' => $section['subject'], 'types' => $part['types'], 'count' => max(1, (int) round($part['count'] * $scale)), 'units' => $units];
+                }
+            }
+
+            return [
+                'title' => ($kind === 'mock' ? 'Full mock' : 'Mini mock').' · '.$bp['name'],
+                'minutes' => max(10, (int) round($bp['minutes'] * $scale)),
+                'marking' => $bp['marking'],
+                'parts' => $parts,
+            ];
+        }
+
+        if ($kind === 'chapter') {
+            if (! $unit) {
+                throw ValidationException::withMessages(['unit_id' => 'Choose a chapter for the test.']);
+            }
+            $section = $this->sectionFor($exam, $unit);
+
+            return [
+                'title' => 'Chapter test · '.$unit->title,
+                'minutes' => (int) $plan['chapter']['minutes'],
+                'marking' => $bp['marking'],
+                'parts' => $this->split($section, (int) $plan['chapter']['questions'], [$unit->id], $unit->title),
+            ];
+        }
+
+        // Weekly: chapters worked on in the last 7 days, plus up to two older ones due for revision.
+        $recent = $this->recentUnits($student, 7);
+        $older = $this->recentUnits($student, 60)->diff($recent)->take(2);
+        $units = $recent->concat($older)->unique()->values();
+        $examUnits = collect($bp['sections'])->flatMap(fn ($s) => $this->sectionUnits($exam, $s));
+        $units = $units->intersect($examUnits)->values();
+        if ($units->isEmpty()) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'Your weekly test opens after your first week of lessons and practice.',
+                'code' => 'weekly_not_ready',
+            ], 409));
+        }
+        $bySection = collect($bp['sections'])->map(fn ($s) => ['section' => $s, 'units' => $units->intersect($this->sectionUnits($exam, $s))->values()->all()])
+            ->filter(fn ($x) => $x['units'] !== [])->values();
+        $total = (int) $plan['weekly']['questions'];
+        $weights = $bySection->map(fn ($x) => count($x['units']));
+        foreach ($bySection as $i => $x) {
+            $n = max(1, (int) round($total * $weights[$i] / $weights->sum()));
+            array_push($parts, ...$this->split($x['section'], $n, $x['units'], $x['section']['subject']));
+        }
+
+        return ['title' => 'Weekly test · '.$bp['name'], 'minutes' => (int) $plan['weekly']['minutes'], 'marking' => $bp['marking'], 'parts' => $parts];
+    }
+
+    /** Splits a number of questions between a section's answer formats in the exam's ratio. */
+    private function split(array $section, int $count, array $units, string $label): array
+    {
+        $total = array_sum(array_column($section['parts'], 'count'));
+        $out = [];
+        $left = $count;
+        foreach ($section['parts'] as $i => $part) {
+            $n = $i === count($section['parts']) - 1 ? $left : (int) round($count * $part['count'] / $total);
+            $left -= $n;
+            if ($n > 0) {
+                $out[] = ['label' => count($section['parts']) > 1 ? $label.' · '.(in_array('single', $part['types'], true) ? 'choice' : 'numerical') : $label,
+                    'subject' => $section['subject'], 'types' => $part['types'], 'count' => $n, 'units' => $units];
+            }
+        }
+
+        return $out;
+    }
+
+    private function sectionFor(Exam $exam, Unit $unit): array
+    {
+        foreach ($this->blueprint($exam)['sections'] as $section) {
+            if ($this->sectionUnits($exam, $section)->contains($unit->id)) {
+                return $section;
+            }
+        }
+        throw ValidationException::withMessages(['unit_id' => 'This chapter is not part of this exam.']);
+    }
+
+    private function recentUnits(Student $student, int $days): Collection
+    {
+        $since = now()->subDays($days);
+
+        return PracticeSession::query()->where('student_id', $student->id)->whereNotNull('unit_id')->where('created_at', '>=', $since)->pluck('unit_id')
+            ->merge(PlanTask::query()->where('student_id', $student->id)->where('status', 'done')->where('done_at', '>=', $since)->whereNotNull('unit_id')->pluck('unit_id'))
+            ->unique()->values();
+    }
+
+    /** Live questions available for each part, and whether the paper can be built. */
+    public function coverage(array $layout): array
+    {
+        $parts = collect($layout['parts'])->map(fn ($p) => ['label' => $p['label'], 'need' => $p['count'], 'have' => $this->pool($p)->count()]);
+
+        return ['ready' => $parts->every(fn ($p) => $p['have'] >= $p['need']), 'parts' => $parts->all()];
+    }
+
+    private function pool(array $part): Collection
+    {
+        return Question::query()->join('topics', 'topics.id', '=', 'questions.topic_id')
+            ->whereIn('topics.unit_id', $part['units'])->whereIn('questions.answer_type', $part['types'])
+            ->tap(fn ($q) => Publishing::questions($q))
+            ->get(['questions.id', 'questions.level', 'questions.pattern_id', 'topics.unit_id as unit_id']);
+    }
+
+    /** Starts a test, or resumes the one in progress of the same kind. */
+    public function start(Student $student, string $kind, Exam $exam, ?Unit $unit = null, ?PlanTask $task = null): TestAttempt
+    {
+        abort_unless($this->exams($student)->contains('id', $exam->id), 422, 'Choose this exam in your profile first.');
+        $open = TestAttempt::query()->where('student_id', $student->id)->where('status', 'in_progress')->where('kind', $kind)->where('exam_id', $exam->id)
+            ->when($kind === 'chapter', fn ($q) => $q->where('unit_id', $unit?->id))->latest('id')->first();
+        if ($open) {
+            return $open;
+        }
+        $layout = $this->layout($student, $kind, $exam, $unit);
+        $coverage = $this->coverage($layout);
+        if (! $coverage['ready']) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'This test is being prepared by our teachers. Practise for now and try it again soon.',
+                'code' => 'not_enough_questions',
+                'coverage' => $coverage['parts'],
+            ], 409));
+        }
+
+        $sections = [];
+        $taken = [];
+        foreach ($layout['parts'] as $part) {
+            $ids = $this->pick($student, $part, $kind, $taken);
+            $taken = [...$taken, ...$ids];
+            $sections[] = ['label' => $part['label'], 'subject' => $part['subject'], 'types' => $part['types'], 'question_ids' => $ids];
+        }
+        $marking = $layout['marking'];
+
+        return DB::transaction(function () use ($student, $kind, $exam, $unit, $task, $layout, $sections, $marking, $taken) {
+            $attempt = TestAttempt::create([
+                'student_id' => $student->id, 'exam_id' => $exam->id, 'kind' => $kind, 'unit_id' => $unit?->id, 'plan_task_id' => $task?->id,
+                'title' => $layout['title'], 'paper' => ['sections' => $sections, 'marking' => $marking], 'minutes' => $layout['minutes'],
+                'started_at' => now(), 'deadline_at' => now()->addMinutes($layout['minutes']), 'max_score' => count($taken) * $marking['right'],
+            ]);
+            foreach ($taken as $i => $qid) {
+                TestResponse::create(['test_attempt_id' => $attempt->id, 'question_id' => $qid, 'position' => $i + 1]);
+            }
+
+            return $attempt;
+        });
+    }
+
+    /**
+     * Picks questions for one part: unseen first, the level mix (mocks) or around the student's
+     * level (chapter tests), spread over chapters and question types.
+     */
+    private function pick(Student $student, array $part, string $kind, array $exclude): array
+    {
+        $pool = $this->pool($part)->reject(fn ($q) => in_array($q->id, $exclude, true))->values();
+        $seenInTests = TestResponse::query()->join('test_attempts', 'test_attempts.id', '=', 'test_responses.test_attempt_id')
+            ->where('test_attempts.student_id', $student->id)->pluck('test_responses.question_id')->flip();
+        $seenInPractice = PracticeAttempt::query()->where('student_id', $student->id)->where('created_at', '>=', now()->subDays(30))->pluck('question_id')->flip();
+        $targets = $this->targetLevels($student, $part, $kind);
+        $unitUse = [];
+        $patternUse = [];
+        $out = [];
+        foreach ($targets as $level) {
+            $best = $pool->reject(fn ($q) => in_array($q->id, $out, true))->sortBy(fn ($q) => ($seenInTests->has($q->id) ? 10000 : 0) + ($seenInPractice->has($q->id) ? 2000 : 0)
+                + abs($q->level - $level) * 100 + ($unitUse[$q->unit_id] ?? 0) * 10 + ($patternUse[$q->pattern_id ?? 0] ?? 0) * 3 + random_int(0, 2))->first();
+            if (! $best) {
+                break;
+            }
+            $out[] = $best->id;
+            $unitUse[$best->unit_id] = ($unitUse[$best->unit_id] ?? 0) + 1;
+            $patternUse[$best->pattern_id ?? 0] = ($patternUse[$best->pattern_id ?? 0] ?? 0) + 1;
+        }
+        // Easier first within a part, as in a well-set paper section.
+        $levels = Question::query()->whereIn('id', $out)->pluck('level', 'id');
+
+        return collect($out)->sortBy(fn ($id) => [$levels[$id], $id])->values()->all();
+    }
+
+    /** The level wanted for each question of a part. */
+    private function targetLevels(Student $student, array $part, string $kind): array
+    {
+        $n = $part['count'];
+        if ($kind === 'chapter') {
+            $at = (int) (PracticeSession::query()->where('student_id', $student->id)->where('unit_id', $part['units'][0] ?? 0)->latest('id')->value('level') ?? 2);
+            $mix = [max(1, $at - 1) => 30, $at => 40, min(5, $at + 1) => 30];
+        } else {
+            $mix = $this->plan()['level_mix'];
+        }
+        $levels = [];
+        foreach ($mix as $level => $pct) {
+            $levels = [...$levels, ...array_fill(0, (int) round($n * $pct / 100), (int) $level)];
+        }
+        while (count($levels) < $n) {
+            $levels[] = 3;
+        }
+        $levels = array_slice($levels, 0, $n);
+        sort($levels);
+
+        return $levels;
+    }
+
+    /** What the exam screen needs: the paper (never the answers), saved responses and time left. */
+    public function paper(TestAttempt $a): array
+    {
+        $responses = $a->responses()->get()->keyBy('question_id');
+        $questions = Question::query()->with('pattern:id,name')->whereIn('id', $responses->keys())->get()->keyBy('id');
+        $sections = collect($a->paper['sections'])->map(fn ($s) => [
+            'label' => $s['label'],
+            'subject' => $s['subject'],
+            'questions' => collect($s['question_ids'])->map(fn ($id) => [
+                'id' => $id, 'position' => $responses[$id]->position,
+                'stem' => $questions[$id]->stem, 'answer_type' => $questions[$id]->answer_type,
+                'options' => collect($questions[$id]->options ?? [])->map(fn ($o) => ['label' => $o['label'], 'text' => $o['text']])->values()->all(),
+                'demo' => $questions[$id]->source === 'demo',
+            ])->values()->all(),
+        ])->all();
+
+        return [
+            'id' => $a->id, 'kind' => $a->kind, 'title' => $a->title, 'status' => $a->status, 'exam' => $a->exam?->name,
+            'minutes' => $a->minutes, 'marking' => $a->paper['marking'],
+            'started_at' => $a->started_at->toIso8601String(), 'deadline_at' => $a->deadline_at->toIso8601String(),
+            'seconds_left' => max(0, now()->diffInSeconds($a->deadline_at, false)),
+            'sections' => $sections,
+            'responses' => $responses->values()->map(fn (TestResponse $r) => [
+                'question_id' => $r->question_id, 'answer' => $r->answer['value'] ?? null, 'marked' => $r->marked, 'visited' => $r->visited, 'seconds' => $r->seconds,
+            ])->all(),
+        ];
+    }
+
+    /** Saves responses while the test is open (the app saves every few answers). */
+    public function save(TestAttempt $a, array $responses): void
+    {
+        if ($a->status !== 'in_progress') {
+            throw ValidationException::withMessages(['responses' => 'This test is already submitted.']);
+        }
+        $rows = $a->responses()->get()->keyBy('question_id');
+        foreach ($responses as $r) {
+            $row = $rows->get((int) $r['question_id']);
+            if (! $row) {
+                continue;
+            }
+            $answer = $r['answer'] ?? null;
+            $blank = $answer === null || $answer === '' || $answer === [];
+            $row->update([
+                'answer' => $blank ? null : ['value' => $answer],
+                'marked' => (bool) ($r['marked'] ?? false),
+                'visited' => (bool) ($r['visited'] ?? true),
+                'seconds' => min(65000, max($row->seconds, (int) ($r['seconds'] ?? 0))),
+            ]);
+        }
+    }
+
+    /** Submits: marks every answer, adds wrong answers to the notebook and builds the analysis. */
+    public function submit(TestAttempt $a, array $responses = []): TestAttempt
+    {
+        if ($a->status === 'submitted') {
+            return $a;
+        }
+        if ($responses) {
+            $this->save($a, $responses);
+        }
+        $marking = $a->paper['marking'];
+        $late = now()->gt($a->deadline_at->copy()->addMinutes((int) $this->plan()['late_grace_minutes']));
+
+        DB::transaction(function () use ($a, $marking, $late) {
+            $rows = $a->responses()->with('question.topic')->get();
+            foreach ($rows as $r) {
+                $value = $r->answer['value'] ?? null;
+                if ($value === null) {
+                    $r->update(['correct' => null, 'marks' => $marking['blank']]);
+
+                    continue;
+                }
+                $correct = DiagnosticEngine::isCorrect($r->question, $value);
+                $r->update(['correct' => $correct, 'marks' => $correct ? $marking['right'] : $marking['wrong']]);
+                if (! $correct) {
+                    $this->mistakes->recordAnswer($a->student_id, $r->question_id, $r->question->topic?->unit_id, ['value' => $value]);
+                } elseif ($open = $this->mistakes->open(Student::find($a->student_id), $r->question_id)) {
+                    $this->mistakes->rightAgain($open);
+                }
+            }
+            $a->update(['status' => 'submitted', 'submitted_at' => now(), 'late' => $late, 'score' => (int) $rows->sum('marks')]);
+            $a->update(['analysis' => $this->analyse($a->fresh())]);
+            if ($a->plan_task_id && ($task = PlanTask::find($a->plan_task_id))) {
+                app(Planner::class)->complete($task);
+            }
+        });
+
+        return $a->fresh();
+    }
+
+    /**
+     * The analysis shown the moment a test is submitted: marks and where they went, marks lost to
+     * wrong answers, easy marks left behind, time sinks, by subject, chapter and question type,
+     * the chapters to fix next, and the student's own trend. No rank.
+     */
+    public function analyse(TestAttempt $a): array
+    {
+        $rows = $a->responses()->with(['question.pattern:id,name', 'question.topic.unit:id,title'])->get();
+        $marking = $a->paper['marking'];
+        $section = [];
+        foreach ($a->paper['sections'] as $s) {
+            foreach ($s['question_ids'] as $id) {
+                $section[$id] = $s['subject'];
+            }
+        }
+        $count = fn (Collection $c) => [
+            'right' => $c->filter(fn ($r) => $r->correct === true)->count(), 'wrong' => $c->filter(fn ($r) => $r->correct === false)->count(),
+            'blank' => $c->filter(fn ($r) => $r->correct === null)->count(),
+            'marks' => (int) $c->sum('marks'), 'max' => $c->count() * $marking['right'], 'seconds' => (int) $c->sum('seconds'),
+        ];
+        $attempted = $rows->filter(fn ($r) => $r->correct !== null);
+        $chapters = $rows->groupBy(fn ($r) => $r->question->topic?->unit?->id)->map(fn (Collection $c, $id) => [
+            'unit_id' => (int) $id, 'title' => $c->first()->question->topic?->unit?->title, 'questions' => $c->count(),
+        ] + $count($c))->values();
+        $toFix = $chapters->filter(fn ($c) => $c['wrong'] + $c['blank'] > 0)
+            ->sortByDesc(fn ($c) => ($c['wrong'] + $c['blank']) / max(1, $c['questions']) * 10 + $c['wrong'])->take(5)->values();
+        $slow = $rows->filter(fn ($r) => $r->seconds > max(180, 2 * $r->question->estimated_seconds) && $r->correct !== true)
+            ->sortByDesc('seconds')->take(5)->map(fn ($r) => ['position' => $r->position, 'seconds' => $r->seconds, 'correct' => $r->correct])->values();
+        $easyMissed = $rows->filter(fn ($r) => $r->question->level <= 2 && $r->correct !== true)->map(fn ($r) => ['position' => $r->position, 'level' => $r->question->level])->values();
+        $trend = TestAttempt::query()->where('student_id', $a->student_id)->where('exam_id', $a->exam_id)->where('kind', $a->kind)->where('status', 'submitted')
+            ->where('id', '<=', $a->id)->when($a->kind === 'chapter', fn ($q) => $q->where('unit_id', $a->unit_id))
+            ->orderByDesc('id')->limit(6)->get(['id', 'score', 'max_score', 'submitted_at'])->reverse()
+            ->map(fn ($t) => ['id' => $t->id, 'score' => $t->score, 'max' => $t->max_score, 'date' => $t->submitted_at?->toDateString()])->values();
+        $previous = $trend->count() > 1 ? $trend[$trend->count() - 2] : null;
+        $wrong = $attempted->filter(fn ($r) => $r->correct === false)->count();
+        $accuracy = $attempted->count() ? round($attempted->filter(fn ($r) => $r->correct === true)->count() / $attempted->count(), 2) : 0.0;
+
+        return [
+            'totals' => $count($rows) + ['questions' => $rows->count(), 'accuracy' => $accuracy, 'score' => (int) $a->score, 'max_score' => $a->max_score],
+            'marks_lost_to_wrong' => $wrong * abs($marking['wrong']),
+            'subjects' => $rows->groupBy(fn ($r) => $section[$r->question_id] ?? 'Other')->map(fn (Collection $c, $s) => ['subject' => $s] + $count($c))->values()->all(),
+            'chapters' => $chapters->all(),
+            'types' => $rows->filter(fn ($r) => $r->question->pattern)->groupBy(fn ($r) => $r->question->pattern->name)
+                ->map(fn (Collection $c, $name) => ['type' => $name] + $count($c))->sortByDesc('wrong')->values()->all(),
+            'to_fix' => $toFix->all(),
+            'time_sinks' => $slow->all(),
+            'easy_missed' => $easyMissed->all(),
+            'trend' => $trend->all(),
+            'change' => $previous ? $a->score - $previous['score'] : null,
+            'guessing' => $attempted->count() >= 5 && $wrong / $attempted->count() > 0.34,
+            'late' => $a->late,
+        ];
+    }
+
+    /** Every question after submitting: the student's answer, the right one, the solution and "why not". */
+    public function review(TestAttempt $a): array
+    {
+        abort_unless($a->status === 'submitted', 409, 'Submit the test first.');
+
+        return $a->responses()->with('question.pattern:id,name')->get()->map(fn (TestResponse $r) => [
+            'position' => $r->position, 'question_id' => $r->question_id, 'stem' => $r->question->stem, 'answer_type' => $r->question->answer_type,
+            'kind' => $r->question->pattern?->name, 'level' => $r->question->level,
+            'yours' => $r->answer['value'] ?? null, 'correct' => $r->correct, 'marks' => $r->marks, 'seconds' => $r->seconds,
+        ] + Practice::feedback($r->question, (array) ($r->answer['value'] ?? [])))->all();
+    }
+
+    /** The tests screen: what can be taken for each exam, the test in progress and past results. */
+    public function hub(Student $student): array
+    {
+        $exams = $this->exams($student)->map(function (Exam $exam) use ($student) {
+            $kinds = collect(['mini_mock', 'mock', 'weekly'])->map(function (string $kind) use ($student, $exam) {
+                try {
+                    $layout = $this->layout($student, $kind, $exam);
+                } catch (HttpResponseException $e) {
+                    return ['kind' => $kind, 'ready' => false, 'reason' => $e->getResponse()->getData(true)['code'] ?? 'not_ready'];
+                }
+                $coverage = $this->coverage($layout);
+
+                return ['kind' => $kind, 'title' => $layout['title'], 'minutes' => $layout['minutes'], 'questions' => array_sum(array_column($layout['parts'], 'count')),
+                    'ready' => $coverage['ready'], 'reason' => $coverage['ready'] ? null : 'not_enough_questions'];
+            })->all();
+
+            return ['id' => $exam->id, 'code' => $exam->code, 'name' => $this->blueprint($exam)['name'], 'kinds' => $kinds];
+        })->all();
+
+        return [
+            'exams' => $exams,
+            'in_progress' => TestAttempt::query()->where('student_id', $student->id)->where('status', 'in_progress')->latest('id')->get()
+                ->map(fn (TestAttempt $t) => ['id' => $t->id, 'kind' => $t->kind, 'title' => $t->title, 'seconds_left' => max(0, now()->diffInSeconds($t->deadline_at, false))])->all(),
+            'history' => TestAttempt::query()->where('student_id', $student->id)->where('status', 'submitted')->latest('id')->limit(20)->get()
+                ->map(fn (TestAttempt $t) => ['id' => $t->id, 'kind' => $t->kind, 'title' => $t->title, 'score' => $t->score, 'max' => $t->max_score, 'date' => $t->submitted_at?->toDateString(), 'change' => $t->analysis['change'] ?? null])->all(),
+        ];
+    }
+}
