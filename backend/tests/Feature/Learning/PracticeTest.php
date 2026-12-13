@@ -326,4 +326,56 @@ class PracticeTest extends TestCase
         $this->assertSame([1, 2, 5, 10, 21], app(Mistakes::class)->rules()['return_days']);
         $this->actingAs(User::factory()->create())->post('/hq/planner/practice', $rules + ['return_days' => '1'])->assertForbidden();
     }
+
+    public function test_offline_pack_carries_answers_for_the_phone_to_check(): void
+    {
+        $pack = $this->getJson("/api/v1/units/{$this->unit->id}/practice-pack")->assertOk()->json();
+        $this->assertCount(18, $pack['questions']);
+        $this->assertSame(['session_size' => 15, 'revise_size' => 10, 'max_level' => 5, 'down_after_wrong' => 2], $pack['rules']);
+        $q = collect($pack['questions'])->firstWhere('answer_type', 'single');
+        $this->assertSame([Question::find($q['id'])->correctKey()], $q['answer']);
+        $this->assertCount(2, $q['hint_texts']);
+        $this->assertNotEmpty(collect($q['options'])->firstWhere('correct', false)['why_not']);
+        $this->assertTrue($q['demo']);
+        // Unapproved questions never travel.
+        Question::query()->whereKey($q['id'])->update(['status' => 'in_review']);
+        $this->assertCount(17, $this->getJson("/api/v1/units/{$this->unit->id}/practice-pack")->json('questions'));
+    }
+
+    public function test_offline_answers_sync_once_are_checked_again_and_feed_the_notebook(): void
+    {
+        $task = PlanTask::create(['student_id' => $this->student->id, 'day' => '2026-12-14', 'kind' => 'practice', 'unit_id' => $this->unit->id, 'subject' => 'Physics', 'title' => $this->unit->title, 'tracks' => ['neet'], 'minutes' => 20, 'level' => 1, 'status' => 'planned']);
+        $qs = Question::query()->orderBy('level')->orderBy('id')->get();
+        $answers = [
+            ['client_id' => 'a1', 'question_id' => $qs[0]->id, 'answer' => $this->right($qs[0]->id), 'confidence' => 'sure', 'seconds' => 30],
+            ['client_id' => 'a2', 'question_id' => $qs[1]->id, 'answer' => $this->right($qs[1]->id), 'seconds' => 30],
+            // The phone said right, but it is wrong: the server's check wins.
+            ['client_id' => 'a3', 'question_id' => $qs[2]->id, 'answer' => $this->wrong($qs[2]->id), 'confidence' => 'sure', 'cause' => 'trap', 'seconds' => 30],
+        ];
+        $body = ['sittings' => [['unit_id' => $this->unit->id, 'plan_task_id' => $task->id, 'finished' => true, 'answers' => $answers]]];
+        $this->postJson('/api/v1/practice/sync', $body)->assertOk()->assertJson(['saved' => 3, 'repeats' => 0]);
+        $this->postJson('/api/v1/practice/sync', $body)->assertOk()->assertJson(['saved' => 0, 'repeats' => 3]);
+
+        $this->assertSame(3, PracticeAttempt::count());
+        $this->assertSame('done', $task->fresh()->status);
+        $m = Mistake::first();
+        $this->assertSame([$qs[2]->id, 'trap', true], [$m->question_id, $m->cause, $m->sure_but_wrong]);
+        // Two confident right answers climbed to level 3; the next online sitting starts there.
+        $this->assertSame(3, $this->start()['next']['progress']['level']);
+
+        // Questions from another chapter are ignored.
+        $other = Unit::create(['subject_id' => $this->unit->subject_id, 'label' => 'Unit 10', 'title' => 'Waves', 'position' => 10]);
+        $this->postJson('/api/v1/practice/sync', ['sittings' => [['unit_id' => $other->id, 'answers' => [['client_id' => 'x1', 'question_id' => $qs[3]->id, 'answer' => 'A']]]]])
+            ->assertOk()->assertJson(['saved' => 0]);
+    }
+
+    public function test_a_sitting_stopped_early_offline_keeps_the_plan_task(): void
+    {
+        $task = PlanTask::create(['student_id' => $this->student->id, 'day' => '2026-12-14', 'kind' => 'practice', 'unit_id' => $this->unit->id, 'subject' => 'Physics', 'title' => $this->unit->title, 'tracks' => ['neet'], 'minutes' => 20, 'level' => 1, 'status' => 'planned']);
+        $q = Question::query()->orderBy('id')->first();
+        $this->postJson('/api/v1/practice/sync', ['sittings' => [['unit_id' => $this->unit->id, 'plan_task_id' => $task->id, 'finished' => false, 'answers' => [
+            ['client_id' => 'b1', 'question_id' => $q->id, 'answer' => $this->right($q->id)],
+        ]]]])->assertOk()->assertJson(['saved' => 1]);
+        $this->assertSame('planned', $task->fresh()->status);
+    }
 }

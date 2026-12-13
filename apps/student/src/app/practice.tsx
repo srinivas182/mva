@@ -19,6 +19,8 @@ import { LogoRing } from '@/components/brand';
 import { Ladder } from '@/components/practice/Ladder';
 import { Button, Card, ErrorText, Field, Lead, Loading, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
+import { flush, loadPracticePack, queue } from '@/lib/offline';
+import { OfflineRun } from '@/lib/offlinePractice';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
 
@@ -51,6 +53,8 @@ export default function Practice() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const shownAt = useRef(0);
+  const offlineRun = useRef<OfflineRun | null>(null);
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
     api
@@ -65,12 +69,38 @@ export default function Practice() {
           setSummary(s.summary);
           show(s.next);
         },
-        (e) => {
-          if (e instanceof ApiError && (e.code === 'practice_not_ready' || e.code === 'nothing_due')) setBlocked(e.message);
-          else setError(e instanceof ApiError ? e.message : t.common.offline);
+        async (e) => {
+          if (e instanceof ApiError && (e.code === 'practice_not_ready' || e.code === 'nothing_due')) return setBlocked(e.message);
+          // No signal: practise from the pack on the phone, if there is one.
+          const pack =
+            !(e instanceof ApiError) && params.unit && params.kind !== 'mistakes' ? await loadPracticePack(Number(params.unit)) : null;
+          if (!pack) return setError(e instanceof ApiError ? e.message : t.common.offline);
+          const run = new OfflineRun(
+            pack,
+            params.kind === 'revise' ? 'revise' : 'practice',
+            { cheer: (k, l) => P.offlineCheers[k](l), done: P.offlineDone },
+            () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
+          );
+          offlineRun.current = run;
+          setOffline(true);
+          setState({
+            session: { id: -1, kind: 'practice', unit_id: pack.unit_id, chapter: pack.chapter, status: 'active', level: run.level },
+            next: run.step(),
+            summary: null,
+          });
+          show(run.step());
         },
       );
   }, [api, params.kind, params.unit, params.task]);
+
+  /** Offline answers wait in the outbox and are sent as soon as there is a signal. */
+  function keepOffline(finished: boolean) {
+    const run = offlineRun.current;
+    if (!run || run.answers.length === 0) return;
+    queue({ kind: 'practice', sitting: run.toSitting(params.task ? Number(params.task) : null, finished) });
+    offlineRun.current = null;
+    flush(api).catch(() => undefined);
+  }
 
   function show(next: PracticeStep | null) {
     setStep(next);
@@ -86,6 +116,11 @@ export default function Practice() {
 
   async function hint() {
     if (!state || !step) return;
+    if (offlineRun.current) {
+      const h = offlineRun.current.hint();
+      if (h) setHints((cur) => [...cur.slice(0, h.index - 1), h.hint]);
+      return;
+    }
     setBusy(true);
     try {
       const h = await api.practiceHint(state.session.id, step.question.id);
@@ -101,6 +136,14 @@ export default function Practice() {
     if (!state || !step) return;
     const q = step.question;
     const answer = skipped ? null : q.answer_type === 'single' ? choice[0] : q.answer_type === 'multiple' ? choice : Number(number);
+    const seconds = Math.round((Date.now() - shownAt.current) / 1000);
+    if (offlineRun.current) {
+      const r = offlineRun.current.answer(answer, confidence, skipped, seconds);
+      setResult(r.result);
+      setAfter({ next: r.next, summary: r.summary });
+      if (r.summary) keepOffline(true);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -123,11 +166,18 @@ export default function Practice() {
   async function tag(c: MistakeCause) {
     if (!result) return;
     setCause(c);
+    if (offline) return offlineRun.current?.tagLast(c);
     api.mistakeCause(result.attempt_id, c).catch(() => setCause(null));
   }
 
   async function stop() {
     if (!state) return goBack();
+    if (offline) {
+      const run = offlineRun.current;
+      const s = run && run.answers.length > 0 ? run.summary() : null;
+      keepOffline(false);
+      return s ? setSummary(s) : goBack();
+    }
     setBusy(true);
     try {
       const r = await api.stopPractice(state.session.id);
@@ -209,6 +259,7 @@ export default function Practice() {
         )
       }
     >
+      {offline ? <Text style={styles.offline}>{P.offline}</Text> : null}
       <View style={styles.tags}>
         {q.demo ? <Tag text={P.demo} tone="demo" /> : null}
         {q.from_notebook ? <Tag text={P.fromNotebook} tone="notebook" /> : null}
@@ -306,10 +357,12 @@ export default function Practice() {
                   </Pressable>
                 ))}
               </View>
-              {cause ? <Text style={styles.saved}>{P.causeSaved(P.date(result.notebook.returns_on))}</Text> : null}
+              {cause ? (
+                <Text style={styles.saved}>{offline ? P.offlineNotebook : P.causeSaved(P.date(result.notebook.returns_on))}</Text>
+              ) : null}
             </>
           ) : (
-            <Text style={styles.saved}>{P.returnsOn(P.date(result.notebook.returns_on))}</Text>
+            <Text style={styles.saved}>{offline ? P.offlineNotebook : P.returnsOn(P.date(result.notebook.returns_on))}</Text>
           )}
         </Card>
       ) : null}
@@ -483,6 +536,16 @@ const styles = StyleSheet.create({
   track: { height: 6, borderRadius: 9, backgroundColor: '#16323D', overflow: 'hidden' },
   fill: { height: 6, borderRadius: 9, backgroundColor: colors.gold },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  offline: {
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: '#E6F0F1',
+    color: colors.primary,
+    fontFamily: fonts.bodyBold,
+    fontSize: 13,
+    lineHeight: 19,
+    overflow: 'hidden',
+  },
   tag: {
     paddingHorizontal: 10,
     paddingVertical: 5,

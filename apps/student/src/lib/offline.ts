@@ -1,8 +1,8 @@
-import type { ApiClient, Lesson, PlanDay } from '@mva/shared';
+import type { ApiClient, Lesson, OfflineSitting, PlanDay, PracticePack } from '@mva/shared';
 import { getRandomBytes } from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Network from 'expo-network';
-import { expiresAt, isExpired, lessonsAhead, mayDownload } from './offlineRules';
+import { expiresAt, isExpired, lessonsAhead, mayDownload, practiceAhead } from './offlineRules';
 import { storage } from './storage';
 import { fromBase64, fromUtf8, open, seal, toBase64, utf8 } from './vault';
 
@@ -144,12 +144,50 @@ export async function loadDownloaded(id: number): Promise<{ lesson: Lesson; mode
   }
 }
 
-/** Downloads the next few days' lessons that are not on the phone yet. Returns how many were saved. */
+// ---- Practice packs (Sprint 5D): questions with answers, encrypted, for practice without a signal ----
+
+const packs = () => {
+  const d = new Directory(root(), 'practice');
+  if (!d.exists) d.create({ intermediates: true, idempotent: true });
+  return d;
+};
+
+export async function downloadPracticePack(api: ApiClient, unitId: number): Promise<void> {
+  const pack = await api.practicePack(unitId);
+  await writeSealed(new File(packs(), `${unitId}.bin`), await vaultKey(), utf8(JSON.stringify(pack)));
+  new File(packs(), `${unitId}.json`).write(
+    JSON.stringify({ saved_at: new Date().toISOString(), expires_at: expiresAt(new Date()), version: pack.version }),
+  );
+}
+
+/** The chapter's practice pack, or null when none is on the phone (or it is older than 7 days). */
+export async function loadPracticePack(unitId: number): Promise<PracticePack | null> {
+  const meta = new File(packs(), `${unitId}.json`);
+  if (!meta.exists) return null;
+  try {
+    const { expires_at } = JSON.parse(await meta.text()) as { expires_at: string };
+    if (isExpired(expires_at, new Date())) throw new Error('expired');
+    return JSON.parse(fromUtf8(open(await vaultKey(), await new File(packs(), `${unitId}.bin`).bytes()))) as PracticePack;
+  } catch {
+    for (const f of [meta, new File(packs(), `${unitId}.bin`)]) if (f.exists) f.delete();
+    return null;
+  }
+}
+
+/** Downloads the next few days' lessons and practice packs that are not on the phone yet. Returns how many lessons were saved. */
 export async function downloadAhead(api: ApiClient): Promise<number> {
   cleanup();
   if (!(await canDownloadNow())) return 0;
   const have = new Set(listDownloads().map((m) => m.id));
   const { days } = await api.planWeek();
+  for (const unitId of practiceAhead(days)) {
+    if (await loadPracticePack(unitId)) continue;
+    try {
+      await downloadPracticePack(api, unitId);
+    } catch {
+      /* try again next time */
+    }
+  }
   let saved = 0;
   for (const id of lessonsAhead(days)) {
     if (have.has(id)) continue;
@@ -165,7 +203,10 @@ export async function downloadAhead(api: ApiClient): Promise<number> {
 
 // ---- Outbox: progress and "done" taps made offline, sent when back online ----
 
-type OutItem = { kind: 'progress'; lesson: number; body: Parameters<ApiClient['lessonProgress']>[1] } | { kind: 'done'; task: number };
+type OutItem =
+  | { kind: 'progress'; lesson: number; body: Parameters<ApiClient['lessonProgress']>[1] }
+  | { kind: 'done'; task: number }
+  | { kind: 'practice'; sitting: OfflineSitting };
 
 function readOutbox(): OutItem[] {
   const f = json('outbox.json');
@@ -193,6 +234,7 @@ export async function flush(api: ApiClient): Promise<number> {
   for (const item of items) {
     try {
       if (item.kind === 'progress') await api.lessonProgress(item.lesson, item.body);
+      else if (item.kind === 'practice') await api.practiceSync([item.sitting]);
       else await api.completeTask(item.task);
     } catch (e) {
       if ((e as { status?: number }).status === undefined) left.push(item); // still offline: keep it

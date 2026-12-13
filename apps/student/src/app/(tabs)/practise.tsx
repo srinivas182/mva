@@ -85,7 +85,11 @@ export default function Practise() {
               {task.status === 'done' ? (
                 <Text style={styles.tick}>✓</Text>
               ) : (
-                <Pressable accessibilityRole="button" onPress={() => open({ kind: task.kind, task: String(task.id) })} style={styles.go}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => open({ kind: task.kind, task: String(task.id), unit: String(task.unit_id) })}
+                  style={styles.go}
+                >
                   <Text style={styles.goText}>{T.start}</Text>
                 </Pressable>
               )}

@@ -351,6 +351,34 @@ export interface ExaminerCard {
   demo: boolean;
 }
 
+/** Sprint 5D: an offline practice pack (kept encrypted on the phone). */
+export type PackQuestion = Omit<PracticeQuestion, 'options'> &
+  Pick<PracticeResult, 'answer' | 'options' | 'solution' | 'concept'> & { pattern_id: number | null; hint_texts: string[] };
+export interface PracticePack {
+  unit_id: number;
+  chapter: string;
+  version: string;
+  level: number;
+  rules: { session_size: number; revise_size: number; max_level: number; down_after_wrong: number };
+  questions: PackQuestion[];
+}
+export interface OfflineAnswer {
+  client_id: string;
+  question_id: number;
+  answer: string | string[] | number | null;
+  skipped: boolean;
+  confidence: Confidence | null;
+  hints_used: number;
+  seconds: number;
+  cause?: MistakeCause | null;
+}
+export interface OfflineSitting {
+  unit_id: number;
+  plan_task_id?: number | null;
+  finished: boolean;
+  answers: OfflineAnswer[];
+}
+
 export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch, getToken: () => string | null = () => null) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
@@ -504,6 +532,8 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
     mistakeCause: (attemptId: number, cause: MistakeCause) =>
       call<{ ok: true }>('POST', `/practice/attempts/${attemptId}/cause`, { cause }),
     notebook: () => call<Notebook>('GET', '/mistakes'),
+    practicePack: (unitId: number) => call<PracticePack>('GET', `/units/${unitId}/practice-pack`),
+    practiceSync: (sittings: OfflineSitting[]) => call<{ saved: number; repeats: number }>('POST', '/practice/sync', { sittings }),
     examiner: (unitId: number) => call<ExaminerCard>('GET', `/units/${unitId}/examiner`),
     flashcards: () => call<{ cards: Flashcard[]; total: number; mastered: number }>('GET', '/flashcards'),
     reviewCard: (itemId: number, card: number, knew: boolean) =>
