@@ -88,9 +88,10 @@ class DoubtsTest extends TestCase
         $this->actingAs($expert)->get('/review/doubts')->assertOk()->assertInertia(fn ($p) => $p->component('review/doubts')
             ->has('doubts', 2)->where('doubts.0.reason', 'low_confidence')->where('doubts.1.reason', 'unhelpful')
             ->missing('doubts.0.student')->missing('doubts.0.phone'));
-        $page = $this->actingAs($expert)->get('/review/doubts')->getContent();
-        $this->assertStringNotContainsString('Ravi', $page);
-        $this->assertStringNotContainsString('9876543210', $page);
+        // What the expert's page is given (not the whole HTML, whose random tokens can contain any letters).
+        $props = json_encode($this->actingAs($expert)->get('/review/doubts')->viewData('page')['props']['doubts']);
+        $this->assertStringNotContainsString('Ravi', $props);
+        $this->assertStringNotContainsString('9876543210', $props);
 
         $this->actingAs($expert)->post("/review/doubts/{$unsure['id']}/answer", ['answer' => 'Yes: at 2f the image is real and inverted.'])->assertSessionHasNoErrors();
         Sanctum::actingAs($this->student, ['study']);

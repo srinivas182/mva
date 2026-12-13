@@ -2,6 +2,7 @@
 
 use App\Services\Costs\VideoCosts;
 use App\Services\Learning\Tips;
+use App\Services\Messaging\ParentBot;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -26,3 +27,9 @@ Artisan::command('mva:send-tips', function (Tips $tips) {
 })->purpose('Build and send the morning and night tips that are due');
 
 Schedule::command('mva:send-tips')->everyFiveMinutes()->withoutOverlapping();
+
+// Sprint 7D: the Sunday parent summary on WhatsApp (sends once, at HQ's day and hour, IST).
+Artisan::command('mva:parent-weekly', function (ParentBot $bot) {
+    $this->info('Parent summaries sent: '.$bot->sendWeekly());
+})->purpose('Send the Sunday parent summaries that are due');
+Schedule::command('mva:parent-weekly')->hourly()->withoutOverlapping();

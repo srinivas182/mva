@@ -29,6 +29,7 @@ export default function Me() {
   const [confirm, setConfirm] = useState(false);
   const [reports, setReports] = useState<MyReport[]>([]);
   const [access, setAccess] = useState<Access | null>(null);
+  const [parent, setParent] = useState<{ linked: boolean; parent: string | null; share_marks: boolean } | null>(null);
 
   useEffect(() => {
     getSettings().then((s) => setMobileData(s.mobileData));
@@ -42,6 +43,10 @@ export default function Me() {
     );
     api.billing().then(
       (r) => setAccess(r.access),
+      () => undefined,
+    );
+    api.parentShare().then(
+      (r) => setParent(r),
       () => undefined,
     );
   }, [api]);
@@ -78,6 +83,30 @@ export default function Me() {
         </View>
         <Text style={styles.link}>›</Text>
       </Pressable>
+      {parent?.linked ? (
+        <Card>
+          <Label>{t.parentShare.title}</Label>
+          <Lead muted>{t.parentShare.lead(parent.parent ?? 'your parent')}</Lead>
+          <View style={styles.item}>
+            <View style={styles.flex}>
+              <Text style={styles.itemTitle}>{t.parentShare.share}</Text>
+              <Text style={styles.small}>{parent.share_marks ? t.parentShare.shareOn : t.parentShare.shareOff}</Text>
+            </View>
+            <Switch
+              accessibilityLabel={t.parentShare.share}
+              value={parent.share_marks}
+              onValueChange={(on) => {
+                setParent({ ...parent, share_marks: on });
+                api.setShareMarks(on).then(
+                  (r) => setParent(r),
+                  () => setParent({ ...parent, share_marks: !on }),
+                );
+              }}
+              trackColor={{ true: colors.primary, false: colors.border }}
+            />
+          </View>
+        </Card>
+      ) : null}
       <Card>
         <Label>{t.me.downloads}</Label>
         {offlineSupported ? (

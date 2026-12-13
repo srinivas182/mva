@@ -6,6 +6,7 @@ use App\Http\Controllers\Hq\EconomicsController;
 use App\Http\Controllers\Hq\ExamController;
 use App\Http\Controllers\Hq\GenerationController;
 use App\Http\Controllers\Hq\IntegrationController;
+use App\Http\Controllers\Hq\ParentController as HqParentController;
 use App\Http\Controllers\Hq\PastPaperController;
 use App\Http\Controllers\Hq\PatternCatalogueController;
 use App\Http\Controllers\Hq\PlannerController;
@@ -196,6 +197,8 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
     Route::post('tests/plan', [TestSettingsController::class, 'plan'])->name('tests.plan');
     Route::post('tests/mastery', [TestSettingsController::class, 'mastery'])->name('tests.mastery');
     Route::post('tests/blueprints/{code}', [TestSettingsController::class, 'blueprint'])->name('tests.blueprint');
+    Route::get('parents', [HqParentController::class, 'index'])->name('parents.index');
+    Route::post('parents', [HqParentController::class, 'update'])->name('parents.update');
     Route::get('billing', [HqBillingController::class, 'index'])->name('billing.index');
     Route::post('billing/settings', [HqBillingController::class, 'settings'])->name('billing.settings');
     Route::post('billing/preview', [HqBillingController::class, 'preview'])->name('billing.preview');

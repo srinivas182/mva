@@ -12,11 +12,11 @@ class StudentProfile extends Model
 
     public const CLASSES = ['class_11' => 'Class 11', 'class_12' => 'Class 12', 'repeater' => 'Finished Class 12 (repeater)'];
 
-    protected $fillable = ['student_id', 'exam_choice', 'class_level', 'exam_year', 'daily_minutes', 'tip_morning', 'tip_night', 'quiet_start', 'quiet_end', 'notifications_ok', 'onboarded_at'];
+    protected $fillable = ['student_id', 'exam_choice', 'class_level', 'exam_year', 'daily_minutes', 'tip_morning', 'tip_night', 'quiet_start', 'quiet_end', 'notifications_ok', 'share_marks', 'state', 'onboarded_at'];
 
     protected function casts(): array
     {
-        return ['notifications_ok' => 'boolean', 'onboarded_at' => 'datetime'];
+        return ['notifications_ok' => 'boolean', 'share_marks' => 'boolean', 'onboarded_at' => 'datetime'];
     }
 
     public function student(): BelongsTo

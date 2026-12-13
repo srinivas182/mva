@@ -7,12 +7,14 @@ use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DoubtController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\OnboardingController;
+use App\Http\Controllers\Api\V1\ParentShareController;
 use App\Http\Controllers\Api\V1\PlanController;
 use App\Http\Controllers\Api\V1\PracticeController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\TestController;
 use App\Http\Controllers\Api\V1\TipController;
 use App\Http\Controllers\PayController;
+use App\Http\Controllers\WhatsappWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -122,6 +124,14 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('billing')->nam
 // The checkout page's success call (signed link) and Razorpay's webhook (signed body).
 Route::post('pay/{payment}/confirm', [PayController::class, 'confirm'])->middleware(['signed', 'throttle:test-start'])->name('pay.confirm');
 Route::post('webhooks/razorpay', [PayController::class, 'webhook'])->name('webhooks.razorpay');
+// Parents' WhatsApp replies (Sprint 7D): Meta's handshake and signed deliveries.
+Route::get('webhooks/whatsapp', [WhatsappWebhookController::class, 'verify'])->name('webhooks.whatsapp.verify');
+Route::post('webhooks/whatsapp', [WhatsappWebhookController::class, 'receive'])->middleware('throttle:120,1')->name('webhooks.whatsapp');
+// What the student shares with their parent (Sprint 7D).
+Route::middleware(['auth:sanctum', 'student:consented'])->name('api.parent.')->group(function () {
+    Route::get('parent', [ParentShareController::class, 'show'])->name('show');
+    Route::post('parent/share-marks', [ParentShareController::class, 'update'])->name('share');
+});
 
 // Model files load inside the 3D view, which cannot send the app's token: a signed link instead.
 Route::get('models/{model}.glb', [LessonController::class, 'model'])->middleware('signed')->name('api.lessons.model');
