@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\PlanController;
 use App\Http\Controllers\Api\V1\PracticeController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\TestController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -83,6 +84,15 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.practice.')-
 Route::middleware(['auth:sanctum', 'student:consented'])->name('api.reports.')->group(function () {
     Route::post('reports', [ReportController::class, 'store'])->middleware('throttle:report')->name('store');
     Route::get('reports', [ReportController::class, 'index'])->name('index');
+});
+// Tests and mocks (Sprint 6).
+Route::middleware(['auth:sanctum', 'student:consented'])->name('api.tests.')->group(function () {
+    Route::get('tests', [TestController::class, 'index'])->name('index');
+    Route::post('tests', [TestController::class, 'start'])->middleware('throttle:test-start')->name('start');
+    Route::get('tests/{test}', [TestController::class, 'show'])->name('show');
+    Route::put('tests/{test}/responses', [TestController::class, 'save'])->middleware('throttle:test-save')->name('save');
+    Route::post('tests/{test}/submit', [TestController::class, 'submit'])->middleware('throttle:test-start')->name('submit');
+    Route::get('tests/{test}/review', [TestController::class, 'review'])->name('review');
 });
 // Model files load inside the 3D view, which cannot send the app's token: a signed link instead.
 Route::get('models/{model}.glb', [LessonController::class, 'model'])->middleware('signed')->name('api.lessons.model');
