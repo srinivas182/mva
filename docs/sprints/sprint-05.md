@@ -174,3 +174,64 @@ Full backend suite: 146 passed.
   The turn animation is skipped when reduced motion is on, and there is no score.
 - **Fix:** the Practise tab now counts new flashcards from a newly started chapter before the deck is opened (it showed 0). A test covers it.
 - **Checked on the web build:** Practise tiles, the notebook with due mistakes, a mistake round, a flashcard front and back, and "Knew it".
+
+## Progress — Sprint 5D (13 Dec 2026)
+- **Offline practice pack** (`GET units/{id}/practice-pack`):
+  - up to 80 approved questions for a chapter, with answers, two-step hints, solutions, "why not" notes, question types and the practice rules;
+  - the level the student had reached.
+- **Saving packs on the phone:**
+  - packs are downloaded with the overnight lesson downloads (same Wi-Fi and mobile-data rule) for every practice and revision task in the next 3 days;
+  - each pack is kept encrypted (AES-256-GCM, key in secure storage), works for 7 days, and is wiped on sign-out;
+  - the web app never stores packs.
+- **Practising offline** (`lib/offlinePractice.ts`): when there is no signal and the pack is on the phone, the same practice screen runs from the pack:
+  - the same question choice and ladder rule as the server;
+  - hints, the confidence tap, the worked solution and "why not";
+  - cause tags;
+  - a note that answers are sent when back online.
+- **Sync** (`POST practice/sync`):
+  - offline answers wait in the outbox and are sent when the phone is back online;
+  - the server checks every answer again (the phone's check is never trusted) and applies the same ladder and mistake notebook;
+  - each answer is saved only once, even if sent twice;
+  - questions from another chapter are ignored;
+  - a sitting stopped early leaves its plan task in the plan.
+- **Tests:**
+  - backend: 3 new tests (pack contents, approved only, sync once, server re-check, notebook, plan task); full suite 149 passed;
+  - app: offline engine and pack-choice rules; 22 tests pass;
+  - a live round trip against the local API: 30-question pack, 6 answers given offline, level 1 → 5, sync saved 6, a repeat sync saved 0.
+
+## End-of-sprint review — Sprint 5 (13 Dec 2026)
+
+### Status of every requirement and agreed addition
+| Requirement | Status |
+| --- | --- |
+| Adaptive practice ladder L1–L5, toughness rising with right answers | Done (5A server, 5B app, 5D offline: same rule everywhere) |
+| Every question type and answer format | Done: question types taken in turn; one answer, more than one, numerical and integer answers |
+| Two-step hints | Done; counted on the server, and a right answer after a hint does not move the level up |
+| Worked solutions and "why not B?" (reason for each wrong option) | Done for every wrong option; generation already requires a reason for each |
+| Confidence tap, with skip (decision 2) | Done: Sure / Think so / Guessing, optional; sure-but-wrong first in the notebook |
+| 15 questions per sitting, HQ can change it (decision 3) | Done: HQ → Planner and practice |
+| Mistake notebook that fixes itself | Done: returns after 1/3/7/14 days, fixed after 2 right in a row, grouped by cause, mixed into practice, mistake rounds |
+| Spaced revision | Done: revision tasks start a level lower; mistakes and flashcards on spaced schedules |
+| Flashcards | Done: Leitner boxes, 20 a day, unlock with the chapter |
+| Examiner card | Done: what gets asked, every question type with past-paper counts and met / not met, traps, time savers |
+| Offline practice with answers encrypted on the phone (decision 1) | Done (5D); checked again by the server on sync |
+| Kind consistency: no streak resets, no score or rank | Done: summaries show the climb and what to fix; no percentage, rank or streak |
+| Only expert-approved content reaches students | Kept: only approved questions, cards, traps and examiner cards are served or packed |
+
+### Learner promises
+- **Adaptive toughness:** rises with every confident right answer; two misses in a row step down one level so the student builds back up.
+- **Cheering:** Gargi's words after every answer and in every summary; nothing about a lost streak.
+- **Morning and night tips:** the examiner card's traps and time savers are ready as tip material (sending starts in Sprint 7).
+
+### What leaders do and where MVA now stands
+- **Allen:** has an Improvement Book and flashcards. MVA brings mistakes back on a schedule until fixed, and adds the reason for each wrong option and the confidence signal.
+- **PW and Aakash:** analyse after tests. MVA changes the very next question as the student answers.
+- **No leader shows the student:**
+  - every question type of a chapter with how often it appeared in past papers, and which ones they have met;
+  - practice that works without a signal, with the answers kept encrypted on the phone.
+
+### Still open (not blocking)
+- **Check on a real Android phone:** offline packs, the outbox and the overnight background task (carried over from Sprint 4).
+- **Content:** real questions are generated and expert-approved after deployment. The demo questions stay clearly marked.
+- **Reviewer view:** the "why not" reasons already show in question review (Sprint 1). A side-by-side view of what students chose most is planned with analytics (Sprint 9).
+- **Price decision and the AI key in HQ** after deployment (carried over).

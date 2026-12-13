@@ -1,4 +1,4 @@
-import type { ApiClient, Lesson, PlanDay } from '@mva/shared';
+import type { ApiClient, Lesson, PlanDay, PracticePack } from '@mva/shared';
 
 /** The web app is a study screen only: it streams and never stores lessons (decision 13 Dec 2026). */
 export const offlineSupported = false;
@@ -42,3 +42,7 @@ export function cachedPlan(): PlanDay | null {
   return null;
 }
 export async function wipe() {}
+export async function downloadPracticePack(_api: ApiClient, _unitId: number) {}
+export async function loadPracticePack(_: number): Promise<PracticePack | null> {
+  return null;
+}

@@ -46,3 +46,17 @@ export function friendlySize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
+
+/** Chapters whose practice pack should be on the phone: practice and revision in the next few days. */
+export function practiceAhead(
+  days: { date: string; tasks: { kind: string; status: string; unit_id: number }[] }[],
+  ahead = AHEAD_DAYS,
+): number[] {
+  const ids: number[] = [];
+  for (const day of days.slice(0, ahead)) {
+    for (const t of day.tasks) {
+      if ((t.kind === 'practice' || t.kind === 'revise') && t.status !== 'done' && !ids.includes(t.unit_id)) ids.push(t.unit_id);
+    }
+  }
+  return ids;
+}

@@ -131,4 +131,30 @@ class PracticeController extends Controller
             'summary' => $session->status === 'completed' ? $session->summary : null,
         ];
     }
+
+    public function pack(Request $request, Unit $unit): JsonResponse
+    {
+        return response()->json($this->practice->pack($request->user(), $unit));
+    }
+
+    public function sync(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'sittings' => ['required', 'array', 'max:20'],
+            'sittings.*.unit_id' => ['required', 'integer'],
+            'sittings.*.plan_task_id' => ['nullable', 'integer'],
+            'sittings.*.finished' => ['boolean'],
+            'sittings.*.answers' => ['required', 'array', 'max:100'],
+            'sittings.*.answers.*.client_id' => ['required', 'string', 'max:40'],
+            'sittings.*.answers.*.question_id' => ['required', 'integer'],
+            'sittings.*.answers.*.answer' => ['nullable'],
+            'sittings.*.answers.*.skipped' => ['boolean'],
+            'sittings.*.answers.*.confidence' => ['nullable', Rule::in(Practice::CONFIDENCE)],
+            'sittings.*.answers.*.hints_used' => ['nullable', 'integer', 'min:0'],
+            'sittings.*.answers.*.seconds' => ['nullable', 'integer', 'min:0'],
+            'sittings.*.answers.*.cause' => ['nullable', 'string', 'max:12'],
+        ]);
+
+        return response()->json($this->practice->sync($request->user(), $data['sittings']));
+    }
 }

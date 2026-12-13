@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { expiresAt, friendlySize, isExpired, isNight, lessonsAhead, mayDownload } from './offlineRules.ts';
+import { expiresAt, friendlySize, isExpired, isNight, lessonsAhead, mayDownload, practiceAhead } from './offlineRules.ts';
 import { fromBase64, fromUtf8, open, seal, toBase64, utf8 } from './vault.ts';
 
 test('downloads use Wi-Fi by default, mobile data only when switched on, never with no connection', () => {
@@ -62,4 +62,26 @@ test('base64 round trip matches Node for every length', () => {
     assert.equal(b64, Buffer.from(bytes).toString('base64'));
     assert.deepEqual(Array.from(fromBase64(b64)), Array.from(bytes));
   }
+});
+
+test('practice packs: practice and revision in the next three days, once per chapter', () => {
+  const days = [
+    {
+      date: 'd1',
+      tasks: [
+        { kind: 'practice', status: 'planned', unit_id: 4 },
+        { kind: 'lesson', status: 'planned', unit_id: 5 },
+      ],
+    },
+    {
+      date: 'd2',
+      tasks: [
+        { kind: 'revise', status: 'planned', unit_id: 4 },
+        { kind: 'practice', status: 'done', unit_id: 6 },
+      ],
+    },
+    { date: 'd3', tasks: [{ kind: 'revise', status: 'planned', unit_id: 8 }] },
+    { date: 'd4', tasks: [{ kind: 'practice', status: 'planned', unit_id: 9 }] },
+  ];
+  assert.deepEqual(practiceAhead(days), [4, 8]);
 });

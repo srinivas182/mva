@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
         // Each student action has its own limit (a plain throttle:N,1 shares one counter across routes,
         // so answering the starting check used up the allowance for asking the teacher).
         $who = fn (Request $r) => (string) ($r->user()?->getAuthIdentifier() ?? $r->ip());
-        foreach (['auth' => 20, 'parent-consent' => 6, 'check-answer' => 60, 'task-done' => 60, 'lesson-progress' => 120, 'ask-teacher' => 10, 'practice-answer' => 90, 'practice-hint' => 60] as $name => $perMinute) {
+        foreach (['auth' => 20, 'parent-consent' => 6, 'check-answer' => 60, 'task-done' => 60, 'lesson-progress' => 120, 'ask-teacher' => 10, 'practice-answer' => 90, 'practice-hint' => 60, 'practice-pack' => 30] as $name => $perMinute) {
             RateLimiter::for($name, fn (Request $r) => Limit::perMinute($perMinute)->by("{$name}:".$who($r)));
         }
 

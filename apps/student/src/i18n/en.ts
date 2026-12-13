@@ -279,6 +279,22 @@ export const en = {
     back: 'Back to Practise',
     notReady: 'Practice for this chapter is being prepared by our teachers. Try another chapter for now.',
     nothingDue: 'Nothing to fix today. Your notebook is all caught up.',
+    offline: 'No signal: practising from your phone. Your answers are sent when you are back online.',
+    offlineNotebook: 'It goes into your notebook when you are back online.',
+    offlineCheers: {
+      up: (l: number) => `Right! Next one is a step tougher: level ${l}.`,
+      top: () => 'Right, at the top level. This is exam-beating work.',
+      right_guess: () => 'Right! You guessed, so we stay at this level until you are sure.',
+      right_hint: () => 'Right, with a hint. One more like this without the hint and we go up.',
+      wrong: () => 'Not this time, and that is how learning works. Read why, then try the next one.',
+      wrong_sure: () => 'You were sure, so this one is worth fixing. It goes into your notebook.',
+      wrong_down: () => 'Two tricky ones in a row. The next one is a step easier, so you can build it back up.',
+      skipped: () => 'Fine to skip something you have not learnt yet. Read the solution: it will come back later.',
+    } as Record<string, (level: number) => string>,
+    offlineDone: (from: number, best: number, level: number) =>
+      best > from
+        ? `You climbed from level ${from} to level ${best} today. That is real progress.`
+        : `You stayed with level ${level} today. Steady practice is how it sticks.`,
     causes: [
       ['concept', 'I did not know the idea'],
       ['formula', 'Wrong formula'],

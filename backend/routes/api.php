@@ -71,6 +71,8 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.practice.')-
     Route::post('practice/sessions/{session}/answers', [PracticeController::class, 'answer'])->middleware('throttle:practice-answer')->name('answer');
     Route::post('practice/sessions/{session}/stop', [PracticeController::class, 'stop'])->name('stop');
     Route::post('practice/attempts/{attempt}/cause', [PracticeController::class, 'cause'])->middleware('throttle:practice-answer')->name('cause');
+    Route::get('units/{unit}/practice-pack', [PracticeController::class, 'pack'])->middleware('throttle:practice-pack')->name('pack');
+    Route::post('practice/sync', [PracticeController::class, 'sync'])->middleware('throttle:practice-pack')->name('sync');
     Route::get('mistakes', [PracticeController::class, 'notebook'])->name('mistakes');
     Route::get('units/{unit}/examiner', [PracticeController::class, 'examiner'])->name('examiner');
     Route::get('flashcards', [PracticeController::class, 'flashcards'])->name('flashcards');

@@ -47,6 +47,9 @@ class Practice
 
     public const CONFIDENCE = ['sure', 'think', 'guess'];
 
+    /** Questions in an offline pack. */
+    public const PACK_MAX = 80;
+
     public function __construct(private Mistakes $mistakes) {}
 
     public function rules(): array
@@ -427,5 +430,100 @@ class Practice
             ])->all(),
             'demo' => (bool) (($card?->body['sample'] ?? false) || $traps->contains(fn ($i) => $i->body['sample'] ?? false)),
         ];
+    }
+
+    /**
+     * An offline practice pack for a chapter (Sprint 5D, decision 13 Dec 2026): approved
+     * questions with their answers, hints, solutions and "why not" notes, so practice works
+     * without a signal. The app keeps it encrypted and checks answers on the phone; the answers
+     * come back through sync(), where the server checks them again.
+     */
+    public function pack(Student $student, Unit $unit): array
+    {
+        $rules = $this->rules();
+        $questions = Question::query()->with('pattern:id,name')->join('topics', 'topics.id', '=', 'questions.topic_id')
+            ->where('topics.unit_id', $unit->id)->where('questions.status', ReviewStatus::Approved)
+            ->orderBy('questions.level')->orderBy('questions.id')->limit(self::PACK_MAX)->get(['questions.*']);
+        $previous = PracticeSession::query()->where('student_id', $student->id)->where('unit_id', $unit->id)->where('status', 'completed')->latest('id')->first();
+
+        return [
+            'unit_id' => $unit->id,
+            'chapter' => $unit->title,
+            'version' => substr(sha1($questions->map(fn ($q) => $q->id.':'.$q->updated_at?->timestamp)->implode(',')), 0, 12),
+            'level' => max(1, min((int) $rules['max_level'], (int) ($previous?->level ?? 1))),
+            'rules' => array_intersect_key($rules, array_flip(['session_size', 'revise_size', 'max_level', 'down_after_wrong'])),
+            'questions' => $questions->map(fn (Question $q) => self::feedback($q) + self::questionPayload($q) + [
+                'pattern_id' => $q->pattern_id,
+                'hint_texts' => array_values($q->hints ?? []),
+                'from_notebook' => false,
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * Answers given offline. Each sitting becomes a finished practice sitting; every answer is
+     * checked again here (the phone's check is never trusted), goes through the same level rule
+     * and mistake notebook, and is saved once even if the phone sends it twice.
+     *
+     * @param  array<int, array{unit_id:int, plan_task_id?:int|null, finished?:bool, answers: array<int, array>}>  $sittings
+     */
+    public function sync(Student $student, array $sittings): array
+    {
+        $rules = $this->rules();
+        $saved = 0;
+        $repeats = 0;
+        foreach ($sittings as $sitting) {
+            $unit = Unit::find($sitting['unit_id']);
+            $allowed = $unit ? $this->pool($unit->id)->pluck('id')->flip() : collect();
+            $fresh = collect($sitting['answers'])->filter(fn ($a) => $allowed->has((int) $a['question_id']))
+                ->reject(fn ($a) => PracticeAttempt::query()->where('student_id', $student->id)->where('client_id', $a['client_id'])->exists())
+                ->unique('client_id')->values();
+            $repeats += count($sitting['answers']) - $fresh->count();
+            if (! $unit || $fresh->isEmpty()) {
+                continue;
+            }
+            $task = isset($sitting['plan_task_id']) ? PlanTask::query()->where('student_id', $student->id)->find($sitting['plan_task_id']) : null;
+            $previous = PracticeSession::query()->where('student_id', $student->id)->where('unit_id', $unit->id)->where('status', 'completed')->latest('id')->first();
+            $level = max(1, min((int) $rules['max_level'], (int) ($previous?->level ?? $task?->level ?? 1)));
+
+            DB::transaction(function () use ($student, $unit, $task, $fresh, $level, $rules, $sitting, &$saved) {
+                $s = PracticeSession::create([
+                    'student_id' => $student->id, 'unit_id' => $unit->id, 'plan_task_id' => $task?->id, 'kind' => 'offline',
+                    'size' => $fresh->count(), 'level_start' => $level, 'level' => $level, 'level_best' => $level,
+                ]);
+                $wrongInARow = 0;
+                foreach ($fresh as $a) {
+                    $q = Question::with('topic')->find($a['question_id']);
+                    $skipped = (bool) ($a['skipped'] ?? false);
+                    $confidence = in_array($a['confidence'] ?? null, self::CONFIDENCE, true) ? $a['confidence'] : null;
+                    $attempt = PracticeAttempt::create([
+                        'practice_session_id' => $s->id, 'student_id' => $student->id, 'question_id' => $q->id, 'unit_id' => $unit->id,
+                        'level' => $q->level, 'answer' => $skipped ? null : ['value' => $a['answer'] ?? null], 'skipped' => $skipped,
+                        'correct' => ! $skipped && DiagnosticEngine::isCorrect($q, $a['answer'] ?? null), 'confidence' => $confidence,
+                        'hints_used' => min(5, (int) ($a['hints_used'] ?? 0)), 'seconds' => min(1800, (int) ($a['seconds'] ?? 0)),
+                        'cause' => in_array($a['cause'] ?? null, Mistakes::CAUSES, true) ? $a['cause'] : null, 'client_id' => $a['client_id'],
+                    ]);
+                    $open = $this->mistakes->open($student, $q->id);
+                    if ($attempt->correct && $open) {
+                        $this->mistakes->rightAgain($open);
+                    } elseif (! $attempt->correct) {
+                        $mistake = $this->mistakes->record($attempt);
+                        if ($attempt->cause) {
+                            $mistake->update(['cause' => $attempt->cause]);
+                        }
+                    }
+                    $wrongInARow = $attempt->correct ? 0 : $wrongInARow + 1;
+                    $level = self::nextLevel($level, $attempt->correct, $confidence, $attempt->hints_used, $wrongInARow, (int) $rules['max_level'], (int) $rules['down_after_wrong']);
+                    $s->update(['level' => $level, 'level_best' => max($s->level_best, $level), 'seconds' => $s->seconds + $attempt->seconds]);
+                    $saved++;
+                }
+                $s = $this->complete($s->fresh());
+                if (! ($sitting['finished'] ?? true) && $task) {
+                    PlanTask::query()->whereKey($task->id)->update(['status' => 'planned', 'done_at' => null]); // stopped early offline: the task stays in the plan
+                }
+            });
+        }
+
+        return ['saved' => $saved, 'repeats' => $repeats];
     }
 }
