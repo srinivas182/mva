@@ -564,6 +564,24 @@ export const en = {
     back: 'Back',
     caring: (name: string) => `${name} · here for you`,
   },
+  invite: {
+    title: 'Invite friends',
+    lead: (days: number) => `Studying is easier with friends. A friend who joins with your code gets ${days} extra free days.`,
+    reward: (mode: 'days' | 'cashback' | 'both', days: number, cash: number) =>
+      mode === 'days'
+        ? `When they start a plan, you get ${days} free days.`
+        : mode === 'cashback'
+          ? `When they start a plan, you get ₹${cash} back on your own plan.`
+          : `When they start a plan, you get ${days} free days and ₹${cash} back on your own plan.`,
+    how: (hold: number) => `Rewards come ${hold} days after your friend pays. Cashback goes back to whoever paid for your plan.`,
+    share: 'Share my code',
+    message: (code: string) =>
+      `I'm preparing with Mayura Virtual Academy: lessons, practice and tests for NEET and JEE, with AI teachers. Join with my code ${code} for extra free days.`,
+    stats: (joined: number, paid: number) => `${joined} ${joined === 1 ? 'friend' : 'friends'} joined · ${paid} started a plan`,
+    earned: (days: number, cash: number) =>
+      [days ? `${days} free days` : '', cash ? `₹${cash} back` : ''].filter(Boolean).join(' and ') + ' earned. Thank you!',
+    waiting: (cash: number) => `₹${cash} cashback is waiting until you start a plan.`,
+  },
   parentShare: {
     title: 'What your parent sees',
     lead: (name: string) =>
@@ -600,8 +618,9 @@ export const en = {
     notYet:
       'We have not received the payment yet. If money was taken, it shows here within a few minutes, or it is refunded automatically.',
     soon: 'Payments open soon. You can keep studying for now.',
-    code: 'Have a code from your school or a partner?',
-    codePlaceholder: 'MVA-XXXX-XXXX',
+    code: 'Have a code from a friend, your school or a partner?',
+    codePlaceholder: 'Enter the code',
+    invited: (days: number, from: string) => `Welcome! ${days} extra free days, thanks to ${from}.`,
     redeem: 'Use code',
     redeemed: (days: number, until: string) => `Code added: ${days} days. Open until ${until}.`,
     invoices: 'Invoices',

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Payment extends Model
 {
-    protected $fillable = ['student_id', 'package_id', 'subscription_id', 'razorpay_order_id', 'razorpay_payment_id', 'amount_paise', 'status', 'method', 'state', 'paid_at', 'refunded_at'];
+    protected $fillable = ['student_id', 'package_id', 'subscription_id', 'razorpay_order_id', 'razorpay_payment_id', 'amount_paise', 'refunded_paise', 'status', 'method', 'state', 'paid_at', 'refunded_at'];
 
     protected function casts(): array
     {

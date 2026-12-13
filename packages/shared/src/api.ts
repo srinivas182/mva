@@ -529,6 +529,23 @@ export interface Plan {
   per_month: number;
 }
 
+/** Sprint 8A: the student's invite code. Rewards come after the friend pays and the refund window passes. */
+export interface Invite {
+  on: boolean;
+  code: string;
+  friend_days: number;
+  mode: 'days' | 'cashback' | 'both';
+  referrer_days: number;
+  cashback_inr: number;
+  hold_days: number;
+  joined: number;
+  paid: number;
+  days_earned: number;
+  cashback_earned: number;
+  cashback_waiting: number;
+  used_code: boolean;
+}
+
 export interface Invoice {
   id: number;
   number: string;
@@ -674,8 +691,15 @@ export function createApiClient(
       ),
     invoices: () => call<{ invoices: Invoice[] }>('GET', '/billing/invoices'),
     invoiceLink: (id: number) => call<{ url: string }>('GET', `/billing/invoices/${id}/link`),
+    /** An access code (MVA-XXXX-XXXX) or a friend's or partner's invite code. */
     redeem: (code: string) =>
-      call<{ redeemed: { days: number; package: string; until: string }; access: Access }>('POST', '/billing/redeem', { code }),
+      call<{
+        redeemed?: { days: number; package: string; until: string };
+        invited?: { days: number; from: string; until: string | null };
+        access: Access;
+      }>('POST', '/billing/redeem', { code }),
+    /** Sprint 8A: the student's invite code and what it has earned. */
+    invite: () => call<{ invite: Invite }>('GET', '/billing/invite'),
     cancelRenewal: () => call<{ access: Access }>('POST', '/billing/cancel'),
     /** Sprint 7B: Ask Mayura. Pass a FormData with question, via and/or photo. */
     askMayura: (body: FormData) => call<{ doubt: Doubt }>('POST', '/ask', body),

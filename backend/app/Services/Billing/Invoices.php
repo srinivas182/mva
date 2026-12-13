@@ -37,35 +37,43 @@ class Invoices
         return ['taxable' => $taxable, 'cgst' => 0, 'sgst' => 0, 'igst' => $tax];
     }
 
-    public function issue(Payment $payment, string $kind = 'invoice'): Invoice
+    /**
+     * @param  int|null  $amountPaise  for a partial credit note (e.g. referral cashback); default the whole payment
+     * @param  string|null  $reference  what a credit note is for, e.g. referral:12; one document per reference
+     */
+    public function issue(Payment $payment, string $kind = 'invoice', ?int $amountPaise = null, ?string $reference = null): Invoice
     {
-        $existing = Invoice::query()->where('payment_id', $payment->id)->where('kind', $kind)->first();
+        $existing = Invoice::query()->where('payment_id', $payment->id)->where('kind', $kind)->where('reference', $reference)->first();
         if ($existing) {
             return $existing;
         }
         $settings = Billing::settings();
         $seller = $settings['seller'] + ['state_code' => config('billing.states')[$settings['seller']['state']] ?? null];
         $state = $payment->state ?: $payment->student->profile?->state ?: $seller['state'];
-        $split = self::split($payment->amount_paise, $state === $seller['state'], (int) config('billing.gst_pct'));
+        $total = $amountPaise ?? $payment->amount_paise;
+        $split = self::split($total, $state === $seller['state'], (int) config('billing.gst_pct'));
         $package = $payment->package;
         $description = $package
             ? $package->name.($package->billing === 'monthly' ? ', one month' : (str_contains($package->name, "{$package->months} months") ? '' : ", {$package->months} months"))
             : 'Mayura Virtual Academy access';
-        $at = $payment->refunded_at && $kind === 'credit_note' ? $payment->refunded_at : ($payment->paid_at ?? now());
+        $at = $kind === 'credit_note' ? ($reference ? now() : ($payment->refunded_at ?? now())) : ($payment->paid_at ?? now());
+        if ($reference && str_starts_with($reference, 'referral:')) {
+            $description = 'Referral cashback on '.$description;
+        }
         $fy = self::financialYear($at);
 
-        return DB::transaction(function () use ($payment, $kind, $seller, $state, $split, $description, $at, $fy, $settings) {
-            $sequence = (int) Invoice::query()->where('financial_year', $fy)->lockForUpdate()->max('sequence') + 1;
+        return DB::transaction(function () use ($payment, $kind, $seller, $state, $split, $description, $at, $fy, $settings, $total, $reference) {
+            $sequence = (int) Invoice::query()->where('financial_year', $fy)->where('kind', $kind)->lockForUpdate()->max('sequence') + 1;
             $prefix = $kind === 'credit_note' ? $settings['invoice_prefix'].'-CN' : $settings['invoice_prefix'];
 
             return Invoice::query()->create([
                 'number' => sprintf('%s/%s/%06d', $prefix, $fy, $sequence), 'financial_year' => $fy, 'sequence' => $sequence,
-                'payment_id' => $payment->id, 'student_id' => $payment->student_id, 'kind' => $kind,
+                'payment_id' => $payment->id, 'student_id' => $payment->student_id, 'kind' => $kind, 'reference' => $reference,
                 'seller' => $seller,
                 'buyer' => ['name' => $payment->student->name ?: 'Student', 'phone' => $payment->student->phone, 'state' => $state, 'state_code' => config('billing.states')[$state] ?? null],
                 'description' => $description, 'sac' => config('billing.sac'),
                 'taxable_paise' => $split['taxable'], 'cgst_paise' => $split['cgst'], 'sgst_paise' => $split['sgst'], 'igst_paise' => $split['igst'],
-                'total_paise' => $payment->amount_paise, 'issued_at' => $at,
+                'total_paise' => $total, 'issued_at' => $at,
             ]);
         });
     }

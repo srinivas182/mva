@@ -144,6 +144,7 @@ class Checkout
             $monthly = $package?->billing === 'monthly';
             $this->access->extend($payment->student, 'payment', $package?->id, $monthly ? 1 : (int) ($package?->months ?? 1), 0, $monthly ? $payment->subscription : null);
             $this->invoices->issue($payment);
+            app(Referrals::class)->onPaid($payment->fresh());
 
             return $payment->fresh();
         });

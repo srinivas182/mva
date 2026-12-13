@@ -11,6 +11,7 @@ import {
     Flag,
     FlagTriangleRight,
     GraduationCap,
+    Handshake,
     IndianRupee,
     LayoutGrid,
     MessageCircleQuestion,
@@ -35,6 +36,7 @@ export function AppSidebar() {
     if (can?.review) items.push({ title: '3D models', url: '/models', icon: Box });
     if (can?.manage) items.push({ title: 'Integrations', url: '/hq/integrations', icon: PlugZap });
     if (can?.manage) items.push({ title: 'Payments and packages', url: '/hq/billing', icon: IndianRupee });
+    if (can?.manage) items.push({ title: 'Referrals and partners', url: '/hq/referrals', icon: Handshake });
     if (can?.manage) items.push({ title: 'Parents on WhatsApp', url: '/hq/parents', icon: MessagesSquare });
     if (can?.manage) items.push({ title: 'Unit economics', url: '/hq/economics', icon: Wallet });
     if (can?.manage) items.push({ title: 'Planner and practice', url: '/hq/planner', icon: CalendarDays });

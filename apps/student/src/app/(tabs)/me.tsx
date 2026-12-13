@@ -1,7 +1,7 @@
-import { type Access, colors, type MyReport, radius, spacing } from '@mva/shared';
+import { type Access, colors, type Invite, type MyReport, radius, spacing } from '@mva/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, Share, StyleSheet, Switch, Text, View } from 'react-native';
 import { Button, Card, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
 import { t } from '@/i18n/en';
 import {
@@ -29,6 +29,7 @@ export default function Me() {
   const [confirm, setConfirm] = useState(false);
   const [reports, setReports] = useState<MyReport[]>([]);
   const [access, setAccess] = useState<Access | null>(null);
+  const [invite, setInvite] = useState<Invite | null>(null);
   const [parent, setParent] = useState<{ linked: boolean; parent: string | null; share_marks: boolean } | null>(null);
 
   useEffect(() => {
@@ -43,6 +44,10 @@ export default function Me() {
     );
     api.billing().then(
       (r) => setAccess(r.access),
+      () => undefined,
+    );
+    api.invite().then(
+      (r) => setInvite(r.invite),
       () => undefined,
     );
     api.parentShare().then(
@@ -83,6 +88,28 @@ export default function Me() {
         </View>
         <Text style={styles.link}>›</Text>
       </Pressable>
+      {invite?.on ? (
+        <Card>
+          <Label>{t.invite.title}</Label>
+          <Lead
+            muted
+          >{`${t.invite.lead(invite.friend_days)} ${t.invite.reward(invite.mode, invite.referrer_days, invite.cashback_inr)}`}</Lead>
+          <Text style={styles.code} selectable accessibilityLabel={`Your code ${invite.code}`}>
+            {invite.code}
+          </Text>
+          <Button
+            title={t.invite.share}
+            kind="secondary"
+            onPress={() => Share.share({ message: t.invite.message(invite.code) }).catch(() => undefined)}
+          />
+          {invite.joined > 0 ? <Text style={styles.small}>{t.invite.stats(invite.joined, invite.paid)}</Text> : null}
+          {invite.days_earned || invite.cashback_earned ? (
+            <Text style={styles.small}>{t.invite.earned(invite.days_earned, invite.cashback_earned)}</Text>
+          ) : null}
+          {invite.cashback_waiting ? <Text style={styles.small}>{t.invite.waiting(invite.cashback_waiting)}</Text> : null}
+          <Text style={styles.small}>{t.invite.how(invite.hold_days)}</Text>
+        </Card>
+      ) : null}
       {parent?.linked ? (
         <Card>
           <Label>{t.parentShare.title}</Label>
@@ -218,6 +245,7 @@ export default function Me() {
 }
 
 const styles = StyleSheet.create({
+  code: { color: colors.text, fontFamily: fonts.display, fontSize: 26, letterSpacing: 2, textAlign: 'center', paddingVertical: spacing.sm },
   planRow: {
     flexDirection: 'row',
     alignItems: 'center',

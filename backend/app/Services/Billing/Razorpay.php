@@ -74,9 +74,9 @@ class Razorpay
         return $this->send('get', "/payments/{$id}");
     }
 
-    public function refund(string $paymentId, ?int $amountPaise = null): array
+    public function refund(string $paymentId, ?int $amountPaise = null, array $notes = []): array
     {
-        return $this->send('post', "/payments/{$paymentId}/refund", array_filter(['amount' => $amountPaise]));
+        return $this->send('post', "/payments/{$paymentId}/refund", array_filter(['amount' => $amountPaise, 'notes' => $notes ?: null]));
     }
 
     /** The checkout's signature: HMAC-SHA256 of "order_id|payment_id" or "payment_id|subscription_id". */

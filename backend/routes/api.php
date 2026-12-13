@@ -120,6 +120,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('billing')->nam
     Route::get('invoices/{invoice}/link', [BillingController::class, 'invoiceLink'])->name('invoice.link');
     Route::post('redeem', [BillingController::class, 'redeem'])->middleware('throttle:redeem')->name('redeem');
     Route::post('cancel', [BillingController::class, 'cancel'])->name('cancel');
+    Route::get('invite', [BillingController::class, 'referrals'])->name('invite');
 });
 // The checkout page's success call (signed link) and Razorpay's webhook (signed body).
 Route::post('pay/{payment}/confirm', [PayController::class, 'confirm'])->middleware(['signed', 'throttle:test-start'])->name('pay.confirm');
