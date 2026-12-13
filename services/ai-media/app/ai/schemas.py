@@ -194,3 +194,28 @@ class ModelPrompt(BaseModel):
 
 class ModelPromptsResponse(BaseModel):
     prompts: list[ModelPrompt]
+
+
+class AskRequest(BaseModel):
+    """A student's doubt inside a lesson (Sprint 4C)."""
+
+    teacher: str = Field(description="The AI teacher's name, e.g. Kanad")
+    subject: str
+    exam: str = "NEET UG"
+    lesson_title: str
+    scene_text: str = Field(description="What the lesson scene was saying when the student asked")
+    question: str = Field(max_length=1000)
+    lens: dict | None = Field(
+        default=None, description="The scene's lens, e.g. {optic, focal_length_cm, object_distance_cm}"
+    )
+
+
+class AskShow(BaseModel):
+    object_distance_cm: float | None = None
+
+
+class AskResponse(BaseModel):
+    answer: str = Field(description="Short, simple, step by step; at most about 120 words")
+    confidence: float = Field(ge=0, le=1, description="Honest: below 0.6 when unsure; a subject expert then checks")
+    kind: str = Field(description="study, off_topic or upset")
+    show: AskShow | None = None

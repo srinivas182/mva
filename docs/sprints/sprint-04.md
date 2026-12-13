@@ -80,3 +80,14 @@ Adaptive toughness inside every lesson; Gargi's kind replan message when a day i
 | Web app streams only (no downloads), as decided | Done |
 | Bottom bar from the approved design (Today, Learn, Practise, Me) with the design's icons. Learn: every chapter by subject with its map state and lesson; Practise: the week's practice and revision; Me: profile, downloads, sign out | Done (13 Dec) |
 | Welcome, Starting check, Starting map and Today rebuilt to match the approved mock-ups (layout, type, colours, icons); checked side by side. Welcome keeps the newer approved headline ("From your village to your dream college.") and the full name | Done (13 Dec) |
+
+## Progress — Sprint 4C (13 Dec 2026)
+| Item | Status |
+| --- | --- |
+| One AI teacher per subject: Kanad (Physics), Nagarjuna (Chemistry), Sushruta (Biology, Botany, Zoology), Bhaskara (Maths), Gargi (coach). Lesson videos for a subject are presented by its teacher ("Namaste! I am Kanad, your AI Physics teacher…") instead of one presenter | Done |
+| HQ → AI teachers: each teacher's narration voice and HeyGen avatar and voice (blank uses the main voice and presenter), and the questions-per-day limit (default 30) | Done |
+| "Ask Kanad" inside every lesson: the subject's teacher answers about the scene on screen in short, plain steps; every answer is labelled "AI teacher"; when the student gives a distance for a lens, the 3D scene replays with their numbers | Done — tested on web with the AI service's offline sample answers |
+| Unsure answers (confidence below 0.6) and answers marked "Didn't help" go to the subject experts' new "Doubts to check" queue; the expert's answer appears under the student's question. Experts never see the student's name or number | Done |
+| A student who sounds distressed gets care, not teaching (trusted adult, Tele-MANAS 14416); the message is private and never shown to experts, lecturers, partners or parents | Done — full wellbeing support (Saathi, counsellors) is Sprint 11 |
+| AI tokens for each question count as that student's running cost | Done |
+| Fix: each student action now has its own rate limit (they shared one counter, so a busy starting check blocked asking the teacher) | Done, with a regression test |

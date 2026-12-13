@@ -150,6 +150,12 @@ class AiMediaClient
         ], 300);
     }
 
+    /** A student's doubt to the subject's AI teacher (Sprint 4C). Use forStudent() so the tokens count for that student. */
+    public function ask(array $payload): array
+    {
+        return $this->post('/v1/ai/ask', $payload, 60);
+    }
+
     public function solve(array $context, array $question): array
     {
         return $this->post('/v1/check/solve', ['context' => $context, 'question' => $question]);

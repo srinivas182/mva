@@ -215,6 +215,26 @@ export interface ChapterRow {
   lesson_done: boolean;
 }
 
+/** Sprint 4C: a doubt to the subject's AI teacher. Every answer is AI; experts may add theirs. */
+export interface Doubt {
+  id: number;
+  lesson_id: number | null;
+  scene_index: number | null;
+  teacher: string;
+  question: string;
+  answer: string;
+  ai: true;
+  kind: 'study' | 'off_topic' | 'upset';
+  /** Replay the scene with the student's numbers. */
+  show: { object_distance_cm: number; object: string } | null;
+  /** A subject expert is checking this answer. */
+  checking: boolean;
+  helpful: boolean | null;
+  expert_answer: string | null;
+  expert_at: string | null;
+  asked_at: string | null;
+}
+
 export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch, getToken: () => string | null = () => null) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
@@ -320,6 +340,10 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
       }),
     startingMap: (id: number) => call<{ map: StartingMap; student: StudentProfile }>('GET', `/diagnostics/${id}/map`),
     planToday: () => call<PlanDay>('GET', '/plan/today'),
+    ask: (lessonId: number, sceneIndex: number, question: string) =>
+      call<{ doubt: Doubt }>('POST', `/lessons/${lessonId}/ask`, { scene_index: sceneIndex, question }),
+    doubts: (lessonId?: number) => call<{ doubts: Doubt[] }>('GET', `/doubts${lessonId ? `?lesson=${lessonId}` : ''}`),
+    doubtFeedback: (id: number, helpful: boolean) => call<{ doubt: Doubt }>('POST', `/doubts/${id}/feedback`, { helpful }),
     planChapters: () => call<{ subjects: { subject: string; chapters: ChapterRow[] }[] }>('GET', '/plan/chapters'),
     planWeek: () => call<{ days: { date: string; tasks: PlanTask[] }[] }>('GET', '/plan/week'),
     completeTask: (taskId: number) => call<PlanDay>('POST', `/plan/tasks/${taskId}/done`),

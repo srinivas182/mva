@@ -66,7 +66,7 @@ class LessonVideoTest extends TestCase
         $this->assertTrue($video->sample);
         $this->assertSame(['opening', 'scene-0', 'scene-1', 'closing'], array_column($video->plan, 'key'));
         $this->assertSame(['title', 'scene', 'scene', 'title'], array_column($video->plan, 'type'));
-        $this->assertSame('Namaste! I am Kavya. In this lesson, we will understand Thin lens formula, step by step.', $video->settings['opening_line']);
+        $this->assertSame('Namaste! I am Kanad, your AI Physics teacher. In this lesson, we will understand Thin lens formula, step by step.', $video->settings['opening_line']);
 
         $scene = $this->renderCalls['render'][1];
         $this->assertSame([0.5, 2.8], array_column($scene['audio'], 'start'), 'sentences follow each other with a short gap');

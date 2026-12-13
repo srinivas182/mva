@@ -10,6 +10,7 @@ use App\Http\Controllers\Hq\PatternCatalogueController;
 use App\Http\Controllers\Hq\PlannerController;
 use App\Http\Controllers\Hq\StudentController;
 use App\Http\Controllers\Hq\SyllabusImportController;
+use App\Http\Controllers\Hq\TeacherController;
 use App\Http\Controllers\Hq\TopicController;
 use App\Http\Controllers\Media\LessonSceneController;
 use App\Http\Controllers\Media\LessonVideoController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Media\ModelLibraryController;
 use App\Http\Controllers\Media\VideoTestController;
 use App\Http\Controllers\ParentConsentController;
 use App\Http\Controllers\PlayTestController;
+use App\Http\Controllers\Review\DoubtQueueController;
 use App\Http\Controllers\Review\ReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +59,8 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('review')-
     Route::get('items/{item}', [ReviewController::class, 'showItem'])->name('items.show');
     Route::post('items/{item}/decision', [ReviewController::class, 'decideItem'])->name('items.decide');
     Route::put('items/{item}', [ReviewController::class, 'updateItem'])->name('items.update');
+    Route::get('doubts', [DoubtQueueController::class, 'index'])->name('doubts.index');
+    Route::post('doubts/{doubt}/answer', [DoubtQueueController::class, 'answer'])->name('doubts.answer');
 });
 
 /*
@@ -179,6 +183,8 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
     Route::post('integrations/sample-mode', [IntegrationController::class, 'sampleMode'])->name('integrations.sample-mode');
     Route::post('integrations/video-plan', [IntegrationController::class, 'videoPlan'])->name('integrations.video-plan');
 
+    Route::get('teachers', [TeacherController::class, 'index'])->name('teachers.index');
+    Route::post('teachers', [TeacherController::class, 'update'])->name('teachers.update');
     Route::get('planner', [PlannerController::class, 'index'])->name('planner.index');
     Route::post('planner', [PlannerController::class, 'update'])->name('planner.update');
     Route::get('economics', [EconomicsController::class, 'index'])->name('economics.index');

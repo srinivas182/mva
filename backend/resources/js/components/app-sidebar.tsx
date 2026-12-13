@@ -3,7 +3,21 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Box, CalendarDays, Clapperboard, ClipboardCheck, Flag, GraduationCap, LayoutGrid, Mic, PlugZap, Signal, Users, Wallet } from 'lucide-react';
+import {
+    Box,
+    CalendarDays,
+    Clapperboard,
+    ClipboardCheck,
+    Flag,
+    GraduationCap,
+    LayoutGrid,
+    MessageCircleQuestion,
+    Mic,
+    PlugZap,
+    Signal,
+    Users,
+    Wallet,
+} from 'lucide-react';
 import AppLogo from './app-logo';
 
 export function AppSidebar() {
@@ -12,11 +26,13 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Students', url: '/hq/students', icon: Users });
     if (can?.manage) items.push({ title: 'Exams & content', url: '/hq/exams', icon: GraduationCap });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });
+    if (can?.review) items.push({ title: 'Doubts to check', url: '/review/doubts', icon: MessageCircleQuestion });
     if (can?.review) items.push({ title: 'Lessons', url: '/lessons', icon: Clapperboard });
     if (can?.review) items.push({ title: '3D models', url: '/models', icon: Box });
     if (can?.manage) items.push({ title: 'Integrations', url: '/hq/integrations', icon: PlugZap });
     if (can?.manage) items.push({ title: 'Unit economics', url: '/hq/economics', icon: Wallet });
     if (can?.manage) items.push({ title: 'Planner rules', url: '/hq/planner', icon: CalendarDays });
+    if (can?.manage) items.push({ title: 'AI teachers', url: '/hq/teachers', icon: GraduationCap });
     if (can?.manage) items.push({ title: 'Voice and presenter', url: '/hq/media', icon: Mic });
     if (can?.manage) items.push({ title: 'Video provider test', url: '/hq/video-test', icon: Signal });
     if (can?.review) items.push({ title: 'Gate 1', url: '/gate', icon: Flag });
