@@ -92,7 +92,7 @@ class BillingTest extends TestCase
     {
         $this->connect();
         $packages = $this->getJson('/api/v1/billing/packages')->assertOk()->json('packages');
-        $this->assertSame(['NEET · monthly', 'NEET · 6 months', 'NEET · 12 months'], array_column($packages, 'name')); // only the student's exam
+        $this->assertSame(['NEET · 1 month', 'NEET · 3 months', 'NEET · 6 months', 'NEET · 12 months'], array_column($packages, 'name')); // only the student's exam; autopay is off by default (9A)
         $six = Package::query()->where('slug', 'neet-6-months')->sole();
 
         $this->postJson('/api/v1/billing/checkout', ['package_id' => $six->id, 'state' => 'Narnia'])->assertUnprocessable();
@@ -130,6 +130,7 @@ class BillingTest extends TestCase
     public function test_monthly_autopay_renews_through_the_webhook_and_cancelling_keeps_the_paid_days(): void
     {
         $this->connect();
+        Billing::save(['autopay' => true]);
         $monthly = Package::query()->where('slug', 'neet-monthly')->sole();
         $this->student->profile->update(['state' => 'Tamil Nadu']);
         $start = $this->postJson('/api/v1/billing/checkout', ['package_id' => $monthly->id, 'state' => 'Tamil Nadu'])->assertOk()->json();
@@ -159,6 +160,7 @@ class BillingTest extends TestCase
     public function test_a_failed_renewal_keeps_a_few_days_of_grace(): void
     {
         $this->connect();
+        Billing::save(['autopay' => true]);
         $monthly = Package::query()->where('slug', 'neet-monthly')->sole();
         $this->postJson('/api/v1/billing/checkout', ['package_id' => $monthly->id, 'state' => 'Karnataka'])->assertOk();
         $this->webhook(['event' => 'subscription.charged', 'payload' => ['subscription' => ['entity' => ['id' => 'sub_T1']], 'payment' => ['entity' => ['id' => 'pay_M1', 'amount' => 50000]]]]);
@@ -203,7 +205,7 @@ class BillingTest extends TestCase
         $this->connect();
         $admin = User::factory()->hqAdmin()->create();
         $page = $this->actingAs($admin)->get('/hq/billing')->assertOk();
-        $page->assertInertia(fn ($p) => $p->component('hq/billing/index')->where('ready.open', true)->where('ready.mode', 'test')->has('packages', 9)
+        $page->assertInertia(fn ($p) => $p->component('hq/billing/index')->where('ready.open', true)->where('ready.mode', 'test')->has('packages', 15)
             ->where('packages.0.placeholder', true)->has('packages.0.economics.margin_pct'));
 
         $pkg = Package::query()->where('slug', 'neet-monthly')->sole();
@@ -212,7 +214,7 @@ class BillingTest extends TestCase
         $this->assertSame([599, false], [$pkg->fresh()->price_inr, $pkg->fresh()->placeholder]);
         $preview = $this->actingAs($admin)->postJson('/hq/billing/preview', ['price_inr' => 4800, 'months' => 12, 'billing' => 'one_time'])->assertOk()->json();
         $this->assertSame(400.0, (float) $preview['price']);
-        $this->actingAs($admin)->post('/hq/billing/settings', ['trial_days' => 7, 'enforce' => true, 'invoice_prefix' => 'MVA',
+        $this->actingAs($admin)->post('/hq/billing/settings', ['trial_days' => 7, 'enforce' => true, 'autopay' => false, 'invoice_prefix' => 'MVA',
             'seller' => ['legal_name' => 'X', 'address' => 'Y', 'gstin' => '07ABCDE1234F1Z5', 'state' => 'Karnataka']])->assertSessionHasErrors('seller.gstin');
 
         $codes = $this->actingAs($admin)->postJson('/hq/billing/codes', ['package_id' => $pkg->id, 'count' => 3, 'days' => 30, 'max_uses' => 1, 'batch' => 'Scholarship'])->assertOk()->json('codes');

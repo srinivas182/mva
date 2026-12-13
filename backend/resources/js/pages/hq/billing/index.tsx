@@ -26,6 +26,7 @@ type Pkg = {
 type Settings = {
     trial_days: number;
     enforce: boolean;
+    autopay: boolean;
     invoice_prefix: string;
     seller: { legal_name: string; trade_name: string; address: string; gstin: string; state: string; email: string };
 };
@@ -248,6 +249,16 @@ function SettingsForm({ settings, states, sac }: { settings: Settings; states: s
                         Lock lessons, practice, tests and Ask after the trial
                         <span className="text-muted-foreground block text-xs">
                             Only takes effect once Razorpay is connected and the GSTIN is saved. Plans, tips and progress always stay open.
+                        </span>
+                    </span>
+                </label>
+                <label className="flex items-start gap-2 text-sm">
+                    <input className="mt-1" type="checkbox" checked={d.autopay} onChange={(e) => form.setData('autopay', e.target.checked)} />
+                    <span>
+                        Offer monthly autopay plans
+                        <span className="text-muted-foreground block text-xs">
+                            Razorpay charges an extra subscription fee on every autopay charge. Off: students see one-time plans only (1, 3, 6 or 12
+                            months) and get a WhatsApp reminder with a pay link before their plan ends.
                         </span>
                     </span>
                 </label>

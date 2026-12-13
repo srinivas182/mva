@@ -15,12 +15,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     throw new Error('Staging and production builds must use an https:// API_BASE_URL.');
   }
 
-  // Google Play requires Play billing (or, in India, user choice billing alongside it) for digital
-  // plans bought inside the app. Until that is decided, store builds show no buying in the app at all.
-  const inAppPayments = (process.env.IN_APP_PAYMENTS ?? (appEnv === 'development' ? 'on' : 'off')) === 'on';
-
   return {
     ...(config as ExpoConfig),
-    extra: { ...config.extra, apiBaseUrl, appEnv, inAppPayments },
+    extra: { ...config.extra, apiBaseUrl, appEnv },
   };
 };
