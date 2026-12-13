@@ -66,6 +66,7 @@ class OnboardingDiagnosticTest extends TestCase
 
         $this->getJson('/api/v1/onboarding')->assertOk()->assertJson(['profile' => null, 'options' => ['exam_year' => [2027, 2028]]]);
         $this->postJson('/api/v1/onboarding', array_merge($this->profile, ['tip_morning' => '25:00', 'exam_choice' => 'cat']))->assertJsonValidationErrors(['tip_morning', 'exam_choice']);
+        $this->bank();
         $this->postJson('/api/v1/onboarding', $this->profile)->assertOk()->assertJson(['student' => ['next' => 'diagnostic']]);
         $this->assertSame(['neet'], $this->student->fresh()->profile->tracks());
         $this->assertSame(['neet', 'jee'], $this->student->fresh()->profile->fill(['exam_choice' => 'both'])->tracks());
@@ -73,9 +74,17 @@ class OnboardingDiagnosticTest extends TestCase
 
     public function test_check_is_not_offered_until_teachers_have_approved_questions(): void
     {
-        $this->postJson('/api/v1/onboarding', $this->profile);
+        $this->postJson('/api/v1/onboarding', $this->profile)->assertJson(['student' => ['next' => 'home']]); // no check to send them to yet
         $this->postJson('/api/v1/diagnostics', ['track' => 'jee'])->assertJsonValidationErrors(['track' => 'Choose this exam']);
         $this->postJson('/api/v1/diagnostics', ['track' => 'neet'])->assertStatus(409)->assertJson(['code' => 'diagnostic_not_ready']);
+
+        // Once approved questions exist, the next app start offers the check.
+        $this->bank();
+        $this->getJson('/api/v1/me')->assertJson(['student' => ['next' => 'diagnostic']]);
+        // NEET and JEE, with only NEET's check possible: after NEET's check the student goes home, not to an empty JEE check.
+        $this->student->profile->update(['exam_choice' => 'both']);
+        $this->student->diagnostics()->create(['track' => 'neet', 'status' => 'completed', 'exam_id' => Exam::query()->value('id'), 'plan' => []]);
+        $this->getJson('/api/v1/me')->assertJson(['student' => ['next' => 'home']]);
     }
 
     public function test_toughness_rises_with_correct_answers_and_falls_gently_and_no_answers_leak(): void

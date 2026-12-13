@@ -41,10 +41,7 @@ class DiagnosticEngine
         if ($existing = $student->diagnostics()->where('track', $track)->latest('id')->first()) {
             return $existing; // resume where they paused, or show the finished map (no retakes in Sprint 3)
         }
-        $exam = Exam::query()->where('code', self::TRACK_EXAM[$track])->first();
-        $subjects = $exam ? Subject::query()->where('exam_id', $exam->id)->orderBy('position')->get() : collect();
-        $plan = $subjects->map(fn (Subject $s) => ['subject_id' => $s->id, 'name' => $s->name, 'total' => min(self::PER_SUBJECT, $this->pool($s->id)->count())])
-            ->filter(fn ($p) => $p['total'] > 0)->values()->all();
+        $plan = $this->plan($track);
         if (! $plan) {
             throw new HttpResponseException(response()->json([
                 'message' => 'The starting check is being prepared by our teachers. You can begin learning now and take it later.',
@@ -52,7 +49,7 @@ class DiagnosticEngine
             ], 409));
         }
 
-        return Diagnostic::create(['student_id' => $student->id, 'track' => $track, 'exam_id' => $exam->id, 'plan' => $plan]);
+        return Diagnostic::create(['student_id' => $student->id, 'track' => $track, 'exam_id' => Exam::query()->where('code', self::TRACK_EXAM[$track])->value('id'), 'plan' => $plan]);
     }
 
     /** Approved L1–L4 questions of a subject, with their unit. */
@@ -65,6 +62,22 @@ class DiagnosticEngine
             ->tap(fn ($q) => Publishing::questions($q))
             ->whereBetween('questions.level', [1, self::MAX_LEVEL])
             ->get(['questions.id', 'questions.level', 'topics.unit_id as unit_id']);
+    }
+
+    /** Whether a starting check can be taken for this track (it has approved questions). */
+    public function ready(string $track): bool
+    {
+        return isset(self::TRACK_EXAM[$track]) && $this->plan($track) !== [];
+    }
+
+    /** Subjects of the track's exam with how many questions each check will ask. */
+    private function plan(string $track): array
+    {
+        $exam = Exam::query()->where('code', self::TRACK_EXAM[$track])->first();
+        $subjects = $exam ? Subject::query()->where('exam_id', $exam->id)->orderBy('position')->get() : collect();
+
+        return $subjects->map(fn (Subject $s) => ['subject_id' => $s->id, 'name' => $s->name, 'total' => min(self::PER_SUBJECT, $this->pool($s->id)->count())])
+            ->filter(fn ($p) => $p['total'] > 0)->values()->all();
     }
 
     /** The next question, or null when the check is complete. */

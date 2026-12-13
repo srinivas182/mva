@@ -63,9 +63,10 @@ location. Digital purchases: **yes**. Expected rating: Everyone / 3+ (PEGI 3, IA
 
 ## Target audience and content
 
-- Target age groups: **13–15** (Class 9–10 early starters), **16–17** and **18 and over**. Because under-18s are
-  included, the app follows Google Play's Families policy: no ads, no advertising SDKs, no third-party analytics
-  identifiers, parental consent before a student under 18 starts (DPDP Act Rules, verifiable parental consent).
+- Target age groups: **16–17** and **18 and over** (decided at the Sprint 8 start). No group under 13 is
+  declared, so the Families programme does not apply, but the app still behaves as one for teens: no ads, no
+  advertising SDKs, no third-party analytics identifiers, and a parent's consent before a student under 18
+  starts (DPDP Rules, verifiable parental consent). Class 9–10 early starters are not targeted at launch.
 - Ads: **No**.
 - Government app: No. Financial features: No (payments for our own plans only).
 - Health app: No. Wellbeing chats are study-stress support, not medical; the app does not claim to treat.

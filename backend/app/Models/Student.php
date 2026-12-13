@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Learning\DiagnosticEngine;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -67,7 +68,11 @@ class Student extends Authenticatable
             return 'onboarding';
         }
         $done = $this->diagnostics()->where('status', 'completed')->pluck('track')->all();
+        // Sprint 8 (Gate 2): only send the student to a check that can be taken. A track whose check is
+        // still being prepared waits; once it has questions, the next app start offers it.
+        $engine = app(DiagnosticEngine::class);
+        $pending = array_filter(array_diff($profile->tracks(), $done), fn (string $t) => $engine->ready($t));
 
-        return array_diff($profile->tracks(), $done) ? 'diagnostic' : 'home';
+        return $pending ? 'diagnostic' : 'home';
     }
 }
