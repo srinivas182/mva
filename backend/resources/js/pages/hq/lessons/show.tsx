@@ -1,6 +1,6 @@
-import { Page, Section, StatusBadge } from '@/components/content/ui';
+import { Page, Section, StatusBadge, Textarea } from '@/components/content/ui';
 import { Button } from '@/components/ui/button';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePoll } from '@inertiajs/react';
 import { Sparkles } from 'lucide-react';
 import { useState } from 'react';
 
@@ -13,10 +13,115 @@ type Scene = {
     checkpoint_question: string | null;
     built: { status: string; version: number; duration: number; objects: number; drafted_by: string } | null;
 };
-type Props = { lesson: { id: number; topic: string; subject: string; script_status: string }; scenes: Scene[]; canEdit: boolean };
+type VideoRow = {
+    id: number;
+    title: string;
+    status: string;
+    version: number;
+    sample: boolean;
+    progress: { done: number; total: number; step: string } | null;
+    duration: number | null;
+    error: string | null;
+};
+type VideoSettings = { presenter: boolean; opening_line: string; closing_line: string; encouragement_line: string };
+type Props = {
+    lesson: { id: number; topic: string; subject: string; script_status: string };
+    scenes: Scene[];
+    canEdit: boolean;
+    media: { video: (VideoRow & { settings: VideoSettings }) | null; traps: VideoRow[] };
+    defaultVideoSettings: VideoSettings;
+};
+const VSTATUS: Record<string, string> = { building: 'running', ready: 'completed', draft: 'draft' };
+const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const STATUS: Record<string, string> = { draft: 'draft', in_review: 'in_review', changes_requested: 'changes_requested', approved: 'approved' };
 
-export default function LessonShow({ lesson, scenes, canEdit }: Props) {
+function VideoPanel({
+    lessonId,
+    video,
+    defaults,
+    canEdit,
+    allBuilt,
+}: {
+    lessonId: number;
+    video: Props['media']['video'];
+    defaults: VideoSettings;
+    canEdit: boolean;
+    allBuilt: boolean;
+}) {
+    const [settings, setSettings] = useState<VideoSettings>(video?.settings ?? defaults);
+    const [error, setError] = useState<string | null>(null);
+    const build = () => router.post(`/lessons/${lessonId}/video`, { ...settings }, { onError: (e) => setError(Object.values(e).join(' ')) });
+    return (
+        <Section
+            title="Lesson video"
+            description="Presenter opening → every scene with narration and captions → summary and encouragement. Rebuilds reuse parts that did not change."
+            actions={
+                video && (
+                    <Button size="sm" variant="outline" asChild>
+                        <Link href={`/videos/${video.id}`}>Open video</Link>
+                    </Button>
+                )
+            }
+        >
+            {video && (
+                <p className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+                    <StatusBadge status={VSTATUS[video.status] ?? video.status} />
+                    {video.duration !== null && <span>{clock(video.duration)}</span>}
+                    {video.sample && <span className="text-amber-700">sample voice</span>}
+                    {video.progress && <span className="text-muted-foreground">{video.progress.step}</span>}
+                    {video.error && <span className="text-rose-700">{video.error}</span>}
+                </p>
+            )}
+            {canEdit && (
+                <div className="grid gap-3">
+                    <label className="grid gap-1 text-sm">
+                        Opening line
+                        <Textarea
+                            rows={2}
+                            value={settings.opening_line}
+                            onChange={(e) => setSettings({ ...settings, opening_line: e.target.value })}
+                        />
+                    </label>
+                    <label className="grid gap-1 text-sm">
+                        Summary line
+                        <Textarea
+                            rows={2}
+                            value={settings.closing_line}
+                            onChange={(e) => setSettings({ ...settings, closing_line: e.target.value })}
+                        />
+                    </label>
+                    <label className="grid gap-1 text-sm">
+                        Encouragement line
+                        <Textarea
+                            rows={2}
+                            value={settings.encouragement_line}
+                            onChange={(e) => setSettings({ ...settings, encouragement_line: e.target.value })}
+                        />
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                        <input
+                            type="checkbox"
+                            className="accent-primary"
+                            checked={settings.presenter}
+                            onChange={(e) => setSettings({ ...settings, presenter: e.target.checked })}
+                        />
+                        Use the presenter for these lines (otherwise a title card with the voice)
+                    </label>
+                    {error && <p className="text-sm text-rose-700">{error}</p>}
+                    <div>
+                        <Button onClick={build} disabled={!allBuilt || video?.status === 'building' || video?.status === 'in_review'}>
+                            {video?.version ? 'Rebuild video' : 'Build video'}
+                        </Button>
+                        {!allBuilt && <span className="text-muted-foreground ml-3 text-sm">Build every scene first.</span>}
+                    </div>
+                </div>
+            )}
+        </Section>
+    );
+}
+
+export default function LessonShow({ lesson, scenes, canEdit, media, defaultVideoSettings }: Props) {
+    usePoll(5000, { only: ['media'] }, { autoStart: [media.video, ...media.traps].some((v) => v?.status === 'building') });
     const [busy, setBusy] = useState(false);
     const missing = scenes.filter((s) => !s.built).length;
     const draftAll = () => {
@@ -52,6 +157,43 @@ export default function LessonShow({ lesson, scenes, canEdit }: Props) {
                     The lesson script is not approved yet. You can build scenes now, but the video is made only from an approved script.
                 </div>
             )}
+            <div className="grid gap-6 lg:grid-cols-2">
+                <VideoPanel lessonId={lesson.id} video={media.video} defaults={defaultVideoSettings} canEdit={canEdit} allBuilt={missing === 0} />
+                <Section
+                    title="Trap clips"
+                    description="20–30 second clips, one per trap of this topic. They feed the night tips."
+                    actions={
+                        canEdit && (
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => router.post(`/lessons/${lesson.id}/trap-clips`, {}, { preserveScroll: true })}
+                            >
+                                {media.traps.length ? 'Rebuild clips' : 'Make clips'}
+                            </Button>
+                        )
+                    }
+                >
+                    {media.traps.length === 0 ? (
+                        <p className="text-muted-foreground text-sm">No clips yet.</p>
+                    ) : (
+                        <ul className="divide-y text-sm">
+                            {media.traps.map((t) => (
+                                <li key={t.id} className="flex items-center justify-between gap-2 py-2">
+                                    <Link href={`/videos/${t.id}`} className="hover:underline">
+                                        {t.title}
+                                    </Link>
+                                    <span className="flex items-center gap-2">
+                                        {t.duration !== null && <span className="text-muted-foreground text-xs">{clock(t.duration)}</span>}
+                                        <StatusBadge status={VSTATUS[t.status] ?? t.status} />
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </Section>
+            </div>
+
             <ol className="space-y-3">
                 {scenes.map((s) => (
                     <li key={s.index}>

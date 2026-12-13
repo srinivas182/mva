@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Fakes the Python AI service with responses shaped like the real ones.
@@ -23,6 +24,9 @@ trait FakesAiMedia
     protected bool $optimiserMissing = false;
 
     protected bool $rendererMissing = false;
+
+    /** Calls the media fakes received, for assertions. */
+    protected array $renderCalls = [];
 
     protected function inspection(int $triangles, int $texture, int $bytes): array
     {
@@ -119,6 +123,45 @@ trait FakesAiMedia
 
                 return Http::response(['version' => 1, 'duration' => $d['duration'], 'background' => '#eef3f4', 'camera' => 'front', 'objects' => $objects,
                     'events' => [...$events, ['t' => 1, 'action' => 'camera', 'preset' => 'three_quarter']]]);
+            },
+            "{$base}/v1/media/status" => Http::response(['ffmpeg' => true, 'renderer' => true]),
+            "{$base}/v1/media/narrate" => function (Request $r) {
+                $d = $r->data();
+                $lines = [];
+                foreach ($d['lines'] as $i => $text) {
+                    $path = $d['out_dir'].'/line-'.($i + 1).'.mp3';
+                    Storage::disk('media')->put($path, 'mp3');
+                    $lines[] = ['text' => $text, 'path' => $path, 'duration' => 2.0, 'characters' => $d['voice']['provider'] === 'offline' ? 0 : mb_strlen($text)];
+                }
+                $this->renderCalls['narrate'] = ($this->renderCalls['narrate'] ?? 0) + 1;
+
+                return Http::response(['lines' => $lines, 'offline' => $d['voice']['provider'] === 'offline', 'characters' => array_sum(array_column($lines, 'characters'))]);
+            },
+            "{$base}/v1/media/render-scene" => function (Request $r) {
+                $d = $r->data();
+                Storage::disk('media')->put($d['out_path'], 'mp4');
+                $this->renderCalls['render'][] = $d;
+                $end = collect($d['audio'])->map(fn ($a) => $a['start'] + 2.0)->max() ?? 0;
+
+                return Http::response(['path' => $d['out_path'], 'duration' => max($d['doc']['duration'], $end + 0.6), 'frames' => 10, 'render_seconds' => 12.5]);
+            },
+            "{$base}/v1/media/avatar/start" => Http::response(['video_id' => 'hg-1']),
+            "{$base}/v1/media/avatar/status" => Http::response(['status' => 'completed', 'url' => 'https://heygen.test/hg-1.mp4', 'duration' => 5.0]),
+            "{$base}/v1/media/fetch-clip" => function (Request $r) {
+                Storage::disk('media')->put($r->data()['out_path'], 'mp4');
+                $this->renderCalls['avatar'] = ($this->renderCalls['avatar'] ?? 0) + 1;
+
+                return Http::response(['path' => $r->data()['out_path'], 'duration' => 5.0, 'frames' => 0, 'render_seconds' => 3]);
+            },
+            "{$base}/v1/media/assemble" => function (Request $r) {
+                $d = $r->data();
+                Storage::disk('media')->put($d['out_dir'].'/master.m3u8', '#EXTM3U');
+                Storage::disk('media')->put($d['out_dir'].'/240p/index.m3u8', '#EXTM3U');
+                Storage::disk('media')->put($d['out_dir'].'/240p/seg_000.ts', 'ts');
+                $this->renderCalls['assemble'][] = $d;
+
+                return Http::response(['master' => $d['out_dir'].'/master.m3u8', 'mp4' => $d['out_dir'].'/lesson.mp4', 'captions' => $d['out_dir'].'/captions.vtt',
+                    'duration' => 42.0, 'bytes' => 5_000_000, 'renditions' => ['240p', '360p', '480p', '720p', 'audio']]);
             },
             "{$base}/v1/papers/extract" => Http::response([
                 'questions' => [

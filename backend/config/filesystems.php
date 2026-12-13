@@ -37,6 +37,14 @@ return [
             'throw' => false,
         ],
 
+        // Shared with the AI & media service (same MEDIA_ROOT): narration, renders, lesson videos.
+        'media' => [
+            'driver' => 'local',
+            'root' => env('MEDIA_ROOT', storage_path('app/media')),
+            'serve' => false,
+            'throw' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

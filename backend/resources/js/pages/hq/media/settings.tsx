@@ -184,6 +184,7 @@ function AvatarCard({ avatar, defaultPresenter }: { avatar: Connected; defaultPr
         api_key: '',
         presenter_name: (settings.presenter_name as string) ?? defaultPresenter,
         avatar_id: (settings.avatar_id as string) ?? '',
+        voice_id: (settings.voice_id as string) ?? '',
         use_for: (settings.use_for as string[]) ?? ['opening', 'summary', 'encouragement'],
         activate: avatar ? avatar.is_active : true,
     });
@@ -226,6 +227,15 @@ function AvatarCard({ avatar, defaultPresenter }: { avatar: Connected; defaultPr
                 <div className="grid gap-2">
                     <Label htmlFor="presenter">Presenter name shown to students</Label>
                     <Input id="presenter" value={form.data.presenter_name} onChange={(e) => form.setData('presenter_name', e.target.value)} />
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="heygen-voice">HeyGen voice ID (English, India)</Label>
+                    <Input
+                        id="heygen-voice"
+                        value={form.data.voice_id}
+                        onChange={(e) => form.setData('voice_id', e.target.value)}
+                        placeholder="From HeyGen → Voices"
+                    />
                 </div>
                 <div className="grid gap-2 md:col-span-2">
                     <Label>Use the presenter for</Label>

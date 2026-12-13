@@ -6,6 +6,7 @@ use App\Enums\ReviewStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ContentItem;
 use App\Models\Exam;
+use App\Models\LessonVideo;
 use App\Models\Question;
 use App\Models\User;
 use App\Services\Content\ReviewService;
@@ -62,6 +63,12 @@ class ReviewController extends Controller
                 'exam' => $i->topic?->unit->subject->exam->name, 'type' => $i->type->label(), 'status' => $i->status->value,
                 'version' => $i->version,
             ]),
+            'videos' => LessonVideo::query()->with('script.group')->where('status', 'in_review')
+                ->when($subjects !== null, fn (Builder $q) => $q->whereHas('script.group', fn ($g) => $g->whereIn(\DB::raw('lower(subject)'), $subjects ?: ['-'])))
+                ->latest('id')->limit(50)->get()->map(fn ($v) => [
+                    'id' => $v->id, 'title' => $v->title, 'kind' => $v->kind, 'subject' => $v->script->group->subject,
+                    'duration' => $v->output['duration'] ?? null, 'version' => $v->version,
+                ]),
             'counts' => [
                 'questions' => $questions->count(), 'items' => $items->count(),
                 'flagged' => $questions->where('flagged', true)->count(),

@@ -171,7 +171,7 @@ jobs:
       # pdftotext (poppler) reads syllabus and past-paper PDFs; glTF-Transform optimises models;
       # the shared scene engine bundle + Chromium render model turntables
       - if: github.event.pull_request.draft == false
-        run: sudo apt-get install -y --no-install-recommends poppler-utils && npm install -g @gltf-transform/cli@4
+        run: sudo apt-get update -q && sudo apt-get install -y --no-install-recommends poppler-utils ffmpeg && npm install -g @gltf-transform/cli@4
       - if: github.event.pull_request.draft == false
         uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }

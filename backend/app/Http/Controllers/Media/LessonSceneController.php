@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ContentItem;
 use App\Models\LessonScene;
 use App\Services\Media\LessonScenes;
+use App\Services\Media\VideoBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -56,6 +57,8 @@ class LessonSceneController extends Controller
                 ] : null,
             ]),
             'canEdit' => Gate::allows('manage-content'),
+            'media' => LessonVideoController::summaryFor($item),
+            'defaultVideoSettings' => VideoBuilder::defaultSettings($item),
         ]);
     }
 

@@ -39,6 +39,8 @@ return [
         // Python AI and media service (services/ai-media). AI provider keys are configured there for
         // now and move to HQ → Integrations in Sprint 3.
         'url' => env('AI_MEDIA_URL', 'http://127.0.0.1:8001'),
+        // How often to ask HeyGen whether a presenter clip is ready
+        'avatar_poll_seconds' => (int) env('AVATAR_POLL_SECONDS', 10),
     ],
 
 ];

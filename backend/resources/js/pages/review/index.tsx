@@ -21,11 +21,12 @@ type Props = {
     }[];
     items: { id: number; exam: string | null; subject: string; topic: string; type: string; status: string; version: number }[];
     counts: { questions: number; items: number; flagged: number };
+    videos: { id: number; title: string; kind: string; subject: string; duration: number | null; version: number }[];
 };
 
 const select = 'border-input h-9 rounded-md border bg-transparent px-2 text-sm';
 
-export default function ReviewIndex({ filters, exams, statuses, questions, items, counts }: Props) {
+export default function ReviewIndex({ filters, exams, statuses, questions, items, counts, videos }: Props) {
     const apply = (patch: Record<string, string | number | undefined>) => {
         const next = { ...filters, ...patch };
         Object.keys(next).forEach(
@@ -71,6 +72,29 @@ export default function ReviewIndex({ filters, exams, statuses, questions, items
                 </Button>
             </div>
 
+            {videos.length > 0 && (
+                <Section title="Videos to watch">
+                    <ul className="divide-y">
+                        {videos.map((v) => (
+                            <li key={v.id}>
+                                <Link
+                                    href={`/videos/${v.id}`}
+                                    className="hover:bg-muted/50 flex items-center justify-between gap-3 rounded px-2 py-3 text-sm"
+                                >
+                                    <span>
+                                        <span className="font-medium">{v.title}</span>
+                                        <span className="text-muted-foreground">
+                                            {' '}
+                                            · {v.kind === 'trap' ? 'Trap clip' : 'Lesson video'} · {v.subject} · build {v.version}
+                                        </span>
+                                    </span>
+                                    <StatusBadge status="in_review" />
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
+            )}
             {questions.length > 0 && (
                 <Section title="Questions">
                     <ul className="divide-y">
@@ -115,7 +139,7 @@ export default function ReviewIndex({ filters, exams, statuses, questions, items
                     </ul>
                 </Section>
             )}
-            {questions.length === 0 && items.length === 0 && <Empty>Nothing to review here. Well done.</Empty>}
+            {questions.length === 0 && items.length === 0 && videos.length === 0 && <Empty>Nothing to review here. Well done.</Empty>}
         </Page>
     );
 }

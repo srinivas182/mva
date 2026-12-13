@@ -38,28 +38,44 @@ interface Built {
     leader?: THREE.Line;
 }
 
-function textSprite(text: string, opts: { size?: number; bg?: string; fg?: string } = {}): THREE.Sprite {
+/** Splits text into lines of at most `max` characters, breaking at spaces. */
+export function wrapText(text: string, max = 34): string[] {
+    const lines: string[] = [];
+    let current = '';
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+        if (current && (current + ' ' + word).length > max) {
+            lines.push(current);
+            current = word;
+        } else current = current ? `${current} ${word}` : word;
+    }
+    if (current) lines.push(current);
+    return lines.length ? lines : [''];
+}
+
+function textSprite(text: string, opts: { size?: number; bg?: string; fg?: string; max?: number } = {}): THREE.Sprite {
     const size = opts.size ?? 1;
     const font = 48;
+    const lineHeight = font * 1.25;
+    const lines = wrapText(text, opts.max ?? 34);
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d')!;
-    ctx.font = `600 ${font}px Manrope, "Manrope Variable", system-ui, sans-serif`;
-    const w = Math.ceil(ctx.measureText(text).width) + 48;
+    const fontSpec = `600 ${font}px Manrope, "Manrope Variable", system-ui, sans-serif`;
+    ctx.font = fontSpec;
+    const w = Math.ceil(Math.max(...lines.map((l) => ctx.measureText(l).width))) + 48;
     canvas.width = w;
-    canvas.height = font + 36;
-    ctx.font = `600 ${font}px Manrope, "Manrope Variable", system-ui, sans-serif`;
+    canvas.height = Math.ceil(lines.length * lineHeight + 30);
+    ctx.font = fontSpec;
     ctx.fillStyle = opts.bg ?? 'rgba(255,255,255,0.94)';
-    const r = 18;
     ctx.beginPath();
-    ctx.roundRect(0, 0, canvas.width, canvas.height, r);
+    ctx.roundRect(0, 0, canvas.width, canvas.height, 18);
     ctx.fill();
     ctx.fillStyle = opts.fg ?? '#0a2e3f';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, 24, canvas.height / 2 + 2);
+    lines.forEach((l, i) => ctx.fillText(l, 24, 15 + lineHeight * (i + 0.5) + 2));
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
-    const h = 0.32 * size;
+    const h = 0.32 * size * (canvas.height / (font + 36));
     sprite.scale.set((h * canvas.width) / canvas.height, h, 1);
     sprite.renderOrder = 10;
     return sprite;

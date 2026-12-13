@@ -35,6 +35,25 @@ from app.ai.schemas import (
     TopicPack,
 )
 from app.budgets import MAX_TEXTURE_SIZE, MAX_TRIANGLES, BudgetViolation, ModelMeta, check_model_budget
+from app.media import (
+    AssembleRequest,
+    AssembleResult,
+    AvatarClipRequest,
+    AvatarStatusRequest,
+    FetchClipRequest,
+    MediaError,
+    NarrationRequest,
+    NarrationResult,
+    RenderResult,
+    RenderSceneRequest,
+    assemble,
+    avatar_start,
+    avatar_status,
+    fetch_clip,
+    media_tools_available,
+    narrate,
+    render_scene,
+)
 from app.media_providers import (
     DEFAULT_VOICES,
     AvatarRequest,
@@ -282,3 +301,57 @@ def models_look_check(req: LookCheckRequest, llm: LLMDep) -> LookCheckResult:
 def generate_scene_draft(req: SceneDraftRequest, llm: LLMDep) -> dict:
     doc: SceneDocOut = _run(lambda: ai_draft(llm, req))
     return doc.model_dump(by_alias=True, exclude_none=True)
+
+
+# ------------------------------------------------------------------ lesson video pipeline
+# Files are read and written in the media folder shared with the backend (MEDIA_ROOT).
+
+
+def _media_ready() -> None:
+    if not media_tools_available():
+        raise HTTPException(status_code=503, detail="ffmpeg is not installed on the AI service")
+
+
+async def _media(fn, *args):  # type: ignore[no-untyped-def]
+    _media_ready()
+    try:
+        return await run_in_threadpool(fn, *args)
+    except (MediaError, ModelError) as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+@app.get("/v1/media/status")
+def media_status() -> dict[str, bool]:
+    return {"ffmpeg": media_tools_available(), "renderer": renderer_available()}
+
+
+@app.post("/v1/media/narrate")
+async def media_narrate(req: NarrationRequest) -> NarrationResult:
+    return await _media(narrate, req)
+
+
+@app.post("/v1/media/render-scene")
+async def media_render_scene(req: RenderSceneRequest) -> RenderResult:
+    if not renderer_available():
+        raise HTTPException(status_code=503, detail="3D renderer is not installed on the AI service")
+    return await _media(render_scene, req)
+
+
+@app.post("/v1/media/avatar/start")
+async def media_avatar_start(req: AvatarClipRequest) -> dict[str, str]:
+    return await _media(avatar_start, req)
+
+
+@app.post("/v1/media/avatar/status")
+async def media_avatar_status(req: AvatarStatusRequest) -> dict:
+    return await _media(avatar_status, req)
+
+
+@app.post("/v1/media/fetch-clip")
+async def media_fetch_clip(req: FetchClipRequest) -> RenderResult:
+    return await _media(fetch_clip, req)
+
+
+@app.post("/v1/media/assemble")
+async def media_assemble(req: AssembleRequest) -> AssembleResult:
+    return await _media(assemble, req)
