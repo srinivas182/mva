@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { type ApiClient, createApiClient, type StudentProfile } from '@mva/shared';
+import { router } from 'expo-router';
 import { apiBaseUrl } from './config';
 import { wipe } from './offline';
 import { storage } from './storage';
@@ -9,7 +10,22 @@ const PROFILE = 'mva.student';
 
 /** The sign-in token lives outside React so the API client can read it at call time. */
 const token: { value: string | null } = { value: null };
-const api = createApiClient(apiBaseUrl, fetch, () => token.value);
+const planShown = { value: false };
+const api = createApiClient(
+  apiBaseUrl,
+  fetch,
+  () => token.value,
+  (e) => {
+    // Sprint 7C: when the free days are over, take the student to their plans (once at a time).
+    if (e.status === 402 && e.code === 'plan_needed' && !planShown.value) {
+      planShown.value = true;
+      setTimeout(() => {
+        router.push('/plans?needed=1');
+        planShown.value = false;
+      }, 0);
+    }
+  },
+);
 
 /** For the few files that need the sign-in outside the API client (the student's own photos). */
 export const authToken = () => token.value;

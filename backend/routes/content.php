@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\GateController;
+use App\Http\Controllers\Hq\BillingController as HqBillingController;
 use App\Http\Controllers\Hq\EconomicsController;
 use App\Http\Controllers\Hq\ExamController;
 use App\Http\Controllers\Hq\GenerationController;
@@ -195,6 +196,14 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
     Route::post('tests/plan', [TestSettingsController::class, 'plan'])->name('tests.plan');
     Route::post('tests/mastery', [TestSettingsController::class, 'mastery'])->name('tests.mastery');
     Route::post('tests/blueprints/{code}', [TestSettingsController::class, 'blueprint'])->name('tests.blueprint');
+    Route::get('billing', [HqBillingController::class, 'index'])->name('billing.index');
+    Route::post('billing/settings', [HqBillingController::class, 'settings'])->name('billing.settings');
+    Route::post('billing/preview', [HqBillingController::class, 'preview'])->name('billing.preview');
+    Route::post('billing/packages', [HqBillingController::class, 'savePackage'])->name('billing.packages.store');
+    Route::post('billing/packages/{package}', [HqBillingController::class, 'savePackage'])->name('billing.packages.update');
+    Route::post('billing/codes', [HqBillingController::class, 'codes'])->name('billing.codes');
+    Route::get('billing/codes.csv', [HqBillingController::class, 'batchCsv'])->name('billing.codes.csv');
+    Route::post('billing/payments/{payment}/refund', [HqBillingController::class, 'refund'])->name('billing.refund');
     Route::get('economics', [EconomicsController::class, 'index'])->name('economics.index');
     Route::post('economics/rates', [EconomicsController::class, 'rates'])->name('economics.rates');
     Route::post('economics/assumptions', [EconomicsController::class, 'assumptions'])->name('economics.assumptions');
