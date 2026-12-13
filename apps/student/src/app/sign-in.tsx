@@ -1,12 +1,16 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ApiError } from '@mva/shared';
-import { Button, Field, HeroLead, HeroTitle, Lead, Screen } from '@/components/ui';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { ApiError, colors, radius, spacing } from '@mva/shared';
+import { LogoMark, Wordmark } from '@/components/brand';
+import { Button, ErrorText, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { deviceInfo } from '@/lib/device';
 import { normalisePhone } from '@/lib/rules';
 import { useSession } from '@/lib/session';
+import { fonts } from '@/lib/theme';
 
+/** Welcome and sign-in, as in the approved mock-up: all ink, the big logo, +91 field, one gold button. */
 export default function SignIn() {
   const { api } = useSession();
   const [phone, setPhone] = useState('');
@@ -22,12 +26,7 @@ export default function SignIn() {
       const c = await api.requestOtp(digits, await deviceInfo());
       router.push({
         pathname: '/verify',
-        params: {
-          id: String(c.challenge_id),
-          phone: c.phone,
-          channel: c.channel,
-          other: c.other_channel ?? '',
-        },
+        params: { id: String(c.challenge_id), phone: c.phone, channel: c.channel, other: c.other_channel ?? '' },
       });
     } catch (e) {
       setError(e instanceof ApiError ? (e.field('phone') ?? e.message) : t.common.offline);
@@ -37,32 +36,79 @@ export default function SignIn() {
   }
 
   return (
-    <Screen
-      hero={
-        <>
-          <HeroTitle>{t.signIn.title}</HeroTitle>
-          <HeroLead>{t.signIn.hero}</HeroLead>
-        </>
+    <Page
+      dark
+      footer={
+        <View style={styles.form}>
+          <Text style={styles.label} nativeID="phoneLabel">
+            {t.signIn.phoneLabel}
+          </Text>
+          <View style={[styles.field, error ? styles.fieldError : null]}>
+            <Text style={styles.prefix}>+91</Text>
+            <View style={styles.divider} />
+            <TextInput
+              accessibilityLabel={t.signIn.phoneLabel}
+              aria-labelledby="phoneLabel"
+              style={styles.input}
+              placeholder="98765 43210"
+              placeholderTextColor="#4F7480"
+              value={phone}
+              onChangeText={(v) => {
+                setPhone(v);
+                setError(null);
+              }}
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              textContentType="telephoneNumber"
+              maxLength={16}
+              onSubmitEditing={send}
+            />
+          </View>
+          {error ? <ErrorText>{error}</ErrorText> : null}
+          <Button title={t.signIn.send} onPress={send} busy={busy} disabled={!digits} />
+          <Text style={styles.privacy}>{t.signIn.privacyShort}</Text>
+        </View>
       }
-      footer={<Button title={t.signIn.send} onPress={send} busy={busy} disabled={!digits} />}
     >
-      <Lead>{t.signIn.lead}</Lead>
-      <Field
-        label={t.signIn.phoneLabel}
-        placeholder={t.signIn.phoneHint}
-        value={phone}
-        onChangeText={(v) => {
-          setPhone(v);
-          setError(null);
-        }}
-        keyboardType="phone-pad"
-        autoComplete="tel"
-        textContentType="telephoneNumber"
-        maxLength={16}
-        onSubmitEditing={send}
-        error={error}
-      />
-      <Lead muted>{t.signIn.privacy}</Lead>
-    </Screen>
+      <View pointerEvents="none" style={styles.ring1} />
+      <View pointerEvents="none" style={styles.ring2} />
+      <Wordmark />
+      <View style={styles.emblem}>
+        <LogoMark width={170} />
+      </View>
+      <Text accessibilityRole="header" style={styles.title}>
+        {t.signIn.titleTop}
+        {'\n'}
+        <Text style={styles.gold}>{t.signIn.titleBottom}</Text>
+      </Text>
+      <Text style={styles.lead}>{t.signIn.hero}</Text>
+    </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  ring1: { position: 'absolute', right: -140, top: 10, width: 420, height: 420, borderRadius: 210, borderWidth: 1, borderColor: '#16323D' },
+  ring2: { position: 'absolute', right: -80, top: 70, width: 300, height: 300, borderRadius: 150, borderWidth: 1, borderColor: '#1E4250' },
+  emblem: { marginTop: 64 },
+  title: { marginTop: 28, color: '#fff', fontFamily: fonts.display, fontSize: 40, lineHeight: 42, letterSpacing: -1.4 },
+  gold: { color: colors.gold },
+  lead: { marginTop: spacing.lg, color: '#A9C3C5', fontFamily: fonts.body, fontSize: 16, lineHeight: 25 },
+  form: { gap: 14, width: '100%' },
+  label: { color: '#8FB3B6', fontFamily: fonts.strong, fontSize: 13 },
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    height: 60,
+    borderRadius: 20,
+    backgroundColor: '#0C2632',
+    borderWidth: 1,
+    borderColor: '#23495A',
+    paddingHorizontal: 18,
+  },
+  fieldError: { borderColor: colors.danger },
+  prefix: { color: '#8FB3B6', fontFamily: fonts.strong, fontSize: 17 },
+  divider: { width: 1, height: 24, backgroundColor: '#23495A' },
+  input: { flex: 1, minWidth: 0, color: '#fff', fontFamily: fonts.strong, fontSize: 19, letterSpacing: 1, borderRadius: radius.sm },
+  privacy: { textAlign: 'center', color: '#7F9EA1', fontFamily: fonts.body, fontSize: 13, lineHeight: 20 },
+});
