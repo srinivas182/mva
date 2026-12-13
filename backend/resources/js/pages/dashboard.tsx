@@ -10,7 +10,68 @@ type Props = {
     stats: { questions_waiting: number; questions_flagged: number; items_waiting: number; questions_approved: number } | null;
     exams: { id: number; name: string }[];
     ai: AiStatus;
+    videoCost: VideoCost | null;
 };
+
+type VideoCost = {
+    provider: string | null;
+    active_students: number;
+    gb_month: number;
+    month_inr: number | null;
+    balance_inr: number | null;
+    bundle_left_gb: number | null;
+    runs_out_on: string | null;
+    per_student_inr: number | null;
+    warning: string | null;
+    error: string | null;
+    updated: string | null;
+};
+
+const inr = (n: number | null) => (n == null ? '—' : `₹${n.toLocaleString('en-IN')}`);
+
+function VideoCostCard({ c }: { c: VideoCost }) {
+    const name = c.provider === 'bunny' ? 'Bunny Stream' : c.provider === 'vdocipher' ? 'VdoCipher' : null;
+    return (
+        <Section
+            title="Video cost this month"
+            description={name ? `${name} · ${c.updated ?? ''}` : 'Connect the chosen video provider on Integrations to see live cost.'}
+            actions={
+                <Button variant="ghost" size="sm" asChild>
+                    <Link href="/hq/economics">Cost per student</Link>
+                </Button>
+            }
+        >
+            {c.warning && <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">{c.warning}</p>}
+            {c.error && <p className="mb-4 rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-900">Could not read the provider: {c.error}</p>}
+            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div>
+                    <dt className="text-muted-foreground text-xs">So far this month</dt>
+                    <dd className="text-2xl font-bold tabular-nums">{inr(c.month_inr)}</dd>
+                </div>
+                <div>
+                    <dt className="text-muted-foreground text-xs">{c.provider === 'vdocipher' ? 'Bundle left' : 'Balance'}</dt>
+                    <dd className="text-2xl font-bold tabular-nums">
+                        {c.provider === 'vdocipher'
+                            ? c.bundle_left_gb == null
+                                ? '—'
+                                : `${c.bundle_left_gb.toLocaleString('en-IN')} GB`
+                            : inr(c.balance_inr)}
+                    </dd>
+                    {c.runs_out_on && <dd className="text-muted-foreground text-xs">Runs out about {c.runs_out_on}</dd>}
+                </div>
+                <div>
+                    <dt className="text-muted-foreground text-xs">Active students</dt>
+                    <dd className="text-2xl font-bold tabular-nums">{c.active_students.toLocaleString('en-IN')}</dd>
+                    <dd className="text-muted-foreground text-xs">{c.gb_month.toLocaleString('en-IN')} GB delivered</dd>
+                </div>
+                <div>
+                    <dt className="text-muted-foreground text-xs">Per active student</dt>
+                    <dd className="text-2xl font-bold tabular-nums">{c.per_student_inr == null ? '—' : `₹${c.per_student_inr}`}</dd>
+                </div>
+            </dl>
+        </Section>
+    );
+}
 
 function Stat({ label, value, hint, tone }: { label: string; value: number; hint: string; tone?: string }) {
     return (
@@ -22,7 +83,7 @@ function Stat({ label, value, hint, tone }: { label: string; value: number; hint
     );
 }
 
-export default function Dashboard({ role, expertSubjects, canManage, canReview, stats, exams, ai }: Props) {
+export default function Dashboard({ role, expertSubjects, canManage, canReview, stats, exams, ai, videoCost }: Props) {
     return (
         <Page
             title="Dashboard"
@@ -30,6 +91,7 @@ export default function Dashboard({ role, expertSubjects, canManage, canReview, 
             description={role ? `${role}${expertSubjects.length ? ` · ${expertSubjects.join(', ')}` : ''}` : undefined}
         >
             {canManage && <AiBanner ai={ai} />}
+            {videoCost && <VideoCostCard c={videoCost} />}
             {!canManage && !canReview && (
                 <Section title="Welcome to Mayura Virtual Academy">
                     <p className="text-muted-foreground text-sm">Your account does not have a portal role yet. Ask HQ to give you access.</p>

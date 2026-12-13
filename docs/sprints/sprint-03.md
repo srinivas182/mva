@@ -118,3 +118,17 @@ Student-facing app screens wait for the Gate 1 result. The server side, HQ pages
 | Audit log of sign-ins, device moves and consent events | Done |
 | HQ Students page: search by name or number (numbers masked), devices, consent records, activity, unlock a new phone, sign out everywhere, pause or resume with a reason | Done |
 | Shared API client: typed sign-in and consent calls for the app (3D) | Done |
+
+## Progress — Sprint 3B (13 Dec 2026)
+| Item | Status |
+| --- | --- |
+| HQ → Integrations: AI (Claude key and model), WhatsApp (Meta Cloud API, templates), SMS (MSG91, DLT templates) and Bunny account key connected here; voice, presenter and video hosting linked to their pages; storage, payments and push shown as coming in Sprints 4 and 7 | Done |
+| Each service is tested on save. WhatsApp and SMS send a real test code to HQ's own number; services can be switched off | Done |
+| The AI key is sent from HQ with each AI request (no longer only in the server's environment); the key test makes a tiny call | Done |
+| Feature locks (ADR 0005): "What is switched on" list. With sample mode off, AI content and narrated videos are locked until their service works, with a clear message | Done — sample mode stays on until launch |
+| Metering: AI tokens (from the AI service on every call), WhatsApp/SMS messages, video GB per day, voice characters, presenter seconds, render seconds; counted for students or for content production | Done |
+| Video cost card on the dashboard: Bunny month-to-date charges and balance (billing API, cached 15 minutes) with a low-balance warning; VdoCipher GB from the daily usage file at the plan's rate plus GST, bundle left and run-out date; cost per active student | Done — needs the Bunny account key or VdoCipher secret |
+| Daily sync job (06:30 UTC) and a scheduler service in Docker | Done |
+| Unit economics: price → GST → net → refunds → gateway → AI, video, messages, servers, team, content production → margin; highest commission that keeps the target margin (as a share of net); 20/30/50% examples; measured figures replace estimates once 20 students are active; editable rates (Claude Sonnet 5.5 $2/$10 and Haiku 5.5 $0.10/$0.50 per million tokens; WhatsApp and SMS per message) | Done |
+
+Note: the VdoCipher usage file format and the Bunny statistics fields will be confirmed with the trial accounts.

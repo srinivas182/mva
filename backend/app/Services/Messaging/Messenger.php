@@ -3,6 +3,7 @@
 namespace App\Services\Messaging;
 
 use App\Models\Integration;
+use App\Services\Costs\Usage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -50,8 +51,10 @@ class Messenger
                 ['type' => 'body', 'parameters' => [['type' => 'text', 'text' => $code]]],
                 ['type' => 'button', 'sub_type' => 'url', 'index' => '0', 'parameters' => [['type' => 'text', 'text' => $code]]],
             ]);
+            Usage::add('message', 'student', 'meta', 'whatsapp_auth', 1, 'otp');
         } else {
             $this->sms($i, $phone, $i->settings['otp_template_id'] ?? '', ['otp' => $code]);
+            Usage::add('message', 'student', 'msg91', 'sms', 1, 'otp');
         }
     }
 
@@ -69,8 +72,10 @@ class Messenger
                 ['type' => 'body', 'parameters' => [['type' => 'text', 'text' => $studentName]]],
                 ['type' => 'button', 'sub_type' => 'url', 'index' => '0', 'parameters' => [['type' => 'text', 'text' => $token]]],
             ]);
+            Usage::add('message', 'student', 'meta', 'whatsapp_utility', 1, 'consent');
         } else {
             $this->sms($i, $phone, $i->settings['consent_template_id'] ?? '', ['name' => $studentName, 'link' => $url]);
+            Usage::add('message', 'student', 'msg91', 'sms', 1, 'consent');
         }
     }
 

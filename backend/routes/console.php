@@ -1,8 +1,20 @@
 <?php
 
+use App\Services\Costs\VideoCosts;
 use Illuminate\Foundation\Inspiring;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Yesterday's video data delivered, from Bunny and VdoCipher (VdoCipher publishes about 05:30 UTC).
+Artisan::command('mva:sync-usage {--date= : Day to sync, default yesterday}', function (VideoCosts $costs) {
+    $day = $this->option('date') ? Carbon::parse($this->option('date')) : now()->subDay();
+    $done = $costs->syncDay($day);
+    $this->info('Synced '.$day->toDateString().': '.($done ? implode(', ', $done) : 'no video provider connected'));
+})->purpose('Store yesterday\'s video GB for the cost reports');
+
+Schedule::command('mva:sync-usage')->dailyAt('06:30')->timezone('UTC')->withoutOverlapping();

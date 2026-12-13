@@ -6,6 +6,7 @@ use App\Models\ContentItem;
 use App\Models\Exam;
 use App\Models\Question;
 use App\Services\AiMediaClient;
+use App\Services\Costs\VideoCosts;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -13,7 +14,7 @@ use Inertia\Response;
 /** Portal home: what needs attention for the signed-in role. */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, AiMediaClient $ai): Response
+    public function __invoke(Request $request, AiMediaClient $ai, VideoCosts $videoCosts): Response
     {
         $user = $request->user();
         $canManage = $user->can('manage-content');
@@ -32,6 +33,7 @@ class DashboardController extends Controller
             ] : null,
             'exams' => $canManage ? Exam::query()->orderBy('id')->get(['id', 'name']) : [],
             'ai' => $canManage ? $ai->status() : null,
+            'videoCost' => $canManage ? $videoCosts->summary() : null,
         ]);
     }
 }

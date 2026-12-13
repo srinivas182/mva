@@ -9,6 +9,7 @@ use App\Models\LessonScene;
 use App\Models\LessonVideo;
 use App\Models\ModelAsset;
 use App\Services\AiMediaClient;
+use App\Services\Costs\Usage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -209,6 +210,13 @@ class VideoBuilder
             'segments' => array_column($results, 'path'), 'captions' => $cues, 'out_dir' => $video->workDir().'/v'.($video->version + 1),
             'ladder' => $video->kind === 'trap' ? [240, 360, 480] : [240, 360, 480, 720], 'audio_only' => true,
         ]);
+
+        // Content production cost (not per student): voice, presenter and rendering of this build.
+        if ($voice['provider'] !== 'offline') {
+            Usage::add('voice', 'production', $voice['provider'], 'characters', (float) $costs['tts_characters'], "video:{$video->id}");
+        }
+        Usage::add('presenter', 'production', 'heygen', 'seconds', (float) $costs['avatar_seconds'], "video:{$video->id}");
+        Usage::add('render', 'production', 'mva', 'seconds', (float) $costs['render_seconds'], "video:{$video->id}");
 
         return DB::transaction(function () use ($video, $final, $output, $costs, $plan, $voice) {
             $changed = collect($final)->where('state', 'new')->pluck('key');

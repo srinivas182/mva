@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Models\Integration;
+use App\Services\Costs\Usage;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
 
 /**
@@ -16,12 +19,53 @@ use RuntimeException;
  */
 class AiMediaClient
 {
+    /** Set when the call is made for one student (counts as running cost), else content production. */
+    private ?int $studentId = null;
+
+    public function forStudent(int $studentId): static
+    {
+        $clone = clone $this;
+        $clone->studentId = $studentId;
+
+        return $clone;
+    }
+
     private function http(int $timeout = 180): PendingRequest
     {
+        $ai = Integration::query()->where('kind', Integration::KIND_AI)->where('is_active', true)->first();
+        $headers = $ai ? array_filter(['X-AI-Key' => $ai->credentials['api_key'] ?? null, 'X-AI-Model' => $ai->settings['model'] ?? null]) : [];
+        $studentId = $this->studentId;
+
         return Http::baseUrl(rtrim((string) config('services.ai_media.url'), '/'))
             ->acceptJson()
+            ->withHeaders($headers)
             ->timeout($timeout)
+            ->withResponseMiddleware(function (ResponseInterface $response) use ($studentId) {
+                self::meter($response->getHeaderLine('X-AI-Usage'), $studentId);
+
+                return $response;
+            })
             ->retry(2, 500, fn ($e) => ! $e instanceof RequestException || $e->response->serverError(), throw: false);
+    }
+
+    /** Records tokens reported by the AI service for one request. */
+    private static function meter(string $header, ?int $studentId): void
+    {
+        if ($header === '') {
+            return;
+        }
+        foreach ((array) json_decode($header, true) as $model => $u) {
+            Usage::add('ai', $studentId ? 'student' : 'production', (string) $model, 'tokens_in', (float) ($u['input_tokens'] ?? 0), null, $studentId);
+            Usage::add('ai', $studentId ? 'student' : 'production', (string) $model, 'tokens_out', (float) ($u['output_tokens'] ?? 0), null, $studentId);
+        }
+    }
+
+    /** Checks the HQ AI key with a tiny request. */
+    public function testAi(): array
+    {
+        $response = $this->http(30)->post('/v1/ai/test');
+
+        return $response->successful() ? $response->json() : ['ok' => false, 'message' => self::detail($response)];
     }
 
     private function post(string $path, array $payload, int $timeout = 180): array

@@ -56,13 +56,24 @@ services:
     volumes: [media:/srv/media]
     depends_on: [backend]
 
+  # Daily jobs (video usage sync for the cost card, and later reminders and tips).
+  scheduler:
+    build: ./backend
+    command: ["php", "artisan", "schedule:work"]
+    env_file: ./backend/.env
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+    depends_on: [backend]
+
   ai-media:
     build:
       context: .
       dockerfile: services/ai-media/Dockerfile
     ports: ["8001:8001"]
     environment:
-      # Without a key the service runs in offline mode and produces clearly marked sample content.
+      # The AI key is normally set by HQ on the Integrations page and sent with each request.
+      # This fallback is only for local development; without any key, sample content is used.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-claude-sonnet-5-5}
       MEDIA_ROOT: /srv/media
