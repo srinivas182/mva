@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ContentItem;
 use App\Models\ModelAsset;
 use App\Models\Unit;
+use App\Services\Content\Publishing;
 use App\Services\Costs\Usage;
 use App\Services\Learning\LessonCatalog;
 use Illuminate\Http\JsonResponse;
@@ -47,10 +48,10 @@ class LessonController extends Controller
         return response()->json(['progress' => $catalog->record($lesson, $request->user(), $data)]);
     }
 
-    /** A 3D model for a lesson: approved models only, through a short-lived signed link. */
+    /** A 3D model for a lesson: live models only, through a short-lived signed link. */
     public function model(ModelAsset $model): StreamedResponse
     {
-        abort_unless($model->status === 'approved', 404);
+        abort_unless(Publishing::isLive($model), 404);
 
         return Storage::disk('local')->response($model->deliveryPath(), "{$model->id}.glb", [
             'Content-Type' => 'model/gltf-binary', 'Cache-Control' => 'private, max-age=43200',

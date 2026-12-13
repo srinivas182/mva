@@ -3,7 +3,6 @@
 namespace App\Services\Learning;
 
 use App\Enums\ContentType;
-use App\Enums\ReviewStatus;
 use App\Models\ContentItem;
 use App\Models\FlashcardReview;
 use App\Models\PlanTask;
@@ -11,6 +10,7 @@ use App\Models\PracticeSession;
 use App\Models\Student;
 use App\Models\Topic;
 use App\Models\Unit;
+use App\Services\Content\Publishing;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Flashcards with spaced repetition (Sprint 5), and the examiner card of a chapter.
  *
- * - Cards come from expert-approved flashcard sets of chapters the student has started (a lesson
+ * - Cards come from live flashcard sets (see Publishing) of chapters the student has started (a lesson
  *   or practice done). New cards are due the day they unlock.
  * - Leitner boxes: "Knew it" moves a card up a box (back after 1, 3, 7, 14, then 30 days);
  *   "Not yet" sends it back to box 0 (tomorrow). No score.
@@ -37,7 +37,7 @@ class Flashcards
             ->unique()->values()->all();
     }
 
-    /** Approved content items of a type for chapters, through their topics and topic groups. */
+    /** Live content items of a type for chapters, through their topics and topic groups. */
     public static function items(array $unitIds, ContentType $type): Collection
     {
         if ($unitIds === []) {
@@ -45,7 +45,7 @@ class Flashcards
         }
         $topics = Topic::query()->whereIn('unit_id', $unitIds)->get(['id', 'unit_id', 'topic_group_id']);
 
-        return ContentItem::query()->where('type', $type)->where('status', ReviewStatus::Approved)
+        return Publishing::items(ContentItem::query()->where('type', $type))
             ->where(fn ($q) => $q->whereIn('topic_id', $topics->pluck('id'))->orWhereIn('topic_group_id', $topics->pluck('topic_group_id')->filter()))
             ->orderBy('id')->get()
             ->map(function (ContentItem $item) use ($topics) {

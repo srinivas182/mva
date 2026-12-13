@@ -115,6 +115,7 @@ class DoubtsTest extends TestCase
 
     public function test_daily_limit_drafts_and_other_students(): void
     {
+        AppSetting::put('content.publishing', ['expert_approval' => true]); // strict mode: experts approve first
         AppSetting::put('doubts.daily_limit', 2);
         $first = $this->ask()->assertOk()->json('doubt');
         $this->ask()->assertOk();

@@ -30,7 +30,7 @@ Exam-mastery platform for NEET UG, JEE Main and JEE Advanced (students choose NE
 - Every new exam course added later must give the same experience: no exam-specific one-off screens; everything comes from shared components and content rules.
 
 ## Product guardrails
-- No content reaches students without subject-expert approval.
+- Publishing (decided 13 Dec 2026): content reaches students once it passes the automatic checks; HQ can switch on expert approval before publishing (HQ → Student reports). Content that fails a check always waits for HQ. Every question, lesson scene, flashcard and examiner card has "Report a problem"; repeated reports hide the item until it is fixed.
 - English only at launch; all strings externalised.
 - Wellbeing/counselling data never visible to lecturers, partners or parents (safety emergencies excepted).
 - No rank leaderboards or pressure messages.

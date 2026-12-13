@@ -8,6 +8,7 @@ use App\Http\Controllers\Hq\IntegrationController;
 use App\Http\Controllers\Hq\PastPaperController;
 use App\Http\Controllers\Hq\PatternCatalogueController;
 use App\Http\Controllers\Hq\PlannerController;
+use App\Http\Controllers\Hq\ReportController;
 use App\Http\Controllers\Hq\StudentController;
 use App\Http\Controllers\Hq\SyllabusImportController;
 use App\Http\Controllers\Hq\TeacherController;
@@ -191,4 +192,11 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
     Route::get('economics', [EconomicsController::class, 'index'])->name('economics.index');
     Route::post('economics/rates', [EconomicsController::class, 'rates'])->name('economics.rates');
     Route::post('economics/assumptions', [EconomicsController::class, 'assumptions'])->name('economics.assumptions');
+});
+
+// Reports from students (Sprint 5E): experts and HQ fix them; HQ sets the publishing switch.
+Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('hq/reports')->name('hq.reports.')->group(function () {
+    Route::get('/', [ReportController::class, 'index'])->name('index');
+    Route::post('settings', [ReportController::class, 'settings'])->name('settings');
+    Route::post('{type}/{id}', [ReportController::class, 'resolve'])->whereIn('type', ['question', 'scene', 'model', 'item'])->whereNumber('id')->name('resolve');
 });

@@ -2,7 +2,6 @@
 
 namespace App\Services\Learning;
 
-use App\Enums\ReviewStatus;
 use App\Models\Diagnostic;
 use App\Models\DiagnosticAnswer;
 use App\Models\Exam;
@@ -10,6 +9,7 @@ use App\Models\Question;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Unit;
+use App\Services\Content\Publishing;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * The starting check (about 25–30 minutes per track, can be paused).
  *
- * - Only expert-approved questions, levels L1–L4, never repeated.
+ * - Only live questions (see Publishing), levels L1–L4, never repeated.
  * - Each subject starts at L1. A correct answer moves up a level, a wrong one (or "I haven't
  *   learnt this yet") moves down: the same rule as practice, so toughness rises with success.
  * - Questions rotate across chapters so the whole syllabus is sampled.
@@ -62,7 +62,7 @@ class DiagnosticEngine
             ->join('topics', 'topics.id', '=', 'questions.topic_id')
             ->join('units', 'units.id', '=', 'topics.unit_id')
             ->where('units.subject_id', $subjectId)
-            ->where('questions.status', ReviewStatus::Approved)
+            ->tap(fn ($q) => Publishing::questions($q))
             ->whereBetween('questions.level', [1, self::MAX_LEVEL])
             ->get(['questions.id', 'questions.level', 'topics.unit_id as unit_id']);
     }

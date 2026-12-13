@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\PlanController;
 use App\Http\Controllers\Api\V1\PracticeController;
+use App\Http\Controllers\Api\V1\ReportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -77,6 +78,11 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.practice.')-
     Route::get('units/{unit}/examiner', [PracticeController::class, 'examiner'])->name('examiner');
     Route::get('flashcards', [PracticeController::class, 'flashcards'])->name('flashcards');
     Route::post('flashcards/review', [PracticeController::class, 'review'])->middleware('throttle:practice-answer')->name('flashcards.review');
+});
+// "Report a problem" (Sprint 5E): from students and experts using the app.
+Route::middleware(['auth:sanctum', 'student:consented'])->name('api.reports.')->group(function () {
+    Route::post('reports', [ReportController::class, 'store'])->middleware('throttle:report')->name('store');
+    Route::get('reports', [ReportController::class, 'index'])->name('index');
 });
 // Model files load inside the 3D view, which cannot send the app's token: a signed link instead.
 Route::get('models/{model}.glb', [LessonController::class, 'model'])->middleware('signed')->name('api.lessons.model');

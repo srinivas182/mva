@@ -3,7 +3,6 @@
 namespace App\Services\Learning;
 
 use App\Enums\ContentType;
-use App\Enums\ReviewStatus;
 use App\Models\AppSetting;
 use App\Models\Mistake;
 use App\Models\Pattern;
@@ -13,6 +12,7 @@ use App\Models\PracticeSession;
 use App\Models\Question;
 use App\Models\Student;
 use App\Models\Unit;
+use App\Services\Content\Publishing;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -22,7 +22,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * The practice ladder (Sprint 5).
  *
- * - Expert-approved questions only, levels L1–L5, every question type (pattern) of the chapter
+ * - Live questions only (see Publishing: expert-approved, or passed the automatic checks), L1–L5, every question type (pattern) of the chapter
  *   in turn, and every answer format (one answer, more than one, numerical).
  * - Toughness rises when answers are right: a right answer, given without a hint and not a guess,
  *   moves up a level. A right guess or a right answer after a hint stays at the level. Two wrong
@@ -117,11 +117,11 @@ class Practice
         ]);
     }
 
-    /** Approved questions of a chapter. */
+    /** Live questions of a chapter. */
     private function pool(int $unitId): Collection
     {
         return Question::query()->join('topics', 'topics.id', '=', 'questions.topic_id')
-            ->where('topics.unit_id', $unitId)->where('questions.status', ReviewStatus::Approved)
+            ->where('topics.unit_id', $unitId)->tap(fn ($q) => Publishing::questions($q))
             ->get(['questions.id', 'questions.level', 'questions.pattern_id', 'questions.answer_type']);
     }
 
@@ -382,7 +382,7 @@ class Practice
         $chapters = $planner->queue($student);
         $unitIds = $chapters->pluck('unit_id')->all();
         $available = Question::query()->join('topics', 'topics.id', '=', 'questions.topic_id')->whereIn('topics.unit_id', $unitIds)
-            ->where('questions.status', ReviewStatus::Approved)->selectRaw('topics.unit_id as u, count(*) as n')->groupBy('topics.unit_id')->pluck('n', 'u');
+            ->tap(fn ($q) => Publishing::questions($q))->selectRaw('topics.unit_id as u, count(*) as n')->groupBy('topics.unit_id')->pluck('n', 'u');
         $types = Pattern::query()->join('topics', 'topics.id', '=', 'patterns.topic_id')->whereIn('topics.unit_id', $unitIds)->where('patterns.is_active', true)
             ->selectRaw('topics.unit_id as u, count(*) as n')->groupBy('topics.unit_id')->pluck('n', 'u');
         $met = PracticeAttempt::query()->join('questions', 'questions.id', '=', 'practice_attempts.question_id')
@@ -433,7 +433,7 @@ class Practice
     }
 
     /**
-     * An offline practice pack for a chapter (Sprint 5D, decision 13 Dec 2026): approved
+     * An offline practice pack for a chapter (Sprint 5D, decision 13 Dec 2026): live
      * questions with their answers, hints, solutions and "why not" notes, so practice works
      * without a signal. The app keeps it encrypted and checks answers on the phone; the answers
      * come back through sync(), where the server checks them again.
@@ -442,7 +442,7 @@ class Practice
     {
         $rules = $this->rules();
         $questions = Question::query()->with('pattern:id,name')->join('topics', 'topics.id', '=', 'questions.topic_id')
-            ->where('topics.unit_id', $unit->id)->where('questions.status', ReviewStatus::Approved)
+            ->where('topics.unit_id', $unit->id)->tap(fn ($q) => Publishing::questions($q))
             ->orderBy('questions.level')->orderBy('questions.id')->limit(self::PACK_MAX)->get(['questions.*']);
         $previous = PracticeSession::query()->where('student_id', $student->id)->where('unit_id', $unit->id)->where('status', 'completed')->latest('id')->first();
 

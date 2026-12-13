@@ -1,4 +1,4 @@
-import { colors, radius, spacing } from '@mva/shared';
+import { colors, type MyReport, radius, spacing } from '@mva/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
@@ -27,11 +27,16 @@ export default function Me() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [reports, setReports] = useState<MyReport[]>([]);
 
   useEffect(() => {
     getSettings().then((s) => setMobileData(s.mobileData));
     api.onboarding().then(
       (o) => setExam(o.profile ? (t.me.exam[o.profile.exam_choice] ?? null) : null),
+      () => undefined,
+    );
+    api.myReports().then(
+      (r) => setReports(r.reports),
       () => undefined,
     );
   }, [api]);
@@ -114,6 +119,24 @@ export default function Me() {
         )}
       </Card>
 
+      {reports.length > 0 ? (
+        <Card>
+          <Label>{t.report.mine}</Label>
+          {reports.some((r) => r.new) ? <Text style={styles.thanks}>{t.report.fixedNew(reports.filter((r) => r.new).length)}</Text> : null}
+          <Lead muted>{t.report.mineLead}</Lead>
+          {reports.slice(0, 10).map((r) => (
+            <View key={r.id} style={styles.report}>
+              <Text style={styles.itemTitle} numberOfLines={2}>
+                {r.what}
+              </Text>
+              <Text style={[styles.small, r.status === 'fixed' && styles.fixed]}>
+                {t.report.reasons[r.reason]} · {t.report.status[r.status]}
+              </Text>
+            </View>
+          ))}
+        </Card>
+      ) : null}
+
       <Card>
         <Label>{t.me.signOut}</Label>
         <Lead muted>{t.me.signOutLead}</Lead>
@@ -141,6 +164,17 @@ export default function Me() {
 }
 
 const styles = StyleSheet.create({
+  thanks: {
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: '#E7F7EC',
+    color: '#0F7A3A',
+    fontFamily: fonts.strong,
+    fontSize: 14,
+    overflow: 'hidden',
+  },
+  report: { gap: 2, paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.border },
+  fixed: { color: '#0F7A3A', fontFamily: fonts.strong },
   flex: { flex: 1, gap: 2 },
   row: { flexDirection: 'row', gap: spacing.md },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md },

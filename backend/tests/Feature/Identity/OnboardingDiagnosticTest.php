@@ -10,6 +10,7 @@ use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Topic;
 use App\Models\Unit;
+use App\Services\Content\Publishing;
 use App\Services\Learning\DiagnosticEngine;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -52,7 +53,7 @@ class OnboardingDiagnosticTest extends TestCase
                         ]);
                     }
                 }
-                Question::create(['topic_id' => $topic->id, 'level' => 1, 'answer_type' => 'single', 'stem' => "{$title} draft?", 'options' => [['label' => 'A', 'text' => 'x', 'is_correct' => true]], 'status' => ReviewStatus::InReview]);
+                Question::create(['topic_id' => $topic->id, 'level' => 1, 'answer_type' => 'single', 'stem' => "{$title} draft?", 'options' => [['label' => 'A', 'text' => 'x', 'is_correct' => true]], 'status' => ReviewStatus::InReview, 'flagged' => true]); // failed a check: never live
             }
         }
     }
@@ -92,7 +93,7 @@ class OnboardingDiagnosticTest extends TestCase
         // Physics: right, right, right, right (capped at L4), wrong, skip, right, right.
         foreach ([true, true, true, true, false, 'skip', true, true] as $answer) {
             $q = Question::find($next['question']['id']);
-            $this->assertSame(ReviewStatus::Approved, $q->status, 'only approved questions');
+            $this->assertTrue(Publishing::isLive($q), 'only live questions (a question that failed a check never appears)');
             $levels[] = $q->level;
             $payload = $answer === 'skip' ? ['skipped' => true] : ['answer' => $answer ? 'A' : 'B'];
             $next = $this->postJson("/api/v1/diagnostics/{$id}/answers", $payload + ['question_id' => $q->id, 'seconds' => 40])->assertOk()->json('next');

@@ -329,6 +329,7 @@ class PracticeTest extends TestCase
 
     public function test_offline_pack_carries_answers_for_the_phone_to_check(): void
     {
+        AppSetting::put('content.publishing', ['expert_approval' => true]); // strict mode: experts approve first
         $pack = $this->getJson("/api/v1/units/{$this->unit->id}/practice-pack")->assertOk()->json();
         $this->assertCount(18, $pack['questions']);
         $this->assertSame(['session_size' => 15, 'revise_size' => 10, 'max_level' => 5, 'down_after_wrong' => 2], $pack['rules']);

@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { ReportButton } from '@/components/ReportButton';
 import { Button, Card, ErrorText, Lead, Loading, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
@@ -132,6 +133,7 @@ export default function Examiner() {
           ))}
         </Card>
       ) : null}
+      {card.ready ? <ReportButton kind="examiner" id={Number(unit)} /> : null}
     </Page>
   );
 }
