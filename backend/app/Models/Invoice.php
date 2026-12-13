@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A GST tax invoice (or credit note for a refund), numbered per financial year and never changed after issue. */
 class Invoice extends Model
 {
-    protected $fillable = ['number', 'financial_year', 'sequence', 'payment_id', 'student_id', 'kind', 'seller', 'buyer', 'description', 'sac', 'taxable_paise', 'cgst_paise', 'sgst_paise', 'igst_paise', 'total_paise', 'issued_at'];
+    protected $fillable = ['number', 'financial_year', 'sequence', 'payment_id', 'student_id', 'kind', 'reference', 'seller', 'buyer', 'description', 'sac', 'taxable_paise', 'cgst_paise', 'sgst_paise', 'igst_paise', 'total_paise', 'issued_at'];
 
     protected function casts(): array
     {

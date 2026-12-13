@@ -64,7 +64,7 @@ class Access
     {
         $until = $this->until($student);
         $current = Subscription::query()->with('package')->where('student_id', $student->id)->whereIn('status', ['active', 'past_due', 'cancelled'])
-            ->where('ends_at', '>', now())->orderByRaw("case source when 'payment' then 0 when 'code' then 1 else 2 end")->latest('ends_at')->first();
+            ->where('ends_at', '>', now())->orderByRaw("case source when 'payment' then 0 when 'code' then 1 when 'referral' then 2 else 3 end")->latest('ends_at')->first();
         $renewing = Subscription::query()->where('student_id', $student->id)->where('renews', true)->whereIn('status', ['active', 'past_due'])->latest('id')->first();
         $daysLeft = $until ? (int) max(0, ceil(now()->diffInHours($until, false) / 24)) : 0;
         $state = match (true) {

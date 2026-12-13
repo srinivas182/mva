@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Billing\Referrals;
 use App\Services\Costs\VideoCosts;
 use App\Services\Learning\Tips;
 use App\Services\Messaging\ParentBot;
@@ -33,3 +34,9 @@ Artisan::command('mva:parent-weekly', function (ParentBot $bot) {
     $this->info('Parent summaries sent: '.$bot->sendWeekly());
 })->purpose('Send the Sunday parent summaries that are due');
 Schedule::command('mva:parent-weekly')->hourly()->withoutOverlapping();
+
+// Sprint 8A: referral rewards that have passed the refund window (free days, cashback or both).
+Artisan::command('mva:referral-rewards', function (Referrals $referrals) {
+    $this->info('Referrals settled: '.$referrals->settle());
+})->purpose('Give referral rewards that are due');
+Schedule::command('mva:referral-rewards')->hourly()->withoutOverlapping();

@@ -98,7 +98,9 @@ export default function Plans() {
     try {
       const r = await api.redeem(code);
       setAccess(r.access);
-      setMessage(T.redeemed(r.redeemed.days, day(r.redeemed.until)));
+      setMessage(
+        r.invited ? T.invited(r.invited.days, r.invited.from) : r.redeemed ? T.redeemed(r.redeemed.days, day(r.redeemed.until)) : null,
+      );
       setCode('');
     } catch (e) {
       setError(e instanceof ApiError ? (e.field('code') ?? e.message) : t.common.offline);
@@ -241,7 +243,7 @@ export default function Plans() {
           kind="secondary"
           onPress={useCode}
           busy={busy === 'code'}
-          disabled={code.trim().length < 8 || busy !== null}
+          disabled={code.trim().length < 6 || busy !== null}
         />
       </Card>
 

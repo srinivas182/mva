@@ -2,6 +2,7 @@
 
 namespace App\Services\Billing;
 
+use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Subscription;
 use Illuminate\Support\Facades\DB;
@@ -106,9 +107,32 @@ class Webhooks
         if (! $payment) {
             return 'unknown';
         }
+        if (($r['notes']['reason'] ?? null) === 'referral') {
+            return 'ignored'; // MVA's own referral cashback, already recorded with its credit note
+        }
+        $amount = (int) ($r['amount'] ?? $payment->amount_paise);
+        if ($amount < $payment->amount_paise - $payment->refunded_paise) {
+            $this->recordPartialRefund($payment, $amount, (string) ($r['id'] ?? ''));
+
+            return 'partial';
+        }
         $this->recordRefund($payment);
 
         return 'refunded';
+    }
+
+    /** A refund of part of a payment made in Razorpay's dashboard: a credit note for that amount, access unchanged. */
+    public function recordPartialRefund(Payment $payment, int $amount, string $refundId): void
+    {
+        DB::transaction(function () use ($payment, $amount, $refundId) {
+            $payment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
+            if (Invoice::query()->where('payment_id', $payment->id)->where('reference', 'refund:'.$refundId)->exists()) {
+                return;
+            }
+            $payment->increment('refunded_paise', $amount);
+            $this->invoices->issue($payment->fresh(), 'credit_note', $amount, 'refund:'.$refundId);
+            app(Referrals::class)->onRefund($payment->fresh());
+        });
     }
 
     /** Marks a refund, ends the access it bought (from now) and issues a credit note. */
@@ -119,7 +143,8 @@ class Webhooks
             if ($payment->status === 'refunded') {
                 return;
             }
-            $payment->update(['status' => 'refunded', 'refunded_at' => now()]);
+            $before = (int) $payment->refunded_paise; // a cashback may already have gone back
+            $payment->update(['status' => 'refunded', 'refunded_at' => now(), 'refunded_paise' => $payment->amount_paise]);
             $months = $payment->package?->billing === 'monthly' ? 1 : (int) ($payment->package?->months ?? 1);
             $sub = $payment->subscription ?? Subscription::query()->where('student_id', $payment->student_id)->where('source', 'payment')
                 ->where('package_id', $payment->package_id)->where('status', 'active')->latest('id')->first();
@@ -127,7 +152,8 @@ class Webhooks
                 $ends = $sub->ends_at->copy()->subMonthsNoOverflow($months);
                 $sub->update(['ends_at' => $ends->isPast() ? now() : $ends]);
             }
-            $this->invoices->issue($payment, 'credit_note');
+            $this->invoices->issue($payment, 'credit_note', $payment->amount_paise - $before);
+            app(Referrals::class)->onRefund($payment->fresh());
         });
     }
 }

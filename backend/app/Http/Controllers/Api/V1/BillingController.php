@@ -11,6 +11,7 @@ use App\Services\Billing\Access;
 use App\Services\Billing\Checkout;
 use App\Services\Billing\Codes;
 use App\Services\Billing\Razorpay;
+use App\Services\Billing\Referrals;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -78,11 +79,22 @@ class BillingController extends Controller
         return response()->json(['url' => URL::temporarySignedRoute('invoices.pdf', now()->addMinutes(10), ['invoice' => $invoice->id])]);
     }
 
-    public function redeem(Request $request, Codes $codes, Access $access): JsonResponse
+    public function redeem(Request $request, Codes $codes, Access $access, Referrals $referrals): JsonResponse
     {
         $data = $request->validate(['code' => ['required', 'string', 'max:30']]);
+        if (Referrals::looksLikeReferral($data['code'])) {
+            $r = $referrals->apply($request->user(), $data['code']);
+
+            return response()->json(['invited' => $r, 'access' => $access->status($request->user())]);
+        }
 
         return response()->json(['redeemed' => $codes->redeem($request->user(), $data['code'], $access), 'access' => $access->status($request->user())]);
+    }
+
+    /** The student's own invite code and what it has earned. */
+    public function referrals(Request $request, Referrals $referrals): JsonResponse
+    {
+        return response()->json(['invite' => $referrals->summary($request->user())]);
     }
 
     /** Stops auto-renew; the time already paid for stays. */
