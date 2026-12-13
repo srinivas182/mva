@@ -11,6 +11,9 @@ const PROFILE = 'mva.student';
 const token: { value: string | null } = { value: null };
 const api = createApiClient(apiBaseUrl, fetch, () => token.value);
 
+/** For the few files that need the sign-in outside the API client (the student's own photos). */
+export const authToken = () => token.value;
+
 type Session = {
   ready: boolean;
   student: StudentProfile | null;

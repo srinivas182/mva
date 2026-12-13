@@ -35,6 +35,7 @@ export default function Learn() {
 
   return (
     <Screen
+      tabbed
       hero={
         <>
           <HeroTitle>{t.learn.title}</HeroTitle>

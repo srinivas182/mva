@@ -85,3 +85,53 @@ Backend: 172 passed.
 **Checked on the web build:** the tip on Today and the tips screen.
 
 **To do after deployment:** an EAS project (its project ID goes in `app.json`) and, optionally, an Expo access token for push security.
+
+## Progress — Sprint 7B (14 Dec 2026)
+
+**Ask Mayura.** One place to ask anything, one tap away on every tab (the "Ask Mayura" button above the tab bar).
+
+**Three ways to ask:**
+- **Typing.**
+- **Speaking:** the phone's own speech recognition, Indian English. It is free and needs no AI key. The words appear in the box, so the student can fix them before asking, and nothing is sent until they tap Ask.
+- **A photo of the question:** from the camera or the gallery. The photo is shrunk to about 1600 px JPEG, so it uploads quickly on slow data.
+
+**Who answers:**
+- The AI picks the subject from the student's own subjects (NEET: Physics, Chemistry, Biology; JEE: Physics, Chemistry, Mathematics; both: all four). The matching AI teacher answers: Kanad, Nagarjuna, Sushruta or Bhaskara.
+- Every answer is labelled "AI teacher". For a photo, it also shows what the AI read from it.
+- Follow-ups work: the last two questions from the past 30 minutes go with the next one.
+
+**The same rules as Ask Kanad:**
+- **Expert checking:** answers the AI is unsure of, and any the student marks "Didn't help", go to the subject expert queue. The expert's answer appears under the question.
+- **Distress:** a student in distress gets care (Tele-MANAS 14416), from Gargi rather than a subject teacher. The message stays private, and any photo with it is deleted at once.
+- **Daily limit:** shared with Ask Kanad (30 a day, set by HQ).
+
+**Privacy of photos:** only the student can open their own photo, and the subject expert only while checking that question.
+
+**Expert queue:** shows "Asked in Ask Mayura", the photo, and what the AI read from it.
+
+**AI service:** `POST /v1/ai/mayura`.
+- Takes the student's subjects and teachers, the question, an optional photo, and the last two exchanges.
+- Returns the subject, the text read from the photo, the answer, confidence and kind.
+- The distress check never relies on the model alone.
+
+**API:**
+- `POST ask`: question and/or photo, plus `via` (text or voice);
+- `GET ask/teachers`;
+- `GET doubts?source=mayura`;
+- `GET doubts/{id}/photo`;
+- expert: `review/doubts/{id}/photo`.
+
+**App:**
+- the `ask` screen: teacher line-up, the box, Speak / Photo / Gallery, the conversation with "This helped" and "Didn't help";
+- the floating button on all tabs, with room left under each tab's content;
+- `expo-image-picker`, `expo-image-manipulator` and `expo-speech-recognition` with their permission texts.
+
+**Tests:**
+- `AskMayuraTest`, 4 tests: routing and follow-ups; a photo that is read, kept private and shown to the expert; distress with the photo deleted; refusals and the daily limit;
+- `test_mayura.py`, 4 tests.
+
+Backend: 176 passed. AI service: 57 passed.
+
+**Checked on the web build:** the button on Today, a typed question going to Sushruta (Biology), and a gallery photo of a physics question going to Kanad, with the photo shown back.
+
+**After deployment:** check speaking and the camera on a real Android phone.

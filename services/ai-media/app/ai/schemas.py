@@ -219,3 +219,37 @@ class AskResponse(BaseModel):
     confidence: float = Field(ge=0, le=1, description="Honest: below 0.6 when unsure; a subject expert then checks")
     kind: str = Field(description="study, off_topic or upset")
     show: AskShow | None = None
+
+
+class MayuraTeacher(BaseModel):
+    subject: str
+    teacher: str
+
+
+class MayuraRequest(BaseModel):
+    """Ask Mayura (Sprint 7B): a doubt from anywhere in the app, typed or as a photo of a question."""
+
+    exam: str = "NEET UG"
+    teachers: list[MayuraTeacher] = Field(min_length=1, description="The student's subjects and their AI teachers")
+    question: str = Field(default="", max_length=1000)
+    image_base64: str | None = Field(default=None, description="A photo of the question (JPEG, PNG or WebP)")
+    image_type: str | None = Field(default=None, pattern=r"^image/(jpeg|png|webp)$")
+    recent: list[dict] = Field(
+        default_factory=list, description="The last one or two questions and answers, for follow-ups"
+    )
+
+    @model_validator(mode="after")
+    def _something_to_answer(self) -> MayuraRequest:
+        if not self.question.strip() and not self.image_base64:
+            raise ValueError("ask a question or add a photo")
+        if self.image_base64 and not self.image_type:
+            raise ValueError("image_type is needed with a photo")
+        return self
+
+
+class MayuraResponse(BaseModel):
+    subject: str = Field(description="One of the student's subjects, or General")
+    question_text: str = Field(default="", description="The question as read from the photo, if there was one")
+    answer: str = Field(description="Short, simple, step by step; at most about 160 words")
+    confidence: float = Field(ge=0, le=1, description="Honest: below 0.6 when unsure; a subject expert then checks")
+    kind: str = Field(description="study, off_topic or upset")

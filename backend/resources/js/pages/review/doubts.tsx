@@ -12,6 +12,9 @@ type Doubt = {
     reason: 'low_confidence' | 'unhelpful' | null;
     lesson: string | null;
     scene: number | null;
+    source: string;
+    photo: string | null;
+    photo_text: string | null;
     asked: string | null;
 };
 
@@ -28,11 +31,26 @@ function DoubtCard({ d }: { d: Doubt }) {
                         {d.lesson}
                         {d.scene ? `, scene ${d.scene}` : ''}
                     </span>
+                ) : d.source === 'mayura' ? (
+                    <span>Asked in Ask Mayura</span>
                 ) : null}
                 <span>{d.reason ? REASON[d.reason] : ''}</span>
                 <span>{d.asked}</span>
             </div>
-            <p className="text-base font-semibold">“{d.question}”</p>
+            {d.question !== '(photo)' ? <p className="text-base font-semibold">“{d.question}”</p> : null}
+            {d.photo ? (
+                <div className="flex flex-wrap items-start gap-3">
+                    <a href={d.photo} target="_blank" rel="noreferrer">
+                        <img src={d.photo} alt="The student's photo of the question" className="max-h-64 rounded-lg border" />
+                    </a>
+                    {d.photo_text ? (
+                        <p className="max-w-md text-sm">
+                            <span className="text-muted-foreground block text-xs font-semibold">The AI read the photo as</span>
+                            {d.photo_text}
+                        </p>
+                    ) : null}
+                </div>
+            ) : null}
             <div className="bg-muted rounded-lg p-3 text-sm">
                 <p className="text-muted-foreground mb-1 text-xs font-semibold">
                     {d.teacher} (AI) answered · confidence {Math.round(d.confidence * 100)}%

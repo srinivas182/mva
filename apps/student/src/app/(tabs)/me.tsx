@@ -46,6 +46,7 @@ export default function Me() {
 
   return (
     <Screen
+      tabbed
       hero={
         <>
           <HeroTitle>{student?.name ?? t.me.title}</HeroTitle>

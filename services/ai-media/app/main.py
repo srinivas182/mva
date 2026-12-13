@@ -22,6 +22,8 @@ from app.ai.llm import LLM, USAGE, AnthropicLLM, LLMError, get_llm
 from app.ai.schemas import (
     AskRequest,
     AskResponse,
+    MayuraRequest,
+    MayuraResponse,
     ModelPromptsRequest,
     ModelPromptsResponse,
     PatternsRequest,
@@ -214,6 +216,11 @@ def generate_questions(req: QuestionsRequest, llm: LLMDep) -> QuestionsResponse:
 @app.post("/v1/ai/ask")
 def ai_ask(req: AskRequest, llm: LLMDep) -> AskResponse:
     return _run(lambda: service.ask_teacher(llm, req))
+
+
+@app.post("/v1/ai/mayura")
+def ai_mayura(req: MayuraRequest, llm: LLMDep) -> MayuraResponse:
+    return _run(lambda: service.ask_mayura(llm, req))
 
 
 @app.post("/v1/check/solve")

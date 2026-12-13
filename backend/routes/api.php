@@ -63,6 +63,9 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.lessons.')->
     Route::post('lessons/{lesson}/progress', [LessonController::class, 'progress'])->middleware('throttle:lesson-progress')->name('progress');
     Route::post('lessons/{lesson}/ask', [DoubtController::class, 'ask'])->middleware('throttle:ask-teacher')->name('ask');
     Route::get('doubts', [DoubtController::class, 'index'])->name('doubts');
+    Route::post('ask', [DoubtController::class, 'mayura'])->middleware('throttle:ask-teacher')->name('mayura');
+    Route::get('ask/teachers', [DoubtController::class, 'teachers'])->name('mayura.teachers');
+    Route::get('doubts/{doubt}/photo', [DoubtController::class, 'photo'])->name('doubts.photo');
     Route::post('doubts/{doubt}/feedback', [DoubtController::class, 'feedback'])->name('doubts.feedback');
 });
 // Practice (Sprint 5): the ladder, mistake notebook, flashcards and examiner card.
