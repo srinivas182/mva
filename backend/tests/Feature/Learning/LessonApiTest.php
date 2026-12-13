@@ -4,6 +4,7 @@ namespace Tests\Feature\Learning;
 
 use App\Enums\ContentType;
 use App\Enums\ReviewStatus;
+use App\Models\AppSetting;
 use App\Models\ContentItem;
 use App\Models\Exam;
 use App\Models\LessonScene;
@@ -73,6 +74,7 @@ class LessonApiTest extends TestCase
 
     public function test_only_approved_lessons_scenes_and_models_reach_students(): void
     {
+        AppSetting::put('content.publishing', ['expert_approval' => true]); // strict mode: experts approve first
         $list = $this->getJson("/api/v1/units/{$this->unit->id}/lessons")->assertOk()->json('lessons');
         $this->assertCount(1, $list);
         $this->assertSame('How a convex lens makes an image', $list[0]['title']);
@@ -99,6 +101,7 @@ class LessonApiTest extends TestCase
 
     public function test_model_files_need_a_signed_link_and_approval(): void
     {
+        AppSetting::put('content.publishing', ['expert_approval' => true]); // strict mode: experts approve first
         $url = $this->getJson("/api/v1/lessons/{$this->lesson->id}")->json('lesson.models.0.url');
         $this->get($url)->assertOk()->assertHeader('Content-Type', 'model/gltf-binary');
         $this->get("/api/v1/models/{$this->approved->id}.glb")->assertForbidden();
@@ -133,5 +136,25 @@ class LessonApiTest extends TestCase
     {
         $this->student->update(['consent_state' => 'parent_pending']);
         $this->getJson("/api/v1/lessons/{$this->lesson->id}")->assertForbidden();
+    }
+
+    public function test_with_expert_approval_off_checked_content_plays_and_failed_checks_wait(): void
+    {
+        // Default (decision 13 Dec 2026): content goes live once it passes the automatic checks.
+        $list = $this->getJson("/api/v1/units/{$this->unit->id}/lessons")->assertOk()->json('lessons');
+        $this->assertCount(2, $list);
+        $lesson = $this->getJson("/api/v1/lessons/{$this->lesson->id}")->assertOk()->json('lesson');
+        $this->assertNotNull($lesson['scenes'][2]['doc'], 'a model that passed its check plays in 3D');
+        $this->assertCount(2, $lesson['models']);
+
+        // A model that failed its check still waits: the scene falls back to captions.
+        $this->unchecked->update(['status' => 'needs_fix']);
+        $lesson = $this->getJson("/api/v1/lessons/{$this->lesson->id}")->assertOk()->json('lesson');
+        $this->assertNull($lesson['scenes'][2]['doc']);
+        $this->get(URL::temporarySignedRoute('api.lessons.model', now()->addHour(), ['model' => $this->unchecked->id]))->assertNotFound();
+
+        // A paused scene (reported by several students) plays as captions until fixed.
+        LessonScene::query()->where('content_item_id', $this->lesson->id)->where('scene_index', 1)->update(['paused' => true]);
+        $this->assertNull($this->getJson("/api/v1/lessons/{$this->lesson->id}")->json('lesson.scenes.1.doc'));
     }
 }

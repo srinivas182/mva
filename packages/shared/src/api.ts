@@ -379,6 +379,21 @@ export interface OfflineSitting {
   answers: OfflineAnswer[];
 }
 
+/** Sprint 5E: "Report a problem". */
+export type ReportKind = 'question' | 'scene' | 'flashcard' | 'examiner' | 'model';
+export type ReportReason = 'wrong_answer' | 'unclear' | 'typo' | 'model_wrong' | 'other';
+export interface MyReport {
+  id: number;
+  kind: ReportKind | null;
+  what: string;
+  reason: ReportReason;
+  status: 'open' | 'fixed' | 'dismissed';
+  reported_at: string | null;
+  resolved_at: string | null;
+  /** Fixed since the student last looked: show the thank-you. */
+  new: boolean;
+}
+
 export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch, getToken: () => string | null = () => null) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
@@ -532,6 +547,9 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
     mistakeCause: (attemptId: number, cause: MistakeCause) =>
       call<{ ok: true }>('POST', `/practice/attempts/${attemptId}/cause`, { cause }),
     notebook: () => call<Notebook>('GET', '/mistakes'),
+    report: (r: { kind: ReportKind; id: number; reason: ReportReason; note?: string; scene_index?: number; card?: number }) =>
+      call<{ id: number; message: string }>('POST', '/reports', r),
+    myReports: () => call<{ reports: MyReport[] }>('GET', '/reports'),
     practicePack: (unitId: number) => call<PracticePack>('GET', `/units/${unitId}/practice-pack`),
     practiceSync: (sittings: OfflineSitting[]) => call<{ saved: number; repeats: number }>('POST', '/practice/sync', { sittings }),
     examiner: (unitId: number) => call<ExaminerCard>('GET', `/units/${unitId}/examiner`),

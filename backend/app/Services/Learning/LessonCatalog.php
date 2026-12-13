@@ -3,7 +3,6 @@
 namespace App\Services\Learning;
 
 use App\Enums\ContentType;
-use App\Enums\ReviewStatus;
 use App\Models\AppSetting;
 use App\Models\ContentItem;
 use App\Models\LessonProgress;
@@ -15,6 +14,7 @@ use App\Models\Student;
 use App\Models\Topic;
 use App\Models\Unit;
 use App\Models\VideoHosting;
+use App\Services\Content\Publishing;
 use App\Services\Identity\Phone;
 use App\Services\Media\LessonScenes;
 use App\Services\Video\VideoHosts;
@@ -23,9 +23,9 @@ use Illuminate\Support\Facades\URL;
 use Throwable;
 
 /**
- * Lessons for students (Sprint 4B). Only expert-approved lesson scripts are shown, and inside
- * them only approved 3D scenes and approved models. A scene without an approved 3D scene plays
- * as captions on a plain card, so a lesson never shows unchecked material.
+ * Lessons for students (Sprint 4B). Only live lesson scripts, 3D scenes and models are shown
+ * (see Publishing: expert-approved, or checked automatically when the HQ switch is off). A scene
+ * whose 3D scene or model is not live plays as captions on a plain card.
  */
 class LessonCatalog
 {
@@ -36,7 +36,7 @@ class LessonCatalog
     {
         $topics = Topic::query()->where('unit_id', $unit->id)->orderBy('position')->pluck('id');
 
-        return ContentItem::query()->where('type', ContentType::LessonScript)->where('status', ReviewStatus::Approved)
+        return Publishing::items(ContentItem::query()->where('type', ContentType::LessonScript))
             ->whereIn('topic_id', $topics)->orderBy('topic_id')->orderBy('id')->get();
     }
 
@@ -59,8 +59,8 @@ class LessonCatalog
     /** Everything the player needs, for streaming or for a download. */
     public function payload(ContentItem $item, ?Student $student = null): array
     {
-        abort_unless($item->type === ContentType::LessonScript && $item->status === ReviewStatus::Approved, 404);
-        $docs = LessonScene::query()->where('content_item_id', $item->id)->where('status', 'approved')->get()->keyBy('scene_index');
+        abort_unless($item->type === ContentType::LessonScript && Publishing::isLive($item), 404);
+        $docs = LessonScene::query()->where('content_item_id', $item->id)->whereIn('status', Publishing::sceneStatuses())->where('paused', false)->get()->keyBy('scene_index');
         $modelIds = [];
         $scenes = collect($item->body['scenes'] ?? [])->values()->map(function (array $s, int $i) use ($docs, &$modelIds) {
             $doc = $docs->get($i)?->doc;
@@ -79,9 +79,9 @@ class LessonCatalog
             ];
         })->all();
 
-        $models = ModelAsset::query()->whereIn('id', array_unique($modelIds))->where('status', 'approved')->get();
+        $models = ModelAsset::query()->whereIn('id', array_unique($modelIds))->whereIn('status', Publishing::modelStatuses())->where('paused', false)->get();
         $approvedIds = $models->pluck('id')->all();
-        foreach ($scenes as &$scene) { // a model that is not approved is never sent; the scene falls back to captions
+        foreach ($scenes as &$scene) { // a model that is not live is never sent; the scene falls back to captions
             if ($scene['doc'] && collect($scene['doc']['objects'])->contains(fn ($o) => ($o['kind'] ?? null) === 'model' && ! in_array((int) $o['modelId'], $approvedIds, true))) {
                 $scene['doc'] = null;
             }
@@ -117,7 +117,7 @@ class LessonCatalog
     /** The narrated video, when it is approved and ready at the chosen provider. Streams only. */
     private function video(ContentItem $item): ?array
     {
-        $video = LessonVideo::query()->where('content_item_id', $item->id)->where('kind', 'lesson')->where('status', 'approved')->first();
+        $video = LessonVideo::query()->where('content_item_id', $item->id)->where('kind', 'lesson')->whereIn('status', Publishing::videoStatuses())->first();
         if (! $video) {
             return null;
         }

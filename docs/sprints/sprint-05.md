@@ -235,3 +235,42 @@ Full backend suite: 146 passed.
 - **Content:** real questions are generated and expert-approved after deployment. The demo questions stay clearly marked.
 - **Reviewer view:** the "why not" reasons already show in question review (Sprint 1). A side-by-side view of what students chose most is planned with analytics (Sprint 9).
 - **Price decision and the AI key in HQ** after deployment (carried over).
+
+## Sprint 5E — Open publishing with student reports (13 Dec 2026)
+
+**Decision (Srini, 13 Dec 2026):** there are not enough experts to review everything before launch. Content goes live, and students and experts using the app report problems, which we fix. This replaces the rule "no content reaches students without subject-expert approval" (CLAUDE.md updated).
+
+**The switch:**
+- HQ → Student reports → Publishing has "Expert approval before students see content", **off** by default.
+- **Off:**
+  - content goes live once it passes the automatic checks;
+  - questions that failed a check (independent solve disagreed, near-duplicate, outside the syllabus) and 3D models that failed their model check still wait for HQ;
+  - rejected content never shows.
+- **On:** only expert-approved content reaches students, the original rule.
+- One rule (`Services/Content/Publishing.php`) is used by every place that shows content: practice, offline packs, the starting check, lessons, 3D scenes and models, videos, flashcards and examiner cards.
+
+**Report a problem:**
+- **Where it appears:** after checking a question, on every lesson scene, on a turned flashcard, and on the examiner card.
+- **Quick reasons:** wrong answer, not clear, spelling, 3D looks wrong, something else, plus an optional note.
+- **Repeats:** one open report per student per item.
+
+**Auto-pause:**
+- when 3 different students report the same item (HQ can change the number), it is hidden from everyone until it is fixed;
+- a hidden lesson scene plays as captions.
+
+**HQ → Student reports** (HQ and subject experts):
+- open reports grouped by item, most-reported first, with reasons, notes, "Hidden from students", and Open and fix;
+- each item can be closed as Mark fixed, Nothing wrong, or Remove from students;
+- experts can fix reports but cannot change the switch.
+
+**After a fix:**
+- the students who reported the item see "A problem you reported is fixed. Thank you!" on the Me tab, with all their reports and what happened to each;
+- when a question's answer key is fixed, earlier practice and starting-check answers are checked again, and mistakes from answers that were right after all leave the notebook.
+
+**Tests:**
+- `ReportsTest`: 4 tests;
+- open mode in `LessonApiTest`;
+- strict-mode tests now turn the switch on;
+- backend: 154 passed; app: 22 passed.
+
+**Checked on the web build:** report from a question, the HQ queue, Mark fixed, and the thank-you on the Me tab.

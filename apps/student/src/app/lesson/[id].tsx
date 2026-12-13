@@ -8,6 +8,7 @@ import { ScenePlayer } from '@/components/lesson/ScenePlayer';
 import type { PlayerEvent, ScenePlayerHandle } from '@/components/lesson/sceneHtml';
 import { Protect } from '@/components/lesson/Protect';
 import { AskTeacher } from '@/components/lesson/AskTeacher';
+import { ReportButton } from '@/components/ReportButton';
 import { TryIt } from '@/components/lesson/TryIt';
 import { Watermark } from '@/components/lesson/Watermark';
 import { LogoRing } from '@/components/brand';
@@ -228,6 +229,7 @@ export default function LessonScreen() {
       <Card>
         <Lead>{scene.narration}</Lead>
       </Card>
+      <ReportButton key={`report-${idx}`} kind="scene" id={lesson.id} sceneIndex={idx} />
 
       {scene.checkpoint ? (
         <Card>

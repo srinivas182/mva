@@ -3,7 +3,6 @@
 namespace App\Services\Learning;
 
 use App\Enums\ContentType;
-use App\Enums\ReviewStatus;
 use App\Models\AppSetting;
 use App\Models\ContentItem;
 use App\Models\Diagnostic;
@@ -12,6 +11,7 @@ use App\Models\PlanTask;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Unit;
+use App\Services\Content\Publishing;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -251,7 +251,7 @@ class Planner
         }
 
         return ContentItem::query()->join('topics', 'topics.id', '=', 'content_items.topic_id')
-            ->where('content_items.type', ContentType::LessonScript)->where('content_items.status', ReviewStatus::Approved)
+            ->where('content_items.type', ContentType::LessonScript)->tap(fn ($q) => Publishing::items($q))
             ->whereIn('topics.unit_id', $unitIds)->orderBy('topics.position')->orderBy('content_items.id')
             ->get(['content_items.id', 'topics.unit_id'])->groupBy('unit_id')->map(fn ($g) => $g->first()->id)->all();
     }

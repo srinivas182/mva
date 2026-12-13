@@ -18,11 +18,11 @@ class LessonScene extends Model
 
     protected $attributes = ['version' => 1, 'status' => 'draft'];
 
-    protected $fillable = ['content_item_id', 'scene_index', 'doc', 'duration', 'status', 'version', 'drafted_by', 'updated_by'];
+    protected $fillable = ['content_item_id', 'scene_index', 'doc', 'duration', 'status', 'version', 'drafted_by', 'updated_by', 'paused'];
 
     protected function casts(): array
     {
-        return ['doc' => 'array', 'duration' => 'float'];
+        return ['doc' => 'array', 'duration' => 'float', 'paused' => 'boolean'];
     }
 
     public function snapshotFields(): array

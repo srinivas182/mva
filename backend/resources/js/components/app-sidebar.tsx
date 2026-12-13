@@ -9,6 +9,7 @@ import {
     Clapperboard,
     ClipboardCheck,
     Flag,
+    FlagTriangleRight,
     GraduationCap,
     LayoutGrid,
     MessageCircleQuestion,
@@ -27,6 +28,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Exams & content', url: '/hq/exams', icon: GraduationCap });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });
     if (can?.review) items.push({ title: 'Doubts to check', url: '/review/doubts', icon: MessageCircleQuestion });
+    if (can?.review) items.push({ title: 'Student reports', url: '/hq/reports', icon: FlagTriangleRight });
     if (can?.review) items.push({ title: 'Lessons', url: '/lessons', icon: Clapperboard });
     if (can?.review) items.push({ title: '3D models', url: '/models', icon: Box });
     if (can?.manage) items.push({ title: 'Integrations', url: '/hq/integrations', icon: PlugZap });

@@ -16,7 +16,7 @@ class ContentItem extends Model
     protected $attributes = ['version' => 1];
 
     protected $fillable = [
-        'topic_group_id', 'topic_id', 'type', 'body', 'status', 'version', 'checks', 'provider', 'generation_run_id',
+        'topic_group_id', 'topic_id', 'type', 'body', 'status', 'version', 'checks', 'provider', 'generation_run_id', 'paused',
     ];
 
     protected function casts(): array
@@ -26,6 +26,7 @@ class ContentItem extends Model
             'status' => ReviewStatus::class,
             'body' => 'array',
             'checks' => 'array',
+            'paused' => 'boolean',
         ];
     }
 
