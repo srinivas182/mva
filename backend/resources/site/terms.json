@@ -1,0 +1,63 @@
+{
+    "slug": "terms",
+    "title": "Terms of use · Mayura Virtual Academy",
+    "description": "The terms for using Mayura Virtual Academy: accounts, plans, payments and fair use.",
+    "blocks": [
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Terms of use",
+                "body": "Last updated: 14 December 2026.\n\nThese terms are between you and MCSpoorthi IT Solutions Private Limited (trading as Mayura Consultancy Services), which runs Mayura Virtual Academy (MVA). If you are under 18, your parent or guardian agrees to them for you."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Your account",
+                "body": "Sign in with your own mobile number. One account is for one student, active on one phone at a time; you can move it to a new phone. Keep your phone and sign-in codes to yourself."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Free days and plans",
+                "body": "New students get free days without giving payment details. After that, lessons, practice, tests and Ask need a plan or a code. Prices are shown in rupees and include 18% GST. Monthly plans renew each month through UPI AutoPay or card until you stop auto-renew; the days you have paid for stay. Six- and twelve-month plans are paid once and do not renew. Every payment gets a GST invoice in the app."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Refunds",
+                "body": "See our refund and cancellation policy at /refunds."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Fair use",
+                "body": "Use MVA for your own study. Do not share your account, copy or record lessons, or try to break or overload the service. We may pause an account that does."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "AI teachers",
+                "body": "The AI teachers (named after India's early scientists) are AI, not people. Their answers can sometimes be wrong; a subject expert checks answers you mark as unhelpful. Always use your textbook and exam notices as the final word."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "No promise of results",
+                "body": "MVA helps you prepare. We cannot promise marks, ranks or admission."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Changes and contact",
+                "body": "We may update these terms and will tell you in the app. Questions: hello@mayuravirtualacademy.in. These terms are governed by the laws of India, with courts in Karnataka."
+            }
+        }
+    ]
+}

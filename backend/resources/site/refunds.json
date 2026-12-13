@@ -1,0 +1,35 @@
+{
+    "slug": "refunds",
+    "title": "Refund and cancellation policy · Mayura Virtual Academy",
+    "description": "How cancelling a plan and refunds work at Mayura Virtual Academy.",
+    "blocks": [
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Refund and cancellation policy",
+                "body": "Last updated: 14 December 2026."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Try before you pay",
+                "body": "Every new student gets free days with everything open and no payment details, so you can decide before paying."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Cancelling",
+                "body": "Monthly plans: stop auto-renew any time in the app (Me → Plan and invoices). You keep everything until the end of the month you paid for; nothing more is charged.\n\nSix- and twelve-month plans do not renew, so there is nothing to cancel."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Refunds",
+                "body": "If you are not happy, ask for a full refund within 7 days of your first payment on any plan. After 7 days, payments are not refunded, except where a charge was made in error, which we always refund in full.\n\nAsk through the app or at hello@mayuravirtualacademy.in with your registered mobile number. Approved refunds go back to the same UPI, card or bank account within 5–7 working days, with a GST credit note. The days that payment bought are removed."
+            }
+        }
+    ]
+}

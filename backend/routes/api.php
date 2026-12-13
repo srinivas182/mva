@@ -40,6 +40,7 @@ Route::middleware(['auth:sanctum', 'student'])->name('api.')->group(function () 
     Route::post('consent', [ConsentController::class, 'store'])->name('consent.store');
     Route::post('consent/parent', [ConsentController::class, 'requestParent'])->middleware('throttle:parent-consent')->name('consent.parent');
     Route::post('consent/withdraw', [ConsentController::class, 'withdraw'])->name('consent.withdraw');
+    Route::post('account/delete', [ConsentController::class, 'destroy'])->middleware('throttle:parent-consent')->name('account.delete');
 });
 
 // Onboarding and the starting check: only after consent is complete.

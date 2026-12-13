@@ -1,0 +1,28 @@
+{
+    "slug": "delete-account",
+    "title": "Delete your account · Mayura Virtual Academy",
+    "description": "How to delete your Mayura Virtual Academy account and what is deleted.",
+    "blocks": [
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Delete your account",
+                "body": "In the app: open Me, then Delete my account, and type DELETE to confirm. You are signed out on every phone straight away.\n\nIf you no longer have the app or your phone, write to hello@mayuravirtualacademy.in from any address with your registered mobile number. We confirm it is you with a code to that number, then delete the account within 7 days."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "What is deleted",
+                "body": "Your profile, study plan, answers, tests, mistake notebook, questions to the AI teachers and their photos, tips, devices, parent link and invites."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "What we must keep",
+                "body": "Payment records and GST invoices (8 years, under GST rules), the fact that consent was given (without your parent's number), and security records. Nothing else."
+            }
+        }
+    ]
+}

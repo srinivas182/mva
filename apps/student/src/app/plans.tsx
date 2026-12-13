@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button, Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
 import { t } from '@/i18n/en';
+import { paymentsHere } from '@/lib/config';
 import { openCheckout, openLink, returnAddress } from '@/lib/pay';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
@@ -160,9 +161,9 @@ export default function Plans() {
       {busy === 'checking' ? <Lead muted>{T.checking}</Lead> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
 
-      <Label>{T.choose}</Label>
-      {!access?.payments_open && access ? <Lead muted>{T.soon}</Lead> : null}
-      {plans.map((p) => {
+      {paymentsHere ? <Label>{T.choose}</Label> : <Lead muted>{T.notHere}</Lead>}
+      {paymentsHere && !access?.payments_open && access ? <Lead muted>{T.soon}</Lead> : null}
+      {(paymentsHere ? plans : []).map((p) => {
         const on = chosen === p.id;
         return (
           <Pressable
@@ -184,7 +185,7 @@ export default function Plans() {
         );
       })}
 
-      {plan ? (
+      {plan && paymentsHere ? (
         <Card>
           <Label>{T.state}</Label>
           {!picking ? (

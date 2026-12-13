@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Services\Identity\AccountDeletion;
 use App\Services\Identity\ConsentService;
 use App\Services\Identity\Phone;
 use App\Services\Identity\PrivacyNotice;
@@ -58,6 +59,18 @@ class ConsentController extends Controller
             'student' => AuthController::profile($student),
             'parent' => $parent ? ['status' => $parent->status, 'sent_to' => $parent->parent_phone ? Phone::mask($parent->parent_phone) : null, 'relation' => $parent->relation] : null,
         ]);
+    }
+
+    /**
+     * Sprint 8E: deletes the account. The student types DELETE to confirm; they are signed out
+     * everywhere and everything about their learning is erased (see AccountDeletion).
+     */
+    public function destroy(Request $request, AccountDeletion $deletion): JsonResponse
+    {
+        $request->validate(['confirm' => ['required', 'string', 'in:DELETE,delete']], ['confirm.in' => 'Type DELETE to confirm.']);
+        $deletion->delete($request->user(), 'student');
+
+        return response()->json(['deleted' => true]);
     }
 
     public function withdraw(Request $request, ConsentService $consents): JsonResponse

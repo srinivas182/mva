@@ -565,6 +565,13 @@ export const en = {
     back: 'Back',
     caring: (name: string) => `${name} · here for you`,
   },
+  deleteAccount: {
+    title: 'Delete my account',
+    lead: 'Deletes your plan, answers, tests, notebook, questions and photos for good, and signs you out everywhere. Payment records and GST invoices are kept, as the law requires.',
+    typeLabel: 'Type DELETE to confirm',
+    confirm: 'Delete for good',
+    failed: 'Could not delete right now. Check your internet and try again.',
+  },
   lite: {
     title: 'Light mode',
     lead: 'Smoother lessons on older or budget phones: simpler 3D, fewer animations, longer battery. Auto turns it on for phones that need it.',
@@ -624,6 +631,7 @@ export const en = {
     notYet:
       'We have not received the payment yet. If money was taken, it shows here within a few minutes, or it is refunded automatically.',
     soon: 'Payments open soon. You can keep studying for now.',
+    notHere: 'Plans cannot be bought in this version of the app yet. Your free days and codes work as usual.',
     code: 'Have a code from a friend, your school or a partner?',
     codePlaceholder: 'Enter the code',
     invited: (days: number, from: string) => `Welcome! ${days} extra free days, thanks to ${from}.`,

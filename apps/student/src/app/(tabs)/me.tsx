@@ -1,7 +1,7 @@
 import { type Access, colors, type Invite, type MyReport, radius, spacing } from '@mva/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Button, Card, Chip, Chips, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
 import type { LiteSetting } from '@/lib/deviceTier';
 import { t } from '@/i18n/en';
@@ -29,6 +29,9 @@ export default function Me() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [reports, setReports] = useState<MyReport[]>([]);
   const [access, setAccess] = useState<Access | null>(null);
   const [invite, setInvite] = useState<Invite | null>(null);
@@ -263,11 +266,63 @@ export default function Me() {
           <Button title={t.me.signOut} kind="link" onPress={() => setConfirm(true)} />
         )}
       </Card>
+
+      <Card>
+        <Label>{t.deleteAccount.title}</Label>
+        <Lead muted>{t.deleteAccount.lead}</Lead>
+        {deleting ? (
+          <>
+            <TextInput
+              accessibilityLabel={t.deleteAccount.typeLabel}
+              placeholder={t.deleteAccount.typeLabel}
+              placeholderTextColor={colors.textMuted}
+              autoCapitalize="characters"
+              style={styles.input}
+              value={typed}
+              onChangeText={setTyped}
+            />
+            {deleteError ? <Text style={styles.danger}>{deleteError}</Text> : null}
+            <View style={styles.row}>
+              <View style={styles.flex}>
+                <Button title={t.me.cancel} kind="secondary" onPress={() => setDeleting(false)} />
+              </View>
+              <View style={styles.flex}>
+                <Button
+                  title={t.deleteAccount.confirm}
+                  disabled={typed.trim().toUpperCase() !== 'DELETE'}
+                  onPress={async () => {
+                    setDeleteError(null);
+                    try {
+                      await api.deleteAccount(typed.trim());
+                      await signOut();
+                      router.replace('/sign-in');
+                    } catch {
+                      setDeleteError(t.deleteAccount.failed);
+                    }
+                  }}
+                />
+              </View>
+            </View>
+          </>
+        ) : (
+          <Button title={t.deleteAccount.title} kind="link" onPress={() => setDeleting(true)} />
+        )}
+      </Card>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  input: {
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    fontFamily: fonts.bodyBold,
+    fontSize: 16,
+    color: colors.text,
+  },
+  danger: { color: '#B42318', fontFamily: fonts.body, fontSize: 14 },
   code: { color: colors.text, fontFamily: fonts.display, fontSize: 26, letterSpacing: 2, textAlign: 'center', paddingVertical: spacing.sm },
   planRow: {
     flexDirection: 'row',
