@@ -84,7 +84,7 @@ class GenerationTest extends TestCase
         $this->assertSame(0, ContentItem::count());
     }
 
-    public function test_hard_to_read_text_is_advice_not_a_flag(): void
+    public function test_reading_level_is_advice_never_a_failure(): void
     {
         $this->readable = false;
         $exam = $this->examWithCurriculum();
@@ -93,7 +93,8 @@ class GenerationTest extends TestCase
 
         app(QuestionChecker::class)->run($q);
 
-        $this->assertFalse($q->fresh()->checks['readability']['passed']);
+        $this->assertTrue($q->fresh()->checks['readability']['passed']);
+        $this->assertSame(['Hard to read'], $q->fresh()->checks['readability']['tips']);
         $this->assertFalse($q->fresh()->flagged);
     }
 
@@ -147,7 +148,7 @@ class GenerationTest extends TestCase
 
         $this->get("/hq/exams/{$exam->id}/patterns")->assertOk()
             ->assertInertia(fn ($page) => $page->component('hq/exams/patterns')
-                ->where('subjects.0.units.0.topics.0.patterns.0.levels.1', 1));
+                ->where('subjects.0.units.0.topics.0.patterns.0.levels.1.waiting', 1));
         $this->assertNotNull($pattern);
     }
 }

@@ -1,33 +1,51 @@
-import { Badge } from '@/components/ui/badge';
 import AppLayout from '@/layouts/app-layout';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, usePage } from '@inertiajs/react';
-import { AlertTriangle, CheckCircle2, CircleDashed, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleDashed, Info, XCircle } from 'lucide-react';
 import { type ReactNode, type TextareaHTMLAttributes } from 'react';
 
 export type AiStatus = { provider: string; offline: boolean } | null;
 
-const STATUS: Record<string, { label: string; className: string }> = {
-    in_review: { label: 'In review', className: 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100' },
-    changes_requested: { label: 'Changes requested', className: 'bg-orange-100 text-orange-900 dark:bg-orange-900/40 dark:text-orange-100' },
-    approved: { label: 'Approved', className: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100' },
-    rejected: { label: 'Rejected', className: 'bg-rose-100 text-rose-900 dark:bg-rose-900/40 dark:text-rose-100' },
-    uploaded: { label: 'Reading…', className: 'bg-sky-100 text-sky-900' },
-    parsed: { label: 'Ready to check', className: 'bg-amber-100 text-amber-900' },
-    confirmed: { label: 'Confirmed', className: 'bg-emerald-100 text-emerald-900' },
-    failed: { label: 'Failed', className: 'bg-rose-100 text-rose-900' },
-    queued: { label: 'Queued', className: 'bg-sky-100 text-sky-900' },
-    running: { label: 'Running', className: 'bg-sky-100 text-sky-900' },
-    completed: { label: 'Completed', className: 'bg-emerald-100 text-emerald-900' },
-    extracted: { label: 'Questions read', className: 'bg-sky-100 text-sky-900' },
-    tagging: { label: 'Tagging…', className: 'bg-sky-100 text-sky-900' },
-    tagged: { label: 'Tagged', className: 'bg-emerald-100 text-emerald-900' },
+const STATUS: Record<string, { label: string; tone: string }> = {
+    in_review: { label: 'In review', tone: 'amber' },
+    changes_requested: { label: 'Changes requested', tone: 'orange' },
+    approved: { label: 'Approved', tone: 'green' },
+    rejected: { label: 'Rejected', tone: 'rose' },
+    uploaded: { label: 'Reading', tone: 'blue' },
+    parsed: { label: 'Ready to check', tone: 'amber' },
+    confirmed: { label: 'Confirmed', tone: 'green' },
+    failed: { label: 'Failed', tone: 'rose' },
+    queued: { label: 'Queued', tone: 'blue' },
+    running: { label: 'Running', tone: 'blue' },
+    completed: { label: 'Completed', tone: 'green' },
+    extracted: { label: 'Questions read', tone: 'blue' },
+    tagging: { label: 'Tagging', tone: 'blue' },
+    tagged: { label: 'Tagged', tone: 'green' },
+};
+
+const TONES: Record<string, string> = {
+    amber: 'bg-amber-50 text-amber-800 ring-amber-200 [--dot:#d97706]',
+    orange: 'bg-orange-50 text-orange-800 ring-orange-200 [--dot:#ea580c]',
+    green: 'bg-emerald-50 text-emerald-800 ring-emerald-200 [--dot:#16a34a]',
+    rose: 'bg-rose-50 text-rose-800 ring-rose-200 [--dot:#e11d48]',
+    blue: 'bg-sky-50 text-sky-800 ring-sky-200 [--dot:#0284c7]',
+    grey: 'bg-slate-50 text-slate-700 ring-slate-200 [--dot:#64748b]',
 };
 
 export function StatusBadge({ status }: { status: string }) {
-    const s = STATUS[status] ?? { label: status, className: 'bg-muted' };
-    return <Badge className={cn('border-0 font-medium', s.className)}>{s.label}</Badge>;
+    const s = STATUS[status] ?? { label: status.replaceAll('_', ' '), tone: 'grey' };
+    return (
+        <span
+            className={cn(
+                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ring-1 ring-inset',
+                TONES[s.tone],
+            )}
+        >
+            <span className="size-1.5 rounded-full bg-[var(--dot)]" aria-hidden="true" />
+            {s.label}
+        </span>
+    );
 }
 
 export const LEVELS: Record<number, string> = { 1: 'L1 Recall', 2: 'L2 Apply', 3: 'L3 Exam', 4: 'L4 Tough', 5: 'L5 Beyond' };
@@ -49,14 +67,14 @@ export function Page({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={title} />
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="space-y-1">
-                        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-                        {description && <div className="text-muted-foreground text-sm">{description}</div>}
+            <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-6 pb-12 md:px-8">
+                <header className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
+                    <div className="max-w-3xl space-y-1.5">
+                        <h1 className="text-[26px] leading-tight font-bold text-[var(--brand-ink)]">{title}</h1>
+                        {description && <div className="text-muted-foreground text-sm leading-relaxed">{description}</div>}
                     </div>
-                    {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-                </div>
+                    {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+                </header>
                 {flash?.success && (
                     <div
                         role="status"
@@ -85,12 +103,12 @@ export function Section({
     className?: string;
 }) {
     return (
-        <section className={cn('bg-card rounded-xl border p-4 md:p-5', className)}>
+        <section className={cn('bg-card rounded-xl border p-5 md:p-6', className)}>
             {(title || actions) && (
-                <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        {title && <h2 className="font-semibold">{title}</h2>}
-                        {description && <p className="text-muted-foreground mt-0.5 text-sm">{description}</p>}
+                        {title && <h2 className="text-[17px] font-bold text-[var(--brand-ink)]">{title}</h2>}
+                        {description && <p className="text-muted-foreground mt-1 max-w-2xl text-sm leading-relaxed">{description}</p>}
                     </div>
                     {actions}
                 </div>
@@ -132,7 +150,7 @@ const CHECK_LABELS: Record<string, string> = {
     independent_solve: 'Independent solve',
     duplicate: 'Not a duplicate',
     syllabus: 'Inside syllabus',
-    readability: 'Easy to read',
+    readability: 'Reading level',
 };
 
 export function CheckList({ checks }: { checks: Record<string, Check | string> | null }) {
@@ -142,8 +160,8 @@ export function CheckList({ checks }: { checks: Record<string, Check | string> |
         <ul className="space-y-2 text-sm">
             {entries.map(([key, c]) => (
                 <li key={key} className="flex items-start gap-2">
-                    {key === 'readability' && !c.passed && !c.error ? (
-                        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                    {key === 'readability' ? (
+                        <Info className="text-primary mt-0.5 size-4 shrink-0" />
                     ) : c.error ? (
                         <CircleDashed className="mt-0.5 size-4 shrink-0 text-amber-600" />
                     ) : c.passed ? (
@@ -178,8 +196,10 @@ function CheckDetail({ name, check }: { name: string; check: Check }) {
         );
     }
     if (name === 'syllabus') return <div className="text-muted-foreground">{String(check.reason ?? '')}</div>;
-    if (name === 'readability' && Array.isArray(check.issues) && check.issues.length)
-        return <div className="text-muted-foreground">{(check.issues as string[]).join(' ')}</div>;
+    if (name === 'readability') {
+        const tips = (check.tips ?? check.issues) as string[] | undefined;
+        return <div className="text-muted-foreground">{tips?.length ? tips.join(' ') : 'Easy for students to read.'}</div>;
+    }
     return null;
 }
 
@@ -187,5 +207,36 @@ export function Empty({ children }: { children: ReactNode }) {
     return <div className="text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm">{children}</div>;
 }
 
-export const th = 'text-muted-foreground px-3 py-2 text-left text-xs font-medium uppercase tracking-wide';
-export const td = 'px-3 py-2 align-top';
+export const th = 'text-muted-foreground bg-muted px-3 py-2.5 text-left text-xs font-semibold first:rounded-l-md last:rounded-r-md';
+export const td = 'px-3 py-3 align-top';
+
+/** Coverage chip: teal deepens with the number of approved questions; amber shows ones waiting; red is a gap. */
+export function CoverageChip({ approved = 0, waiting = 0 }: { approved?: number; waiting?: number }) {
+    const total = approved + waiting;
+    if (!total)
+        return (
+            <span
+                className="inline-flex h-7 min-w-11 items-center justify-center rounded-md bg-rose-50 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 ring-inset"
+                title="No questions yet"
+            >
+                0
+            </span>
+        );
+    const shade =
+        approved >= 6
+            ? 'bg-[#0a5a61] text-white'
+            : approved >= 3
+              ? 'bg-[#0e6b73] text-white'
+              : approved >= 1
+                ? 'bg-[#cfe7e9] text-[#0a2e3f]'
+                : 'bg-white text-[#0a2e3f] ring-1 ring-inset ring-[#cbd8dc]';
+    return (
+        <span
+            className={`inline-flex h-7 min-w-11 items-center justify-center gap-1 rounded-md px-1.5 text-xs font-semibold tabular-nums ${shade}`}
+            title={`${approved} approved, ${waiting} waiting for review`}
+        >
+            {approved}
+            {waiting > 0 && <span className="rounded bg-amber-300 px-1 text-[10px] text-amber-950">+{waiting}</span>}
+        </span>
+    );
+}

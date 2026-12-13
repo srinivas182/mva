@@ -9,8 +9,8 @@ use Throwable;
 /**
  * Runs every automatic check on a question and stores the results for the reviewer:
  * independent solve (a second AI solve without the answer key), duplicate, in-syllabus and
- * readability. A failed answer, duplicate or syllabus check flags the question (flagged questions
- * come first in review); readability is shown as advice.
+ * reading level. A failed answer, duplicate or syllabus check flags the question (flagged questions
+ * come first in review); reading level is advice and never counts as a failure.
  */
 class QuestionChecker
 {
@@ -38,19 +38,29 @@ class QuestionChecker
             return ['passed' => (bool) $r['in_syllabus'], 'reason' => $r['reason']];
         });
 
-        $checks['readability'] = $this->safely(function () use ($question) {
+        $checks['readability'] = $this->advice(function () use ($question) {
             $r = $this->ai->readability($question->stem.' '.implode(' ', $question->hints ?? []).' '.implode(' ', $question->solution_steps ?? []));
 
-            return ['passed' => (bool) $r['ok'], 'issues' => $r['issues'], 'reading_ease' => $r['flesch_reading_ease']];
+            // Advice only: science words lower the score, so it never counts as a failure.
+            return ['passed' => true, 'advisory' => true, 'tips' => $r['issues'], 'reading_ease' => $r['flesch_reading_ease']];
         });
 
         $question->forceFill([
             'checks' => $checks + ['checked_at' => now()->toIso8601String()],
-            // Readability is advice for the reviewer (science words lower the score); it does not flag.
             'flagged' => collect($checks)->except('readability')->contains(fn ($c) => ! $c['passed']),
         ])->saveQuietly();
 
         return $question;
+    }
+
+    /** Reading level is advice; if it cannot run it is simply left out. */
+    private function advice(callable $check): array
+    {
+        try {
+            return $check();
+        } catch (Throwable) {
+            return ['passed' => true, 'advisory' => true, 'tips' => [], 'reading_ease' => null];
+        }
     }
 
     /** A check that could not run counts as failed so a person looks at the question. */

@@ -20,8 +20,16 @@ class PatternCatalogueController extends Controller
         $exam->load(['subjects.units.topics.patterns']);
         $topicIds = $exam->subjects->flatMap->units->flatMap->topics->pluck('id');
         $counts = Question::query()->whereIn('topic_id', $topicIds)->where('status', '!=', ReviewStatus::Rejected)
-            ->selectRaw('pattern_id, level, count(*) as n')->groupBy('pattern_id', 'level')->get()
-            ->groupBy('pattern_id')->map(fn ($rows) => $rows->mapWithKeys(fn ($r) => [$r->level => (int) $r->n]));
+            ->selectRaw('pattern_id, level, status, count(*) as n')->groupBy('pattern_id', 'level', 'status')->get()
+            ->groupBy('pattern_id')->map(function ($rows) {
+                $levels = [];
+                foreach ($rows as $r) {
+                    $key = ($r->status instanceof ReviewStatus ? $r->status : ReviewStatus::from($r->status)) === ReviewStatus::Approved ? 'approved' : 'waiting';
+                    $levels[$r->level][$key] = ($levels[$r->level][$key] ?? 0) + (int) $r->n;
+                }
+
+                return collect($levels);
+            });
 
         return Inertia::render('hq/exams/patterns', [
             'exam' => ['id' => $exam->id, 'name' => $exam->name],
