@@ -1,0 +1,431 @@
+<?php
+
+namespace App\Services\Learning;
+
+use App\Enums\ContentType;
+use App\Enums\ReviewStatus;
+use App\Models\AppSetting;
+use App\Models\Mistake;
+use App\Models\Pattern;
+use App\Models\PlanTask;
+use App\Models\PracticeAttempt;
+use App\Models\PracticeSession;
+use App\Models\Question;
+use App\Models\Student;
+use App\Models\Unit;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * The practice ladder (Sprint 5).
+ *
+ * - Expert-approved questions only, levels L1–L5, every question type (pattern) of the chapter
+ *   in turn, and every answer format (one answer, more than one, numerical).
+ * - Toughness rises when answers are right: a right answer, given without a hint and not a guess,
+ *   moves up a level. A right guess or a right answer after a hint stays at the level. Two wrong
+ *   answers in a row move one level down, so the student builds back up.
+ * - Two-step hints, a worked solution, and "why not B?" for every wrong option.
+ * - "How sure are you?" (Sure / Think so / Guessing) is optional. Sure-but-wrong answers are
+ *   misconceptions and come first in the mistake notebook.
+ * - Due mistakes from the chapter are mixed in; a mistake round works through all due mistakes.
+ * - No score, no rank: the summary says how far the student climbed and what is left to fix.
+ */
+class Practice
+{
+    public const DEFAULTS = [
+        'session_size' => 15,       // questions in a practice sitting
+        'revise_size' => 10,        // questions in a revision sitting
+        'mistakes_size' => 10,      // questions in a mistake round
+        'max_level' => 5,
+        'down_after_wrong' => 2,    // wrong answers in a row before the level steps down
+        'mistakes_mixed_in' => 3,   // due mistakes of the chapter mixed into a practice sitting
+        'repeat_after_days' => 21,  // a question answered right does not come back sooner (while others remain)
+    ];
+
+    public const CONFIDENCE = ['sure', 'think', 'guess'];
+
+    public function __construct(private Mistakes $mistakes) {}
+
+    public function rules(): array
+    {
+        return array_merge(self::DEFAULTS, array_intersect_key((array) AppSetting::get('practice.rules', []), self::DEFAULTS));
+    }
+
+    /**
+     * The level rule, shared with the app for offline practice (apps/student/src/lib/ladder.ts).
+     */
+    public static function nextLevel(int $level, bool $correct, ?string $confidence, int $hints, int $wrongInARow, int $max, int $downAfter): int
+    {
+        if ($correct) {
+            return ($confidence !== 'guess' && $hints === 0) ? min($max, $level + 1) : $level;
+        }
+
+        return $wrongInARow >= $downAfter ? max(1, $level - 1) : $level;
+    }
+
+    /** Starts (or resumes) a sitting. */
+    public function start(Student $student, string $kind, ?Unit $unit, ?PlanTask $task): PracticeSession
+    {
+        $rules = $this->rules();
+        if ($task) {
+            abort_unless($task->student_id === $student->id && in_array($task->kind, ['practice', 'revise'], true), 404);
+            $unit ??= Unit::find($task->unit_id);
+            $kind = $task->kind;
+        }
+        if ($kind !== 'mistakes' && ! $unit) {
+            throw ValidationException::withMessages(['unit_id' => 'Choose a chapter to practise.']);
+        }
+
+        $active = PracticeSession::query()->where('student_id', $student->id)->where('status', 'active')->where('kind', $kind)
+            ->when($kind !== 'mistakes', fn ($q) => $q->where('unit_id', $unit->id))->latest('id')->first();
+        if ($active) {
+            return $active;
+        }
+
+        if ($kind === 'mistakes') {
+            $queue = $this->mistakes->dueIds($student, (int) $rules['mistakes_size']);
+            if (! $queue) {
+                throw new HttpResponseException(response()->json(['message' => 'Nothing to fix today. Your notebook is all caught up.', 'code' => 'nothing_due'], 409));
+            }
+
+            return PracticeSession::create(['student_id' => $student->id, 'kind' => 'mistakes', 'size' => count($queue), 'queue' => $queue, 'level_start' => 1, 'level' => 1, 'level_best' => 1]);
+        }
+
+        if ($this->pool($unit->id)->isEmpty()) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'Practice for this chapter is being prepared by our teachers. Try another chapter for now.',
+                'code' => 'practice_not_ready',
+            ], 409));
+        }
+        $previous = PracticeSession::query()->where('student_id', $student->id)->where('unit_id', $unit->id)->where('status', 'completed')->latest('id')->first();
+        $level = (int) ($previous?->level ?? $task?->level ?? 1);
+        if ($kind === 'revise') {
+            $level = max(1, $level - 1); // revision warms up a step below where the student finished
+        }
+        $level = max(1, min((int) $rules['max_level'], $level));
+
+        return PracticeSession::create([
+            'student_id' => $student->id, 'unit_id' => $unit->id, 'plan_task_id' => $task?->id, 'kind' => $kind,
+            'size' => (int) ($kind === 'revise' ? $rules['revise_size'] : $rules['session_size']),
+            'level_start' => $level, 'level' => $level, 'level_best' => $level,
+        ]);
+    }
+
+    /** Approved questions of a chapter. */
+    private function pool(int $unitId): Collection
+    {
+        return Question::query()->join('topics', 'topics.id', '=', 'questions.topic_id')
+            ->where('topics.unit_id', $unitId)->where('questions.status', ReviewStatus::Approved)
+            ->get(['questions.id', 'questions.level', 'questions.pattern_id', 'questions.answer_type']);
+    }
+
+    /** The question on screen with the sitting's progress, or null when the sitting is over. */
+    public function step(PracticeSession $s): ?array
+    {
+        if ($s->status === 'completed') {
+            return null;
+        }
+        $attempts = $s->attempts()->orderBy('id')->get();
+        if ($attempts->count() >= $s->size) {
+            return null;
+        }
+        $question = $s->current_question_id && ! $attempts->contains('question_id', $s->current_question_id)
+            ? Question::find($s->current_question_id)
+            : $this->pick($s, $attempts);
+        if (! $question) {
+            return null;
+        }
+        if ($question->id !== $s->current_question_id) {
+            $s->update(['current_question_id' => $question->id]);
+        }
+        $returning = Mistake::query()->where('student_id', $s->student_id)->where('question_id', $question->id)->where('status', 'open')->exists();
+
+        return [
+            'question' => self::questionPayload($question) + ['from_notebook' => $returning],
+            'progress' => ['asked' => $attempts->count(), 'total' => $s->size, 'level' => $s->level, 'max_level' => (int) $this->rules()['max_level']],
+        ];
+    }
+
+    /** What the app shows before an answer: never the answer, hints, solution or rationale. */
+    public static function questionPayload(Question $q): array
+    {
+        return [
+            'id' => $q->id,
+            'stem' => $q->stem,
+            'answer_type' => $q->answer_type,
+            'options' => collect($q->options ?? [])->map(fn ($o) => ['label' => $o['label'], 'text' => $o['text']])->values()->all(),
+            'level' => $q->level,
+            'kind' => $q->pattern?->name,
+            'hints' => count($q->hints ?? []),
+            'estimated_seconds' => $q->estimated_seconds,
+            'demo' => $q->source === 'demo',
+        ];
+    }
+
+    private function pick(PracticeSession $s, Collection $attempts): ?Question
+    {
+        $seen = $attempts->pluck('question_id')->all();
+        if ($s->kind === 'mistakes') {
+            $id = collect($s->queue ?? [])->first(fn ($id) => ! in_array($id, $seen, true));
+
+            return $id ? Question::find($id) : null;
+        }
+        $rules = $this->rules();
+
+        // Every fourth question: a mistake from this chapter that is due to come back.
+        $mixedIn = $attempts->filter(fn ($a) => in_array($a->question_id, $s->queue ?? [], true))->count();
+        if (($attempts->count() + 1) % 4 === 0 && $mixedIn < $rules['mistakes_mixed_in']) {
+            $due = array_values(array_diff($this->mistakes->dueIds(Student::find($s->student_id), 5, $s->unit_id), $seen));
+            if ($due) {
+                $s->update(['queue' => [...($s->queue ?? []), $due[0]]]);
+
+                return Question::find($due[0]);
+            }
+        }
+
+        $pool = $this->pool($s->unit_id)->reject(fn ($q) => in_array($q->id, $seen, true));
+        if ($pool->isEmpty()) {
+            return null;
+        }
+        $history = PracticeAttempt::query()->where('student_id', $s->student_id)->where('unit_id', $s->unit_id)->get(['question_id', 'correct', 'created_at']);
+        $recentRight = $history->where('correct', true)->where('created_at', '>=', now()->subDays((int) $rules['repeat_after_days']))->pluck('question_id')->flip();
+        $fresh = $pool->reject(fn ($q) => $recentRight->has($q->id));
+        $pool = $fresh->isNotEmpty() ? $fresh : $pool;
+
+        $patternSeen = PracticeAttempt::query()->join('questions', 'questions.id', '=', 'practice_attempts.question_id')
+            ->where('practice_attempts.student_id', $s->student_id)->where('practice_attempts.unit_id', $s->unit_id)
+            ->selectRaw('questions.pattern_id as p, count(*) as n')->groupBy('questions.pattern_id')->pluck('n', 'p');
+        $askedBefore = $history->pluck('question_id')->flip();
+        $typesNow = Question::query()->whereIn('id', $seen)->pluck('answer_type')->countBy();
+
+        $best = $pool->sortBy(fn ($q) => [
+            abs($q->level - $s->level) * 1000 + ($q->level < $s->level ? 1 : 0)    // the level wanted, else the nearest
+            + (int) ($patternSeen[$q->pattern_id ?? 0] ?? 0) * 10                    // the question type met least
+            + (int) ($typesNow[$q->answer_type] ?? 0) * 3                            // vary the answer format
+            + ($askedBefore->has($q->id) ? 5 : 0),                                   // something new before a repeat
+            random_int(0, 1000),
+        ])->first();
+
+        return Question::with('pattern')->find($best->id);
+    }
+
+    /** Asks for the next hint of the question on screen. */
+    public function hint(PracticeSession $s, int $questionId): array
+    {
+        $this->assertCurrent($s, $questionId);
+        $q = Question::findOrFail($questionId);
+        $hints = array_values($q->hints ?? []);
+        if (! $hints) {
+            throw ValidationException::withMessages(['question_id' => 'This question has no hints.']);
+        }
+        $key = "practice-hints:{$s->id}:{$questionId}";
+        $n = min(count($hints), (int) Cache::get($key, 0) + 1);
+        Cache::put($key, $n, now()->addDay());
+
+        return ['hint' => $hints[$n - 1], 'index' => $n, 'total' => count($hints)];
+    }
+
+    private function assertCurrent(PracticeSession $s, int $questionId): void
+    {
+        $step = $this->step($s);
+        if (! $step || $step['question']['id'] !== $questionId) {
+            throw ValidationException::withMessages(['question_id' => 'Please answer the question on screen.']);
+        }
+    }
+
+    /** Checks an answer and returns the feedback, the new level and the next step. */
+    public function answer(PracticeSession $s, array $data): array
+    {
+        if ($s->status === 'completed') {
+            throw ValidationException::withMessages(['question_id' => 'This practice is already finished.']);
+        }
+        $this->assertCurrent($s, (int) $data['question_id']);
+        $rules = $this->rules();
+        $q = Question::with('topic')->findOrFail($data['question_id']);
+        $skipped = (bool) ($data['skipped'] ?? false);
+        $confidence = in_array($data['confidence'] ?? null, self::CONFIDENCE, true) ? $data['confidence'] : null;
+        $hints = (int) Cache::pull("practice-hints:{$s->id}:{$q->id}", 0);
+        $correct = ! $skipped && DiagnosticEngine::isCorrect($q, $data['answer'] ?? null);
+
+        return DB::transaction(function () use ($s, $q, $data, $skipped, $confidence, $hints, $correct, $rules) {
+            $attempt = PracticeAttempt::create([
+                'practice_session_id' => $s->id, 'student_id' => $s->student_id, 'question_id' => $q->id, 'unit_id' => $q->topic?->unit_id,
+                'level' => $q->level, 'answer' => $skipped ? null : ['value' => $data['answer'] ?? null], 'correct' => $correct, 'skipped' => $skipped,
+                'confidence' => $confidence, 'hints_used' => $hints, 'seconds' => min(1800, (int) ($data['seconds'] ?? 0)),
+            ]);
+            $s->increment('seconds', $attempt->seconds);
+
+            return $this->afterAnswer($s->fresh(), $q, $attempt, $rules);
+        });
+    }
+
+    /** Level change, notebook and Gargi's words for a recorded attempt. */
+    private function afterAnswer(PracticeSession $s, Question $q, PracticeAttempt $attempt, array $rules): array
+    {
+        $student = Student::find($s->student_id);
+        $open = $this->mistakes->open($student, $q->id);
+        $mistake = null;
+        $notebook = null;
+        if ($attempt->correct && $open) {
+            $notebook = $this->mistakes->rightAgain($open);
+        } elseif (! $attempt->correct) {
+            $mistake = $this->mistakes->record($attempt);
+        }
+
+        $from = $s->level;
+        $to = $from;
+        if ($s->kind !== 'mistakes') {
+            $recent = $s->attempts()->orderByDesc('id')->get(['correct']);
+            $wrongInARow = $recent->takeWhile(fn ($a) => ! $a->correct)->count();
+            $to = self::nextLevel($from, $attempt->correct, $attempt->confidence, $attempt->hints_used, $wrongInARow, (int) $rules['max_level'], (int) $rules['down_after_wrong']);
+            $s->update(['level' => $to, 'level_best' => max($s->level_best, $to)]);
+            $streak = $recent->takeWhile(fn ($a) => $a->correct)->count();
+        }
+
+        $cheer = match (true) {
+            $notebook === 'fixed' => __('practice.back_fixed'),
+            $notebook === 'right' => __('practice.back_right'),
+            $attempt->skipped => __('practice.skipped'),
+            ! $attempt->correct && $attempt->confidence === 'sure' => __('practice.wrong_sure'),
+            ! $attempt->correct && $to < $from => __('practice.wrong_down'),
+            ! $attempt->correct => __('practice.wrong'),
+            ($streak ?? 0) >= 3 && ($streak % 3) === 0 => __('practice.right_streak', ['count' => $streak]),
+            $to > $from => __('practice.up', ['level' => $to]),
+            $attempt->confidence === 'guess' => __('practice.right_guess'),
+            $attempt->hints_used > 0 => __('practice.right_hint'),
+            default => __('practice.top'),
+        };
+
+        $chosen = (array) ($attempt->answer['value'] ?? []);
+        $next = $this->step($s->fresh());
+        $summary = $next ? null : $this->complete($s->fresh())->summary;
+
+        return [
+            'result' => self::feedback($q, $chosen) + [
+                'attempt_id' => $attempt->id,
+                'correct' => $attempt->correct,
+                'skipped' => $attempt->skipped,
+                'level' => ['from' => $from, 'to' => $to],
+                'cheer' => $cheer,
+                'notebook' => $mistake ? ['added' => true, 'returns_on' => $mistake->due_on->toDateString(), 'ask_cause' => ! $attempt->skipped] : ($notebook ? ['status' => $notebook] : null),
+            ],
+            'next' => $next,
+            'summary' => $summary,
+        ];
+    }
+
+    /** The worked solution and "why not B?" for every wrong option. */
+    public static function feedback(Question $q, array $chosen = []): array
+    {
+        $choice = in_array($q->answer_type, ['single', 'multiple'], true);
+
+        return [
+            'answer' => $choice ? explode(',', $q->correctKey()) : ['value' => (float) $q->numerical_answer, 'tolerance' => (float) $q->tolerance],
+            'options' => $choice ? collect($q->options ?? [])->map(fn ($o) => [
+                'label' => $o['label'], 'text' => $o['text'], 'correct' => (bool) $o['is_correct'],
+                'chosen' => in_array($o['label'], array_map('strval', $chosen), true),
+                'why_not' => $o['is_correct'] ? null : ($o['why_tempting'] ?? null),
+            ])->values()->all() : [],
+            'solution' => array_values($q->solution_steps ?? []),
+            'concept' => $q->concept,
+        ];
+    }
+
+    /** Finishes a sitting: a kind summary, and the plan task ticked off. */
+    public function complete(PracticeSession $s): PracticeSession
+    {
+        if ($s->status === 'completed') {
+            return $s;
+        }
+        $attempts = $s->attempts()->with('question:id,pattern_id')->get();
+        $message = match (true) {
+            $s->kind === 'mistakes' => __('practice.done.mistakes'),
+            $s->level_best > $s->level_start => __('practice.done.climbed', ['from' => $s->level_start, 'to' => $s->level_best]),
+            default => __('practice.done.steady', ['level' => $s->level]),
+        };
+        $fixed = Mistake::query()->where('student_id', $s->student_id)->where('status', 'fixed')->where('fixed_at', '>=', $s->created_at)->count();
+        $s->update(['status' => 'completed', 'completed_at' => now(), 'current_question_id' => null, 'summary' => [
+            'message' => $message,
+            'answered' => $attempts->count(),
+            'right' => $attempts->where('correct', true)->count(),
+            'level_start' => $s->level_start,
+            'level_best' => $s->level_best,
+            'types_met' => $attempts->pluck('question.pattern_id')->filter()->unique()->count(),
+            'to_fix' => $attempts->where('correct', false)->count(),
+            'fixed' => $fixed,
+        ]]);
+        if ($s->plan_task_id && ($task = PlanTask::find($s->plan_task_id))) {
+            app(Planner::class)->complete($task);
+        }
+
+        return $s;
+    }
+
+    /** Ends a sitting early (the student stops). Answered questions still count. */
+    public function stop(PracticeSession $s): PracticeSession
+    {
+        return $s->attempts()->exists() ? $this->complete($s) : tap($s)->delete();
+    }
+
+    /**
+     * The Practise tab: what is due, and every chapter that has practice, with the level the
+     * student has reached and how many of the examiner's question types they have met.
+     */
+    public function overview(Student $student, Planner $planner): array
+    {
+        $chapters = $planner->queue($student);
+        $unitIds = $chapters->pluck('unit_id')->all();
+        $available = Question::query()->join('topics', 'topics.id', '=', 'questions.topic_id')->whereIn('topics.unit_id', $unitIds)
+            ->where('questions.status', ReviewStatus::Approved)->selectRaw('topics.unit_id as u, count(*) as n')->groupBy('topics.unit_id')->pluck('n', 'u');
+        $types = Pattern::query()->join('topics', 'topics.id', '=', 'patterns.topic_id')->whereIn('topics.unit_id', $unitIds)->where('patterns.is_active', true)
+            ->selectRaw('topics.unit_id as u, count(*) as n')->groupBy('topics.unit_id')->pluck('n', 'u');
+        $met = PracticeAttempt::query()->join('questions', 'questions.id', '=', 'practice_attempts.question_id')
+            ->where('practice_attempts.student_id', $student->id)->whereNotNull('questions.pattern_id')
+            ->selectRaw('practice_attempts.unit_id as u, count(distinct questions.pattern_id) as n')->groupBy('practice_attempts.unit_id')->pluck('n', 'u');
+        $levels = PracticeSession::query()->where('student_id', $student->id)->whereNotNull('unit_id')->orderBy('id')->get(['unit_id', 'level'])->pluck('level', 'unit_id');
+
+        return [
+            'mistakes' => $this->mistakes->counts($student),
+            'chapters' => $chapters->filter(fn ($c) => ($available[$c['unit_id']] ?? 0) > 0)->map(fn ($c) => [
+                'unit_id' => $c['unit_id'], 'subject' => $c['subject'], 'title' => $c['title'], 'state' => $c['state'],
+                'level' => $levels[$c['unit_id']] ?? null, 'types_met' => (int) ($met[$c['unit_id']] ?? 0), 'types_total' => (int) ($types[$c['unit_id']] ?? 0),
+                'questions' => (int) $available[$c['unit_id']],
+            ])->values()->all(),
+            'max_level' => (int) $this->rules()['max_level'],
+        ];
+    }
+
+    /**
+     * The examiner card of a chapter: what gets asked, the traps and the time savers (all expert
+     * approved), and every question type the examiner uses, with how often it appeared in past
+     * papers and whether the student has met it in practice yet.
+     */
+    public function examiner(Student $student, Unit $unit): array
+    {
+        $card = Flashcards::items([$unit->id], ContentType::ExaminerCard)->first();
+        $traps = Flashcards::items([$unit->id], ContentType::Traps);
+        $met = PracticeAttempt::query()->join('questions', 'questions.id', '=', 'practice_attempts.question_id')
+            ->where('practice_attempts.student_id', $student->id)->where('practice_attempts.unit_id', $unit->id)
+            ->distinct()->pluck('questions.pattern_id')->filter()->flip();
+        $types = Pattern::query()->join('topics', 'topics.id', '=', 'patterns.topic_id')->where('topics.unit_id', $unit->id)->where('patterns.is_active', true)
+            ->orderByDesc('patterns.past_frequency')->orderBy('patterns.id')
+            ->get(['patterns.id', 'patterns.name', 'patterns.description', 'patterns.seen_in_past_papers', 'patterns.past_frequency']);
+
+        return [
+            'chapter' => $unit->title,
+            'ready' => $card !== null || $traps->isNotEmpty() || $types->isNotEmpty(),
+            'what_gets_asked' => $card?->body['what_gets_asked'] ?? [],
+            'common_traps' => $card?->body['common_traps'] ?? [],
+            'time_savers' => $card?->body['time_savers'] ?? [],
+            'traps' => $traps->flatMap(fn ($i) => $i->body['items'] ?? [])->values()->all(),
+            'types' => $types->map(fn ($p) => [
+                'name' => $p->name, 'description' => $p->description, 'in_past_papers' => (bool) $p->seen_in_past_papers,
+                'times_asked' => (int) $p->past_frequency, 'met' => $met->has($p->id),
+            ])->all(),
+            'demo' => (bool) (($card?->body['sample'] ?? false) || $traps->contains(fn ($i) => $i->body['sample'] ?? false)),
+        ];
+    }
+}

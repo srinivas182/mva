@@ -31,7 +31,7 @@ export function AppSidebar() {
     if (can?.review) items.push({ title: '3D models', url: '/models', icon: Box });
     if (can?.manage) items.push({ title: 'Integrations', url: '/hq/integrations', icon: PlugZap });
     if (can?.manage) items.push({ title: 'Unit economics', url: '/hq/economics', icon: Wallet });
-    if (can?.manage) items.push({ title: 'Planner rules', url: '/hq/planner', icon: CalendarDays });
+    if (can?.manage) items.push({ title: 'Planner and practice', url: '/hq/planner', icon: CalendarDays });
     if (can?.manage) items.push({ title: 'AI teachers', url: '/hq/teachers', icon: GraduationCap });
     if (can?.manage) items.push({ title: 'Voice and presenter', url: '/hq/media', icon: Mic });
     if (can?.manage) items.push({ title: 'Video provider test', url: '/hq/video-test', icon: Signal });
