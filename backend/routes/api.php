@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\PlanController;
 use App\Http\Controllers\Api\V1\PracticeController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\TestController;
+use App\Http\Controllers\Api\V1\TipController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -93,6 +94,14 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.tests.')->gr
     Route::put('tests/{test}/responses', [TestController::class, 'save'])->middleware('throttle:test-save')->name('save');
     Route::post('tests/{test}/submit', [TestController::class, 'submit'])->middleware('throttle:test-start')->name('submit');
     Route::get('tests/{test}/review', [TestController::class, 'review'])->name('review');
+});
+// Tips from Gargi and app notifications (Sprint 7A).
+Route::middleware(['auth:sanctum', 'student:consented'])->name('api.tips.')->group(function () {
+    Route::get('tips', [TipController::class, 'index'])->name('index');
+    Route::get('tips/latest', [TipController::class, 'latest'])->name('latest');
+    Route::post('tips/{tip}/read', [TipController::class, 'read'])->name('read');
+    Route::post('push-token', [TipController::class, 'token'])->middleware('throttle:report')->name('token');
+    Route::post('push-token/forget', [TipController::class, 'forget'])->name('forget');
 });
 // Model files load inside the 3D view, which cannot send the app's token: a signed link instead.
 Route::get('models/{model}.glb', [LessonController::class, 'model'])->middleware('signed')->name('api.lessons.model');

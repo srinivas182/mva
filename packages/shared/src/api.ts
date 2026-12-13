@@ -482,6 +482,18 @@ export interface TestHub {
   history: { id: number; kind: TestKind; title: string; score: number; max: number; date: string | null; change: number | null }[];
 }
 
+/** Sprint 7A: a morning or night tip from Gargi, built from the student's own plan, traps and mistakes. */
+export interface Tip {
+  id: number;
+  day: string;
+  slot: 'morning' | 'night';
+  title: string;
+  lines: string[];
+  data: { task_id?: number | null; unit_id?: number | null; mistake_id?: number } | null;
+  read: boolean;
+  at: string | null;
+}
+
 export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch, getToken: () => string | null = () => null) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
@@ -635,6 +647,10 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
     mistakeCause: (attemptId: number, cause: MistakeCause) =>
       call<{ ok: true }>('POST', `/practice/attempts/${attemptId}/cause`, { cause }),
     notebook: () => call<Notebook>('GET', '/mistakes'),
+    tips: () => call<{ tips: Tip[]; unread: number }>('GET', '/tips'),
+    latestTip: () => call<{ tip: Tip | null }>('GET', '/tips/latest'),
+    readTip: (id: number) => call<{ ok: true }>('POST', `/tips/${id}/read`),
+    pushToken: (token: string, platform: 'android' | 'ios') => call<{ ok: true }>('POST', '/push-token', { token, platform }),
     tests: () => call<TestHub>('GET', '/tests'),
     /** Starts or resumes. A 409 ApiError: "not_enough_questions" (with coverage) or "weekly_not_ready". */
     startTest: (p: { kind: TestKind; exam_id?: number; unit_id?: number; plan_task_id?: number }) =>

@@ -1,4 +1,4 @@
-import type { ChapterRow, PlanDay, PlanTask } from '@mva/shared';
+import type { ChapterRow, PlanDay, PlanTask, Tip } from '@mva/shared';
 import { colors } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -9,6 +9,7 @@ import { ErrorText, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { cachePlan, cachedPlan, downloadAhead, flush, listDownloads } from '@/lib/offline';
 import { friendlyTime } from '@/lib/rules';
+import { registerForTips } from '@/lib/notifications';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
 
@@ -68,6 +69,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
   const [saved, setSaved] = useState<number[]>([]);
+  const [tip, setTip] = useState<Tip | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -89,7 +91,15 @@ export default function Home() {
             () => undefined,
           );
           api.onboarding().then(
-            (o) => active && o.profile && setTipTime(friendlyTime(o.profile.tip_morning)),
+            (o) => {
+              if (!active || !o.profile) return;
+              setTipTime(friendlyTime(o.profile.tip_morning));
+              if (o.profile.notifications_ok) registerForTips(api);
+            },
+            () => undefined,
+          );
+          api.latestTip().then(
+            (r) => active && setTip(r.tip),
             () => undefined,
           );
           await downloadAhead(api); // on Wi-Fi (or allowed mobile data) the next days' lessons are saved now
@@ -150,7 +160,22 @@ export default function Home() {
       {error ? <ErrorText>{error}</ErrorText> : null}
       {offline ? <Text style={styles.offline}>{t.home.offline}</Text> : null}
 
-      {day?.note || day?.focus ? (
+      {tip ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/tips')} style={styles.tip}>
+          <View style={styles.tipIcon}>
+            <Sun />
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.tipLabel}>{tip.slot === 'morning' ? t.home.morningTip(tipTime ?? '6:30 am') : t.tipsFeed.night}</Text>
+            {tip.lines.slice(0, 2).map((line) => (
+              <Text key={line} style={styles.tipText}>
+                {line}
+              </Text>
+            ))}
+            <Text style={styles.tipMore}>{t.tipsFeed.more}</Text>
+          </View>
+        </Pressable>
+      ) : day?.note || day?.focus ? (
         <View style={styles.tip}>
           <View style={styles.tipIcon}>
             <Sun />
@@ -243,6 +268,7 @@ const styles = StyleSheet.create({
   tipIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
   tipLabel: { marginBottom: 4, color: colors.gold, fontFamily: fonts.display, fontSize: 12 },
   tipText: { color: '#fff', fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
+  tipMore: { marginTop: 6, color: colors.gold, fontFamily: fonts.strong, fontSize: 13 },
   planHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 6 },
   h2: { color: colors.text, fontFamily: fonts.heading, fontSize: 18 },
   meta: { color: colors.textMuted, fontFamily: fonts.strong, fontSize: 13 },

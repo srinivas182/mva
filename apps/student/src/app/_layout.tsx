@@ -7,12 +7,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors } from '@mva/shared';
 import { useEffect } from 'react';
 import { registerOvernight } from '@/lib/background';
+import { listenForTipTaps } from '@/lib/notifications';
 import { SessionProvider } from '@/lib/session';
 
 export default function RootLayout() {
   // If the font cannot load (offline first run), the app carries on with the system font.
   useEffect(() => {
     registerOvernight();
+    return listenForTipTaps();
   }, []);
   const [loaded, error] = useFonts({
     Sora_700Bold,

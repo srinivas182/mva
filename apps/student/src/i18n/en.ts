@@ -425,6 +425,16 @@ export const en = {
     leftBlank: 'Left blank',
     marksFor: (m: number) => (m > 0 ? `+${m}` : String(m)),
   },
+  tipsFeed: {
+    title: 'Tips from Gargi',
+    lead: 'Every morning and night, from your own plan, your traps and your mistakes. Never about anyone else.',
+    night: 'Night tip',
+    morning: 'Morning tip',
+    more: 'See all tips',
+    empty: 'Your first tip arrives at the time you chose. You can change the times in Me.',
+    day: (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' }),
+    open: 'Open',
+  },
   report: {
     open: 'Report a problem',
     title: 'What is wrong?',

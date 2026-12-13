@@ -48,4 +48,9 @@ return [
         'privacy_contact' => env('MVA_PRIVACY_CONTACT'),
     ],
 
+    // App notifications (Sprint 7A). The access token is optional (Expo push security setting).
+    'expo' => [
+        'access_token' => env('EXPO_ACCESS_TOKEN'),
+    ],
+
 ];
