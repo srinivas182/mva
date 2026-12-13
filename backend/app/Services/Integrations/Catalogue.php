@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Services\Integrations;
+
+use App\Models\AppSetting;
+use App\Models\Integration;
+
+/**
+ * Every outside service MVA uses, how HQ connects it, and which features it unlocks (ADR 0005).
+ * Services with their own detailed pages (voice, presenter, video hosts) are linked from here.
+ */
+class Catalogue
+{
+    /** Services configured on the Integrations page itself. Secret fields are never sent back. */
+    public const FORMS = [
+        'ai:anthropic' => [
+            'kind' => Integration::KIND_AI, 'provider' => 'anthropic', 'title' => 'AI (Claude)',
+            'about' => 'Writes topic packs, questions, scene drafts and checks. Without it, clearly marked sample content is used.',
+            'fields' => [
+                ['name' => 'api_key', 'label' => 'API key', 'secret' => true],
+                ['name' => 'model', 'label' => 'Model', 'options' => ['claude-sonnet-5-5' => 'Claude Sonnet 5.5 (best quality)', 'claude-haiku-5-5' => 'Claude Haiku 5.5 (lowest cost)']],
+            ],
+        ],
+        'whatsapp:meta' => [
+            'kind' => Integration::KIND_WHATSAPP, 'provider' => 'meta', 'title' => 'WhatsApp (Meta Cloud API)',
+            'about' => 'Sign-in codes, parent consent links, and later parent reports and tips. Templates must be approved in WhatsApp Manager.',
+            'fields' => [
+                ['name' => 'api_key', 'label' => 'Access token (system user)', 'secret' => true],
+                ['name' => 'phone_number_id', 'label' => 'Phone number ID', 'pattern' => '^[0-9]{6,20}$'],
+                ['name' => 'otp_template', 'label' => 'Sign-in code template (authentication)', 'placeholder' => 'mva_otp'],
+                ['name' => 'consent_template', 'label' => 'Parent consent template (utility, URL button)', 'placeholder' => 'mva_parent_consent'],
+                ['name' => 'language', 'label' => 'Template language code', 'placeholder' => 'en'],
+            ],
+        ],
+        'sms:msg91' => [
+            'kind' => Integration::KIND_SMS, 'provider' => 'msg91', 'title' => 'SMS (MSG91)',
+            'about' => 'Backup for sign-in codes and consent links. Needs DLT registration: entity, sender ID and templates.',
+            'fields' => [
+                ['name' => 'api_key', 'label' => 'Auth key', 'secret' => true],
+                ['name' => 'otp_template_id', 'label' => 'Sign-in code template ID (with ##otp##)'],
+                ['name' => 'consent_template_id', 'label' => 'Parent consent template ID (with ##name## and ##link##)'],
+            ],
+        ],
+        'video_account:bunny' => [
+            'kind' => Integration::KIND_VIDEO_ACCOUNT, 'provider' => 'bunny', 'title' => 'Bunny account (billing)',
+            'about' => 'Account API key, used only to read this month\'s charges, balance and data delivered for the cost card.',
+            'fields' => [['name' => 'api_key', 'label' => 'Account API key', 'secret' => true]],
+        ],
+    ];
+
+    /** Services with their own pages. */
+    public const LINKED = [
+        ['kinds' => [Integration::KIND_VOICE], 'title' => 'Narration voice (Azure or Google)', 'href' => '/hq/media'],
+        ['kinds' => [Integration::KIND_AVATAR], 'title' => 'Presenter (HeyGen)', 'href' => '/hq/media'],
+        ['kinds' => [Integration::KIND_VIDEO_HOST], 'title' => 'Video hosting (Bunny Stream, VdoCipher)', 'href' => '/hq/video-test'],
+    ];
+
+    public const LATER = [
+        ['title' => 'Cloud storage (Cloudflare R2, AWS S3 Mumbai)', 'sprint' => 'Sprint 4', 'about' => '3D models, offline packs and personal uploads move off the server.'],
+        ['title' => 'Payments (Razorpay)', 'sprint' => 'Sprint 7', 'about' => 'Packages, subscriptions, invoices and GST.'],
+        ['title' => 'Push notifications (Expo / FCM / APNs)', 'sprint' => 'Sprint 7', 'about' => 'Morning and night tips on Android, iOS and web.'],
+    ];
+
+    public static function connected(string $kind): bool
+    {
+        return Integration::query()->where('kind', $kind)->where('is_active', true)->where(fn ($q) => $q->whereNull('last_check_ok')->orWhere('last_check_ok', true))->exists();
+    }
+
+    public static function sampleMode(): bool
+    {
+        return (bool) AppSetting::get('content.sample_mode', true);
+    }
+
+    /**
+     * What each feature needs. "locked" features are blocked; features that fall back to
+     * sample content are only blocked when HQ turns sample mode off.
+     */
+    public static function features(): array
+    {
+        $messaging = self::connected(Integration::KIND_WHATSAPP) || self::connected(Integration::KIND_SMS);
+        $sample = self::sampleMode();
+        $row = fn (string $key, string $title, array $needs, bool $ok, ?string $fallback = null) => [
+            'key' => $key, 'title' => $title, 'needs' => $needs, 'ok' => $ok,
+            'state' => $ok ? 'on' : ($fallback && $sample ? 'sample' : 'locked'), 'fallback' => $fallback,
+        ];
+
+        return [
+            $row('student_sign_in', 'Student sign-in and parent consent', ['WhatsApp or SMS'], $messaging || app()->environment(['local', 'testing'])),
+            $row('content_ai', 'AI content: topic packs, questions, scene drafts, paper tagging', ['AI'], self::connected(Integration::KIND_AI), 'Sample content, clearly marked'),
+            $row('narration', 'Narrated lesson videos', ['Narration voice'], self::connected(Integration::KIND_VOICE), 'Silent sample videos with captions'),
+            $row('presenter', 'Presenter clips (Kavya Ma\'am)', ['Presenter'], self::connected(Integration::KIND_AVATAR), 'Title cards'),
+            $row('video_hosting', 'Copy lessons to the video provider', ['Video hosting'], self::connected(Integration::KIND_VIDEO_HOST)),
+            $row('video_costs', 'Video cost card', ['Bunny account key or VdoCipher'], self::connected(Integration::KIND_VIDEO_ACCOUNT) || self::connected(Integration::KIND_VIDEO_HOST)),
+        ];
+    }
+
+    /** Whether an action may run now; returns the reason when it may not. */
+    public static function blockedReason(string $feature): ?string
+    {
+        $f = collect(self::features())->firstWhere('key', $feature);
+        if (! $f || $f['state'] !== 'locked') {
+            return null;
+        }
+
+        return 'Connect '.implode(' and ', $f['needs']).' on HQ → Integrations first'.($f['fallback'] ? ', or turn sample mode back on' : '').'.';
+    }
+}

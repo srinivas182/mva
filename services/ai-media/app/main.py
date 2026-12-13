@@ -6,18 +6,19 @@ extraction, content generation and automatic checks.
 
 from __future__ import annotations
 
+import json
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated
 
 import httpx
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
 from app.ai import service
-from app.ai.llm import LLM, LLMError, get_llm
+from app.ai.llm import LLM, USAGE, AnthropicLLM, LLMError, get_llm
 from app.ai.schemas import (
     ModelPromptsRequest,
     ModelPromptsResponse,
@@ -74,8 +75,21 @@ app = FastAPI(title="MVA AI & Media", version="0.2.0")
 MAX_PDF_BYTES = 30 * 1024 * 1024
 
 
-def llm_dep() -> LLM:
-    return get_llm()
+@app.middleware("http")
+async def ai_usage_header(request: Request, call_next):  # type: ignore[no-untyped-def]
+    bucket: dict[str, dict[str, int]] = {}
+    token = USAGE.set(bucket)
+    try:
+        response = await call_next(request)
+    finally:
+        USAGE.reset(token)
+    if bucket:
+        response.headers["X-AI-Usage"] = json.dumps(bucket, separators=(",", ":"))
+    return response
+
+
+def llm_dep(request: Request) -> LLM:
+    return get_llm(request.headers.get("x-ai-key"), request.headers.get("x-ai-model"))
 
 
 LLMDep = Annotated[LLM, Depends(llm_dep)]
@@ -107,6 +121,18 @@ def health() -> dict[str, str]:
 @app.get("/v1/ai/status")
 def ai_status(llm: LLMDep) -> dict[str, object]:
     return {"provider": llm.name, "offline": llm.offline}
+
+
+@app.post("/v1/ai/test")
+def ai_test(llm: LLMDep) -> dict[str, object]:
+    """Checks the AI key and model with a tiny request (used by HQ → Integrations)."""
+    if not isinstance(llm, AnthropicLLM):
+        return {"ok": False, "message": "No AI key: sample content is used."}
+    try:
+        llm.ping()
+    except LLMError as e:
+        return {"ok": False, "message": str(e)[:300]}
+    return {"ok": True, "message": f"Connected to {llm.model}."}
 
 
 @app.post("/v1/models/budget-check")

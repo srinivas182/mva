@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\GateController;
+use App\Http\Controllers\Hq\EconomicsController;
 use App\Http\Controllers\Hq\ExamController;
 use App\Http\Controllers\Hq\GenerationController;
+use App\Http\Controllers\Hq\IntegrationController;
 use App\Http\Controllers\Hq\PastPaperController;
 use App\Http\Controllers\Hq\PatternCatalogueController;
 use App\Http\Controllers\Hq\StudentController;
@@ -37,12 +39,12 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
     Route::get('topics/{topic}', [TopicController::class, 'show'])->name('topics.show');
     Route::post('topics/{topic}/link', [TopicController::class, 'link'])->name('topics.link');
     Route::post('topics/{topic}/unlink', [TopicController::class, 'unlink'])->name('topics.unlink');
-    Route::post('generation', [GenerationController::class, 'store'])->name('generation.store');
+    Route::post('generation', [GenerationController::class, 'store'])->middleware('feature:content_ai')->name('generation.store');
 
     Route::get('exams/{exam}/papers', [PastPaperController::class, 'index'])->name('papers.index');
-    Route::post('exams/{exam}/papers', [PastPaperController::class, 'store'])->name('papers.store');
+    Route::post('exams/{exam}/papers', [PastPaperController::class, 'store'])->middleware('feature:content_ai')->name('papers.store');
     Route::get('papers/{pastPaper}', [PastPaperController::class, 'show'])->name('papers.show');
-    Route::post('papers/{pastPaper}/retag', [PastPaperController::class, 'retag'])->name('papers.retag');
+    Route::post('papers/{pastPaper}/retag', [PastPaperController::class, 'retag'])->middleware('feature:content_ai')->name('papers.retag');
     Route::put('past-questions/{pastQuestion}', [PastPaperController::class, 'updateQuestion'])->name('past-questions.update');
 });
 
@@ -89,13 +91,13 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('models')-
 Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('lessons')->name('lessons.')->group(function () {
     Route::get('/', [LessonSceneController::class, 'index'])->name('index');
     Route::get('{item}', [LessonSceneController::class, 'show'])->name('show');
-    Route::post('{item}/draft', [LessonSceneController::class, 'draft'])->name('draft');
+    Route::post('{item}/draft', [LessonSceneController::class, 'draft'])->middleware('feature:content_ai')->name('draft');
     Route::get('{item}/scenes/{index}', [LessonSceneController::class, 'builder'])->whereNumber('index')->name('builder');
     Route::put('{item}/scenes/{index}', [LessonSceneController::class, 'save'])->whereNumber('index')->name('save');
     Route::post('{item}/scenes/{index}/submit', [LessonSceneController::class, 'submit'])->whereNumber('index')->name('submit');
     Route::post('{item}/scenes/{index}/decision', [LessonSceneController::class, 'decide'])->whereNumber('index')->name('decide');
-    Route::post('{item}/video', [LessonVideoController::class, 'build'])->name('video.build');
-    Route::post('{item}/trap-clips', [LessonVideoController::class, 'buildTraps'])->name('traps.build');
+    Route::post('{item}/video', [LessonVideoController::class, 'build'])->middleware('feature:narration')->name('video.build');
+    Route::post('{item}/trap-clips', [LessonVideoController::class, 'buildTraps'])->middleware('feature:narration')->name('traps.build');
 });
 
 /*
@@ -162,4 +164,21 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq/studen
     Route::post('{student}/unlock-phone', [StudentController::class, 'unlockPhone'])->name('unlock');
     Route::post('{student}/sign-out', [StudentController::class, 'signOut'])->name('sign-out');
     Route::post('{student}/suspend', [StudentController::class, 'suspend'])->name('suspend');
+});
+
+/*
+| Sprint 3B: one Integrations page with feature locks, and unit economics.
+*/
+
+Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
+    Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
+    Route::post('integrations', [IntegrationController::class, 'save'])->name('integrations.save');
+    Route::post('integrations/{integration}/test', [IntegrationController::class, 'test'])->name('integrations.test');
+    Route::post('integrations/{integration}/toggle', [IntegrationController::class, 'toggle'])->name('integrations.toggle');
+    Route::post('integrations/sample-mode', [IntegrationController::class, 'sampleMode'])->name('integrations.sample-mode');
+    Route::post('integrations/video-plan', [IntegrationController::class, 'videoPlan'])->name('integrations.video-plan');
+
+    Route::get('economics', [EconomicsController::class, 'index'])->name('economics.index');
+    Route::post('economics/rates', [EconomicsController::class, 'rates'])->name('economics.rates');
+    Route::post('economics/assumptions', [EconomicsController::class, 'assumptions'])->name('economics.assumptions');
 });

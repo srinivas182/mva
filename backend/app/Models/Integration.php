@@ -17,6 +17,15 @@ class Integration extends Model
 
     public const KIND_VIDEO_HOST = 'video_host';
 
+    public const KIND_AI = 'ai';
+
+    /** Account-level video key (billing and usage), separate from the library key used to upload. */
+    public const KIND_VIDEO_ACCOUNT = 'video_account';
+
+    public const KIND_WHATSAPP = 'whatsapp';
+
+    public const KIND_SMS = 'sms';
+
     protected $fillable = [
         'kind', 'provider', 'credentials', 'settings', 'is_active', 'last_checked_at', 'last_check_ok',
         'last_check_message', 'updated_by',
