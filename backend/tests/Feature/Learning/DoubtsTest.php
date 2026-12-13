@@ -84,7 +84,7 @@ class DoubtsTest extends TestCase
         $ok = $this->ask('What is f?')->json('doubt');
         $this->postJson("/api/v1/doubts/{$ok['id']}/feedback", ['helpful' => false])->assertOk()->assertJson(['doubt' => ['checking' => true, 'helpful' => false]]);
 
-        $expert = User::factory()->expert(['Physics'])->create();
+        $expert = User::factory()->expert(['Physics'])->create(['name' => 'Physics Reviewer', 'email' => 'reviewer@example.test']); // fixed: a random name could contain "Ravi"
         $this->actingAs($expert)->get('/review/doubts')->assertOk()->assertInertia(fn ($p) => $p->component('review/doubts')
             ->has('doubts', 2)->where('doubts.0.reason', 'low_confidence')->where('doubts.1.reason', 'unhelpful')
             ->missing('doubts.0.student')->missing('doubts.0.phone'));
@@ -108,7 +108,7 @@ class DoubtsTest extends TestCase
         $this->postJson("/api/v1/doubts/{$doubt['id']}/feedback", ['helpful' => false])->assertOk();
         $this->assertSame('private', Doubt::find($doubt['id'])->status);
 
-        $expert = User::factory()->expert(['Physics'])->create();
+        $expert = User::factory()->expert(['Physics'])->create(['name' => 'Physics Reviewer', 'email' => 'reviewer@example.test']); // fixed: a random name could contain "Ravi"
         $this->actingAs($expert)->get('/review/doubts')->assertInertia(fn ($p) => $p->has('doubts', 0));
         $this->actingAs($expert)->post("/review/doubts/{$doubt['id']}/answer", ['answer' => 'Trying to read it.'])->assertNotFound();
     }
