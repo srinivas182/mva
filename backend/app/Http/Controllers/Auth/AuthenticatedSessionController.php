@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\AuditLog;
+use App\Services\Security\TwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +33,18 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        // Sprint 8C: with two-step sign-in on, the password alone does not sign in.
+        $user = Auth::user();
+        if ($user && TwoFactor::enabled($user)) {
+            Auth::guard('web')->logout();
+            $request->session()->regenerate();
+            $request->session()->put('login.two_factor', ['id' => $user->id, 'remember' => $request->boolean('remember'), 'at' => now()->timestamp]);
+
+            return redirect()->route('two-factor.challenge');
+        }
+
         $request->session()->regenerate();
+        AuditLog::record('user.signed_in', $user, [], 'user', $user?->id);
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

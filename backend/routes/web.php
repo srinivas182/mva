@@ -12,7 +12,7 @@ Route::get('/', [SiteController::class, 'home'])->name('home');
 Route::get('pay/{payment}', [PayController::class, 'show'])->middleware('signed')->name('pay.show');
 Route::get('invoices/{invoice}.pdf', [PayController::class, 'invoice'])->middleware('signed')->name('invoices.pdf');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'two-factor', 'audit'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 });
 

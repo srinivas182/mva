@@ -53,8 +53,8 @@
     <button id="pay" class="pay" type="button" @if($p['paid']) hidden @endif>Pay ₹{{ number_format($p['price']) }}</button>
     <a id="back" class="btn back" href="{{ $back }}">Back to the app</a>
 </main>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-<script>
+<script src="https://checkout.razorpay.com/v1/checkout.js" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}"></script>
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
 (function () {
     var p = @json($p), back = @json($back);
     var el = function (id) { return document.getElementById(id); };

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\GateController;
+use App\Http\Controllers\Hq\AuditController;
 use App\Http\Controllers\Hq\BillingController as HqBillingController;
 use App\Http\Controllers\Hq\EconomicsController;
 use App\Http\Controllers\Hq\ExamController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Hq\SiteBuilderController;
 use App\Http\Controllers\Hq\StudentController;
 use App\Http\Controllers\Hq\SyllabusImportController;
 use App\Http\Controllers\Hq\TeacherController;
+use App\Http\Controllers\Hq\TeamController;
 use App\Http\Controllers\Hq\TestSettingsController;
 use App\Http\Controllers\Hq\TopicController;
 use App\Http\Controllers\Media\LessonSceneController;
@@ -34,7 +36,7 @@ use Illuminate\Support\Facades\Route;
 | subject experts review everything before it can reach students.
 */
 
-Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
     Route::get('exams', [ExamController::class, 'index'])->name('exams.index');
     Route::post('exams', [ExamController::class, 'store'])->name('exams.store');
     Route::get('exams/{exam}', [ExamController::class, 'show'])->name('exams.show');
@@ -57,7 +59,7 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
     Route::put('past-questions/{pastQuestion}', [PastPaperController::class, 'updateQuestion'])->name('past-questions.update');
 });
 
-Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('review')->name('review.')->group(function () {
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-content'])->prefix('review')->name('review.')->group(function () {
     Route::get('/', [ReviewController::class, 'index'])->name('index');
     Route::get('questions/{question}', [ReviewController::class, 'showQuestion'])->name('questions.show');
     Route::post('questions/{question}/decision', [ReviewController::class, 'decideQuestion'])->name('questions.decide');
@@ -74,7 +76,7 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('review')-
 | Sprint 2A: voice and presenter settings, 3D model library and CGTrader shopping list.
 */
 
-Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
     Route::get('media', [MediaSettingsController::class, 'show'])->name('media.show');
     Route::post('media/voice', [MediaSettingsController::class, 'saveVoice'])->name('media.voice');
     Route::post('media/integrations/{integration}/test-voice', [MediaSettingsController::class, 'testVoice'])->name('media.voice.test');
@@ -87,7 +89,7 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
     Route::post('model-shopping/quota', [ModelLibraryController::class, 'quota'])->name('models.shopping.quota');
 });
 
-Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('models')->name('models.')->group(function () {
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-content'])->prefix('models')->name('models.')->group(function () {
     Route::get('/', [ModelLibraryController::class, 'index'])->name('index');
     Route::post('/', [ModelLibraryController::class, 'store'])->name('store');
     Route::get('{model}', [ModelLibraryController::class, 'show'])->name('show');
@@ -100,7 +102,7 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('models')-
 | Sprint 2B: lessons and their 3D scenes (builder). HQ edits; subject experts review.
 */
 
-Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('lessons')->name('lessons.')->group(function () {
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-content'])->prefix('lessons')->name('lessons.')->group(function () {
     Route::get('/', [LessonSceneController::class, 'index'])->name('index');
     Route::get('{item}', [LessonSceneController::class, 'show'])->name('show');
     Route::post('{item}/draft', [LessonSceneController::class, 'draft'])->middleware('feature:content_ai')->name('draft');
@@ -116,7 +118,7 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('lessons')
 | Sprint 2C: lesson videos and trap clips — watch, note, approve.
 */
 
-Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('videos')->name('videos.')->group(function () {
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-content'])->prefix('videos')->name('videos.')->group(function () {
     Route::get('{video}', [LessonVideoController::class, 'show'])->name('show');
     Route::post('{video}/submit', [LessonVideoController::class, 'submit'])->name('submit');
     Route::post('{video}/notes', [LessonVideoController::class, 'note'])->name('notes.store');
@@ -129,7 +131,7 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('videos')-
 | Sprint 2D: video provider field test (Bunny Stream vs VdoCipher) and Gate 1.
 */
 
-Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq/video-test')->name('hq.video-test.')->group(function () {
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq/video-test')->name('hq.video-test.')->group(function () {
     Route::get('/', [VideoTestController::class, 'index'])->name('index');
     Route::post('hosts', [VideoTestController::class, 'saveHost'])->name('hosts.save');
     Route::post('hosts/{integration}/test', [VideoTestController::class, 'testHost'])->name('hosts.test');
@@ -150,7 +152,7 @@ Route::middleware('throttle:120,1')->prefix('t/{code}')->where(['code' => '[a-z0
     Route::post('results', [PlayTestController::class, 'store'])->middleware('throttle:30,1')->name('store');
 });
 
-Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('gate')->name('gate.')->group(function () {
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-content'])->prefix('gate')->name('gate.')->group(function () {
     Route::get('/', [GateController::class, 'show'])->name('show');
     Route::post('units/{unit}/score', [GateController::class, 'score'])->name('score');
     Route::middleware('can:manage-content')->group(function () {
@@ -170,7 +172,7 @@ Route::middleware('throttle:30,1')->prefix('parent-consent/{token}')->where(['to
     Route::post('withdraw', [ParentConsentController::class, 'withdraw'])->name('withdraw');
 });
 
-Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq/students')->name('hq.students.')->group(function () {
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq/students')->name('hq.students.')->group(function () {
     Route::get('/', [StudentController::class, 'index'])->name('index');
     Route::get('{student}', [StudentController::class, 'show'])->name('show');
     Route::post('{student}/unlock-phone', [StudentController::class, 'unlockPhone'])->name('unlock');
@@ -182,7 +184,7 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq/studen
 | Sprint 3B: one Integrations page with feature locks, and unit economics.
 */
 
-Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
     Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
     Route::post('integrations', [IntegrationController::class, 'save'])->name('integrations.save');
     Route::post('integrations/{integration}/test', [IntegrationController::class, 'test'])->name('integrations.test');
@@ -199,6 +201,12 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
     Route::post('tests/plan', [TestSettingsController::class, 'plan'])->name('tests.plan');
     Route::post('tests/mastery', [TestSettingsController::class, 'mastery'])->name('tests.mastery');
     Route::post('tests/blueprints/{code}', [TestSettingsController::class, 'blueprint'])->name('tests.blueprint');
+    Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
+    Route::get('team', [TeamController::class, 'index'])->name('team.index');
+    Route::post('team', [TeamController::class, 'store'])->name('team.store');
+    Route::post('team/{user}', [TeamController::class, 'update'])->name('team.update');
+    Route::post('team/{user}/link', [TeamController::class, 'resend'])->name('team.link');
+    Route::delete('team/{user}', [TeamController::class, 'destroy'])->name('team.destroy');
     Route::get('site', [SiteBuilderController::class, 'index'])->name('site.index');
     Route::post('site', [SiteBuilderController::class, 'store'])->name('site.store');
     Route::post('site/settings', [SiteBuilderController::class, 'settings'])->name('site.settings');
@@ -234,7 +242,7 @@ Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq')->nam
 });
 
 // Reports from students (Sprint 5E): experts and HQ fix them; HQ sets the publishing switch.
-Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('hq/reports')->name('hq.reports.')->group(function () {
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-content'])->prefix('hq/reports')->name('hq.reports.')->group(function () {
     Route::get('/', [ReportController::class, 'index'])->name('index');
     Route::post('settings', [ReportController::class, 'settings'])->name('settings');
     Route::post('{type}/{id}', [ReportController::class, 'resolve'])->whereIn('type', ['question', 'scene', 'model', 'item'])->whereNumber('id')->name('resolve');

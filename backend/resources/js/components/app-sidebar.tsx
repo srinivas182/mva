@@ -19,7 +19,9 @@ import {
     MessagesSquare,
     Mic,
     PlugZap,
+    ScrollText,
     Signal,
+    UserCog,
     Users,
     Wallet,
 } from 'lucide-react';
@@ -46,6 +48,8 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'AI teachers', url: '/hq/teachers', icon: GraduationCap });
     if (can?.manage) items.push({ title: 'Voice and presenter', url: '/hq/media', icon: Mic });
     if (can?.manage) items.push({ title: 'Video provider test', url: '/hq/video-test', icon: Signal });
+    if (can?.manage) items.push({ title: 'Team', url: '/hq/team', icon: UserCog });
+    if (can?.manage) items.push({ title: 'Audit log', url: '/hq/audit', icon: ScrollText });
     if (can?.review) items.push({ title: 'Gate 1', url: '/gate', icon: Flag });
 
     return (

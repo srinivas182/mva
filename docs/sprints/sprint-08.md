@@ -111,3 +111,43 @@ Backend: 193 passed.
 Backend: 199 passed. AI service: 56 passed.
 
 **Checked on screen:** the HQ Website list and the editor with its phone preview.
+
+## Progress — Sprint 8C (14 Dec 2026)
+
+**Two-step sign-in for staff.**
+- **How it works:** after the password, a 6-digit code from an authenticator app (Google or Microsoft Authenticator); set up in Settings → Two-step sign-in (QR code or key).
+- **Required for HQ and expert pages in production:** until it is set up, those pages lead to the set-up screen.
+- **Codes:** each code works once, with one 30-second step of clock drift allowed.
+- **Recovery codes:** eight, stored hashed and encrypted, each working once; new ones or switching off need the password.
+- **Limits and logging:** the sign-in step is limited to 5 tries a minute, and failures are logged.
+
+**HQ → Team.**
+- Staff join only when an HQ admin adds them, with a role and, for experts, subjects. Each new person gets a **one-time set-password link** (60 minutes), so nobody shares passwords.
+- Shows two-step status and last sign-in for everyone.
+- **Removing someone** signs them out everywhere. The last admin cannot be removed, and nobody removes themselves.
+- **Public sign-up is closed** outside local development.
+
+**Passwords and cookies.**
+- Staff passwords need 10+ characters with letters and numbers, and are never a known leaked password (checked in production).
+- Session cookies are HTTPS-only in production.
+
+**Security headers.**
+- **Content Security Policy on every page:** scripts only from MVA (a one-time nonce on every inline script, including Ziggy's routes) and Razorpay; no `eval` (WebAssembly allowed for the 3D model decoders); no plugins; no framing by other sites; forms post only to MVA or Razorpay.
+- **Other headers:** nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP, and HSTS over HTTPS.
+- **API:** nosniff, no referrer, and `no-store` on personal responses.
+- **Checked in a browser with no violations:** the website, 18 HQ and review pages, the 3D lesson editor, the model viewer and the playtest page. The model viewer needed WebAssembly allowed, which was found by this check.
+
+**Audit log.**
+- Every change by HQ, reviewers or experts is recorded: who, route, records, field names, IP.
+- Secret, personal and long values show as "(changed)". Refused changes are not recorded.
+- HQ → Audit log shows it read-only, with who and what filters. Sign-ins and two-step events are recorded too.
+
+**Dependencies.** A new CI job fails on any high or critical advisory: `composer audit`, `npm audit --omit=dev`, `pip-audit`. Today: PHP 0, Python 0, npm 0 high.
+
+**Checklist.** `docs/security/checklist.md`: ASVS L2 and MASVS, each line with its status and where it is enforced; what is left goes to deployment and the pen test.
+
+**Tests:**
+- `SecurityTest`, 5 tests: two-step with a single-use code and single-use recovery codes; required set-up; headers and nonce on every script; audit without secrets, refused changes not recorded; Team with the set-password link, guards and removal.
+- The registration tests now check that sign-up is closed by default.
+
+Backend: 205 passed.
