@@ -1,80 +1,121 @@
-import type { PlanTask } from '@mva/shared';
+import type { PlanTask, PracticeOverview } from '@mva/shared';
 import { colors, radius, spacing } from '@mva/shared';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ladder } from '@/components/practice/Ladder';
 import { Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
 import { t } from '@/i18n/en';
-import { queue } from '@/lib/offline';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
 
+const T = t.practise;
+
 /**
- * Practise: the practice and revision in the student's plan for the week. The question ladder
- * (harder with every right answer) opens here with the practice engine.
+ * Practise: today's practice and revision from the plan, then every chapter that has approved
+ * questions, with the level reached and how many of the examiner's question types are met.
  */
 export default function Practise() {
   const { api } = useSession();
-  const [days, setDays] = useState<{ date: string; tasks: PlanTask[] }[] | null>(null);
+  const [today, setToday] = useState<PlanTask[] | null>(null);
+  const [overview, setOverview] = useState<PracticeOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
-      api.planWeek().then(
-        (r) => setDays(r.days.map((d) => ({ ...d, tasks: d.tasks.filter((x) => x.kind !== 'lesson') })).filter((d) => d.tasks.length > 0)),
+      api.planToday().then(
+        (d) => setToday(d.tasks.filter((x) => x.kind !== 'lesson')),
         () => setError(t.common.offline),
       );
+      api.practice().then(setOverview, () => setError(t.common.offline));
     }, [api]),
   );
 
-  const markDone = (task: PlanTask) => {
-    const done = () =>
-      setDays(
-        (ds) => ds?.map((d) => ({ ...d, tasks: d.tasks.map((x) => (x.id === task.id ? { ...x, status: 'done' as const } : x)) })) ?? null,
-      );
-    api.completeTask(task.id).then(done, () => {
-      queue({ kind: 'done', task: task.id });
-      done();
-    });
-  };
+  const open = (params: Record<string, string>) => router.push({ pathname: '/practice', params });
 
   return (
     <Screen
       hero={
         <>
-          <HeroTitle>{t.practise.title}</HeroTitle>
-          <HeroLead>{t.practise.lead}</HeroLead>
+          <HeroTitle>{T.title}</HeroTitle>
+          <HeroLead>{T.lead}</HeroLead>
         </>
       }
     >
       {error ? <ErrorText>{error}</ErrorText> : null}
-      <Card>
-        <Lead muted>{t.practise.soon}</Lead>
-      </Card>
-      {days?.map((d, i) => (
-        <View key={d.date} style={styles.group}>
-          <Label>{i === 0 && d.date === days[0].date ? t.practise.day(d.date) : t.practise.day(d.date)}</Label>
-          {d.tasks.map((task) => (
+
+      {today && today.length > 0 ? (
+        <View style={styles.group}>
+          <Label>{T.today}</Label>
+          {today.map((task) => (
             <View key={task.id} style={[styles.row, task.status === 'done' && styles.done]}>
               <View style={styles.flex}>
                 <Text style={styles.title}>
                   {t.home.kinds[task.kind]}: {task.title}
                 </Text>
                 <Text style={styles.small}>
-                  {task.subject} · {task.minutes} min{task.level ? ` · ${t.home.level(task.level)}` : ''}
+                  {task.subject} · {T.minutes(task.minutes)}
                 </Text>
               </View>
               {task.status === 'done' ? (
                 <Text style={styles.tick}>✓</Text>
               ) : (
-                <Pressable accessibilityRole="button" onPress={() => markDone(task)} style={styles.btn}>
-                  <Text style={styles.btnText}>{t.home.markDone}</Text>
+                <Pressable accessibilityRole="button" onPress={() => open({ kind: task.kind, task: String(task.id) })} style={styles.go}>
+                  <Text style={styles.goText}>{T.start}</Text>
                 </Pressable>
               )}
             </View>
           ))}
         </View>
-      ))}
+      ) : null}
+
+      <View style={styles.group}>
+        <Label>{T.chapters}</Label>
+        {overview && overview.chapters.length === 0 ? (
+          <Card>
+            <Lead muted>{T.none}</Lead>
+          </Card>
+        ) : (
+          <Lead muted>{T.chaptersLead}</Lead>
+        )}
+        {overview?.chapters.map((c) => (
+          <View key={c.unit_id} style={styles.chapter}>
+            <View style={styles.chapterHead}>
+              <View style={styles.flex}>
+                <Text style={styles.title}>{c.title}</Text>
+                <Text style={styles.small}>
+                  {c.subject} · {c.level ? T.levelNow(c.level) : T.notStarted}
+                </Text>
+              </View>
+              <Ladder level={c.level ?? 0} max={overview.max_level} dark={false} small />
+            </View>
+            {c.types_total > 0 ? (
+              <View style={styles.typesRow}>
+                <View style={styles.track}>
+                  <View style={[styles.fill, { width: `${Math.round((c.types_met / c.types_total) * 100)}%` }]} />
+                </View>
+                <Text style={styles.small}>{T.types(c.types_met, c.types_total)}</Text>
+              </View>
+            ) : null}
+            <View style={styles.actions}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => open({ kind: 'practice', unit: String(c.unit_id) })}
+                style={[styles.action, styles.actionMain]}
+              >
+                <Text style={[styles.actionText, styles.actionMainText]}>{T.practiseThis}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: '/examiner/[unit]', params: { unit: String(c.unit_id) } })}
+                style={styles.action}
+              >
+                <Text style={styles.actionText}>{T.examiner}</Text>
+              </Pressable>
+            </View>
+          </View>
+        ))}
+      </View>
     </Screen>
   );
 }
@@ -94,6 +135,24 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontFamily: fonts.heading, fontSize: 15 },
   small: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
   tick: { color: colors.success, fontFamily: fonts.display, fontSize: 18 },
-  btn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 99, backgroundColor: colors.background },
-  btnText: { color: colors.primary, fontFamily: fonts.strong, fontSize: 13 },
+  go: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 99, backgroundColor: colors.primaryDeep },
+  goText: { color: '#fff', fontFamily: fonts.strong, fontSize: 13 },
+  chapter: { gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg },
+  chapterHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  typesRow: { gap: 6 },
+  track: { height: 6, borderRadius: 9, backgroundColor: '#E6F0F1', overflow: 'hidden' },
+  fill: { height: 6, borderRadius: 9, backgroundColor: colors.lagoon },
+  actions: { flexDirection: 'row', gap: 8 },
+  action: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 99,
+    borderWidth: 1,
+    borderColor: '#C7D8DA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionMain: { backgroundColor: colors.primaryDeep, borderColor: colors.primaryDeep },
+  actionText: { color: colors.primary, fontFamily: fonts.strong, fontSize: 14 },
+  actionMainText: { color: '#fff' },
 });
