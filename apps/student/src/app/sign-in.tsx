@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { ApiError, colors, radius, spacing } from '@mva/shared';
-import { LogoMark, Wordmark } from '@/components/brand';
+import { LogoMark } from '@/components/brand';
 import { Button, ErrorText, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { deviceInfo } from '@/lib/device';
@@ -72,9 +72,9 @@ export default function SignIn() {
     >
       <View pointerEvents="none" style={styles.ring1} />
       <View pointerEvents="none" style={styles.ring2} />
-      <Wordmark />
-      <View style={styles.emblem}>
+      <View style={styles.emblem} accessibilityRole="header" accessibilityLabel="Mayura Virtual Academy">
         <LogoMark width={170} />
+        <Text style={styles.name}>Mayura Virtual Academy</Text>
       </View>
       <Text accessibilityRole="header" style={styles.title}>
         {t.signIn.titleTop}
@@ -89,7 +89,8 @@ export default function SignIn() {
 const styles = StyleSheet.create({
   ring1: { position: 'absolute', right: -140, top: 10, width: 420, height: 420, borderRadius: 210, borderWidth: 1, borderColor: '#16323D' },
   ring2: { position: 'absolute', right: -80, top: 70, width: 300, height: 300, borderRadius: 150, borderWidth: 1, borderColor: '#1E4250' },
-  emblem: { marginTop: 64 },
+  emblem: { marginTop: 72, gap: 14 },
+  name: { color: '#fff', fontFamily: fonts.heading, fontSize: 20, letterSpacing: -0.3 },
   title: { marginTop: 28, color: '#fff', fontFamily: fonts.display, fontSize: 40, lineHeight: 42, letterSpacing: -1.4 },
   gold: { color: colors.gold },
   lead: { marginTop: spacing.lg, color: '#A9C3C5', fontFamily: fonts.body, fontSize: 16, lineHeight: 25 },
