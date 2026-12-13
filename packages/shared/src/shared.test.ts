@@ -52,3 +52,26 @@ test('api client calls the versioned health route', async () => {
   assert.equal(called, 'https://api.example.test/api/v1/health');
   assert.equal(res.status, 'ok');
 });
+
+test('api client sends the token and turns errors into ApiError with field messages', async () => {
+  const { createApiClient, ApiError } = await import('./api.ts');
+  const calls: { url: string; init: RequestInit }[] = [];
+  const fake = (async (url: string, init: RequestInit) => {
+    calls.push({ url, init });
+    if (url.endsWith('/auth/verify')) {
+      return new Response(JSON.stringify({ message: 'Your account is active on another phone.', code: 'device_switch_needed', switches_left: 2 }), { status: 409 });
+    }
+    if (url.endsWith('/auth/otp')) {
+      return new Response(JSON.stringify({ message: 'Invalid', errors: { phone: ['Enter a 10-digit Indian mobile number.'] } }), { status: 422 });
+    }
+    return new Response(JSON.stringify({ student: { id: 1 } }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const api = createApiClient('https://mva.test/', fake, () => 'tok-1');
+  await api.me();
+  assert.equal(calls[0].url, 'https://mva.test/api/v1/me');
+  assert.equal((calls[0].init.headers as Record<string, string>).Authorization, 'Bearer tok-1');
+
+  const device = { uid: 'install-1234', platform: 'android' as const };
+  await assert.rejects(api.verifyOtp(5, '123456', device), (e: unknown) => e instanceof ApiError && e.status === 409 && e.code === 'device_switch_needed');
+  await assert.rejects(api.requestOtp('123', device), (e: unknown) => e instanceof ApiError && e.field('phone') === 'Enter a 10-digit Indian mobile number.');
+});

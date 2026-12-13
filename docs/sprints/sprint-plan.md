@@ -12,8 +12,8 @@ Every sprint starts and ends with the leader review (see `CLAUDE.md`).
 | S4 | Build MVP | Planner and replanning (single and dual track); lesson player, offline encrypted downloads, 3D viewer, content protection; student web app |
 | S5 | Build MVP | Adaptive practice ladder, hints, solutions, distractor rationale, confidence tagging, mistake notebook, spaced revision, flashcards, examiner card |
 | S6 | Build MVP | Topic/unit/weekly tests; mock engine v1; analysis; mastery states; coverage gate |
-| S7 | Build MVP | Ask Mayura; payments, subscriptions, invoices, GST; code redemption; parent WhatsApp bot v1; notifications; **morning and night tips** (personalised from the day's plan, mistakes and traps) |
-| S8 | Build MVP | Referral programme and commission ledger; security hardening; low-end device performance; Play Store beta. **Gate 2** |
+| S7 | Build MVP | Ask Mayura; payments, subscriptions, invoices, GST; package editor showing cost per student and margin; code redemption; parent WhatsApp bot v1; notifications; **morning and night tips** (personalised from the day's plan, mistakes and traps) |
+| S8 | Build MVP | Referral programme and commission ledger (commission % checked against the margin floor); security hardening; low-end device performance; Play Store beta. **Gate 2** |
 | S9 | Pilot | Partner portal (codes, seats, earnings); payouts and KYC; misuse alerts |
 | S10 | Pilot | College faculty portal; batches; college, open and friends study groups; mentor dashboard |
 | S11 | Pilot | Wellbeing tools, check-ins, automatic encouragement when a day or week goes down, Saathi with crisis protocol, counsellor portal and booking |

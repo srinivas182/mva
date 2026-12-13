@@ -5,6 +5,7 @@ use App\Http\Controllers\Hq\ExamController;
 use App\Http\Controllers\Hq\GenerationController;
 use App\Http\Controllers\Hq\PastPaperController;
 use App\Http\Controllers\Hq\PatternCatalogueController;
+use App\Http\Controllers\Hq\StudentController;
 use App\Http\Controllers\Hq\SyllabusImportController;
 use App\Http\Controllers\Hq\TopicController;
 use App\Http\Controllers\Media\LessonSceneController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Media\LessonVideoController;
 use App\Http\Controllers\Media\MediaSettingsController;
 use App\Http\Controllers\Media\ModelLibraryController;
 use App\Http\Controllers\Media\VideoTestController;
+use App\Http\Controllers\ParentConsentController;
 use App\Http\Controllers\PlayTestController;
 use App\Http\Controllers\Review\ReviewController;
 use Illuminate\Support\Facades\Route;
@@ -142,4 +144,22 @@ Route::middleware(['auth', 'verified', 'can:review-content'])->prefix('gate')->n
         Route::post('rates', [GateController::class, 'rates'])->name('rates');
         Route::post('decision', [GateController::class, 'decide'])->name('decide');
     });
+});
+
+/*
+| Sprint 3A: parent consent page (link sent to the parent's WhatsApp or SMS) and HQ student support.
+*/
+
+Route::middleware('throttle:30,1')->prefix('parent-consent/{token}')->where(['token' => '[A-Za-z0-9]{40}'])->name('parent-consent.')->group(function () {
+    Route::get('/', [ParentConsentController::class, 'show'])->name('show');
+    Route::post('/', [ParentConsentController::class, 'decide'])->name('decide');
+    Route::post('withdraw', [ParentConsentController::class, 'withdraw'])->name('withdraw');
+});
+
+Route::middleware(['auth', 'verified', 'can:manage-content'])->prefix('hq/students')->name('hq.students.')->group(function () {
+    Route::get('/', [StudentController::class, 'index'])->name('index');
+    Route::get('{student}', [StudentController::class, 'show'])->name('show');
+    Route::post('{student}/unlock-phone', [StudentController::class, 'unlockPhone'])->name('unlock');
+    Route::post('{student}/sign-out', [StudentController::class, 'signOut'])->name('sign-out');
+    Route::post('{student}/suspend', [StudentController::class, 'suspend'])->name('suspend');
 });
