@@ -182,3 +182,25 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - if: github.event.pull_request.draft == false
         run: pytest -q
+
+  # Sprint 8C: known security holes in dependencies fail the build (high or critical).
+  dependencies:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', tools: composer }
+      - name: PHP packages
+        working-directory: backend
+        run: composer audit --locked --no-interaction
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: npm packages (shipped code)
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Python packages
+        working-directory: services/ai-media
+        run: pip install -q pip-audit && pip-audit .

@@ -21,6 +21,8 @@ class RegisteredUserController extends Controller
      */
     public function create(): Response
     {
+        abort_unless(config('mva.open_registration'), 404);
+
         return Inertia::render('auth/register');
     }
 
@@ -31,6 +33,7 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        abort_unless(config('mva.open_registration'), 404); // Sprint 8C: HQ adds staff on HQ → Team
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,

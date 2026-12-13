@@ -40,6 +40,6 @@
 <body>
 <header><span class="dot" aria-hidden="true"></span><div><b>Mayura Virtual Academy</b><span>Video playback test</span></div></header>
 <main id="app" aria-live="polite"><p class="muted">Loading…</p></main>
-<script>window.PLAYTEST = @json($config);</script>
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">window.PLAYTEST = @json($config);</script>
 </body>
 </html>
