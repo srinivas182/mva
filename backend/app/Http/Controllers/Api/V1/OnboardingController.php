@@ -22,6 +22,7 @@ class OnboardingController extends Controller
         $p = $request->user()->profile;
 
         return response()->json([
+            'checks' => $request->user()->diagnostics()->orderBy('id')->get(['id', 'track', 'status'])->toArray(),
             'profile' => $p ? $p->only(['exam_choice', 'class_level', 'exam_year', 'daily_minutes', 'tip_morning', 'tip_night', 'quiet_start', 'quiet_end', 'notifications_ok']) : null,
             'options' => [
                 'exam_choice' => StudentProfile::CHOICES, 'class_level' => StudentProfile::CLASSES,

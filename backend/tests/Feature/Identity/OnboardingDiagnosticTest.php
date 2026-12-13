@@ -142,6 +142,9 @@ class OnboardingDiagnosticTest extends TestCase
         }
         $this->postJson("/api/v1/diagnostics/{$id}/answers", ['question_id' => 1, 'answer' => 'A', 'seconds' => 1])->assertJsonValidationErrors('question_id');
         $this->assertSame(16 * 60, Diagnostic::find($id)->seconds_used);
+        // Starting again shows the finished check (no retake), and onboarding lists it.
+        $this->postJson('/api/v1/diagnostics', ['track' => 'neet'])->assertJson(['diagnostic' => ['id' => $id, 'status' => 'completed'], 'next' => null]);
+        $this->getJson('/api/v1/onboarding')->assertJson(['checks' => [['id' => $id, 'track' => 'neet', 'status' => 'completed']]]);
     }
 
     public function test_a_student_cannot_see_another_students_check_and_numeric_answers_use_tolerance(): void

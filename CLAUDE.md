@@ -20,6 +20,15 @@ Exam-mastery platform for NEET UG, JEE Main and JEE Advanced (students choose NE
 - Draft PRs run quick checks only; full suite once when the PR is marked ready; no re-run on main.
 - Jobs are path-filtered; each job ≤ 12 minutes.
 
+## Experience bar (Srini, 13 Dec 2026)
+- Goal: students fall in love with the app and portal; decade-old leaders (Allen, Aakash, Physics Wallah, Unacademy) should look at MVA and ask how it was done.
+- Every screen, tip, cheer and chapter carries the Mayura brand: the MVA logo (six circles, four students, open book; `docs/design/brand`), deep ink, peacock teal, lagoon, gold and iris, Sora headings and Manrope text, a warm, encouraging voice. The name "Mayura Virtual Academy" is always one font and one weight; the logo is what stands out, never on a tile.
+- Design locked 13 Dec 2026: landing page v4 (`docs/design/website-v4`). Student-first: every section says what the student (or parent, or college) gets, not what the product has.
+- AI teachers, one per subject, named after India's first scientists: Kanad (Physics), Nagarjuna (Chemistry), Sushruta (Biology), Bhaskara (Maths) and Gargi (coach: tips and cheers). Always shown as AI teachers named after the scholar, never as the scholar.
+- Every public page is editable in HQ (page builder): blocks, AI drafts of text, images and themes, approval before publishing, version history with one-click revert.
+- Finish the full portal and app (all sprints) before deployment and content production; build with clearly marked demo content.
+- Every new exam course added later must give the same experience: no exam-specific one-off screens; everything comes from shared components and content rules.
+
 ## Product guardrails
 - No content reaches students without subject-expert approval.
 - English only at launch; all strings externalised.

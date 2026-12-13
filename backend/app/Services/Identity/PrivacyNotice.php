@@ -23,7 +23,7 @@ final class PrivacyNotice
             'version' => self::VERSION,
             'title' => 'How Mayura Virtual Academy uses your information',
             'collected' => [
-                'Your mobile number, name and year of birth.',
+                'Your mobile number, name, and month and year of birth.',
                 'Your parent or guardian\'s mobile number if you are under 18.',
                 'What you study and how you answer questions, so lessons can adapt.',
                 'Your phone model, to keep one active phone per account.',
