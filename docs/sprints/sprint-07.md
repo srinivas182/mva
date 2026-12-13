@@ -225,3 +225,108 @@ Backend: 184 passed.
 4. Set `STUDENT_WEB_ORIGINS` to the web app's address.
 5. Make a ₹1 test-mode purchase and a refund end to end.
 6. Review the placeholder prices.
+
+## Progress — Sprint 7D (14 Dec 2026)
+
+**Parent WhatsApp bot, v1.** Parents who gave consent get a short Sunday summary, as a WhatsApp utility template (about ₹0.12 each), from 6 pm IST by default; HQ can change the day and hour.
+
+**The summary says:**
+- the days studied out of 7 and about how long;
+- whether the weekly test was taken;
+- chapters getting stronger;
+- what comes next.
+
+**What the summary never says:**
+- **Marks:** never, unless the student switches "Also share my weekly test marks" on in Me. It starts off.
+- **Rank:** never.
+- **Wellbeing or counselling:** never.
+- **Pressure:** never. A quiet week reads "a quieter week; a fresh start is ready for Monday".
+
+**Replies** (inside WhatsApp's free 24-hour window):
+- **PLAN:** the next 7 days, chapter by chapter.
+- **HELP:** what the summary is, plus HQ's contact.
+- **STOP:** no more summaries.
+- **START:** resumes them.
+- Anything else is answered with HELP. A worried message gets no advice about wellbeing from the bot.
+
+**Privacy and consent:**
+- Parents' own words are never stored, only which reply they chose.
+- A withdrawn consent stops everything, and an unknown number gets a polite "not recognised".
+- A parent with two children gets both in one reply.
+
+**Webhook:**
+- Meta's handshake uses the verify token.
+- Every delivery is checked against the app secret (`X-Hub-Signature-256`).
+- One bad message never blocks the rest.
+
+**Tips on WhatsApp.** An HQ switch, **off by default**. When it's on, students' morning and night tips also go by WhatsApp (template `mva_daily_tip`), only if they agreed to tips and never in quiet hours.
+
+**HQ:**
+- **Parents on WhatsApp:**
+  - when the summary goes, and the contact for HELP;
+  - the WhatsApp tips switch;
+  - the two template texts to register in WhatsApp Manager, and the webhook URL;
+  - counts, a live preview, and the message log (direction, reply word, status, masked number).
+- **Integrations → WhatsApp:** adds the template names, app secret and verify token.
+
+**Fixes found on the way:**
+- The student's state (for GST) is now saved on the profile (7C saved it only on the payment).
+- **Practice now always shows every question type in a sitting** before any repeats: a type not yet met may be one level away from the target, never two. Before, about 1 sitting in 10 missed a type.
+- A test that read the whole HTML page now checks only the data the expert is given; random tokens could contain the letters "Ravi".
+
+**Tests:** `ParentBotTest`, 5 tests:
+- the summary is about effort, with no marks until shared and none of the never-words;
+- PLAN, HELP, STOP and START, with parents' words not kept;
+- the signature and handshake;
+- withdrawn consent;
+- HQ settings and preview.
+
+Backend: 189 passed, three runs in a row. The type-coverage test passed 60 runs out of 60.
+
+## End-of-sprint review — Sprint 7 (14 Dec 2026)
+
+### Status of every requirement and agreed addition
+| Requirement | Status |
+| --- | --- |
+| Morning and night tips from the student's own plan, traps and mistakes | Done (7A), at the student's times, never in quiet hours, never more than an hour late |
+| Cheering when a day or week goes down | Done (7A): a kind night tip on a lighter day; a light-week cheer at most once a week |
+| App notifications for tips (decision 4) | Done (7A): Expo push on the "Tips from Gargi" channel, plus the in-app feed. Needs the EAS project ID after deployment |
+| WhatsApp tips behind an HQ switch, off by default (decision 4) | Done (7D) |
+| Ask anything, anywhere, by text, voice or photo, routed to the right AI teacher | Done (7B): Ask Mayura, with the AI label, "didn't help", expert checking, private photos and care for distress |
+| Razorpay: UPI AutoPay, cards, net banking, subscriptions; keys in HQ (decision 1) | Done (7C). Keys go in HQ → Integrations after deployment; test-mode purchase still to do |
+| Prices including GST, 7-day trial with no payment details, ₹500 placeholder (decision 2) | Done (7C): nine packages, all marked placeholder until the price review |
+| GST invoices from MCSpoorthi IT Solutions Pvt Ltd, GSTIN in HQ (decision 5) | Done (7C): SAC 999293, CGST + SGST or IGST, numbered per financial year with no gaps, credit notes, PDF |
+| Package editor with cost per student and margin | Done (7C): live margin per student per month against the target |
+| Code redemption | Done (7C): batches for schools, partners and scholarships |
+| Parents see effort, not marks unless shared (decision 3) | Done (7D): Sunday summary; the student's own share switch |
+| Parent bot replies PLAN, HELP, STOP; nothing about wellbeing; no rank | Done (7D), plus START |
+
+### Learner promises
+- **Adaptive:** practice now guarantees every question type in a sitting, within one level of the student's level. Toughness still rises with right answers.
+- **Cheering:**
+  - Gargi's night tips celebrate what was done, and treat a lighter day or week kindly.
+  - Parents read a quiet week as "a fresh start is ready", never as failure.
+- **Morning and night tips:** the morning tip names today's focus and one trap with how to avoid it; the night tip names what comes back tomorrow.
+
+### What leaders do and where MVA now stands
+- **Help when stuck:**
+  - **PW** has AI doubt-solving inside its lectures.
+  - **Allen** has teacher doubt sessions.
+  - **MVA:** Ask Mayura is one button on every screen. It takes a photo of any question, answers as the right AI teacher, and has a human expert check whatever it is unsure of.
+- **Parents:**
+  - **Leaders** send rank-centred reports.
+  - **MVA** sends a WhatsApp about effort and the plan. Parents can ask for the plan any time, and marks are shared only by the student's choice.
+- **Paying:**
+  - **Leaders** sell large upfront batches.
+  - **MVA** offers monthly UPI AutoPay that can be cancelled any time, 6- and 12-month options, a free week with no card, school and scholarship codes, and a GST invoice for every payment.
+
+### Still open (not blocking)
+- **After deployment:**
+  - Razorpay keys and webhook;
+  - GSTIN and address;
+  - WhatsApp templates (`mva_parent_weekly`, `mva_daily_tip`), app secret and verify token;
+  - the EAS project ID for push notifications;
+  - a test-mode purchase and refund.
+- **Real Android check:** notifications, voice, camera and the payment browser, plus the earlier items.
+- **Price review:** the placeholder prices.
+- **Legal check (Sprint 25):** DPDP, now including the parent summaries.

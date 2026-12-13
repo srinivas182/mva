@@ -79,6 +79,63 @@ class Messenger
         }
     }
 
+    /**
+     * A WhatsApp utility template (parent summaries, tips). Returns sent, failed, or logged when
+     * WhatsApp is not connected (local and testing only log; elsewhere nothing is sent).
+     */
+    public function whatsappTemplate(string $phone, string $settingKey, string $default, array $params, string $purpose, string $usagePurpose = 'student'): string
+    {
+        $i = $this->integration('whatsapp');
+        if (! $i) {
+            if ($this->devMode()) {
+                Log::info("[dev whatsapp] to {$phone}: {$default} ".json_encode($params));
+
+                return 'logged';
+            }
+
+            return 'failed';
+        }
+        try {
+            $this->whatsapp($i, $phone, $i->settings[$settingKey] ?? $default, [
+                ['type' => 'body', 'parameters' => array_map(fn ($p) => ['type' => 'text', 'text' => self::param((string) $p)], array_values($params))],
+            ]);
+            Usage::add('message', $usagePurpose, 'meta', 'whatsapp_utility', 1, $purpose);
+
+            return 'sent';
+        } catch (\Throwable $e) {
+            Log::warning('WhatsApp template failed', ['purpose' => $purpose, 'error' => $e->getMessage()]);
+
+            return 'failed';
+        }
+    }
+
+    /** A free-form reply inside the 24 hours after the person wrote to us (free under WhatsApp's rules). */
+    public function whatsappText(string $phone, string $text): string
+    {
+        $i = $this->integration('whatsapp');
+        if (! $i) {
+            if ($this->devMode()) {
+                Log::info("[dev whatsapp] to {$phone}: {$text}");
+
+                return 'logged';
+            }
+
+            return 'failed';
+        }
+        $r = Http::withToken((string) ($i->credentials['api_key'] ?? ''))->acceptJson()->timeout(15)
+            ->post(self::GRAPH.'/'.($i->settings['phone_number_id'] ?? '').'/messages', [
+                'messaging_product' => 'whatsapp', 'to' => ltrim($phone, '+'), 'type' => 'text', 'text' => ['body' => mb_substr($text, 0, 4000)],
+            ]);
+
+        return $r->successful() ? 'sent' : 'failed';
+    }
+
+    /** WhatsApp template values cannot hold new lines, tabs or more than four spaces in a row. */
+    public static function param(string $s): string
+    {
+        return mb_substr(trim(preg_replace('/\s+/', ' ', $s) ?? ''), 0, 900);
+    }
+
     private function whatsapp(Integration $i, string $phone, string $template, array $components): void
     {
         $r = Http::withToken((string) ($i->credentials['api_key'] ?? ''))->acceptJson()->timeout(15)

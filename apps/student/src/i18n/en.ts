@@ -564,6 +564,14 @@ export const en = {
     back: 'Back',
     caring: (name: string) => `${name} · here for you`,
   },
+  parentShare: {
+    title: 'What your parent sees',
+    lead: (name: string) =>
+      `Every Sunday ${name} gets a short WhatsApp: the days you studied, whether you took the weekly test, chapters getting stronger and what comes next. Never your rank, and nothing you share with a counsellor.`,
+    share: 'Also share my weekly test marks',
+    shareOn: 'Your parent sees your weekly test marks.',
+    shareOff: 'Your marks stay with you.',
+  },
   plans: {
     title: 'Your plan',
     lead: 'Everything Mayura has, for the exam you chose. Prices include GST.',

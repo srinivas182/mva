@@ -3,6 +3,7 @@
 namespace App\Services\Learning;
 
 use App\Enums\ContentType;
+use App\Models\AppSetting;
 use App\Models\Mistake;
 use App\Models\PlanTask;
 use App\Models\PracticeAttempt;
@@ -10,6 +11,7 @@ use App\Models\PushToken;
 use App\Models\Student;
 use App\Models\StudentProfile;
 use App\Models\Tip;
+use App\Services\Messaging\Messenger;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -149,6 +151,7 @@ class Tips
                 $tip = $this->build($student, $slot, $day);
                 $built++;
                 $tip->update(['pushed' => $this->push($profile, $tip, $now)]);
+                $this->whatsapp($profile, $tip, $now);
             }
         }
 
@@ -168,6 +171,19 @@ class Tips
     public static function quiet(string $start, string $end, string $time): bool
     {
         return $start <= $end ? ($time >= $start && $time < $end) : ($time >= $start || $time < $end);
+    }
+
+    /**
+     * Tips on WhatsApp (Sprint 7D): only when HQ switches it on (off by default; about ₹0.12 a
+     * message), only if the student agreed to tips, and never in quiet hours.
+     */
+    private function whatsapp(StudentProfile $profile, Tip $tip, CarbonImmutable $now): void
+    {
+        if (! AppSetting::get('tips.whatsapp', false) || ! $profile->notifications_ok || self::quiet($profile->quiet_start, $profile->quiet_end, $now->format('H:i'))) {
+            return;
+        }
+        $status = app(Messenger::class)->whatsappTemplate($profile->student->phone, 'tip_template', 'mva_daily_tip', [$tip->title, $tip->lines[0] ?? ''], 'tip');
+        $tip->update(['data' => array_merge((array) $tip->data, ['whatsapp' => $status])]);
     }
 
     private function push(StudentProfile $profile, Tip $tip, CarbonImmutable $now): string

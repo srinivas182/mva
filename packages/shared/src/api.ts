@@ -655,6 +655,12 @@ export function createApiClient(
     ask: (lessonId: number, sceneIndex: number, question: string) =>
       call<{ doubt: Doubt }>('POST', `/lessons/${lessonId}/ask`, { scene_index: sceneIndex, question }),
     doubts: (lessonId?: number) => call<{ doubts: Doubt[] }>('GET', `/doubts${lessonId ? `?lesson=${lessonId}` : ''}`),
+    /** Sprint 7D: what the parent gets on WhatsApp, and the student's choice to share test marks. */
+    parentShare: () => call<{ linked: boolean; parent: string | null; phone: string | null; share_marks: boolean }>('GET', '/parent'),
+    setShareMarks: (on: boolean) =>
+      call<{ linked: boolean; parent: string | null; phone: string | null; share_marks: boolean }>('POST', '/parent/share-marks', {
+        share_marks: on,
+      }),
     /** Sprint 7C: plans, payments, invoices and codes. */
     billing: () => call<{ access: Access }>('GET', '/billing'),
     plans: () => call<{ packages: Plan[]; states: string[]; state: string | null; access: Access }>('GET', '/billing/packages'),

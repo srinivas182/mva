@@ -203,9 +203,11 @@ class Practice
             ->selectRaw('questions.pattern_id as p, count(*) as n')->groupBy('questions.pattern_id')->pluck('n', 'p');
         $askedBefore = $history->pluck('question_id')->flip();
         $typesNow = Question::query()->whereIn('id', $seen)->pluck('answer_type')->countBy();
+        $metNow = Question::query()->whereIn('id', $seen)->pluck('pattern_id')->filter()->flip();
 
         $best = $pool->sortBy(fn ($q) => [
             abs($q->level - $s->level) * 1000 + ($q->level < $s->level ? 1 : 0)    // the level wanted, else the nearest
+            + ($metNow->has($q->pattern_id) ? 1500 : 0)                              // every type in a sitting before any repeats: an unmet type may be one level off, never two
             + (int) ($patternSeen[$q->pattern_id ?? 0] ?? 0) * 10                    // the question type met least
             + (int) ($typesNow[$q->answer_type] ?? 0) * 3                            // vary the answer format
             + ($askedBefore->has($q->id) ? 5 : 0),                                   // something new before a repeat

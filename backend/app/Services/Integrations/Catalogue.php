@@ -23,12 +23,16 @@ class Catalogue
         ],
         'whatsapp:meta' => [
             'kind' => Integration::KIND_WHATSAPP, 'provider' => 'meta', 'title' => 'WhatsApp (Meta Cloud API)',
-            'about' => 'Sign-in codes, parent consent links, and later parent reports and tips. Templates must be approved in WhatsApp Manager.',
+            'about' => 'Sign-in codes, parent consent links, the Sunday parent summary and its replies (PLAN, HELP, STOP), and tips if HQ switches them on. Templates must be approved in WhatsApp Manager; the template texts are on HQ → Parents on WhatsApp. For replies, add the webhook URL shown there in your Meta app, with the verify token and app secret below.',
             'fields' => [
                 ['name' => 'api_key', 'label' => 'Access token (system user)', 'secret' => true],
                 ['name' => 'phone_number_id', 'label' => 'Phone number ID', 'pattern' => '^[0-9]{6,20}$'],
                 ['name' => 'otp_template', 'label' => 'Sign-in code template (authentication)', 'placeholder' => 'mva_otp'],
                 ['name' => 'consent_template', 'label' => 'Parent consent template (utility, URL button)', 'placeholder' => 'mva_parent_consent'],
+                ['name' => 'parent_weekly_template', 'label' => 'Sunday parent summary template (utility, 6 values)', 'placeholder' => 'mva_parent_weekly'],
+                ['name' => 'tip_template', 'label' => 'Tip template (utility, 2 values; only if tips on WhatsApp are switched on)', 'placeholder' => 'mva_daily_tip'],
+                ['name' => 'app_secret', 'label' => 'App secret (checks replies really come from Meta)', 'secret' => true],
+                ['name' => 'verify_token', 'label' => 'Webhook verify token (any long random text you choose)', 'secret' => true],
                 ['name' => 'language', 'label' => 'Template language code', 'placeholder' => 'en'],
             ],
         ],
