@@ -112,3 +112,42 @@ There is no rank. **Review** shows every question with the student's answer, the
 Backend: 161 passed.
 
 **Fix found by the tests:** blank answers were counted as wrong (a loose comparison); the comparison is now strict.
+
+## Progress — Sprint 6B (14 Dec 2026)
+**Practise tab:**
+- a "Tests and mocks" banner;
+- a Chapter test button on every chapter (the buttons now wrap so nothing is cut off).
+
+**Tests and mocks screen** (`app/tests.tsx`):
+- the test in progress, with time left and Continue;
+- mini mock, full mock and weekly test for each exam path, each with questions and minutes, or "Being prepared by our teachers" (coverage gate) or "Opens after your first week";
+- past tests with marks and the change since last time (no rank).
+
+**Exam screen** (`app/exam.tsx`), the NTA computer-based test on the phone and the web:
+- **Header:** the timer stays on screen and turns red in the last 5 minutes, with subject tabs.
+- **Each question:** "single correct" or "numerical", the marking line (+4 / −1 / 0), "Demo question" when it applies, and "Report a problem".
+- **Buttons:**
+  - Clear;
+  - Mark for review & next;
+  - Save & next. An answer counts only once saved, as in the real exam.
+- **Question palette:** the five states (not visited grey, not answered orange, answered green, marked iris, answered and marked iris with a green dot) with counts, by section.
+- **Submit:** a summary with time left before submitting. "Leave for now (the clock keeps running)".
+- **Saving:** answers and time per question are kept on the phone (a file on Android and iOS, browser storage on the web) and sent as the student goes.
+- **No signal:** a note appears and nothing is lost.
+- **Time up:** the paper submits itself and keeps retrying while offline.
+
+**Result screen:**
+- marks out of the maximum, and the change since last time;
+- right, wrong and left;
+- Gargi's words (first test, up, or down: "a lower test is information, not a verdict");
+- marks lost to wrong answers, with the guessing note;
+- each subject as a right / wrong / left bar;
+- chapters to fix;
+- where time went and easy marks missed;
+- the student's own trend.
+
+**Review screen:** every question with marks, the right answer and the student's, "why not", the worked solution and "Report a problem".
+
+**`lib/examState.ts`:** the five palette states, counts, merging the phone's copy with the server's, and the clock. Tested; the app has 25 tests.
+
+**Checked on the web build:** Practise → Tests and mocks → chapter test → answer, mark and save → palette → submit → result → review.

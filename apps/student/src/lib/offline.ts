@@ -244,6 +244,29 @@ export async function flush(api: ApiClient): Promise<number> {
   return items.length - left.length;
 }
 
+// ---- Tests in progress (Sprint 6): answers kept on the phone so nothing is lost offline ----
+
+export function saveTestState(id: number, state: unknown): void {
+  const f = json(`test-${id}.json`);
+  if (f.exists) f.delete();
+  f.create();
+  f.write(JSON.stringify(state));
+}
+
+export function loadTestState<T>(id: number): T | null {
+  const f = json(`test-${id}.json`);
+  try {
+    return f.exists ? (JSON.parse(f.textSync()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearTestState(id: number): void {
+  const f = json(`test-${id}.json`);
+  if (f.exists) f.delete();
+}
+
 // ---- Today's plan, kept for offline mornings ----
 
 export function cachePlan(day: PlanDay): void {

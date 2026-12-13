@@ -69,6 +69,14 @@ export default function Practise() {
         </View>
       ) : null}
 
+      <Pressable accessibilityRole="button" onPress={() => router.push('/tests')} style={styles.testsBanner}>
+        <View style={styles.flex}>
+          <Text style={styles.testsTitle}>{t.tests.tile}</Text>
+          <Text style={styles.testsLead}>{t.tests.lead}</Text>
+        </View>
+        <Text style={styles.testsGo}>{T.start}</Text>
+      </Pressable>
+
       {today && today.length > 0 ? (
         <View style={styles.group}>
           <Label>{T.today}</Label>
@@ -141,6 +149,13 @@ export default function Practise() {
               >
                 <Text style={styles.actionText}>{T.examiner}</Text>
               </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: '/exam', params: { kind: 'chapter', unit: String(c.unit_id) } })}
+                style={styles.action}
+              >
+                <Text style={styles.actionText}>{t.tests.chapterTest}</Text>
+              </Pressable>
             </View>
           </View>
         ))}
@@ -151,7 +166,7 @@ export default function Practise() {
 
 const styles = StyleSheet.create({
   group: { gap: spacing.sm },
-  tiles: { flexDirection: 'row', gap: 10 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: {
     flex: 1,
     gap: 2,
@@ -162,6 +177,9 @@ const styles = StyleSheet.create({
     borderColor: colors.surface,
   },
   tileDue: { borderColor: colors.gold },
+  tileTests: { backgroundColor: colors.primaryDeep, borderColor: colors.primaryDeep, justifyContent: 'flex-end' },
+  tileTestsText: { color: '#fff' },
+  tileTestsSmall: { color: '#A9C3C5' },
   tileValue: { color: colors.primaryDeep, fontFamily: fonts.display, fontSize: 26 },
   flex: { flex: 1, gap: 2 },
   row: {
@@ -183,9 +201,10 @@ const styles = StyleSheet.create({
   typesRow: { gap: 6 },
   track: { height: 6, borderRadius: 9, backgroundColor: '#E6F0F1', overflow: 'hidden' },
   fill: { height: 6, borderRadius: 9, backgroundColor: colors.lagoon },
-  actions: { flexDirection: 'row', gap: 8 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   action: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '40%',
     minHeight: 44,
     borderRadius: 99,
     borderWidth: 1,
@@ -193,7 +212,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actionMain: { backgroundColor: colors.primaryDeep, borderColor: colors.primaryDeep },
+  actionMain: { flexBasis: '100%', backgroundColor: colors.primaryDeep, borderColor: colors.primaryDeep },
+  testsBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.primaryDeep,
+  },
+  testsTitle: { color: '#fff', fontFamily: fonts.heading, fontSize: 17 },
+  testsLead: { color: '#A9C3C5', fontFamily: fonts.body, fontSize: 13, lineHeight: 19 },
+  testsGo: {
+    color: colors.primaryDeep,
+    backgroundColor: colors.gold,
+    fontFamily: fonts.strong,
+    fontSize: 13,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 99,
+    overflow: 'hidden',
+  },
   actionText: { color: colors.primary, fontFamily: fonts.strong, fontSize: 14 },
   actionMainText: { color: '#fff' },
 });

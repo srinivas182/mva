@@ -394,10 +394,92 @@ export interface MyReport {
   new: boolean;
 }
 
+/** Sprint 6: tests and mocks in the real exam pattern. Answers never arrive before submitting. */
+export type TestKind = 'chapter' | 'weekly' | 'mini_mock' | 'mock';
+export interface TestQuestion {
+  id: number;
+  position: number;
+  stem: string;
+  answer_type: AnswerType;
+  options: { label: string; text: string }[];
+  demo: boolean;
+}
+export interface TestResponseState {
+  question_id: number;
+  answer: string | string[] | number | null;
+  marked: boolean;
+  visited: boolean;
+  seconds: number;
+}
+export interface TestPaper {
+  id: number;
+  kind: TestKind;
+  title: string;
+  status: 'in_progress' | 'submitted';
+  exam: string | null;
+  minutes: number;
+  marking: { right: number; wrong: number; blank: number };
+  started_at: string;
+  deadline_at: string;
+  seconds_left: number;
+  sections: { label: string; subject: string; questions: TestQuestion[] }[];
+  responses: TestResponseState[];
+}
+export interface TestCount {
+  right: number;
+  wrong: number;
+  blank: number;
+  marks: number;
+  max: number;
+  seconds: number;
+}
+export interface TestAnalysis {
+  totals: TestCount & { questions: number; accuracy: number; score: number; max_score: number };
+  marks_lost_to_wrong: number;
+  subjects: (TestCount & { subject: string })[];
+  chapters: (TestCount & { unit_id: number; title: string | null; questions: number })[];
+  types: (TestCount & { type: string })[];
+  to_fix: (TestCount & { unit_id: number; title: string | null; questions: number })[];
+  time_sinks: { position: number; seconds: number; correct: boolean | null }[];
+  easy_missed: { position: number; level: number }[];
+  trend: { id: number; score: number; max: number; date: string | null }[];
+  change: number | null;
+  guessing: boolean;
+  late: boolean;
+  /** Sprint 6C: chapters added to the plan from this test. */
+  planned?: { unit_id: number; title: string; day: string }[];
+}
+export interface TestReviewItem {
+  position: number;
+  question_id: number;
+  stem: string;
+  answer_type: AnswerType;
+  kind: string | null;
+  level: number;
+  yours: string | string[] | number | null;
+  correct: boolean | null;
+  marks: number;
+  seconds: number;
+  answer: string[] | { value: number; tolerance: number };
+  options: { label: string; text: string; correct: boolean; chosen: boolean; why_not: string | null }[];
+  solution: string[];
+  concept: string | null;
+}
+export interface TestHub {
+  exams: {
+    id: number;
+    code: string;
+    name: string;
+    kinds: { kind: TestKind; title?: string; minutes?: number; questions?: number; ready: boolean; reason: string | null }[];
+  }[];
+  in_progress: { id: number; kind: TestKind; title: string; seconds_left: number }[];
+  history: { id: number; kind: TestKind; title: string; score: number; max: number; date: string | null; change: number | null }[];
+}
+
 export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch, getToken: () => string | null = () => null) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
-  async function call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+  async function call<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
     const token = getToken();
     const res = await fetchImpl(`${root}${path}`, {
       method,
@@ -547,6 +629,16 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
     mistakeCause: (attemptId: number, cause: MistakeCause) =>
       call<{ ok: true }>('POST', `/practice/attempts/${attemptId}/cause`, { cause }),
     notebook: () => call<Notebook>('GET', '/mistakes'),
+    tests: () => call<TestHub>('GET', '/tests'),
+    /** Starts or resumes. A 409 ApiError: "not_enough_questions" (with coverage) or "weekly_not_ready". */
+    startTest: (p: { kind: TestKind; exam_id?: number; unit_id?: number; plan_task_id?: number }) =>
+      call<{ test: TestPaper }>('POST', '/tests', p),
+    test: (id: number) => call<{ test: TestPaper; analysis?: TestAnalysis; score?: number }>('GET', `/tests/${id}`),
+    saveTest: (id: number, responses: TestResponseState[]) =>
+      call<{ saved: true; seconds_left: number }>('PUT', `/tests/${id}/responses`, { responses }),
+    submitTest: (id: number, responses: TestResponseState[]) =>
+      call<{ score: number; max_score: number; analysis: TestAnalysis; title: string }>('POST', `/tests/${id}/submit`, { responses }),
+    testReview: (id: number) => call<{ questions: TestReviewItem[] }>('GET', `/tests/${id}/review`),
     report: (r: { kind: ReportKind; id: number; reason: ReportReason; note?: string; scene_index?: number; card?: number }) =>
       call<{ id: number; message: string }>('POST', '/reports', r),
     myReports: () => call<{ reports: MyReport[] }>('GET', '/reports'),

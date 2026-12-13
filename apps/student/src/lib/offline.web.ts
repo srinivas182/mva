@@ -46,3 +46,26 @@ export async function downloadPracticePack(_api: ApiClient, _unitId: number) {}
 export async function loadPracticePack(_: number): Promise<PracticePack | null> {
   return null;
 }
+// Tests in progress: kept in this browser so a refresh or a dropped signal loses nothing.
+export function saveTestState(id: number, state: unknown): void {
+  try {
+    globalThis.localStorage?.setItem(`mva.test.${id}`, JSON.stringify(state));
+  } catch {
+    /* private mode: kept only in memory */
+  }
+}
+export function loadTestState<T>(id: number): T | null {
+  try {
+    const raw = globalThis.localStorage?.getItem(`mva.test.${id}`);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+export function clearTestState(id: number): void {
+  try {
+    globalThis.localStorage?.removeItem(`mva.test.${id}`);
+  } catch {
+    /* nothing to clear */
+  }
+}
