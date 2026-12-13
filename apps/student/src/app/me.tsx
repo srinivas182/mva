@@ -1,0 +1,151 @@
+import { colors, radius, spacing } from '@mva/shared';
+import { router } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Button, Card, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
+import { t } from '@/i18n/en';
+import {
+  canDownloadNow,
+  downloadAhead,
+  getSettings,
+  listDownloads,
+  offlineSupported,
+  removeDownload,
+  setSettings,
+  type DownloadMeta,
+} from '@/lib/offline';
+import { friendlySize } from '@/lib/offlineRules';
+import { useSession } from '@/lib/session';
+import { fonts } from '@/lib/theme';
+
+/** Me: who is signed in, lessons on this phone, the mobile-data switch, and signing out of this phone. */
+export default function Me() {
+  const { api, student, signOut } = useSession();
+  const [exam, setExam] = useState<string | null>(null);
+  const [items, setItems] = useState<DownloadMeta[]>(() => listDownloads());
+  const [mobileData, setMobileData] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState(false);
+
+  useEffect(() => {
+    getSettings().then((s) => setMobileData(s.mobileData));
+    api.onboarding().then(
+      (o) => setExam(o.profile ? (t.me.exam[o.profile.exam_choice] ?? null) : null),
+      () => undefined,
+    );
+  }, [api]);
+
+  const refresh = useCallback(() => setItems(listDownloads()), []);
+  const total = items.reduce((n, m) => n + m.bytes, 0);
+
+  return (
+    <Screen
+      hero={
+        <>
+          <HeroTitle>{student?.name ?? t.me.title}</HeroTitle>
+          <HeroLead>{[exam, student?.phone].filter(Boolean).join(' · ')}</HeroLead>
+        </>
+      }
+      footer={<Button title={t.me.back} kind="secondary" onPress={() => router.back()} />}
+    >
+      <Card>
+        <Label>{t.me.downloads}</Label>
+        {offlineSupported ? (
+          <>
+            <Lead muted>{t.me.downloadsLead}</Lead>
+            {items.length === 0 ? <Lead muted>{t.me.none}</Lead> : null}
+            {items.map((m) => (
+              <View key={m.id} style={styles.item}>
+                <View style={styles.flex}>
+                  <Text style={styles.itemTitle}>{m.title}</Text>
+                  <Text style={styles.small}>
+                    {m.subject} · {friendlySize(m.bytes)} ·{' '}
+                    {t.me.expires(new Date(m.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }))}
+                  </Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    removeDownload(m.id);
+                    refresh();
+                  }}
+                >
+                  <Text style={styles.link}>{t.me.remove}</Text>
+                </Pressable>
+              </View>
+            ))}
+            {items.length > 0 ? <Text style={styles.small}>{t.me.total(friendlySize(total))}</Text> : null}
+            {message ? <Lead>{message}</Lead> : null}
+            <Button
+              title={busy ? t.me.downloading : t.me.downloadNow}
+              kind="secondary"
+              busy={busy}
+              onPress={async () => {
+                setMessage(null);
+                if (!(await canDownloadNow())) {
+                  setMessage(t.me.noWifi);
+                  return;
+                }
+                setBusy(true);
+                const n = await downloadAhead(api).catch(() => 0);
+                setBusy(false);
+                setMessage(t.me.downloaded(n));
+                refresh();
+              }}
+            />
+            <View style={styles.item}>
+              <View style={styles.flex}>
+                <Text style={styles.itemTitle}>{t.me.mobileData}</Text>
+                <Text style={styles.small}>{t.me.mobileDataLead}</Text>
+              </View>
+              <Switch
+                accessibilityLabel={t.me.mobileData}
+                value={mobileData}
+                trackColor={{ true: colors.primary, false: colors.border }}
+                onValueChange={(v) => {
+                  setMobileData(v);
+                  setSettings({ mobileData: v });
+                }}
+              />
+            </View>
+          </>
+        ) : (
+          <Lead muted>{t.me.webOnly}</Lead>
+        )}
+      </Card>
+
+      <Card>
+        <Label>{t.me.signOut}</Label>
+        <Lead muted>{t.me.signOutLead}</Lead>
+        {confirm ? (
+          <View style={styles.row}>
+            <View style={styles.flex}>
+              <Button title={t.me.cancel} kind="secondary" onPress={() => setConfirm(false)} />
+            </View>
+            <View style={styles.flex}>
+              <Button
+                title={t.me.signOutConfirm}
+                onPress={async () => {
+                  await signOut();
+                  router.replace('/sign-in');
+                }}
+              />
+            </View>
+          </View>
+        ) : (
+          <Button title={t.me.signOut} kind="link" onPress={() => setConfirm(true)} />
+        )}
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, gap: 2 },
+  row: { flexDirection: 'row', gap: spacing.md },
+  item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md },
+  itemTitle: { color: colors.text, fontFamily: fonts.heading, fontSize: 15 },
+  small: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
+  link: { color: colors.primary, fontFamily: fonts.strong, fontSize: 14 },
+});

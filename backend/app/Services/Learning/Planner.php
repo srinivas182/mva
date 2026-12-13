@@ -101,9 +101,11 @@ class Planner
             ->whereBetween('day', [$today->toDateString(), $today->addDays($days - 1)->toDateString()])
             ->orderBy('day')->orderBy('position')->get()->groupBy(fn (PlanTask $t) => $t->day->toDateString());
 
+        $lessons = $this->lessonsFor($tasks->flatten()->where('kind', 'lesson')->pluck('unit_id')->unique()->values()->all());
+
         return collect(range(0, $days - 1))->map(fn (int $i) => [
             'date' => $d = $today->addDays($i)->toDateString(),
-            'tasks' => $tasks->get($d, collect())->map->toApi()->values()->all(),
+            'tasks' => $tasks->get($d, collect())->map(fn (PlanTask $t) => $t->toApi() + ['lesson_id' => $t->kind === 'lesson' ? ($lessons[$t->unit_id] ?? null) : null])->values()->all(),
         ])->all();
     }
 

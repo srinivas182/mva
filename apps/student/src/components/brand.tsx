@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { colors, spacing } from '@mva/shared';
 import { fonts } from '@/lib/theme';
@@ -62,4 +62,21 @@ export function Wordmark({ light = true }: { light?: boolean }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   word: { fontFamily: fonts.heading, fontSize: 17, letterSpacing: -0.3 },
+  me: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
+  meText: { fontFamily: fonts.display, fontSize: 17, color: colors.primaryDeep },
 });
+
+/** The student's initial, top right of the header: opens "Me" (profile, downloads, sign out). */
+export function MeButton({ name, onPress }: { name: string | null; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Me: profile, downloads and sign out"
+      onPress={onPress}
+      hitSlop={10}
+      style={styles.me}
+    >
+      <Text style={styles.meText}>{(name ?? '?').trim().slice(0, 1).toUpperCase()}</Text>
+    </Pressable>
+  );
+}

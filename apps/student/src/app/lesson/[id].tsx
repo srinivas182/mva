@@ -14,6 +14,7 @@ import { Button, Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Loading, Scr
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
+import { loadDownloaded, queue, removeDownload } from '@/lib/offline';
 import { lensIn } from '@/lib/tryit';
 
 /**
@@ -25,6 +26,7 @@ export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { api } = useSession();
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [offlineModels, setOfflineModels] = useState<Record<string, string> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -39,10 +41,18 @@ export default function LessonScreen() {
 
   useEffect(() => {
     stats.current.since = Date.now();
-    api.lesson(Number(id)).then(
-      (r) => setLesson(r.lesson),
-      () => setError(t.common.somethingWrong),
-    );
+    // A downloaded copy opens instantly and uses no data; otherwise stream it.
+    loadDownloaded(Number(id)).then((saved) => {
+      if (saved) {
+        setOfflineModels(saved.models);
+        setLesson(saved.lesson);
+        return;
+      }
+      api.lesson(Number(id)).then(
+        (r) => setLesson(r.lesson),
+        () => setError(t.common.somethingWrong),
+      );
+    });
   }, [api, id]);
 
   const scene = lesson?.scenes[idx] ?? null;
@@ -51,10 +61,10 @@ export default function LessonScreen() {
 
   const loadScene = useCallback(() => {
     if (!lesson || !scene?.doc || !booted.current) return;
-    const models = Object.fromEntries(lesson.models.map((m) => [String(m.id), m.url]));
+    const models = offlineModels ?? Object.fromEntries(lesson.models.map((m) => [String(m.id), m.url]));
     player.current?.send({ type: 'load', doc: scene.doc, models, autoplay: true });
     setPlaying(true);
-  }, [lesson, scene]);
+  }, [lesson, scene, offlineModels]);
 
   useEffect(() => {
     loadScene();
@@ -77,20 +87,25 @@ export default function LessonScreen() {
       if (!lesson) return;
       const seconds = Math.round((Date.now() - stats.current.since) / 1000);
       stats.current.since = Date.now();
-      api
-        .lessonProgress(lesson.id, {
-          scene_index: sceneIndex,
-          seconds,
-          try_level: level,
-          try_right: stats.current.right,
-          try_wrong: stats.current.wrong,
-          completed,
-        })
-        .catch(() => undefined);
+      const body = {
+        scene_index: sceneIndex,
+        seconds,
+        try_level: level,
+        try_right: stats.current.right,
+        try_wrong: stats.current.wrong,
+        completed,
+        offline: !!offlineModels,
+      };
+      api.lessonProgress(lesson.id, body).then(
+        () => {
+          if (completed) removeDownload(lesson.id); // watched: free the space
+        },
+        () => queue({ kind: 'progress', lesson: lesson.id, body }), // no signal: sent when back online
+      );
       stats.current.right = 0;
       stats.current.wrong = 0;
     },
-    [api, lesson, level],
+    [api, lesson, level, offlineModels],
   );
 
   if (error) {

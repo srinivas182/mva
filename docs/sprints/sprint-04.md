@@ -67,3 +67,14 @@ Adaptive toughness inside every lesson; Gargi's kind replan message when a day i
 | Content protection: screenshots and recording blocked on Android and iOS; a moving watermark with the masked number on every platform | Done |
 | Downloads measured per student (cost per student); size shown in the lesson list | Done — overnight Wi-Fi downloads and offline play are 4B part 2 |
 | Demo lesson seeder (convex lens, marked as demo) | Done |
+
+## Progress — Sprint 4B part 2 (13 Dec 2026)
+| Item | Status |
+| --- | --- |
+| Offline lessons on Android and iPhone: the next three days of lessons (from the plan) are saved with their 3D models, encrypted (AES-256-GCM, key in the phone's secure keystore); a saved lesson opens instantly with no data | Done |
+| Downloads only on Wi-Fi by default; "Also download on mobile data" switch (off by default). Saved when the app opens on Wi-Fi, and overnight (21:00–07:00) by a background job the phone runs when it can | Done — overnight timing is decided by Android/iOS, so it is best effort |
+| Copies work for 7 days; watched lessons and expired copies are removed by themselves; sizes shown | Done |
+| No signal: Today shows the last plan, saved lessons play, progress and "done" taps wait in an outbox and are sent when back online | Done |
+| Signing in works offline with the last known profile; signing out removes every saved lesson | Done |
+| "Me" screen (gold initial, top right): profile, lessons on this phone, mobile-data switch, sign out with a confirmation. Sign out removed from Today (Srini, 13 Dec) | Done |
+| Web app streams only (no downloads), as decided | Done |

@@ -3,20 +3,47 @@ import { colors, radius, spacing } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Button, Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
+import { MeButton } from '@/components/brand';
+import { Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
+import { cachePlan, cachedPlan, downloadAhead, flush, listDownloads, queue } from '@/lib/offline';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
 
 /** Today: Gargi's note, today's one focus, and the plan. Lessons open from here. */
 export default function Home() {
-  const { api, student, signOut } = useSession();
+  const { api, student } = useSession();
+  const [offline, setOffline] = useState(false);
+  const [saved, setSaved] = useState<number[]>([]);
   const [day, setDay] = useState<PlanDay | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
-      api.planToday().then(setDay, () => setError(t.common.somethingWrong));
+      let active = true;
+      (async () => {
+        await flush(api); // progress made offline goes first
+        try {
+          const today = await api.planToday();
+          cachePlan(today);
+          if (active) {
+            setDay(today);
+            setOffline(false);
+          }
+          await downloadAhead(api); // on Wi-Fi (or allowed mobile data) the next days' lessons are saved now
+        } catch (e) {
+          const cached = cachedPlan();
+          if (!active) return;
+          if (cached && (e as { status?: number }).status === undefined) {
+            setDay(cached);
+            setOffline(true);
+          } else setError(t.common.somethingWrong);
+        }
+        if (active) setSaved(listDownloads().map((m) => m.id));
+      })();
+      return () => {
+        active = false;
+      };
     }, [api]),
   );
 
@@ -26,16 +53,7 @@ export default function Home() {
 
   return (
     <Screen
-      footer={
-        <Button
-          title={t.home.signOut}
-          kind="link"
-          onPress={async () => {
-            await signOut();
-            router.replace('/sign-in');
-          }}
-        />
-      }
+      action={<MeButton name={student?.name ?? null} onPress={() => router.push('/me')} />}
       hero={
         <>
           <HeroTitle>{t.home.greeting(student?.name ?? null)}</HeroTitle>
@@ -44,6 +62,11 @@ export default function Home() {
       }
     >
       {error ? <ErrorText>{error}</ErrorText> : null}
+      {offline ? (
+        <Card>
+          <Lead muted>{t.home.offline}</Lead>
+        </Card>
+      ) : null}
       {day?.note ? (
         <View style={styles.note}>
           <Text style={styles.noteFrom}>Gargi</Text>
@@ -63,7 +86,7 @@ export default function Home() {
           ) : null}
           {day.tasks.map((task) => {
             const done = task.status === 'done';
-            const canOpen = task.kind === 'lesson' && !!task.lesson_id && !done;
+            const canOpen = task.kind === 'lesson' && !!task.lesson_id && !done && (!offline || saved.includes(task.lesson_id));
             return (
               <Pressable
                 key={task.id}
@@ -83,13 +106,19 @@ export default function Home() {
                     {task.subject} · {task.minutes} min
                     {task.level ? ` · ${t.home.level(task.level)}` : ''}
                     {task.moved_from ? ` · ${t.home.moved}` : ''}
+                    {task.lesson_id && saved.includes(task.lesson_id) ? ` · ${t.home.saved}` : ''}
                   </Text>
                   {task.kind === 'lesson' && !task.lesson_id && !done ? <Text style={styles.small}>{t.home.noLessonYet}</Text> : null}
                 </View>
                 {!done && task.kind !== 'lesson' ? (
                   <Pressable
                     accessibilityRole="button"
-                    onPress={() => api.completeTask(task.id).then(setDay, () => undefined)}
+                    onPress={() =>
+                      api.completeTask(task.id).then(setDay, () => {
+                        queue({ kind: 'done', task: task.id }); // offline: sent later
+                        setDay({ ...day, tasks: day.tasks.map((x) => (x.id === task.id ? { ...x, status: 'done' } : x)) });
+                      })
+                    }
                     style={styles.doneBtn}
                   >
                     <Text style={styles.doneText}>{t.home.markDone}</Text>
