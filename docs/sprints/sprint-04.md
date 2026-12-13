@@ -78,3 +78,5 @@ Adaptive toughness inside every lesson; Gargi's kind replan message when a day i
 | Signing in works offline with the last known profile; signing out removes every saved lesson | Done |
 | "Me" screen (gold initial, top right): profile, lessons on this phone, mobile-data switch, sign out with a confirmation. Sign out removed from Today (Srini, 13 Dec) | Done |
 | Web app streams only (no downloads), as decided | Done |
+| Bottom bar from the approved design (Today, Learn, Practise, Me) with the design's icons. Learn: every chapter by subject with its map state and lesson; Practise: the week's practice and revision; Me: profile, downloads, sign out | Done (13 Dec) |
+| Built screens drifted from the approved mock-ups (generic layout instead of each designed screen); Welcome, Starting check, Starting map and Today to be rebuilt to match the mock-ups exactly | Next |

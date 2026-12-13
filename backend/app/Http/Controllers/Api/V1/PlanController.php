@@ -23,6 +23,11 @@ class PlanController extends Controller
         return response()->json(['days' => $planner->upcoming($request->user())]);
     }
 
+    public function chapters(Request $request, Planner $planner): JsonResponse
+    {
+        return response()->json(['subjects' => $planner->chapters($request->user())]);
+    }
+
     public function done(Request $request, PlanTask $task, Planner $planner): JsonResponse
     {
         abort_unless($task->student_id === $request->user()->id, 404);

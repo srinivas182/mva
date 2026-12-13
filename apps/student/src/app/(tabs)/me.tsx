@@ -47,7 +47,6 @@ export default function Me() {
           <HeroLead>{[exam, student?.phone].filter(Boolean).join(' · ')}</HeroLead>
         </>
       }
-      footer={<Button title={t.me.back} kind="secondary" onPress={() => router.back()} />}
     >
       <Card>
         <Label>{t.me.downloads}</Label>

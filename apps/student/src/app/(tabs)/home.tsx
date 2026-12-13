@@ -3,7 +3,6 @@ import { colors, radius, spacing } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MeButton } from '@/components/brand';
 import { Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
 import { cachePlan, cachedPlan, downloadAhead, flush, listDownloads, queue } from '@/lib/offline';
 import { t } from '@/i18n/en';
@@ -53,7 +52,6 @@ export default function Home() {
 
   return (
     <Screen
-      action={<MeButton name={student?.name ?? null} onPress={() => router.push('/me')} />}
       hero={
         <>
           <HeroTitle>{t.home.greeting(student?.name ?? null)}</HeroTitle>

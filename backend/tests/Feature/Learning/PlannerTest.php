@@ -110,6 +110,12 @@ class PlannerTest extends TestCase
         // No day holds more than the student's 60 minutes when the plan is built.
         $this->assertTrue($tasks->groupBy(fn ($t) => $t->day->toDateString())->every(fn ($d) => $d->sum('minutes') <= 60));
 
+        // Learn tab: every chapter by subject in syllabus order, with its state and no scores.
+        $subjects = $this->getJson('/api/v1/plan/chapters')->assertOk()->json('subjects');
+        $this->assertSame(['Physics', 'Biology'], array_column($subjects, 'subject'));
+        $this->assertSame(['Optics' => 'strong', 'Mechanics' => 'new', 'Waves' => 'building'], collect($subjects[0]['chapters'])->pluck('state', 'title')->all());
+        $this->assertArrayNotHasKey('score', $subjects[0]['chapters'][0]);
+
         // Opening the app again does not duplicate anything.
         $this->getJson('/api/v1/plan/today')->assertOk();
         $this->assertSame($tasks->count(), PlanTask::count());
