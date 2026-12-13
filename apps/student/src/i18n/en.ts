@@ -24,6 +24,15 @@ export const en = {
     send: 'Send code on WhatsApp',
     titleTop: 'From your village',
     titleBottom: 'to your dream college.',
+    /** Welcome carousel: one idea at a time, student-first, never pressure. */
+    slides: [
+      { top: 'From your village', bottom: 'to your dream college.', lead: 'NEET UG, JEE Main and JEE Advanced. Pick one, or both.' },
+      { top: 'Learn every topic.', bottom: 'Clear every paper.', lead: '3D lessons you can turn in your hand.' },
+      { top: 'Stuck at 11 pm?', bottom: 'Kanad is still awake.', lead: 'Your own AI teacher for every subject.' },
+      { top: 'No signal?', bottom: 'Your lessons still play.', lead: 'Download on Wi-Fi. Learn anywhere.' },
+      { top: 'Harder only', bottom: 'when you are ready.', lead: 'Every right answer takes you one step up.' },
+    ],
+    slideLabel: (n: number, total: number) => `Message ${n} of ${total}`,
     privacyShort: 'No passwords. We use your number only to sign you in.',
     privacy: 'We use your number only to sign you in and keep your account safe.',
   },
