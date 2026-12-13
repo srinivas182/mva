@@ -19,3 +19,6 @@ Route::middleware(['auth'])->group(function () {
 require __DIR__.'/content.php';
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
+
+// Sprint 8B: pages made in the page builder (/about, /fees …). Registered as the fallback, so it never hides an app route.
+Route::fallback([SiteController::class, 'fallback']);

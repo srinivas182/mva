@@ -13,13 +13,14 @@ use Illuminate\Support\Facades\File;
  */
 class Pages
 {
+    /** @deprecated use Blocks::types(); kept for callers from Sprint 4D */
     public const BLOCKS = ['hero_carousel', 'why_join', 'learning_loop', 'student_day', 'made_for_village', 'teachers', 'parents', 'final_cta'];
 
     public function find(string $slug): ?array
     {
         $page = SitePage::query()->where('slug', $slug)->whereNotNull('published_at')->first();
         if ($page) {
-            return ['title' => $page->title, 'description' => $page->description, 'blocks' => $page->blocks];
+            return ['title' => $page->title, 'description' => $page->description, 'blocks' => $page->blocks, 'theme' => $page->theme ?? 'ink'];
         }
         $file = resource_path("site/{$slug}.json");
 
@@ -44,6 +45,6 @@ class Pages
 
     public function blocks(array $page): array
     {
-        return array_values(array_filter($page['blocks'] ?? [], fn ($b) => in_array($b['type'] ?? null, self::BLOCKS, true)));
+        return array_values(array_filter($page['blocks'] ?? [], fn ($b) => in_array($b['type'] ?? null, Blocks::types(), true)));
     }
 }

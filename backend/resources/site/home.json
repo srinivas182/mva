@@ -210,14 +210,18 @@
                         "tribute": "Named after the scholar who questioned the greatest sages."
                     }
                 ],
-                "note": "Every teacher is an AI, not a real person. Every lesson they give is checked by a real subject expert."
+                "note": "Every teacher is an AI, not a real person. Every lesson they give is checked by a real subject expert.",
+                "chat_q": "Can you explain Ka once more, slowly?",
+                "chat_a": "Of course. Think of Ka as how strongly an acid lets go of its H⁺. Bigger Ka, stronger acid. Ready for an example?"
             }
         },
         {
             "type": "parents",
             "data": {
                 "title": "Your parents see your effort, every Sunday.",
-                "lead": "One short WhatsApp message: how long you studied, what you made strong, what comes next. They don't need an app. Your private conversations stay yours."
+                "lead": "One short WhatsApp message: how long you studied, what you made strong, what comes next. They don't need an app. Your private conversations stay yours.",
+                "example": "Ravi's week\n5 study days, 6 h 20 min\nStrong now: ray optics\nNext focus: laws of motion\nHe is doing steady, good work. 🌟",
+                "reply": "Thank you. Proud of him 🙏"
             }
         },
         {

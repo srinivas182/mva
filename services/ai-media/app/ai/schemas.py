@@ -253,3 +253,25 @@ class MayuraResponse(BaseModel):
     answer: str = Field(description="Short, simple, step by step; at most about 160 words")
     confidence: float = Field(ge=0, le=1, description="Honest: below 0.6 when unsure; a subject expert then checks")
     kind: str = Field(description="study, off_topic or upset")
+
+
+class SiteDraftRequest(BaseModel):
+    """Page builder (Sprint 8B): a draft of one block's text, a theme, or an illustration, from an idea."""
+
+    kind: str = Field(pattern=r"^(block|theme|illustration)$")
+    idea: str = Field(min_length=3, max_length=1500)
+    block_type: str = ""
+    block_label: str = ""
+    fields: dict = Field(
+        default_factory=dict, description="The block's fields: type, label, max, fixed or min/max item counts"
+    )
+    current: dict = Field(default_factory=dict, description="What the block says now")
+    page_title: str = ""
+    themes: dict = Field(default_factory=dict)
+
+
+class SiteDraftResponse(BaseModel):
+    data: dict = Field(default_factory=dict, description="For kind=block: values for every field")
+    theme: str | None = None
+    svg: str | None = None
+    note: str = Field(default="", description="One line on the choices made")
