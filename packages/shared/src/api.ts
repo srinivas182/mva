@@ -205,6 +205,16 @@ export interface LessonSummary {
   progress: LessonProgress;
 }
 
+/** Learn tab: every chapter with its starting-map state (never a score). */
+export interface ChapterRow {
+  unit_id: number;
+  title: string;
+  state: ChapterState;
+  tracks: ('neet' | 'jee')[];
+  lesson_id: number | null;
+  lesson_done: boolean;
+}
+
 export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch, getToken: () => string | null = () => null) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
@@ -310,6 +320,7 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
       }),
     startingMap: (id: number) => call<{ map: StartingMap; student: StudentProfile }>('GET', `/diagnostics/${id}/map`),
     planToday: () => call<PlanDay>('GET', '/plan/today'),
+    planChapters: () => call<{ subjects: { subject: string; chapters: ChapterRow[] }[] }>('GET', '/plan/chapters'),
     planWeek: () => call<{ days: { date: string; tasks: PlanTask[] }[] }>('GET', '/plan/week'),
     completeTask: (taskId: number) => call<PlanDay>('POST', `/plan/tasks/${taskId}/done`),
     unitLessons: (unitId: number) =>

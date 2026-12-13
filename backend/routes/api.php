@@ -47,6 +47,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.')->group(fu
 Route::middleware(['auth:sanctum', 'student:consented'])->prefix('plan')->name('api.plan.')->group(function () {
     Route::get('today', [PlanController::class, 'today'])->name('today');
     Route::get('week', [PlanController::class, 'week'])->name('week');
+    Route::get('chapters', [PlanController::class, 'chapters'])->name('chapters');
     Route::post('tasks/{task}/done', [PlanController::class, 'done'])->middleware('throttle:60,1')->name('done');
 });
 

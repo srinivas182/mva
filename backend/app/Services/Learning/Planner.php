@@ -222,6 +222,27 @@ class Planner
         });
     }
 
+    /**
+     * Every chapter of the student's exam path(s) for the Learn tab: grouped by subject in
+     * syllabus order, with the map state (no scores), the first approved lesson and whether
+     * the chapter's lesson is done.
+     */
+    public function chapters(Student $student): array
+    {
+        $queue = $this->queue($student);
+        $lessons = $this->lessonsFor($queue->pluck('unit_id')->all());
+        $done = PlanTask::query()->where('student_id', $student->id)->where('kind', 'lesson')->where('status', 'done')->pluck('unit_id')->flip();
+        $order = Unit::query()->whereIn('id', $queue->pluck('unit_id'))->pluck('position', 'id');
+
+        return $queue->groupBy('subject')->map(fn (Collection $units, string $subject) => [
+            'subject' => $subject,
+            'chapters' => $units->sortBy(fn ($u) => $order[$u['unit_id']] ?? 0)->map(fn ($u) => [
+                'unit_id' => $u['unit_id'], 'title' => $u['title'], 'state' => $u['state'], 'tracks' => $u['tracks'],
+                'lesson_id' => $lessons[$u['unit_id']] ?? null, 'lesson_done' => $done->has($u['unit_id']),
+            ])->values()->all(),
+        ])->values()->all();
+    }
+
     /** The first approved lesson of each chapter (null until experts approve one). */
     private function lessonsFor(array $unitIds): array
     {

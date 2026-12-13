@@ -1,0 +1,90 @@
+import type { ChapterRow } from '@mva/shared';
+import { colors, radius, spacing } from '@mva/shared';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ErrorText, HeroLead, HeroTitle, Label, Loading, Screen } from '@/components/ui';
+import { t } from '@/i18n/en';
+import { useSession } from '@/lib/session';
+import { fonts } from '@/lib/theme';
+
+const PILL: Record<ChapterRow['state'], { bg: string; fg: string }> = {
+  strong: { bg: '#E3F7E8', fg: '#1E7A43' },
+  building: { bg: '#FDF0D2', fg: '#8A5A00' },
+  new: { bg: '#E8EAFB', fg: '#3B4AB8' },
+  not_checked: { bg: '#EEF3F4', fg: '#4B6670' },
+};
+
+/** Learn: every chapter of the student's exam, by subject, with where they stand (never a score). */
+export default function Learn() {
+  const { api } = useSession();
+  const [subjects, setSubjects] = useState<{ subject: string; chapters: ChapterRow[] }[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      api.planChapters().then(
+        (r) => setSubjects(r.subjects),
+        () => setError(t.common.offline),
+      );
+    }, [api]),
+  );
+
+  return (
+    <Screen
+      hero={
+        <>
+          <HeroTitle>{t.learn.title}</HeroTitle>
+          <HeroLead>{t.learn.lead}</HeroLead>
+        </>
+      }
+    >
+      {error ? <ErrorText>{error}</ErrorText> : null}
+      {!subjects && !error ? <Loading /> : null}
+      {subjects?.map((s) => (
+        <View key={s.subject} style={styles.group}>
+          <Label>
+            {s.subject} · {t.learn.teacherOf(s.subject)}
+          </Label>
+          {s.chapters.map((c) => {
+            const open = !!c.lesson_id;
+            return (
+              <Pressable
+                key={c.unit_id}
+                accessibilityRole="button"
+                disabled={!open}
+                onPress={() => c.lesson_id && router.push({ pathname: '/lesson/[id]', params: { id: String(c.lesson_id) } })}
+                style={styles.row}
+              >
+                <View style={styles.flex}>
+                  <Text style={styles.title}>{c.title}</Text>
+                  <Text style={styles.small}>{c.lesson_done ? t.learn.lessonDone : open ? t.learn.lessonReady : t.learn.lessonSoon}</Text>
+                </View>
+                <View style={[styles.pill, { backgroundColor: PILL[c.state].bg }]}>
+                  <Text style={[styles.pillText, { color: PILL[c.state].fg }]}>{t.map.states[c.state]}</Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  group: { gap: spacing.sm },
+  flex: { flex: 1, gap: 2 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+  },
+  title: { color: colors.text, fontFamily: fonts.heading, fontSize: 15 },
+  small: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
+  pill: { borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
+  pillText: { fontFamily: fonts.strong, fontSize: 12 },
+});

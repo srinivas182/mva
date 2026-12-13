@@ -166,6 +166,32 @@ export const en = {
     offline: 'No signal right now. Downloaded lessons still play; your progress is sent when you are back online.',
     saved: 'On your phone',
   },
+  tabs: { today: 'Today', learn: 'Learn', practise: 'Practise', me: 'Me' },
+  learn: {
+    title: 'Learn',
+    lead: 'Every chapter of your exam, and where you stand. Tap a chapter with a lesson to start.',
+    teacherOf: (subject: string) =>
+      (
+        ({
+          physics: 'Kanad',
+          chemistry: 'Nagarjuna',
+          biology: 'Sushruta',
+          botany: 'Sushruta',
+          zoology: 'Sushruta',
+          mathematics: 'Bhaskara',
+          maths: 'Bhaskara',
+        }) as Record<string, string>
+      )[subject.toLowerCase()] ?? 'Gargi',
+    lessonReady: 'Lesson ready',
+    lessonDone: 'Lesson done',
+    lessonSoon: 'Lesson coming soon',
+  },
+  practise: {
+    title: 'Practise',
+    lead: 'Your practice and revision for the week, at the level that fits you.',
+    soon: 'Question practice that gets harder with every right answer opens here soon. For now, mark a session done when you finish it.',
+    day: (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' }),
+  },
   me: {
     title: 'Me',
     exam: { neet: 'NEET UG', jee: 'JEE Main and Advanced', both: 'NEET and JEE' } as Record<string, string>,
