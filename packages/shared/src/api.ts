@@ -502,7 +502,49 @@ export interface Tip {
   at: string | null;
 }
 
-export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch, getToken: () => string | null = () => null) {
+/** Sprint 7C: the student's access — free trial, paid plan or code. */
+export interface Access {
+  /** open: payments not live yet, everything is free. */
+  state: 'open' | 'trial' | 'active' | 'past_due' | 'ended';
+  until: string | null;
+  days_left: number;
+  source: 'trial' | 'payment' | 'code' | null;
+  package: string | null;
+  renews: boolean;
+  payments_open: boolean;
+  trial_days: number;
+}
+
+/** Something a student can buy. Prices are whole rupees including GST. */
+export interface Plan {
+  id: number;
+  slug: string;
+  name: string;
+  summary: string | null;
+  exams: ('neet' | 'jee')[];
+  billing: 'monthly' | 'one_time';
+  months: number;
+  price: number;
+  was: number | null;
+  per_month: number;
+}
+
+export interface Invoice {
+  id: number;
+  number: string;
+  kind: 'invoice' | 'credit_note';
+  description: string;
+  total: number;
+  issued_at: string;
+}
+
+export function createApiClient(
+  baseUrl: string,
+  fetchImpl: typeof fetch = fetch,
+  getToken: () => string | null = () => null,
+  /** Called for every failed request, e.g. to open the plans screen on 402 plan_needed. */
+  onError?: (e: ApiError) => void,
+) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
   async function call<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
@@ -519,7 +561,9 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
     });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok && !(path === '/health' && res.status === 503)) {
-      throw new ApiError(res.status, json);
+      const error = new ApiError(res.status, json);
+      onError?.(error);
+      throw error;
     }
     return json as T;
   }
@@ -611,6 +655,22 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
     ask: (lessonId: number, sceneIndex: number, question: string) =>
       call<{ doubt: Doubt }>('POST', `/lessons/${lessonId}/ask`, { scene_index: sceneIndex, question }),
     doubts: (lessonId?: number) => call<{ doubts: Doubt[] }>('GET', `/doubts${lessonId ? `?lesson=${lessonId}` : ''}`),
+    /** Sprint 7C: plans, payments, invoices and codes. */
+    billing: () => call<{ access: Access }>('GET', '/billing'),
+    plans: () => call<{ packages: Plan[]; states: string[]; state: string | null; access: Access }>('GET', '/billing/packages'),
+    /** back: where the checkout page returns (mayura:// in the app, the web app's address on the web). */
+    checkout: (packageId: number, state: string, back: string) =>
+      call<{ payment_id: number; url: string }>('POST', '/billing/checkout', { package_id: packageId, state, back }),
+    paymentStatus: (id: number) =>
+      call<{ status: 'created' | 'paid' | 'failed' | 'refunded'; invoice: Invoice | null; access: Access }>(
+        'GET',
+        `/billing/payments/${id}`,
+      ),
+    invoices: () => call<{ invoices: Invoice[] }>('GET', '/billing/invoices'),
+    invoiceLink: (id: number) => call<{ url: string }>('GET', `/billing/invoices/${id}/link`),
+    redeem: (code: string) =>
+      call<{ redeemed: { days: number; package: string; until: string }; access: Access }>('POST', '/billing/redeem', { code }),
+    cancelRenewal: () => call<{ access: Access }>('POST', '/billing/cancel'),
     /** Sprint 7B: Ask Mayura. Pass a FormData with question, via and/or photo. */
     askMayura: (body: FormData) => call<{ doubt: Doubt }>('POST', '/ask', body),
     mayuraTeachers: () => call<{ teachers: { subject: string; teacher: string; key: string }[] }>('GET', '/ask/teachers'),

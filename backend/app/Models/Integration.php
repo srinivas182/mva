@@ -26,6 +26,9 @@ class Integration extends Model
 
     public const KIND_SMS = 'sms';
 
+    /** Payments (Razorpay): packages, UPI AutoPay subscriptions and GST invoices. */
+    public const KIND_PAYMENTS = 'payments';
+
     protected $fillable = [
         'kind', 'provider', 'credentials', 'settings', 'is_active', 'last_checked_at', 'last_check_ok',
         'last_check_message', 'updated_by',

@@ -135,3 +135,93 @@ Backend: 176 passed. AI service: 57 passed.
 **Checked on the web build:** the button on Today, a typed question going to Sushruta (Biology), and a gallery photo of a physics question going to Kanad, with the photo shown back.
 
 **After deployment:** check speaking and the camera on a real Android phone.
+
+## Progress — Sprint 7C (14 Dec 2026)
+
+**Packages.** Nine starting packages: NEET, JEE (Main + Advanced) and NEET + JEE, each sold three ways.
+
+| Exam | Monthly (auto-renews) | 6 months, paid once | 12 months, paid once |
+| --- | --- | --- | --- |
+| NEET | ₹500 | ₹2,700 | ₹4,800 |
+| JEE | ₹500 | ₹2,700 | ₹4,800 |
+| NEET + JEE | ₹800 | ₹4,300 | ₹7,700 |
+
+- Every price includes GST and is marked **placeholder** until the price review.
+- Students see only the packages for the exam they chose.
+
+**Free trial.** 7 days from onboarding (HQ can change it), with no payment details.
+
+**When access locks.**
+- After the trial, lessons, practice, tests and Ask need a plan or a code.
+- This happens only once HQ has connected Razorpay *and* saved the GSTIN. Until then everything stays open (demo), so nobody is locked out before they can pay.
+- The plan, tips, reports and billing never lock.
+- The app takes the student to Plans with a kind message: "your plan, notes and progress are all saved". No pressure messages.
+
+**Paying.**
+- The app opens a 30-minute signed checkout page on MVA's own site, which loads Razorpay:
+  - **in the app**, it opens in the phone's browser and closes itself;
+  - **on the web**, it returns to /plans.
+- Card and UPI details never touch MVA or the app.
+- It goes back only to the app (`mayura://`) or the allowed web address (`STUDENT_WEB_ORIGINS`), never anywhere else.
+
+**How a payment is trusted.**
+- A payment counts only with a valid Razorpay signature: HMAC of the order, or of the subscription, with the key secret.
+- The webhook confirms again (HMAC with the webhook secret), and every event is safe to receive twice.
+
+**Monthly plans.**
+- UPI AutoPay, card or e-mandate through Razorpay subscriptions. Each charge (`subscription.charged`) adds a month and a GST invoice.
+- A failed renewal keeps 3 days of grace while Razorpay retries.
+- "Stop auto-renew" keeps the days already paid for.
+- A second tap within the hour reuses the waiting checkout.
+
+**Paid time.** Time is added *after* the student's current access (trial, plan or code), so no paid or free day is lost.
+
+**GST invoices.**
+- **Issuer:** MCSpoorthi IT Solutions Private Limited, trading as Mayura Consultancy Services. The GSTIN, address and state are set in HQ, and the GSTIN is checked against the state code.
+- **Tax:** SAC 999293 at 18%. CGST 9% + SGST 9% when the student is in Karnataka, otherwise IGST 18%. The place of supply is the state the student picks at checkout.
+- **Numbering:** `MVA/2026-27/000001` per financial year, with no gaps. An issued invoice never changes.
+- **Refunds:** a refund gets a credit note (`MVA-CN/…`).
+- **Downloads:** PDFs through 10-minute signed links.
+
+**Codes for schools, partners and scholarships.**
+- HQ makes a batch (package, days, students per code, use-by date) and downloads a CSV.
+- Codes look like `MVA-XXXX-XXXX`, without 0/O or 1/I/L.
+- A student can use each code once, and the days are added after their current access.
+- Limited to 6 tries a minute.
+
+**HQ → Payments and packages.**
+- Readiness: Razorpay (test or live), GSTIN, and whether access locks; the webhook URL; this month's takings and counts.
+- The **package editor** with a **live margin per student per month**: price, GST, gateway fee (2% + GST, plus 0.9% + GST for auto-renew), refunds, running cost from Unit economics, and what is left against the target margin.
+- Seller, GST and trial settings; code batches; payments with invoice links and **Refund**, which refunds through Razorpay, issues a credit note and removes the time bought.
+
+**HQ → Integrations.** "Payments (Razorpay)": key ID, key secret and webhook secret, stored encrypted and never shown again. "Test" reads one payment to prove the keys work.
+
+**App:**
+- the Plans screen: status, packages, state picker, pay, code, invoices, stop auto-renew;
+- on Me, "Plan and invoices" with the status line;
+- `expo-web-browser`.
+
+**Tests:** `BillingTest`, 8 tests:
+- trial, locking, demo-open and the HQ switch;
+- a one-time payment with forged and real signatures, the invoice split and the PDF;
+- monthly AutoPay with a duplicate webhook, IGST, renewal and cancel;
+- grace after a failed renewal;
+- a forged webhook;
+- codes;
+- the HQ editor, GSTIN check, codes, refund and credit note;
+- the financial year and the GST split.
+
+Backend: 184 passed.
+
+**Checked:**
+- on the web build: Me shows "7 free days left"; Plans with the three NEET options; a code taking access to 19 January 2027;
+- the HQ page with the package editor and live margins;
+- the invoice PDF rendered and read.
+
+**To do after deployment:**
+1. Add the Razorpay keys in HQ → Integrations; test mode first.
+2. In Razorpay, add the webhook URL shown on the HQ page, with its secret.
+3. Save the GSTIN and registered address.
+4. Set `STUDENT_WEB_ORIGINS` to the web app's address.
+5. Make a ₹1 test-mode purchase and a refund end to end.
+6. Review the placeholder prices.

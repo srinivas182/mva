@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
 use App\Models\Integration;
 use App\Services\AiMediaClient;
+use App\Services\Billing\Razorpay;
 use App\Services\Costs\VideoCosts;
 use App\Services\Identity\Phone;
 use App\Services\Integrations\Catalogue;
@@ -136,6 +137,7 @@ class IntegrationController extends Controller
                 Integration::KIND_VIDEO_ACCOUNT => app(VideoCosts::class)->test($i),
                 Integration::KIND_WHATSAPP => $this->testWhatsapp($i, $phone),
                 Integration::KIND_SMS => $this->sendTestCode($i, $phone, 'sms'),
+                Integration::KIND_PAYMENTS => app(Razorpay::class)->test($i),
                 default => ['ok' => null, 'message' => 'Test it on its own page.'],
             };
         } catch (Throwable $e) {

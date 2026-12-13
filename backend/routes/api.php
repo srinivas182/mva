@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DoubtController;
 use App\Http\Controllers\Api\V1\LessonController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Api\V1\PracticeController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\TestController;
 use App\Http\Controllers\Api\V1\TipController;
+use App\Http\Controllers\PayController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -57,7 +59,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('plan')->name('
 });
 
 // Lessons (Sprint 4B): expert-approved only.
-Route::middleware(['auth:sanctum', 'student:consented'])->name('api.lessons.')->group(function () {
+Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.lessons.')->group(function () {
     Route::get('units/{unit}/lessons', [LessonController::class, 'unit'])->name('unit');
     Route::get('lessons/{lesson}', [LessonController::class, 'show'])->name('show');
     Route::post('lessons/{lesson}/progress', [LessonController::class, 'progress'])->middleware('throttle:lesson-progress')->name('progress');
@@ -69,7 +71,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.lessons.')->
     Route::post('doubts/{doubt}/feedback', [DoubtController::class, 'feedback'])->name('doubts.feedback');
 });
 // Practice (Sprint 5): the ladder, mistake notebook, flashcards and examiner card.
-Route::middleware(['auth:sanctum', 'student:consented'])->name('api.practice.')->group(function () {
+Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.practice.')->group(function () {
     Route::get('practice', [PracticeController::class, 'overview'])->name('overview');
     Route::post('practice/sessions', [PracticeController::class, 'start'])->name('start');
     Route::get('practice/sessions/{session}', [PracticeController::class, 'show'])->name('show');
@@ -90,7 +92,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.reports.')->
     Route::get('reports', [ReportController::class, 'index'])->name('index');
 });
 // Tests and mocks (Sprint 6).
-Route::middleware(['auth:sanctum', 'student:consented'])->name('api.tests.')->group(function () {
+Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.tests.')->group(function () {
     Route::get('tests', [TestController::class, 'index'])->name('index');
     Route::post('tests', [TestController::class, 'start'])->middleware('throttle:test-start')->name('start');
     Route::get('tests/{test}', [TestController::class, 'show'])->name('show');
@@ -106,5 +108,20 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.tips.')->gro
     Route::post('push-token', [TipController::class, 'token'])->middleware('throttle:report')->name('token');
     Route::post('push-token/forget', [TipController::class, 'forget'])->name('forget');
 });
+// Plans, payments, invoices and codes (Sprint 7C). Never behind the paywall itself.
+Route::middleware(['auth:sanctum', 'student:consented'])->prefix('billing')->name('api.billing.')->group(function () {
+    Route::get('/', [BillingController::class, 'status'])->name('status');
+    Route::get('packages', [BillingController::class, 'packages'])->name('packages');
+    Route::post('checkout', [BillingController::class, 'checkout'])->middleware('throttle:test-start')->name('checkout');
+    Route::get('payments/{payment}', [BillingController::class, 'payment'])->name('payment');
+    Route::get('invoices', [BillingController::class, 'invoices'])->name('invoices');
+    Route::get('invoices/{invoice}/link', [BillingController::class, 'invoiceLink'])->name('invoice.link');
+    Route::post('redeem', [BillingController::class, 'redeem'])->middleware('throttle:redeem')->name('redeem');
+    Route::post('cancel', [BillingController::class, 'cancel'])->name('cancel');
+});
+// The checkout page's success call (signed link) and Razorpay's webhook (signed body).
+Route::post('pay/{payment}/confirm', [PayController::class, 'confirm'])->middleware(['signed', 'throttle:test-start'])->name('pay.confirm');
+Route::post('webhooks/razorpay', [PayController::class, 'webhook'])->name('webhooks.razorpay');
+
 // Model files load inside the 3D view, which cannot send the app's token: a signed link instead.
 Route::get('models/{model}.glb', [LessonController::class, 'model'])->middleware('signed')->name('api.lessons.model');

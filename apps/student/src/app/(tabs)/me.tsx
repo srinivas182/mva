@@ -1,4 +1,4 @@
-import { colors, type MyReport, radius, spacing } from '@mva/shared';
+import { type Access, colors, type MyReport, radius, spacing } from '@mva/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
@@ -28,6 +28,7 @@ export default function Me() {
   const [message, setMessage] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [reports, setReports] = useState<MyReport[]>([]);
+  const [access, setAccess] = useState<Access | null>(null);
 
   useEffect(() => {
     getSettings().then((s) => setMobileData(s.mobileData));
@@ -37,6 +38,10 @@ export default function Me() {
     );
     api.myReports().then(
       (r) => setReports(r.reports),
+      () => undefined,
+    );
+    api.billing().then(
+      (r) => setAccess(r.access),
       () => undefined,
     );
   }, [api]);
@@ -54,6 +59,25 @@ export default function Me() {
         </>
       }
     >
+      <Pressable accessibilityRole="button" onPress={() => router.push('/plans')} style={styles.planRow}>
+        <View style={styles.flex}>
+          <Text style={styles.itemTitle}>{t.plans.meRow}</Text>
+          <Text style={styles.small}>
+            {!access
+              ? ' '
+              : access.state === 'trial'
+                ? t.plans.trial(access.days_left)
+                : access.state === 'active'
+                  ? t.plans.active(access.package)
+                  : access.state === 'open'
+                    ? t.plans.open
+                    : access.state === 'past_due'
+                      ? t.plans.pastDue
+                      : t.plans.ended}
+          </Text>
+        </View>
+        <Text style={styles.link}>›</Text>
+      </Pressable>
       <Card>
         <Label>{t.me.downloads}</Label>
         {offlineSupported ? (
@@ -165,6 +189,16 @@ export default function Me() {
 }
 
 const styles = StyleSheet.create({
+  planRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+  },
   thanks: {
     padding: 12,
     borderRadius: 14,

@@ -41,6 +41,15 @@ class Catalogue
                 ['name' => 'consent_template_id', 'label' => 'Parent consent template ID (with ##name## and ##link##)'],
             ],
         ],
+        'payments:razorpay' => [
+            'kind' => Integration::KIND_PAYMENTS, 'provider' => 'razorpay', 'title' => 'Payments (Razorpay)',
+            'about' => 'UPI AutoPay monthly plans, cards, net banking and one-time payments. In Razorpay: Settings → API keys, and Settings → Webhooks (URL shown on HQ → Payments and packages; events payment.captured, payment.failed, subscription.charged, subscription.halted, subscription.cancelled, refund.processed). Access locks after the free trial only once this is connected.',
+            'fields' => [
+                ['name' => 'key_id', 'label' => 'Key ID', 'pattern' => '^rzp_(test|live)_[A-Za-z0-9]{6,40}$', 'placeholder' => 'rzp_live_…'],
+                ['name' => 'api_key', 'label' => 'Key secret', 'secret' => true],
+                ['name' => 'webhook_secret', 'label' => 'Webhook secret', 'secret' => true],
+            ],
+        ],
         'video_account:bunny' => [
             'kind' => Integration::KIND_VIDEO_ACCOUNT, 'provider' => 'bunny', 'title' => 'Bunny account (billing)',
             'about' => 'Account API key, used only to read this month\'s charges, balance and data delivered for the cost card.',
@@ -57,8 +66,7 @@ class Catalogue
 
     public const LATER = [
         ['title' => 'Cloud storage (Cloudflare R2, AWS S3 Mumbai)', 'sprint' => 'Sprint 4', 'about' => '3D models, offline packs and personal uploads move off the server.'],
-        ['title' => 'Payments (Razorpay)', 'sprint' => 'Sprint 7', 'about' => 'Packages, subscriptions, invoices and GST.'],
-        ['title' => 'Push notifications (Expo / FCM / APNs)', 'sprint' => 'Sprint 7', 'about' => 'Morning and night tips on Android, iOS and web.'],
+        ['title' => 'Push notifications (Expo / FCM / APNs)', 'sprint' => 'Sprint 7', 'about' => 'Tips are built and sent through Expo; the Android and iPhone builds need their EAS project ID after deployment.'],
     ];
 
     public static function connected(string $kind): bool
