@@ -606,6 +606,16 @@ export const en = {
     waiting: 'Waiting for your parent to say yes on WhatsApp.',
     parentNo: 'Your parent said no, so you have not joined.',
   },
+  mentor: {
+    title: (name: string) => `Your mentor: ${name}`,
+    from: (org: string) => `From ${org}. Your mentor sees your learning, never how you feel.`,
+    goalAsk: (target: number, label: string) => `Goal for this week: ${target} ${label}. Does that work for you?`,
+    goalOn: (done: number, target: number, label: string) => `${done} of ${target} ${label} this week.`,
+    goalDone: 'Goal reached this week. Well done!',
+    accept: 'Yes, I will do it',
+    change: 'Change the number',
+    save: 'Save',
+  },
   partnerShare: {
     title: (name: string) => `Sharing with ${name}`,
     lead: (name: string) =>

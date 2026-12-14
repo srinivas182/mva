@@ -548,6 +548,26 @@ export interface CollegeClass {
   needs_parent: boolean;
 }
 
+/** Sprint 10C: the student's mentor and what they sent. */
+export interface MentorMessage {
+  id: number;
+  kind: 'cheer' | 'note' | 'goal';
+  text: string;
+  at: string;
+  goal?: {
+    metric: string;
+    label: string;
+    target: number;
+    mentor_target: number;
+    status: 'proposed' | 'accepted' | 'changed';
+    done: number | null;
+  };
+}
+export interface MentorInbox {
+  mentor: { name: string; from: string } | null;
+  messages: MentorMessage[];
+}
+
 /** Sprint 10B: a test the student's lecturer set, open in a time window. */
 export interface ClassTest {
   id: number;
@@ -737,6 +757,9 @@ export function createApiClient(
     partnerShare: () => call<{ share: PartnerShare | null }>('GET', '/partner-share'),
     classes: () => call<{ classes: CollegeClass[] }>('GET', '/college'),
     classTests: () => call<{ tests: ClassTest[] }>('GET', '/college/tests'),
+    mentor: () => call<MentorInbox>('GET', '/college/mentor'),
+    answerGoal: (id: number, answer: 'accept' | 'change', target?: number) =>
+      call<MentorInbox>('POST', `/college/mentor/goals/${id}`, { answer, target }),
     startClassTest: (id: number) => call<{ test: TestPaper }>('POST', `/college/tests/${id}/start`),
     classAction: (id: number, action: 'agree' | 'decline' | 'leave') =>
       call<{ classes: CollegeClass[] }>('POST', `/college/${id}`, { action }),

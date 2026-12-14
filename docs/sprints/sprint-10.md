@@ -81,6 +81,16 @@ Status: **approved by Srini on 14 Dec 2026**: all four recommendations agreed, p
 - **Weekly check-in record:** a few words for the mentor's own continuity, which other mentors see on handover.
 - **What mentors never see:** wellbeing. If they are worried, a "Talk to the counsellor" referral goes to the counsellor portal (Sprint 11).
 
+### Progress: 10C built (14 Dec 2026)
+
+- Colleges give mentors their caseloads (Partner → Mentors): one button shares out students without a mentor, fewest-first, up to the caseload (default 30, an HQ setting); moving a student is a handover, and the earlier mentor's access ends.
+- Mentor dashboard: "Needs you this week" only (quiet 3 days, a slower week than last, stuck on a chapter, missed a class test) with a suggested cheer; "All fine" kept to one line each.
+- Mentors send ready-written cheer cards, short notes (pressure words, phone numbers and links held back with the reason) and a weekly goal the student accepts or changes; progress counts itself.
+- Weekly check-in record, visible to later mentors on handover and to no one else.
+- "Talk to the counsellor" from mentors and lecturers: a reason category only, one open referral per student, HQ → Counsellor referrals queue.
+- App: "Your mentor" card in Me with cheers, notes and the goal.
+- Checks: backend 242 tests pass; portal and app types and lint clean.
+
 ### 10D — Study groups
 - **College groups:** one per batch, made automatically. Members are classmates.
 - **Open groups (MVA-run):**

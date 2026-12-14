@@ -14,8 +14,10 @@ import {
     Globe,
     GraduationCap,
     Handshake,
+    HeartHandshake,
     IndianRupee,
     LayoutGrid,
+    LifeBuoy,
     MessageCircleQuestion,
     MessagesSquare,
     Mic,
@@ -35,13 +37,16 @@ import AppLogo from './app-logo';
 export function AppSidebar() {
     const { can } = usePage<SharedData>().props;
     const home = can?.partner ? '/partner' : can?.faculty ? '/faculty' : '/dashboard';
-    const items: NavItem[] = can?.faculty && !can?.partner ? [] : [{ title: can?.partner ? 'Home' : 'Dashboard', url: home, icon: LayoutGrid }];
+    const items: NavItem[] =
+        (can?.faculty || can?.mentor) && !can?.partner ? [] : [{ title: can?.partner ? 'Home' : 'Dashboard', url: home, icon: LayoutGrid }];
     // Sprint 9B: the partner portal.
     if (can?.faculty) items.push({ title: 'My batches', url: '/faculty', icon: GraduationCap });
+    if (can?.mentor) items.push({ title: 'My mentees', url: '/mentor', icon: HeartHandshake });
     if (can?.partner) items.push({ title: 'Students', url: '/partner/students', icon: Users });
     if (can?.partner) items.push({ title: 'Code and poster', url: '/partner/codes', icon: QrCode });
     if (can?.partner) items.push({ title: 'Seats', url: '/partner/seats', icon: Ticket });
     if (can?.partner) items.push({ title: 'Batches', url: '/partner/batches', icon: School });
+    if (can?.partner) items.push({ title: 'Mentors', url: '/partner/mentors', icon: HeartHandshake });
     if (can?.partnerMoney) items.push({ title: 'Payouts', url: '/partner/payouts', icon: Wallet });
     if (can?.partnerMoney) items.push({ title: 'Team', url: '/partner/team', icon: UserCog });
     if (can?.partner) items.push({ title: 'Partner terms', url: '/partner/terms', icon: ScrollText });
@@ -57,6 +62,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Payments and packages', url: '/hq/billing', icon: IndianRupee });
     if (can?.manage) items.push({ title: 'Referrals and partners', url: '/hq/referrals', icon: Handshake });
     if (can?.manage) items.push({ title: 'Partner payouts', url: '/hq/payouts', icon: Banknote });
+    if (can?.manage) items.push({ title: 'Counsellor referrals', url: '/hq/counsellor-referrals', icon: LifeBuoy });
     if (can?.manage) items.push({ title: 'Misuse alerts', url: '/hq/misuse', icon: ShieldAlert });
     if (can?.manage) items.push({ title: 'Parents on WhatsApp', url: '/hq/parents', icon: MessagesSquare });
     if (can?.manage) items.push({ title: 'Unit economics', url: '/hq/economics', icon: Wallet });

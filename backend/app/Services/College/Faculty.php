@@ -98,7 +98,7 @@ class Faculty
     }
 
     /** @return Collection<int, int> student id => days with any study in the window */
-    private function studyDays(array $ids, $since): Collection
+    public function studyDays(array $ids, $since): Collection
     {
         $practice = PracticeAttempt::query()->whereIn('student_id', $ids)->where('created_at', '>=', $since)->get(['student_id', 'created_at'])
             ->map(fn ($a) => [$a->student_id, $a->created_at->timezone('Asia/Kolkata')->toDateString()]);

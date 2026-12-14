@@ -7,6 +7,7 @@ use App\Models\Batch;
 use App\Models\BatchFocus;
 use App\Models\BatchTest;
 use App\Models\BatchTrap;
+use App\Models\CounsellorReferral;
 use App\Models\Exam;
 use App\Models\Question;
 use App\Models\Student;
@@ -14,6 +15,7 @@ use App\Models\Unit;
 use App\Services\College\Batches;
 use App\Services\College\BatchTests;
 use App\Services\College\Faculty;
+use App\Services\College\Mentors;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -68,7 +70,8 @@ class PortalController extends Controller
     {
         $this->teach($request, $batch);
 
-        return Inertia::render('faculty/student', ['batch' => ['id' => $batch->id, 'name' => $batch->name], 'student' => $this->faculty->student($request->user(), $batch, $student)]);
+        return Inertia::render('faculty/student', ['batch' => ['id' => $batch->id, 'name' => $batch->name], 'student' => ['id' => $student->id] + $this->faculty->student($request->user(), $batch, $student),
+            'reasons' => CounsellorReferral::REASONS]);
     }
 
     public function focus(Request $request, Batch $batch): RedirectResponse
@@ -114,5 +117,16 @@ class PortalController extends Controller
         abort_unless($test->batch_id === $batch->id, 404);
 
         return Inertia::render('faculty/test', ['batch' => ['id' => $batch->id, 'name' => $batch->name], 'results' => $this->tests->results($test)]);
+    }
+
+    /** Sprint 10C: "Talk to the counsellor" from a lecturer (a reason category only). */
+    public function refer(Request $request, Batch $batch, Student $student): RedirectResponse
+    {
+        $this->teach($request, $batch);
+        abort_unless(in_array($student->id, $batch->activeStudentIds(), true), 404);
+        $d = $request->validate(['reason' => ['required', 'string']]);
+        Mentors::refer($request->user(), $student, $d['reason'], 'lecturer');
+
+        return back()->with('success', 'The counsellor team has been told. They reach out to the student; you will not see what is said.');
     }
 }

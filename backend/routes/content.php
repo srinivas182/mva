@@ -3,6 +3,7 @@
 use App\Http\Controllers\GateController;
 use App\Http\Controllers\Hq\AuditController;
 use App\Http\Controllers\Hq\BillingController as HqBillingController;
+use App\Http\Controllers\Hq\CounsellorReferralController;
 use App\Http\Controllers\Hq\EconomicsController;
 use App\Http\Controllers\Hq\ExamController;
 use App\Http\Controllers\Hq\GenerationController;
@@ -229,6 +230,9 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('referrals/partners/{partner}/payout', [HqReferralController::class, 'payout'])->name('referrals.partners.payout');
     Route::post('referrals/applications/{application}/approve', [HqReferralController::class, 'approve'])->name('referrals.applications.approve');
     Route::post('referrals/applications/{application}/decline', [HqReferralController::class, 'decline'])->name('referrals.applications.decline');
+    // Sprint 10C: counsellor referrals from mentors and lecturers.
+    Route::get('counsellor-referrals', [CounsellorReferralController::class, 'index'])->name('counsellor-referrals.index');
+    Route::post('counsellor-referrals/{referral}', [CounsellorReferralController::class, 'update'])->name('counsellor-referrals.update');
     // Sprint 9E: misuse alerts.
     Route::get('misuse', [MisuseController::class, 'index'])->name('misuse.index');
     Route::post('misuse/run', [MisuseController::class, 'run'])->name('misuse.run');
