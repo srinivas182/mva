@@ -176,7 +176,8 @@ class Partners
             'started' => $students->where('started', true)->count(),
             'paid' => $students->where('paid', true)->count(),
             'sharing' => $students->where('shared', true)->count(),
-            'money' => $money ? $this->referrals->balance($partner) + ['next_payout' => $next->toDateString()] : null,
+            'money' => $money ? $this->referrals->balance($partner) + ['next_payout' => $next->toDateString(), 'hold' => $partner->payouts_held_at ? Payouts::PARTNER_HOLD_TEXT : null] : null,
+            'code_paused' => (bool) $partner->code?->paused_at,
         ];
     }
 

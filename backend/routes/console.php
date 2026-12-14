@@ -5,6 +5,7 @@ use App\Services\Billing\Referrals;
 use App\Services\Costs\VideoCosts;
 use App\Services\Learning\Tips;
 use App\Services\Messaging\ParentBot;
+use App\Services\Partners\Misuse;
 use App\Services\Partners\Payouts;
 use App\Services\Partners\Seats;
 use Illuminate\Foundation\Inspiring;
@@ -62,3 +63,9 @@ Artisan::command('mva:payout-run', function (Payouts $payouts) {
     $this->info($run ? "Payout run {$run->month}: {$run->items()->count()} partners." : 'Not the payout day yet.');
 })->purpose('Create this month\'s partner payout run on the payout day');
 Schedule::command('mva:payout-run')->dailyAt('07:10')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 9E: misuse checks on partners and their codes (alerts for HQ; automatic holds only for clear cases).
+Artisan::command('mva:misuse-check', function (Misuse $misuse) {
+    $this->info('New alerts: '.$misuse->check());
+})->purpose('Check partners and codes for misuse');
+Schedule::command('mva:misuse-check')->dailyAt('02:20')->timezone('Asia/Kolkata')->withoutOverlapping();

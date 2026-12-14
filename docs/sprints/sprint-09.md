@@ -252,3 +252,64 @@ Tests: backend 222 passed (5 new seat tests).
 - optionally, RazorpayX keys, the account number and the webhook secret.
 
 Tests: backend 227 passed (5 new payout tests).
+
+## Progress — Sprint 9E (14 Dec 2026)
+
+**Misuse checks, every night (`mva:misuse-check`; HQ can also press "Check now").**
+
+| Check | Level | What happens |
+|---|---|---|
+| A partner's own number used its code (as the student, or as a parent) | High | **Earnings held automatically**; alert for HQ |
+| One payout account (bank or UPI) on two partners | High | **Both held automatically**; alert for HQ |
+| 3 or more students joined from one phone | Medium | Alert for HQ |
+| 30% or more of a partner's students' payments refunded in 90 days (at least 5 payments) | Medium | Alert for HQ |
+| Code use jumps (20 or more in a day, and 5 times its usual rate): maybe posted on a coupon site | Medium | Alert for HQ |
+| Half or more of a partner's paying students stop right after the refund window | Medium | Alert for HQ |
+| 10 or more seats given 30+ days ago to numbers that never signed in | Low | Alert for HQ |
+
+- **Stopped at the door:** a partner's own number can no longer join with its code.
+
+**HQ → Misuse alerts.**
+- Each alert shows its evidence. HQ can **hold earnings**, **release and close**, **pause the code** (new students cannot use it; students who already joined are not affected), **take back the unused seats**, or **dismiss**.
+- Dismissing needs a note for the record. Every action is in the audit log.
+- Each alert is raised once per subject and period.
+
+**What the partner sees:** never an accusation. "Some earnings are on hold while we check them. We will contact you within 7 days." on Home and Payouts, or "Your code is paused while we check something."
+
+**Students are never cut off by an alert:** their access, plans and progress stay exactly as they were.
+
+Tests: backend 231 passed (4 new misuse tests). App: 28 passed.
+
+## End-of-sprint review (14 Dec 2026)
+
+### Where MVA stands against the leaders
+- **Partners are paid for students who stay, not for sign-ups.** PW's affiliates earn about 5% a sale and Unacademy's about ₹20–₹350 a registration, through ad networks. MVA pays a share of net revenue after the refund window, directly, with a ledger the partner can check, a TDS statement, and a calm reason whenever anything is held.
+- **Schools see seat use, not pressure.** The PW School Integrated Program puts PW into classrooms. MVA gives a school seats it can hand out by phone number or printed codes, and shows who has started. Study days are shown only when a student (and a parent, for under-18s) chooses; marks, ranks and wellbeing are never shown.
+- **Paying costs less.** The app sells nothing, so Google takes no fee. Students and parents pay on the website from a WhatsApp link, UPI first. One-time plans avoid the autopay surcharge. Schools pay large orders by bank transfer with no gateway fee.
+- **Misuse is caught without hurting students.** Coupon-site leaks, self-referrals and shared bank accounts are flagged; money or codes pause, students keep learning.
+
+### Requirements
+
+| Requirement | Status |
+|---|---|
+| Website-only payments: no selling in the app, pay links by WhatsApp and SMS, parent bot PAY (decided 14 Dec) | ✅ 9A |
+| Lower fees: autopay off by default, 1- and 3-month one-time plans, UPI first, bank transfer for bulk | ✅ 9A, 9C |
+| Refund policy: 7 days from the first payment (confirmed 14 Dec) | ✅ on `/refunds` and in partner terms |
+| Partner portal: apply, approve, two-step sign-in, terms, home, students, code, QR, poster, team | ✅ 9B |
+| Progress sharing off by default, effort only, parent's yes for under-18s (agreed) | ✅ 9B |
+| Seats: tiers 10/15/20% (agreed), B2B invoice, assign by number or print, take back, expiry | ✅ 9C |
+| KYC and payouts: monthly on the 5th, ₹500 minimum, second approver above ₹1 lakh, bank transfer + UTR first, RazorpayX optional (agreed) | ✅ 9D |
+| TDS under section 393 (194H) with catch-up, quarterly export, yearly statements | ✅ 9D (accountant to confirm settings) |
+| Misuse alerts | ✅ 9E |
+
+### Learner promises in this sprint
+- **Seat students get exactly the same experience:** the starting check, the plan, practice that gets tougher as answers come right, cheers when a day or week goes down, morning and night tips. A seat only starts their plan.
+- **No pressure through partners:** partners cannot message students, see ranks or see wellbeing. Partner alerts never cut a student off.
+- **The plan-end reminder is warm:** it says notes and progress are saved, never a countdown, once per plan end, and never to a parent who said STOP.
+
+### To do after deployment
+- **WhatsApp templates:** `mva_plan_soon`, `mva_plan_ended`, `mva_partner_share`, `mva_seat_invite`. **SMS templates:** `plan_soon_template_id`, `plan_ended_template_id`, `seat_invite_template_id`.
+- **Razorpay:** add the `payment_link.paid` webhook event.
+- **Optional, RazorpayX:** keys, account number, and the webhook `/api/v1/webhooks/razorpayx`.
+- **HQ → Payments:** bank details for proforma invoices.
+- **The accountant** confirms the TDS, GST and payout settings. **The lawyer** reviews the partner terms (Sprint 25).

@@ -61,7 +61,11 @@ class Referrals
 
     public function codeForPartner(Partner $partner): ReferralCode
     {
-        return $partner->code ?? ReferralCode::query()->create(['partner_id' => $partner->id, 'code' => $this->newCode($partner->name)]);
+        if (! $partner->code) {
+            $partner->setRelation('code', ReferralCode::query()->create(['partner_id' => $partner->id, 'code' => $this->newCode($partner->name)]));
+        }
+
+        return $partner->code;
     }
 
     public static function normalise(string $code): string
@@ -88,8 +92,11 @@ class Referrals
         if ($code->student_id === $friend->id) {
             $fail('That is your own invite code. Share it with a friend instead.');
         }
-        if ($code->partner && ! $code->partner->active) {
+        if (($code->partner && ! $code->partner->active) || $code->paused_at) {
             $fail('This code is no longer active.');
+        }
+        if ($code->partner?->phone && $code->partner->phone === $friend->phone) {
+            $fail('This code cannot be used on this account.'); // Sprint 9E: a partner cannot join with its own code
         }
         if (Referral::query()->where('student_id', $friend->id)->exists()) {
             $fail('You have already used an invite code.');

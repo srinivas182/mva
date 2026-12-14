@@ -2,10 +2,10 @@ import { Page, Section } from '@/components/content/ui';
 import { Button } from '@/components/ui/button';
 import { Link } from '@inertiajs/react';
 
-type Money = { available: number; pending: number; earned: number; paid: number; next_payout: string };
+type Money = { available: number; pending: number; earned: number; paid: number; next_payout: string; hold: string | null };
 type Props = {
     partner: { name: string; code: string; commission_pct: number; commission_months: number };
-    summary: { joined: number; started: number; paid: number; sharing: number; money: Money | null };
+    summary: { joined: number; started: number; paid: number; sharing: number; money: Money | null; code_paused: boolean };
     link: string;
 };
 
@@ -48,6 +48,7 @@ export default function PartnerHome({ partner, summary, link }: Props) {
                     title="Earnings"
                     description={`${partner.commission_pct}% of what each student pays (after GST and refunds), for ${partner.commission_months} months from their first payment.`}
                 >
+                    {m.hold ? <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">{m.hold}</p> : null}
                     <div className="grid gap-3 sm:grid-cols-4">
                         <Stat label="Available" value={rupees(m.available)} note={`Next payout run: ${day(m.next_payout)}`} />
                         <Stat label="Waiting" value={rupees(m.pending)} note="Counted once the refund window and our checks pass." />
@@ -57,6 +58,11 @@ export default function PartnerHome({ partner, summary, link }: Props) {
                 </Section>
             ) : null}
             <Section title="Share your code">
+                {summary.code_paused ? (
+                    <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
+                        Your code is paused while we check something. Students who already joined are not affected. We will contact you.
+                    </p>
+                ) : null}
                 <p className="text-sm">
                     Link: <span className="font-mono break-all">{link}</span>
                 </p>

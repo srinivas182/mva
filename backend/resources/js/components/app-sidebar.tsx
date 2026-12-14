@@ -22,6 +22,7 @@ import {
     PlugZap,
     QrCode,
     ScrollText,
+    ShieldAlert,
     Signal,
     Ticket,
     UserCog,
@@ -53,6 +54,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Payments and packages', url: '/hq/billing', icon: IndianRupee });
     if (can?.manage) items.push({ title: 'Referrals and partners', url: '/hq/referrals', icon: Handshake });
     if (can?.manage) items.push({ title: 'Partner payouts', url: '/hq/payouts', icon: Banknote });
+    if (can?.manage) items.push({ title: 'Misuse alerts', url: '/hq/misuse', icon: ShieldAlert });
     if (can?.manage) items.push({ title: 'Parents on WhatsApp', url: '/hq/parents', icon: MessagesSquare });
     if (can?.manage) items.push({ title: 'Unit economics', url: '/hq/economics', icon: Wallet });
     if (can?.manage) items.push({ title: 'Planner and practice', url: '/hq/planner', icon: CalendarDays });
