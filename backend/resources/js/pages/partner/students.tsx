@@ -8,6 +8,7 @@ type Student = {
     joined: string | null;
     started: boolean;
     paid: boolean;
+    seat: boolean;
     shared: boolean;
     effort: { study_days_7: number; lessons_finished: number } | null;
 };
@@ -46,6 +47,7 @@ export default function PartnerStudents({ students }: { students: Student[] }) {
                                             <div className="flex flex-wrap gap-1">
                                                 <Badge variant={s.started ? 'secondary' : 'outline'}>{s.started ? 'Started' : 'Not started'}</Badge>
                                                 {s.paid ? <Badge className="bg-emerald-100 text-emerald-900">Paid plan</Badge> : null}
+                                                {s.seat ? <Badge className="bg-sky-100 text-sky-900">Your seat</Badge> : null}
                                             </div>
                                         </td>
                                         <td className={td}>

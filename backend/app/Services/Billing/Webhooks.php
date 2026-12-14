@@ -4,7 +4,9 @@ namespace App\Services\Billing;
 
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\SeatOrder;
 use App\Models\Subscription;
+use App\Services\Partners\Seats;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -28,9 +30,25 @@ class Webhooks
             'subscription.activated' => $this->subscriptionStatus($sub, 'active'),
             'subscription.halted', 'subscription.pending' => $this->subscriptionStatus($sub, 'past_due'),
             'subscription.cancelled', 'subscription.completed' => $this->cancelled($sub),
+            'payment_link.paid' => $this->seatLinkPaid($event['payload']['payment_link']['entity'] ?? null, $pay),
             'refund.processed' => $this->refunded($event['payload']['refund']['entity'] ?? null),
             default => 'ignored',
         };
+    }
+
+    /** Sprint 9C: a partner paid a seat order through its Razorpay payment link. */
+    private function seatLinkPaid(?array $link, ?array $pay): string
+    {
+        $order = $link ? SeatOrder::query()->where('razorpay_link_id', $link['id'] ?? '')->first() : null;
+        if (! $order) {
+            return 'unknown';
+        }
+        if ((int) ($link['amount_paid'] ?? $pay['amount'] ?? 0) < $order->amount_paise) {
+            return 'short';
+        }
+        app(Seats::class)->markPaid($order, null, $pay['id'] ?? null);
+
+        return 'seats_paid';
     }
 
     /** One-time payments: matched to the order MVA created. */

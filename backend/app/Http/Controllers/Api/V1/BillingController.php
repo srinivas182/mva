@@ -12,6 +12,7 @@ use App\Services\Billing\Checkout;
 use App\Services\Billing\Codes;
 use App\Services\Billing\Razorpay;
 use App\Services\Billing\Referrals;
+use App\Services\Partners\Seats;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -82,6 +83,11 @@ class BillingController extends Controller
     public function redeem(Request $request, Codes $codes, Access $access, Referrals $referrals): JsonResponse
     {
         $data = $request->validate(['code' => ['required', 'string', 'max:30']]);
+        if (Seats::looksLikeSeat($data['code'])) { // Sprint 9C: a seat from a school or partner
+            $r = app(Seats::class)->redeem($request->user(), $data['code']);
+
+            return response()->json(['redeemed' => $r, 'access' => $access->status($request->user())]);
+        }
         if (Referrals::looksLikeReferral($data['code'])) {
             $r = $referrals->apply($request->user(), $data['code']);
 

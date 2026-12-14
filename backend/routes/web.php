@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Partner\PortalController;
+use App\Http\Controllers\Partner\SeatController;
 use App\Http\Controllers\PartnerPublicController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\PayPlansController;
@@ -26,6 +27,7 @@ Route::middleware(['auth', 'two-factor', 'audit'])->group(function () {
 // Sprint 9B: partners — applying on the website, the code link students open, a parent's yes to sharing, and the portal.
 Route::post('partners/apply', [PartnerPublicController::class, 'apply'])->middleware('throttle:5,10')->name('partners.apply');
 Route::get('j/{code}', [PartnerPublicController::class, 'join'])->where('code', '[A-Za-z0-9]{4,16}')->middleware('throttle:60,1')->name('join');
+Route::get('s/{code}', [PartnerPublicController::class, 'seat'])->where('code', 'SEAT-[A-Z0-9]{4}-[A-Z0-9]{4}')->middleware('throttle:60,1')->name('seat');
 Route::get('partner-share/{share}', [PartnerPublicController::class, 'share'])->middleware('signed')->name('partner-share.show');
 Route::post('partner-share/{share}', [PartnerPublicController::class, 'answer'])->middleware(['signed', 'throttle:10,1'])->name('partner-share.answer');
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefix('partner')->name('partner.')->controller(PortalController::class)->group(function () {
@@ -49,3 +51,17 @@ require __DIR__.'/auth.php';
 
 // Sprint 8B: pages made in the page builder (/about, /fees …). Registered as the fallback, so it never hides an app route.
 Route::fallback([SiteController::class, 'fallback']);
+
+// Sprint 9C: seats in the partner portal.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefix('partner/seats')->name('partner.seats')->controller(SeatController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::post('assign', 'assign')->name('.assign');
+    Route::post('print', 'print')->name('.print');
+    Route::post('{seat}/take-back', 'takeBack')->name('.take-back');
+    Route::middleware('can:partner-money')->group(function () {
+        Route::post('quote', 'quote')->name('.quote');
+        Route::post('orders', 'order')->middleware('throttle:10,1')->name('.order');
+        Route::get('orders/{order}/proforma', 'proforma')->name('.proforma');
+        Route::get('orders/{order}/invoice.pdf', 'invoice')->name('.invoice');
+    });
+});

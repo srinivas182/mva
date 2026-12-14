@@ -5,6 +5,7 @@ use App\Services\Billing\Referrals;
 use App\Services\Costs\VideoCosts;
 use App\Services\Learning\Tips;
 use App\Services\Messaging\ParentBot;
+use App\Services\Partners\Seats;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -47,3 +48,9 @@ Artisan::command('mva:plan-reminders', function (PlanReminders $reminders) {
     $this->info('Students reminded: '.$reminders->send());
 })->purpose('Remind students and parents before a plan ends, with a website pay link');
 Schedule::command('mva:plan-reminders')->dailyAt('18:30')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 9C: unused seats lapse when their order's year is up.
+Artisan::command('mva:expire-seats', function (Seats $seats) {
+    $this->info('Seats expired: '.$seats->expire());
+})->purpose('Mark unused seats past their expiry');
+Schedule::command('mva:expire-seats')->dailyAt('01:10')->timezone('Asia/Kolkata')->withoutOverlapping();

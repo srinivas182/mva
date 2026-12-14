@@ -22,6 +22,7 @@ import {
     QrCode,
     ScrollText,
     Signal,
+    Ticket,
     UserCog,
     Users,
     Wallet,
@@ -35,6 +36,7 @@ export function AppSidebar() {
     // Sprint 9B: the partner portal.
     if (can?.partner) items.push({ title: 'Students', url: '/partner/students', icon: Users });
     if (can?.partner) items.push({ title: 'Code and poster', url: '/partner/codes', icon: QrCode });
+    if (can?.partner) items.push({ title: 'Seats', url: '/partner/seats', icon: Ticket });
     if (can?.partnerMoney) items.push({ title: 'Team', url: '/partner/team', icon: UserCog });
     if (can?.partner) items.push({ title: 'Partner terms', url: '/partner/terms', icon: ScrollText });
     if (can?.manage) items.push({ title: 'Students', url: '/hq/students', icon: Users });

@@ -18,6 +18,8 @@ class Billing
             'enforce' => (bool) ($saved['enforce'] ?? true),
             // Sprint 9A: monthly autopay (Razorpay Subscriptions) costs an extra fee on every charge, so it is off by default.
             'autopay' => (bool) ($saved['autopay'] ?? false),
+            // Sprint 9C: shown on proforma invoices for partners who pay for seats by bank transfer.
+            'bank' => (string) ($saved['bank'] ?? ''),
             'invoice_prefix' => (string) ($saved['invoice_prefix'] ?? config('billing.invoice_prefix')),
             'seller' => array_merge(config('billing.seller'), (array) ($saved['seller'] ?? [])),
         ];

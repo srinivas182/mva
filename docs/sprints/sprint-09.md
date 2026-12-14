@@ -170,3 +170,40 @@ Tests: backend 212 passed (4 new for 9A). App: types, lint and 28 tests pass.
 - **Android link:** HQ → Site settings → Android link (already used by the landing page).
 
 Tests: backend 217 passed (5 new partner tests). App: types, lint and tests pass.
+
+## Progress — Sprint 9C (14 Dec 2026)
+
+**Buying seats (partner owner, Partner portal → Seats).**
+- Choose a one-time plan (monthly autopay plans cannot be bought as seats) and the number of seats (from 10). The price shows live, for example "25 seats × ₹450 (10% off ₹500) = ₹11,250, including GST".
+- **Partner price tiers (HQ setting):** 10% off from 25 seats, 15% from 100, 20% from 500. A tier above today's margin floor is refused when saved and capped when ordering.
+- **Invoice details:** the name for the GST invoice, the address, the state and the GSTIN if registered. A GSTIN must match the state.
+- **Pay by bank transfer** (no gateway fee):
+  - the portal gives a **proforma invoice** with MCS's bank details (a new field in HQ → Payments) and "write SEATS {order} in the remarks";
+  - HQ types the UTR under HQ → Referrals and partners → Seats once the money is in.
+- **Or pay online:** a Razorpay **payment link** opens. Its `payment_link.paid` webhook confirms the order on its own, checking the full amount was paid.
+- **When the money is in**, the seats appear at once with codes like `SEAT-R64J-DUSQ`, and a **B2B GST tax invoice** is issued in the same series:
+  - the buyer's GSTIN and address are on it;
+  - CGST and SGST apply within Karnataka, IGST outside;
+  - the owner downloads the PDF from the portal.
+- Confirming twice changes nothing.
+
+**Giving seats (owner or staff).**
+- **By mobile number:** one per line, with an optional name or class ("9845012345, Asha 12B"). Each student gets a WhatsApp message (`mva_seat_invite`; SMS if WhatsApp fails) with the code and a link to `/s/CODE`, a page with the steps that never shows the name or class.
+  - Wrong numbers and numbers that already have a seat are skipped and listed.
+- **Or print codes:** printable cards, two to a row, each with its own code and the steps. One student per code.
+- **Using a seat:** the student types the code in "Have a code?" and the plan starts that day.
+  - A seat given to a number works only for that number.
+  - One seat per student, ever.
+  - The partner sees the student under Students with a "Your seat" badge.
+  - No commission is earned on a partner's own seats.
+- **Taking back:** a seat given by mistake can be taken back within a day; an unused seat after 30 days (HQ setting). Used seats never move.
+- **Expiry:** unused seats lapse 12 months after payment (HQ setting; daily `mva:expire-seats`).
+- Another partner can never see or touch these seats or orders.
+
+**To register after deployment:**
+- **WhatsApp template `mva_seat_invite`:** "{{1}} has given you a seat on Mayura Virtual Academy, paid for. Your seat code is {{2}}. How to use it: {{3}}"
+- **SMS:** `seat_invite_template_id`, with the variables partner, code and link.
+- **Razorpay webhook:** also tick the `payment_link.paid` event.
+- **Bank details:** HQ → Payments → Bank details.
+
+Tests: backend 222 passed (5 new seat tests).

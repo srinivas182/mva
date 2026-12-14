@@ -11,6 +11,7 @@ use App\Models\PartnerApplication;
 use App\Models\PartnerShare;
 use App\Models\PlanTask;
 use App\Models\Referral;
+use App\Models\Seat;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\Billing\Referrals;
@@ -114,17 +115,23 @@ class Partners
         AuditLog::record('partner.terms_accepted', $partner, ['version' => self::TERMS_VERSION], 'user', $user->id);
     }
 
-    /** The partner that brought this student (through its code), if any. */
+    /** The partner that brought this student (through its code or a seat), if any. */
     public function partnerFor(Student $student): ?Partner
     {
+        $seat = Seat::query()->with('partner')->where('student_id', $student->id)->first();
+        if ($seat) {
+            return $seat->partner;
+        }
+
         return Referral::query()->where('student_id', $student->id)->whereHas('code', fn ($q) => $q->whereNotNull('partner_id'))
             ->with('code.partner')->first()?->code?->partner;
     }
 
-    /** @return Collection<int, Student> students who joined with the partner's code */
+    /** @return Collection<int, int> students who joined with the partner's code or used one of its seats */
     public function studentIds(Partner $partner): Collection
     {
-        return Referral::query()->whereHas('code', fn ($q) => $q->where('partner_id', $partner->id))->pluck('student_id');
+        return Referral::query()->whereHas('code', fn ($q) => $q->where('partner_id', $partner->id))->pluck('student_id')
+            ->merge(Seat::query()->where('partner_id', $partner->id)->whereNotNull('student_id')->pluck('student_id'))->unique()->values();
     }
 
     /** What the partner may see about each of its students. */
@@ -132,21 +139,24 @@ class Partners
     {
         $ids = $this->studentIds($partner);
         $referrals = Referral::query()->whereIn('student_id', $ids)->get()->keyBy('student_id');
+        $seats = Seat::query()->where('partner_id', $partner->id)->whereIn('student_id', $ids)->get()->keyBy('student_id');
         $shares = PartnerShare::query()->where('partner_id', $partner->id)->where('status', 'on')->pluck('student_id')->flip();
         $since = now()->subDays(7)->toDateString();
 
         return Student::query()->with('profile')->whereIn('id', $ids)->where('status', '!=', 'deleted')->orderByDesc('id')->get()
-            ->map(function (Student $s) use ($referrals, $shares, $since) {
+            ->map(function (Student $s) use ($referrals, $seats, $shares, $since) {
                 $shared = isset($shares[$s->id]);
                 $r = $referrals[$s->id] ?? null;
+                $seat = $seats[$s->id] ?? null;
 
                 return [
                     'id' => $s->id,
                     'name' => $s->name ?: 'New student',
                     'phone' => '••••'.substr((string) $s->phone, -4),
-                    'joined' => $r?->created_at?->toDateString(),
+                    'joined' => ($seat?->used_at ?? $r?->created_at)?->toDateString(),
                     'started' => (bool) $s->profile?->onboarded_at,
                     'paid' => in_array($r?->status, ['converted', 'rewarded'], true),
+                    'seat' => (bool) $seat,
                     'shared' => $shared,
                     'effort' => $shared ? [
                         'study_days_7' => PlanTask::query()->where('student_id', $s->id)->where('status', 'done')->where('day', '>=', $since)->distinct()->count('day'),

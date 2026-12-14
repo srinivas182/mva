@@ -9,8 +9,10 @@ use App\Models\Partner;
 use App\Models\PartnerApplication;
 use App\Models\PartnerLedger;
 use App\Models\Referral;
+use App\Models\SeatOrder;
 use App\Services\Billing\Referrals;
 use App\Services\Partners\Partners;
+use App\Services\Partners\Seats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -47,6 +49,13 @@ class ReferralController extends Controller
                 'at' => $a->created_at->timezone('Asia/Kolkata')->format('d M Y'),
             ]),
             'link' => session('partner.link'),
+            'seat_settings' => Seats::settings(),
+            'seat_orders' => SeatOrder::query()->with('partner:id,name', 'package:id,name', 'invoice:id,seat_order_id,number')->where(fn ($q) => $q->where('status', 'awaiting_payment')->orWhere('created_at', '>=', now()->subDays(60)))
+                ->latest('id')->limit(100)->get()->map(fn (SeatOrder $o) => [
+                    'id' => $o->id, 'partner' => $o->partner->name, 'package' => $o->package->name, 'seats' => $o->seats, 'discount_pct' => $o->discount_pct,
+                    'amount' => $o->amount_paise / 100, 'status' => $o->status, 'method' => $o->method, 'utr' => $o->utr, 'invoice' => $o->invoice?->number,
+                    'at' => $o->created_at->timezone('Asia/Kolkata')->format('d M Y'), 'gstin' => $o->buyer['gstin'] ?? null,
+                ]),
             'partners' => Partner::query()->with('code')->orderBy('name')->get()->map(fn (Partner $p) => [
                 'id' => $p->id, 'name' => $p->name, 'kind' => $p->kind, 'contact_name' => $p->contact_name, 'phone' => $p->phone, 'email' => $p->email,
                 'state' => $p->state, 'commission_pct' => $p->commission_pct, 'commission_months' => $p->commission_months, 'active' => $p->active,
@@ -128,6 +137,34 @@ class ReferralController extends Controller
         $owner = $partners->person($partner, $d['name'], $d['email'], PortalRole::PartnerOwner);
 
         return back()->with('partner.link', ['name' => $owner->name, 'url' => $partners->link($owner), 'partner' => $partner->name]);
+    }
+
+    /** Sprint 9C: the bank transfer for a seat order arrived. */
+    public function seatsPaid(Request $request, SeatOrder $order, Seats $seats): RedirectResponse
+    {
+        $d = $request->validate(['utr' => ['required', 'string', 'min:6', 'max:40']]);
+        $seats->markPaid($order, $d['utr'], null, $request->user());
+
+        return back()->with('success', "Order {$order->id} marked paid: {$order->seats} seats are in {$order->partner->name}'s portal and the tax invoice is issued.");
+    }
+
+    public function seatsCancel(Request $request, SeatOrder $order, Seats $seats): RedirectResponse
+    {
+        $seats->cancel($order, $request->user());
+
+        return back()->with('success', "Order {$order->id} cancelled.");
+    }
+
+    public function seatSettings(Request $request, Referrals $referrals): RedirectResponse
+    {
+        $max = $referrals->maxSharePct();
+        $d = $request->validate([
+            'tiers' => ['required', 'array', 'min:1', 'max:6'], 'tiers.*.0' => ['required', 'integer', 'between:1,100000'], 'tiers.*.1' => ['required', 'numeric', 'min:0', 'max:'.$max],
+            'min_seats' => ['required', 'integer', 'between:1,1000'], 'expiry_months' => ['required', 'integer', 'between:1,36'], 'takeback_days' => ['required', 'integer', 'between:7,180'],
+        ], ['tiers.*.1.max' => "A discount above {$max}% would go below the margin floor (Unit economics)."]);
+        AppSetting::put('seats.settings', array_merge(Seats::settings(), $d));
+
+        return back()->with('success', 'Seat settings saved.');
     }
 
     public function payout(Request $request, Partner $partner, Referrals $referrals): RedirectResponse
