@@ -11,6 +11,7 @@ use App\Models\Exam;
 use App\Models\MentorAssignment;
 use App\Models\MentorCheckin;
 use App\Models\MentorMessage;
+use App\Models\MentorRequest;
 use App\Models\Mistake;
 use App\Models\Partner;
 use App\Models\PracticeAttempt;
@@ -48,6 +49,20 @@ class Mentors
     public static function caseload(): int
     {
         return max(1, min(200, (int) AppSetting::get('college.mentor_caseload', 30)));
+    }
+
+    /** Sprint 10F: HQ can switch MVA's own mentors on or off. */
+    public static function mvaOn(): bool
+    {
+        return (bool) AppSetting::get('mentors.mva_on', true);
+    }
+
+    /** A student without a mentor asks for an MVA mentor; HQ assigns one. */
+    public function request(Student $student): MentorRequest
+    {
+        abort_unless(self::mvaOn() && ! self::current($student), 409);
+
+        return MentorRequest::query()->firstOrCreate(['student_id' => $student->id, 'status' => 'open']);
     }
 
     public static function week(): CarbonImmutable
@@ -292,6 +307,9 @@ class Mentors
 
         return [
             'mentor' => $a ? ['name' => $a->mentor->name, 'from' => $a->partner?->name ?? 'Mayura Virtual Academy'] : null,
+            'can_request' => ! $a && self::mvaOn(),
+            'requested' => ! $a && MentorRequest::query()->where('student_id', $student->id)->where('status', 'open')->exists(),
+            'sees' => array_values(Batches::sees()), 'never' => Batches::NEVER,
             'messages' => $msgs->map(fn (MentorMessage $m) => $this->messageRow($m, $student))->values()->all(),
         ];
     }

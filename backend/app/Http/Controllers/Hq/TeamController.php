@@ -54,7 +54,7 @@ class TeamController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        abort_if($user->role?->isPartner(), 404); // partner people are managed by their partner and HQ → Partners
+        abort_unless(in_array($user->role, PortalRole::hq(), true), 404); // partner, college and mentor people are managed elsewhere
         $d = $this->validated($request, $user);
         if ($user->role === PortalRole::HqAdmin && $d['role'] !== PortalRole::HqAdmin->value) {
             $this->keepOneAdmin($user);
@@ -74,14 +74,14 @@ class TeamController extends Controller
 
     public function resend(User $user): RedirectResponse
     {
-        abort_if($user->role === null || $user->role->isPartner(), 404);
+        abort_unless(in_array($user->role, PortalRole::hq(), true), 404);
 
         return back()->with('team.link', ['name' => $user->name, 'url' => $this->link($user)]);
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
-        abort_if($user->role?->isPartner(), 404);
+        abort_unless(in_array($user->role, PortalRole::hq(), true), 404);
         if ($user->id === $request->user()->id) {
             throw ValidationException::withMessages(['user' => 'You cannot remove yourself.']);
         }

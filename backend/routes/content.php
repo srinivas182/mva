@@ -3,12 +3,14 @@
 use App\Http\Controllers\GateController;
 use App\Http\Controllers\Hq\AuditController;
 use App\Http\Controllers\Hq\BillingController as HqBillingController;
+use App\Http\Controllers\Hq\CollegeSettingsController;
 use App\Http\Controllers\Hq\CounsellorReferralController;
 use App\Http\Controllers\Hq\EconomicsController;
 use App\Http\Controllers\Hq\ExamController;
 use App\Http\Controllers\Hq\GenerationController;
 use App\Http\Controllers\Hq\GroupController;
 use App\Http\Controllers\Hq\IntegrationController;
+use App\Http\Controllers\Hq\MentorController;
 use App\Http\Controllers\Hq\MisuseController;
 use App\Http\Controllers\Hq\ParentController as HqParentController;
 use App\Http\Controllers\Hq\PastPaperController;
@@ -231,6 +233,13 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('referrals/partners/{partner}/payout', [HqReferralController::class, 'payout'])->name('referrals.partners.payout');
     Route::post('referrals/applications/{application}/approve', [HqReferralController::class, 'approve'])->name('referrals.applications.approve');
     Route::post('referrals/applications/{application}/decline', [HqReferralController::class, 'decline'])->name('referrals.applications.decline');
+    // Sprint 10F: the four college rules as settings; MVA mentors.
+    Route::get('college-settings', [CollegeSettingsController::class, 'index'])->name('college-settings.index');
+    Route::post('college-settings', [CollegeSettingsController::class, 'save'])->name('college-settings.save');
+    Route::get('mentors', [MentorController::class, 'index'])->name('mentors.index');
+    Route::post('mentors', [MentorController::class, 'store'])->name('mentors.store');
+    Route::post('mentors/requests/{mentorRequest}', [MentorController::class, 'assign'])->name('mentors.assign');
+    Route::delete('mentors/{user}', [MentorController::class, 'destroy'])->name('mentors.destroy');
     // Sprint 10D: study groups moderation.
     Route::get('groups', [GroupController::class, 'index'])->name('groups.index');
     Route::post('groups', [GroupController::class, 'store'])->name('groups.store');

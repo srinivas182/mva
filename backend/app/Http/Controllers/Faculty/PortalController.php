@@ -79,7 +79,7 @@ class PortalController extends Controller
         $this->teach($request, $batch);
         $d = $request->validate(['unit_id' => ['required', 'integer']]);
         $f = $this->faculty->focus($request->user(), $batch, Unit::query()->findOrFail($d['unit_id']));
-        Cache::forget("faculty-home:{$request->user()->id}:{$batch->id}");
+        Cache::forget("faculty-home:{$request->user()->id}:{$batch->id}:".Cache::get('college.settings.v', 0));
 
         return back()->with('success', "Focus set: it is in {$f->students} students' plans this week as \"Your lecturer suggests\".");
     }
