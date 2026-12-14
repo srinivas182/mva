@@ -4,6 +4,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Banknote,
     Box,
     CalendarDays,
     Clapperboard,
@@ -37,6 +38,7 @@ export function AppSidebar() {
     if (can?.partner) items.push({ title: 'Students', url: '/partner/students', icon: Users });
     if (can?.partner) items.push({ title: 'Code and poster', url: '/partner/codes', icon: QrCode });
     if (can?.partner) items.push({ title: 'Seats', url: '/partner/seats', icon: Ticket });
+    if (can?.partnerMoney) items.push({ title: 'Payouts', url: '/partner/payouts', icon: Wallet });
     if (can?.partnerMoney) items.push({ title: 'Team', url: '/partner/team', icon: UserCog });
     if (can?.partner) items.push({ title: 'Partner terms', url: '/partner/terms', icon: ScrollText });
     if (can?.manage) items.push({ title: 'Students', url: '/hq/students', icon: Users });
@@ -50,6 +52,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Website', url: '/hq/site', icon: Globe });
     if (can?.manage) items.push({ title: 'Payments and packages', url: '/hq/billing', icon: IndianRupee });
     if (can?.manage) items.push({ title: 'Referrals and partners', url: '/hq/referrals', icon: Handshake });
+    if (can?.manage) items.push({ title: 'Partner payouts', url: '/hq/payouts', icon: Banknote });
     if (can?.manage) items.push({ title: 'Parents on WhatsApp', url: '/hq/parents', icon: MessagesSquare });
     if (can?.manage) items.push({ title: 'Unit economics', url: '/hq/economics', icon: Wallet });
     if (can?.manage) items.push({ title: 'Planner and practice', url: '/hq/planner', icon: CalendarDays });

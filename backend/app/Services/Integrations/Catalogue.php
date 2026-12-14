@@ -47,10 +47,20 @@ class Catalogue
         ],
         'payments:razorpay' => [
             'kind' => Integration::KIND_PAYMENTS, 'provider' => 'razorpay', 'title' => 'Payments (Razorpay)',
-            'about' => 'UPI AutoPay monthly plans, cards, net banking and one-time payments. In Razorpay: Settings → API keys, and Settings → Webhooks (URL shown on HQ → Payments and packages; events payment.captured, payment.failed, subscription.charged, subscription.halted, subscription.cancelled, refund.processed). Access locks after the free trial only once this is connected.',
+            'about' => 'UPI AutoPay monthly plans, cards, net banking and one-time payments. In Razorpay: Settings → API keys, and Settings → Webhooks (URL shown on HQ → Payments and packages; events payment.captured, payment.failed, payment_link.paid, subscription.charged, subscription.halted, subscription.cancelled, refund.processed). Access locks after the free trial only once this is connected.',
             'fields' => [
                 ['name' => 'key_id', 'label' => 'Key ID', 'pattern' => '^rzp_(test|live)_[A-Za-z0-9]{6,40}$', 'placeholder' => 'rzp_live_…'],
                 ['name' => 'api_key', 'label' => 'Key secret', 'secret' => true],
+                ['name' => 'webhook_secret', 'label' => 'Webhook secret', 'secret' => true],
+            ],
+        ],
+        'payouts:razorpayx' => [
+            'kind' => Integration::KIND_PAYOUTS, 'provider' => 'razorpayx', 'title' => 'Partner payouts (RazorpayX)',
+            'about' => 'Optional. Webhook URL: /api/v1/webhooks/razorpayx. Checks partners\' bank accounts with a ₹1 penny drop and pays partners straight from the RazorpayX current account. Without it, HQ checks a cancelled cheque and pays by bank transfer, typing the UTR. In RazorpayX: Settings → API keys, your current account number, and Settings → Webhooks (events payout.processed, payout.reversed, payout.failed, fund_account.validation.completed).',
+            'fields' => [
+                ['name' => 'key_id', 'label' => 'Key ID', 'pattern' => '^rzp_(test|live)_[A-Za-z0-9]{6,40}$', 'placeholder' => 'rzp_live_…'],
+                ['name' => 'api_key', 'label' => 'Key secret', 'secret' => true],
+                ['name' => 'account_number', 'label' => 'RazorpayX account number', 'pattern' => '^[0-9]{8,20}$'],
                 ['name' => 'webhook_secret', 'label' => 'Webhook secret', 'secret' => true],
             ],
         ],

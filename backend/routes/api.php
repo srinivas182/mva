@@ -132,6 +132,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('partner-share'
 // The checkout page's success call (signed link) and Razorpay's webhook (signed body).
 Route::post('pay/{payment}/confirm', [PayController::class, 'confirm'])->middleware(['signed', 'throttle:test-start'])->name('pay.confirm');
 Route::post('webhooks/razorpay', [PayController::class, 'webhook'])->name('webhooks.razorpay');
+Route::post('webhooks/razorpayx', [PayController::class, 'payoutWebhook'])->name('webhooks.razorpayx'); // Sprint 9D
 // Parents' WhatsApp replies (Sprint 7D): Meta's handshake and signed deliveries.
 Route::get('webhooks/whatsapp', [WhatsappWebhookController::class, 'verify'])->name('webhooks.whatsapp.verify');
 Route::post('webhooks/whatsapp', [WhatsappWebhookController::class, 'receive'])->middleware('throttle:120,1')->name('webhooks.whatsapp');

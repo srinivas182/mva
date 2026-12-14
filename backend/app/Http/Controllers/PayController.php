@@ -7,7 +7,9 @@ use App\Models\Payment;
 use App\Services\Billing\Checkout;
 use App\Services\Billing\Invoices;
 use App\Services\Billing\Razorpay;
+use App\Services\Billing\RazorpayX;
 use App\Services\Billing\Webhooks;
+use App\Services\Partners\Payouts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -44,6 +46,16 @@ class PayController extends Controller
         }
 
         return response()->json(['result' => $webhooks->handle((array) $request->json()->all())]);
+    }
+
+    /** Sprint 9D: RazorpayX events (partner payouts and bank checks). */
+    public function payoutWebhook(Request $request, RazorpayX $x, Payouts $payouts): JsonResponse
+    {
+        if (! $x->webhookSignatureValid($request->getContent(), (string) $request->header('X-Razorpay-Signature'))) {
+            return response()->json(['message' => 'bad signature'], 400);
+        }
+
+        return response()->json(['result' => $payouts->webhook((array) $request->json()->all())]);
     }
 
     public function invoice(Invoice $invoice, Invoices $invoices): Response

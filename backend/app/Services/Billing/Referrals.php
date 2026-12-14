@@ -11,6 +11,7 @@ use App\Models\Referral;
 use App\Models\ReferralCode;
 use App\Models\Student;
 use App\Services\Costs\UnitEconomics;
+use App\Services\Partners\Payouts;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -248,24 +249,21 @@ class Referrals
     }
 
     /**
-     * Records a payout HQ made by bank transfer or UPI. TDS (section 194H, commission) is held back once
-     * the partner's commission this financial year passes the threshold. Rates are HQ settings: confirm with the accountant.
+     * Records a payout HQ made by bank transfer or UPI. TDS (section 393, formerly 194H) follows the same rule as
+     * monthly payout runs (Partners\Payouts::tdsFor). Rates are HQ settings: confirm with the accountant.
      */
     public function payout(Partner $partner, int $amountPaise, string $reference, ?int $by): array
     {
-        $s = self::settings();
         $balance = $this->balance($partner)['available'];
         if ($amountPaise <= 0 || $amountPaise > $balance) {
             throw ValidationException::withMessages(['amount' => 'The payout must be more than ₹0 and at most the available ₹'.number_format($balance / 100, 2).'.']);
         }
-        $fyStart = CarbonImmutable::now('Asia/Kolkata')->month >= 4 ? CarbonImmutable::now('Asia/Kolkata')->startOfYear()->addMonths(3) : CarbonImmutable::now('Asia/Kolkata')->subYear()->startOfYear()->addMonths(3);
-        $yearSoFar = -(int) PartnerLedger::query()->where('partner_id', $partner->id)->whereIn('kind', ['payout', 'tds'])->where('created_at', '>=', $fyStart->utc())->sum('amount_paise');
-        $tds = ($yearSoFar + $amountPaise) > (int) $s['tds_threshold_inr'] * 100 ? (int) round($amountPaise * (float) $s['tds_pct'] / 100) : 0;
+        $tds = app(Payouts::class)->tdsFor($partner, $amountPaise)['tds'];
 
         return DB::transaction(function () use ($partner, $amountPaise, $tds, $reference, $by) {
             PartnerLedger::query()->create(['partner_id' => $partner->id, 'kind' => 'payout', 'amount_paise' => -($amountPaise - $tds), 'reference' => $reference, 'created_by' => $by, 'note' => 'Paid']);
             if ($tds > 0) {
-                PartnerLedger::query()->create(['partner_id' => $partner->id, 'kind' => 'tds', 'amount_paise' => -$tds, 'reference' => $reference, 'created_by' => $by, 'note' => 'TDS u/s 194H']);
+                PartnerLedger::query()->create(['partner_id' => $partner->id, 'kind' => 'tds', 'amount_paise' => -$tds, 'reference' => $reference, 'created_by' => $by, 'note' => 'TDS u/s 393 (194H)']);
             }
 
             return ['paid' => $amountPaise - $tds, 'tds' => $tds];

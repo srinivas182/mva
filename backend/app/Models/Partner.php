@@ -12,13 +12,15 @@ class Partner extends Model
     public const KINDS = ['school' => 'School or college', 'coaching_centre' => 'Coaching centre', 'teacher' => 'Teacher', 'ngo' => 'NGO or trust', 'other' => 'Other'];
 
     protected $fillable = ['name', 'kind', 'contact_name', 'phone', 'email', 'state', 'city', 'payout', 'commission_pct', 'commission_months', 'active',
-        'terms_version', 'terms_accepted_at', 'terms_accepted_ip', 'terms_accepted_by'];
+        'terms_version', 'terms_accepted_at', 'terms_accepted_ip', 'terms_accepted_by',
+        'kyc_status', 'kyc_method', 'kyc_note', 'kyc_name_match', 'kyc_document', 'kyc_validation_id', 'kyc_fund_account_id', 'kyc_submitted_at', 'kyc_verified_at', 'kyc_verified_by',
+        'payouts_held_at', 'payouts_hold_reason'];
 
     protected $hidden = ['payout'];
 
     protected function casts(): array
     {
-        return ['payout' => 'encrypted:array', 'commission_pct' => 'float', 'active' => 'boolean', 'terms_accepted_at' => 'datetime'];
+        return ['payout' => 'encrypted:array', 'commission_pct' => 'float', 'active' => 'boolean', 'terms_accepted_at' => 'datetime', 'kyc_submitted_at' => 'datetime', 'kyc_verified_at' => 'datetime', 'payouts_held_at' => 'datetime'];
     }
 
     public function code(): HasOne
