@@ -1,10 +1,13 @@
 import { Empty, Page, Section } from '@/components/content/ui';
 import { Badge } from '@/components/ui/badge';
+import { ReferBox } from '../mentor/student';
 import { stateColour, stateLabel, type State } from './shared';
 
 type Props = {
     batch: { id: number; name: string };
+    reasons: Record<string, string>;
     student: {
+        id: number;
         name: string;
         chapters: { title: string; subject: string | null; state: State; level: number | null }[];
         tests: { title: string; score: number | null; max: number | null; on: string | null; batch: boolean }[];
@@ -22,7 +25,7 @@ const cause: Record<string, string> = {
     not_sorted: 'Not sorted yet',
 };
 
-export default function FacultyStudent({ batch, student }: Props) {
+export default function FacultyStudent({ batch, student, reasons }: Props) {
     return (
         <Page
             title={student.name}
@@ -80,6 +83,7 @@ export default function FacultyStudent({ batch, student }: Props) {
                     </div>
                 )}
             </Section>
+            <ReferBox url={`/faculty/batches/${batch.id}/students/${student.id}/refer`} reasons={reasons} referred={false} />
         </Page>
     );
 }

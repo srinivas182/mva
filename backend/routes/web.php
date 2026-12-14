@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Partner\BatchController;
+use App\Http\Controllers\Partner\MentorController;
 use App\Http\Controllers\Partner\PayoutController;
 use App\Http\Controllers\Partner\PortalController;
 use App\Http\Controllers\Partner\SeatController;
@@ -87,6 +88,20 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefi
 Route::get('batch-consent/{member}', [PartnerPublicController::class, 'batchConsent'])->middleware('signed')->name('batch-consent.show');
 Route::post('batch-consent/{member}', [PartnerPublicController::class, 'batchAnswer'])->middleware(['signed', 'throttle:10,1'])->name('batch-consent.answer');
 
+// Sprint 10C: the college gives mentors their caseloads; the mentor dashboard.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefix('partner/mentors')->name('partner.mentors.')->controller(MentorController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('share-out', 'shareOut')->name('share-out');
+    Route::post('assign', 'assign')->name('assign');
+});
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:mentor'])->prefix('mentor')->name('mentor.')->controller(App\Http\Controllers\Mentor\PortalController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('students/{student}', 'student')->name('student');
+    Route::post('students/{student}/send', 'send')->middleware('throttle:30,1')->name('send');
+    Route::post('students/{student}/checkin', 'checkin')->name('checkin');
+    Route::post('students/{student}/refer', 'refer')->middleware('throttle:10,1')->name('refer');
+});
+
 // Sprint 10B: the faculty portal (a college's lecturers).
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:faculty'])->prefix('faculty')->name('faculty.')->controller(App\Http\Controllers\Faculty\PortalController::class)->group(function () {
     Route::get('/', 'index')->name('index');
@@ -96,4 +111,5 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:faculty'])->p
     Route::post('batches/{batch}/trap', 'trap')->name('trap');
     Route::post('batches/{batch}/tests', 'storeTest')->name('tests.store');
     Route::get('batches/{batch}/tests/{test}', 'results')->name('tests.show');
+    Route::post('batches/{batch}/students/{student}/refer', 'refer')->middleware('throttle:10,1')->name('refer');
 });

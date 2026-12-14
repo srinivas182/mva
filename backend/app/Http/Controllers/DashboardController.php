@@ -24,6 +24,9 @@ class DashboardController extends Controller
         if ($user->can('faculty')) {
             return redirect()->route('faculty.index'); // Sprint 10B
         }
+        if ($user->can('mentor')) {
+            return redirect()->route('mentor.index'); // Sprint 10C
+        }
         $canManage = $user->can('manage-content');
         $canReview = $user->can('review-content');
 
