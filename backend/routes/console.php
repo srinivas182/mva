@@ -5,6 +5,7 @@ use App\Services\Billing\Referrals;
 use App\Services\Costs\VideoCosts;
 use App\Services\Learning\Tips;
 use App\Services\Messaging\ParentBot;
+use App\Services\Partners\Payouts;
 use App\Services\Partners\Seats;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
@@ -54,3 +55,10 @@ Artisan::command('mva:expire-seats', function (Seats $seats) {
     $this->info('Seats expired: '.$seats->expire());
 })->purpose('Mark unused seats past their expiry');
 Schedule::command('mva:expire-seats')->dailyAt('01:10')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 9D: the month's partner payout run, made on the payout day (HQ reviews and approves it).
+Artisan::command('mva:payout-run', function (Payouts $payouts) {
+    $run = $payouts->createRun();
+    $this->info($run ? "Payout run {$run->month}: {$run->items()->count()} partners." : 'Not the payout day yet.');
+})->purpose('Create this month\'s partner payout run on the payout day');
+Schedule::command('mva:payout-run')->dailyAt('07:10')->timezone('Asia/Kolkata')->withoutOverlapping();

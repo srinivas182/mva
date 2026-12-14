@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Partner\PayoutController;
 use App\Http\Controllers\Partner\PortalController;
 use App\Http\Controllers\Partner\SeatController;
 use App\Http\Controllers\PartnerPublicController;
@@ -64,4 +65,11 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefi
         Route::get('orders/{order}/proforma', 'proforma')->name('.proforma');
         Route::get('orders/{order}/invoice.pdf', 'invoice')->name('.invoice');
     });
+});
+
+// Sprint 9D: the partner owner's KYC, payouts and statements.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner', 'can:partner-money'])->prefix('partner/payouts')->name('partner.payouts')->controller(PayoutController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::post('kyc', 'kyc')->middleware('throttle:10,1')->name('.kyc');
+    Route::get('statement/{year}.csv', 'statement')->whereNumber('year')->name('.statement');
 });

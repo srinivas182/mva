@@ -10,6 +10,7 @@ use App\Http\Controllers\Hq\IntegrationController;
 use App\Http\Controllers\Hq\ParentController as HqParentController;
 use App\Http\Controllers\Hq\PastPaperController;
 use App\Http\Controllers\Hq\PatternCatalogueController;
+use App\Http\Controllers\Hq\PayoutController;
 use App\Http\Controllers\Hq\PlannerController;
 use App\Http\Controllers\Hq\ReferralController as HqReferralController;
 use App\Http\Controllers\Hq\ReportController;
@@ -227,6 +228,19 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('referrals/partners/{partner}/payout', [HqReferralController::class, 'payout'])->name('referrals.partners.payout');
     Route::post('referrals/applications/{application}/approve', [HqReferralController::class, 'approve'])->name('referrals.applications.approve');
     Route::post('referrals/applications/{application}/decline', [HqReferralController::class, 'decline'])->name('referrals.applications.decline');
+    // Sprint 9D: partner payouts.
+    Route::get('payouts', [PayoutController::class, 'index'])->name('payouts.index');
+    Route::post('payouts/settings', [PayoutController::class, 'settings'])->name('payouts.settings');
+    Route::post('payouts/runs', [PayoutController::class, 'createRun'])->name('payouts.runs.store');
+    Route::post('payouts/runs/{run}/approve', [PayoutController::class, 'approve'])->name('payouts.runs.approve');
+    Route::post('payouts/runs/{run}/razorpayx', [PayoutController::class, 'payX'])->name('payouts.runs.razorpayx');
+    Route::post('payouts/items/{item}', [PayoutController::class, 'item'])->name('payouts.items.update');
+    Route::get('payouts/tds/{quarter}.csv', [PayoutController::class, 'tds'])->name('payouts.tds');
+    Route::get('payouts/partners/{partner}/document', [PayoutController::class, 'document'])->name('payouts.document');
+    Route::post('payouts/partners/{partner}/check', [PayoutController::class, 'check'])->name('payouts.check');
+    Route::post('payouts/partners/{partner}/verify', [PayoutController::class, 'verify'])->name('payouts.verify');
+    Route::post('payouts/partners/{partner}/reject', [PayoutController::class, 'reject'])->name('payouts.reject');
+    Route::post('payouts/partners/{partner}/hold', [PayoutController::class, 'holdPartner'])->name('payouts.hold');
     Route::post('seats/{order}/paid', [HqReferralController::class, 'seatsPaid'])->name('seats.paid');
     Route::post('seats/{order}/cancel', [HqReferralController::class, 'seatsCancel'])->name('seats.cancel');
     Route::post('seats/settings', [HqReferralController::class, 'seatSettings'])->name('seats.settings');

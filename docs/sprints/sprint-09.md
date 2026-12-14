@@ -207,3 +207,48 @@ Tests: backend 217 passed (5 new partner tests). App: types, lint and tests pass
 - **Bank details:** HQ → Payments → Bank details.
 
 Tests: backend 222 passed (5 new seat tests).
+
+## Progress — Sprint 9D (14 Dec 2026)
+
+**KYC (Partner portal → Payouts, owner only).**
+- **The form:** PAN and the name exactly as on it, GSTIN if registered, and a bank account (number and IFSC) or a UPI ID in the partner's own name.
+  - Optional: a cancelled cheque or bank letter (PDF or photo), stored privately.
+  - No Aadhaar is asked for.
+- **Storage:** the details are encrypted. The partner sees them masked (`••••••234K`, `••••••••••6789`).
+- **Changing details** sends KYC back for checking and pauses payouts.
+- **With RazorpayX connected** (new, optional: HQ → Integrations → Partner payouts):
+  - a ₹1 **penny drop** returns the name the bank holds;
+  - if it is at least 80% like the PAN name (ignoring case, titles, dots and word order), the partner is **verified automatically**;
+  - otherwise HQ sees the bank's name and decides.
+  - The result also arrives by webhook (`/api/v1/webhooks/razorpayx`).
+- **Without RazorpayX:** HQ opens the cheque or letter and presses **Verified**, or **Send back** with what to correct.
+
+**Monthly payout runs (HQ → Partner payouts).**
+- **The run:** every month on the **5th** (`mva:payout-run`, daily; HQ can also make it early), every partner with at least **₹500** available is listed.
+- **Held partners:** partners without verified KYC, switched off or on hold are listed as **held**, with the reason. HQ can also hold or release a single item, or all of a partner's payouts.
+- **Each line shows:**
+  - the commission;
+  - **GST 18% on top** for GST-registered partners, paid against their own GST invoice (its number must be recorded before paying);
+  - **TDS** on the commission only;
+  - the net amount.
+- **Approval:** runs above **₹1 lakh** need a **second, different HQ person** to approve.
+- **Paying:**
+  - by bank transfer, typing each **UTR**;
+  - or **"Pay through RazorpayX"** (IMPS, or UPI for a UPI ID), confirmed by the `payout.processed` webhook. Failures come back with the reason.
+  - If a refund reversed earnings after the run was made, that line is not paid and comes back next month.
+- **When paid,** the ledger gets the payout and TDS lines, and the partner's available balance goes down.
+
+**TDS, the same rule everywhere (the run and HQ's one-off payouts):**
+- **Section:** 393 of the Income-tax Act, 2025 (section 194H of the 1961 Act until 31 March 2026).
+- **Rate:** 2% once the partner's commission in the financial year passes ₹20,000. The first deduction then **catches up on the whole year**; after that, 2% of each payout.
+- **No PAN:** 20%.
+- **New year:** it starts again each 1 April.
+- **Exports:** HQ downloads a **quarterly TDS CSV** (partner, PAN, section, date, commission, TDS, GST, net, UTR and the partner's invoice) for the TDS return (Form 26Q) and Form 16A.
+- **Partner statement:** a yearly statement of every earning, reversal, payout and TDS line.
+- All rates and limits are settings, to confirm with the accountant.
+
+**To set after deployment:**
+- HQ → Payments → bank details;
+- optionally, RazorpayX keys, the account number and the webhook secret.
+
+Tests: backend 227 passed (5 new payout tests).
