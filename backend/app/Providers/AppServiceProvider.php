@@ -37,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-content', fn (User $user) => $user->isHqAdmin());
 
         // Subject experts (and HQ) review generated content.
+        Gate::define('partner', fn (User $user) => $user->isPartner() && $user->partner?->active);
+        Gate::define('partner-money', fn (User $user) => $user->isPartnerOwner() && $user->partner?->active);
         Gate::define('review-content', fn (User $user) => $user->isHqAdmin() || $user->isSubjectExpert());
     }
 }

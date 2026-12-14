@@ -225,6 +225,9 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('referrals/partners', [HqReferralController::class, 'savePartner'])->name('referrals.partners.store');
     Route::post('referrals/partners/{partner}', [HqReferralController::class, 'savePartner'])->name('referrals.partners.update');
     Route::post('referrals/partners/{partner}/payout', [HqReferralController::class, 'payout'])->name('referrals.partners.payout');
+    Route::post('referrals/applications/{application}/approve', [HqReferralController::class, 'approve'])->name('referrals.applications.approve');
+    Route::post('referrals/applications/{application}/decline', [HqReferralController::class, 'decline'])->name('referrals.applications.decline');
+    Route::post('referrals/partners/{partner}/owner', [HqReferralController::class, 'owner'])->name('referrals.partners.owner');
     Route::get('referrals/partners/{partner}/statement.csv', [HqReferralController::class, 'statement'])->name('referrals.partners.statement');
     Route::get('parents', [HqParentController::class, 'index'])->name('parents.index');
     Route::post('parents', [HqParentController::class, 'update'])->name('parents.update');

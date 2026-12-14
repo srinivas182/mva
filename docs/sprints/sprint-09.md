@@ -132,3 +132,41 @@ Status: **approved by Srini on 14 Dec 2026** with all four recommendations (prog
 - **SMS (DLT):** set `plan_soon_template_id` and `plan_ended_template_id`, with the variables name, when and link.
 
 Tests: backend 212 passed (4 new for 9A). App: types, lint and 28 tests pass.
+
+## Progress — Sprint 9B (14 Dec 2026)
+
+**Applying.**
+- The new website page `/partners` (editable in HQ → Site) explains what partners get and has an application form: organisation, kind, contact, mobile, email, state, town, how many students they reach, and an "I am 18 or older, or apply for an organisation" tick.
+- Bots are caught by a hidden field. Applying twice updates the same application.
+- The landing page's "Partners" button now goes there.
+
+**HQ → Referrals and partners.**
+- New applications show at the top with a commission % (refused above the margin floor) and months. **Approve** creates the partner, its code and a sign-in for the contact person, and gives HQ a one-time set-password link (60 minutes) to send. **Decline** keeps an optional reason.
+- Partners HQ added by hand can be given a portal sign-in. Each partner shows who signs in and when the terms were accepted.
+- Partner people never appear in HQ → Team and cannot open HQ or review pages.
+
+**The partner portal (`/partner`, two-step sign-in like all staff).**
+- **Partner terms first:** the owner must accept the partner terms (version `2026-12-v1`, date, IP and person kept) before anything else opens. Staff see a note to ask the owner. The terms are a draft for the lawyer's review in Sprint 25.
+- **Home:** students who joined with the code, who started, who has a paid plan, and who shares study days.
+  - The owner also sees earnings (available, waiting, earned, paid) and the next payout date (the 5th).
+- **Students:** first name and surname as entered, the last 4 digits of the phone, joined date, started and paid.
+  - Study days in the last 7 days and lessons finished appear **only for students who chose to share**.
+  - Never marks, ranks, questions or wellbeing.
+- **Code and poster:** the code, the link (`/j/CODE`), a QR code, "Share on WhatsApp", and a printable **A4 poster** in the Mayura brand (print or save as PDF).
+- **Team (owner only):** add teachers or counsellors who see students but never money; new set-password links; remove someone (signed out everywhere).
+- **Switching a partner off** in HQ closes its portal at once.
+
+**The link students open (`/j/CODE`):** who invited them, the code in large type, three steps to use it, and buttons for the Android app and the browser.
+
+**Students choose what to share (app → Me):**
+- Students who joined with a partner's code see "Sharing with {partner}", off by default.
+- **Adults** switch it on themselves.
+- **Under-18s:** switching it on sends their consented parent a WhatsApp message (`mva_partner_share`) with a 7-day link. The page explains exactly what the partner would and would never see, with "Yes, share study days" and "No, keep them private".
+- The student can switch it off any time.
+- Everything is in the audit log.
+
+**To register after deployment:**
+- **WhatsApp template `mva_partner_share`:** "{{1}} wants to share study days with {{2}} on Mayura Virtual Academy. They would never see marks or anything about wellbeing. Please say yes or no here: {{3}}"
+- **Android link:** HQ → Site settings → Android link (already used by the landing page).
+
+Tests: backend 217 passed (5 new partner tests). App: types, lint and tests pass.

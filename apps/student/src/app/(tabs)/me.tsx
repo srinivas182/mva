@@ -1,5 +1,5 @@
 import { paymentsHere } from '@/lib/config';
-import { type Access, colors, type Invite, type MyReport, radius, spacing } from '@mva/shared';
+import { type Access, colors, type Invite, type PartnerShare, type MyReport, radius, spacing } from '@mva/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
@@ -36,6 +36,7 @@ export default function Me() {
   const [reports, setReports] = useState<MyReport[]>([]);
   const [access, setAccess] = useState<Access | null>(null);
   const [invite, setInvite] = useState<Invite | null>(null);
+  const [partner, setPartner] = useState<PartnerShare | null>(null);
   const [parent, setParent] = useState<{ linked: boolean; parent: string | null; share_marks: boolean } | null>(null);
 
   useEffect(() => {
@@ -57,6 +58,10 @@ export default function Me() {
     );
     api.invite().then(
       (r) => setInvite(r.invite),
+      () => undefined,
+    );
+    api.partnerShare().then(
+      (r) => setPartner(r.share),
       () => undefined,
     );
     api.parentShare().then(
@@ -119,6 +124,31 @@ export default function Me() {
           ) : null}
           {invite.cashback_waiting ? <Text style={styles.small}>{t.invite.waiting(invite.cashback_waiting)}</Text> : null}
           <Text style={styles.small}>{t.invite.how(invite.hold_days)}</Text>
+        </Card>
+      ) : null}
+      {partner ? (
+        <Card>
+          <Label>{t.partnerShare.title(partner.partner)}</Label>
+          <Lead muted>{t.partnerShare.lead(partner.partner)}</Lead>
+          <View style={styles.item}>
+            <View style={styles.flex}>
+              <Text style={styles.itemTitle}>{t.partnerShare.share}</Text>
+              <Text style={styles.small}>{t.partnerShare.status[partner.status]}</Text>
+            </View>
+            <Switch
+              accessibilityLabel={t.partnerShare.share}
+              trackColor={{ true: colors.primary, false: colors.border }}
+              value={partner.status === 'on' || partner.status === 'waiting_parent'}
+              onValueChange={(on) => {
+                const before = partner;
+                setPartner({ ...partner, status: on ? (partner.needs_parent ? 'waiting_parent' : 'on') : 'off' });
+                api.setPartnerShare(on).then(
+                  (r) => setPartner(r.share),
+                  () => setPartner(before),
+                );
+              }}
+            />
+          </View>
         </Card>
       ) : null}
       {parent?.linked ? (

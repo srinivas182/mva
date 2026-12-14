@@ -35,6 +35,20 @@ type PartnerRow = {
     has_payout: boolean;
     students: number;
     balance: Balance;
+    people: { id: number; name: string; email: string; role: string }[];
+    terms: string | null;
+};
+type Application = {
+    id: number;
+    organisation: string;
+    kind: string;
+    contact_name: string;
+    phone: string;
+    email: string;
+    place: string;
+    students: number | null;
+    message: string | null;
+    at: string;
 };
 type Props = {
     settings: Settings;
@@ -43,6 +57,8 @@ type Props = {
     max_pct: number;
     counts: { joined: number; paid: number; rewarded: number; days: number; cashback_inr: number };
     partners: PartnerRow[];
+    applications: Application[];
+    link: { name: string; url: string; partner: string } | null;
 };
 
 const select = 'border-input bg-background h-9 rounded-md border px-3 text-sm';
@@ -192,7 +208,108 @@ function Payout({ p }: { p: PartnerRow }) {
     );
 }
 
-export default function Referrals({ settings, modes, kinds, max_pct: max, counts, partners }: Props) {
+function ApplicationCard({ a, kinds, max }: { a: Application; kinds: Record<string, string>; max: number }) {
+    const form = useForm({ commission_pct: Math.min(10, max), commission_months: 12 });
+    const decline = useForm({ note: '' });
+    return (
+        <div className="grid gap-3 rounded-xl border p-4">
+            <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold">{a.organisation}</span>
+                <Badge variant="outline">{kinds[a.kind] ?? a.kind}</Badge>
+                <span className="text-muted-foreground text-xs">
+                    {a.place} · applied {a.at}
+                    {a.students ? ` · reaches about ${a.students} students` : ''}
+                </span>
+            </div>
+            <p className="text-sm">
+                {a.contact_name} · {a.phone} · {a.email}
+            </p>
+            {a.message ? <p className="text-muted-foreground text-sm whitespace-pre-line">{a.message}</p> : null}
+            <p className="text-muted-foreground text-xs">
+                Call them before approving. Approving creates the partner, its code and a sign-in for {a.contact_name}.
+            </p>
+            <div className="flex flex-wrap items-end gap-3">
+                <div className="grid gap-1">
+                    <Label htmlFor={`pct${a.id}`}>Commission % (at most {max})</Label>
+                    <Input
+                        id={`pct${a.id}`}
+                        type="number"
+                        step="0.5"
+                        className="w-32"
+                        value={form.data.commission_pct}
+                        onChange={(e) => form.setData('commission_pct', Number(e.target.value))}
+                    />
+                </div>
+                <div className="grid gap-1">
+                    <Label htmlFor={`m${a.id}`}>For months</Label>
+                    <Input
+                        id={`m${a.id}`}
+                        type="number"
+                        className="w-24"
+                        value={form.data.commission_months}
+                        onChange={(e) => form.setData('commission_months', Number(e.target.value))}
+                    />
+                </div>
+                <Button
+                    size="sm"
+                    disabled={form.processing}
+                    onClick={() => form.post(`/hq/referrals/applications/${a.id}/approve`, { preserveScroll: true })}
+                >
+                    Approve
+                </Button>
+                <Input
+                    className="w-56"
+                    placeholder="Reason (optional, kept here)"
+                    value={decline.data.note}
+                    onChange={(e) => decline.setData('note', e.target.value)}
+                />
+                <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-red-700"
+                    onClick={() => decline.post(`/hq/referrals/applications/${a.id}/decline`, { preserveScroll: true })}
+                >
+                    Decline
+                </Button>
+            </div>
+            {Object.values(form.errors).length ? <p className="text-sm text-red-600">{Object.values(form.errors)[0]}</p> : null}
+        </div>
+    );
+}
+
+function OwnerSignIn({ p }: { p: PartnerRow }) {
+    const form = useForm({ name: p.contact_name ?? '', email: p.email ?? '' });
+    const owner = p.people.find((x) => x.role === 'Partner owner');
+    if (owner) {
+        return (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span>Signs in: {p.people.map((x) => `${x.name} (${x.role.replace('Partner ', '')})`).join(', ')}</span>
+                <span className="text-muted-foreground text-xs">{p.terms ? `Terms accepted ${p.terms}` : 'Terms not accepted yet'}</span>
+                <Button size="sm" variant="outline" onClick={() => form.post(`/hq/referrals/partners/${p.id}/owner`, { preserveScroll: true })}>
+                    New set-password link for {owner.name}
+                </Button>
+            </div>
+        );
+    }
+    return (
+        <div className="flex flex-wrap items-end gap-2">
+            <div className="grid gap-1">
+                <Label htmlFor={`on${p.id}`}>Portal sign-in: name</Label>
+                <Input id={`on${p.id}`} value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor={`oe${p.id}`}>Email</Label>
+                <Input id={`oe${p.id}`} type="email" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
+            </div>
+            <Button size="sm" variant="outline" onClick={() => form.post(`/hq/referrals/partners/${p.id}/owner`, { preserveScroll: true })}>
+                Give portal sign-in
+            </Button>
+            {Object.values(form.errors).length ? <p className="text-sm text-red-600">{Object.values(form.errors)[0]}</p> : null}
+        </div>
+    );
+}
+
+export default function Referrals({ settings, modes, kinds, max_pct: max, counts, partners, applications, link }: Props) {
     const form = useForm<Settings>(settings);
     const d = form.data;
     const [adding, setAdding] = useState(false);
@@ -204,6 +321,30 @@ export default function Referrals({ settings, modes, kinds, max_pct: max, counts
             breadcrumbs={[{ title: 'Referrals and partners', href: '/hq/referrals' }]}
             description="Students invite friends and get free days, cashback or both. Partners (schools, coaching centres, teachers, NGOs) earn a commission that never goes below the margin floor."
         >
+            {link ? (
+                <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm">
+                    <p className="font-semibold">
+                        Set-password link for {link.name} ({link.partner})
+                    </p>
+                    <p className="mt-1 font-mono text-xs break-all">{link.url}</p>
+                    <Button className="mt-2" size="sm" variant="outline" onClick={() => navigator.clipboard?.writeText(link.url)}>
+                        Copy link
+                    </Button>
+                    <p className="text-muted-foreground mt-2 text-xs">
+                        Send it directly (WhatsApp or email). It works once, for 60 minutes. They set a password, turn on two-step sign-in and accept
+                        the partner terms.
+                    </p>
+                </div>
+            ) : null}
+            {applications.length ? (
+                <Section title={`Partner applications (${applications.length})`} description="From the Partner with us page on the website.">
+                    <div className="grid gap-3">
+                        {applications.map((a) => (
+                            <ApplicationCard key={a.id} a={a} kinds={kinds} max={max} />
+                        ))}
+                    </div>
+                </Section>
+            ) : null}
             <Section title="Student invites">
                 <div className="mb-3 flex flex-wrap gap-2">
                     <Badge variant="secondary">{counts.joined} friends joined</Badge>
@@ -318,6 +459,7 @@ export default function Referrals({ settings, modes, kinds, max_pct: max, counts
                                     Statement
                                 </a>
                             </div>
+                            <OwnerSignIn p={p} />
                             <Payout p={p} />
                             <details>
                                 <summary className="text-primary cursor-pointer text-sm">Edit</summary>

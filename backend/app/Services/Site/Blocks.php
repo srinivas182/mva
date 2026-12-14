@@ -81,6 +81,10 @@ class Blocks
                 'title' => $t('Title', 120),
                 'items' => ['type' => 'list', 'label' => 'Questions', 'min' => 1, 'max' => 20, 'item' => ['q' => $t('Question', 160), 'a' => $a('Answer', 800)]],
             ]],
+            // Sprint 9B: the partner application form (fields are fixed; only the words around it are edited).
+            'partner_apply' => ['label' => 'Partner application form', 'designed' => false, 'fields' => [
+                'title' => $t('Title', 120), 'lead' => $a('Lead', 400), 'button' => $t('Button', 40), 'thanks' => $a('Thank-you message', 300),
+            ]],
             'cta_band' => ['label' => 'Call to action band', 'designed' => false, 'fields' => [
                 'title' => $t('Title', 100), 'lead' => $a('Lead', 300), 'button' => $t('Button', 40), 'url' => ['type' => 'url', 'label' => 'Button link'],
             ]],

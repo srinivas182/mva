@@ -577,6 +577,18 @@ export const en = {
     lead: 'Smoother lessons on older or budget phones: simpler 3D, fewer animations, longer battery. Auto turns it on for phones that need it.',
     options: { auto: 'Auto', on: 'On', off: 'Off' },
   },
+  partnerShare: {
+    title: (name: string) => `Sharing with ${name}`,
+    lead: (name: string) =>
+      `You joined with ${name}'s code. You choose whether they see how many days you studied this week and how many lessons you finished. Never your marks, ranks, questions or anything you share with a counsellor.`,
+    share: 'Share my study days',
+    status: {
+      off: 'Off. They see only that you joined.',
+      on: 'On. You can turn it off any time.',
+      waiting_parent: 'Waiting for your parent to say yes on WhatsApp.',
+      parent_declined: 'Your parent said no, so it stays off.',
+    },
+  },
   invite: {
     title: 'Invite friends',
     lead: (days: number) => `Studying is easier with friends. A friend who joins with your code gets ${days} extra free days.`,

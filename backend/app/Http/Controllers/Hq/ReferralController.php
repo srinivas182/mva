@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Hq;
 
+use App\Enums\PortalRole;
 use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
 use App\Models\Partner;
+use App\Models\PartnerApplication;
 use App\Models\PartnerLedger;
 use App\Models\Referral;
 use App\Services\Billing\Referrals;
+use App\Services\Partners\Partners;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -38,12 +41,20 @@ class ReferralController extends Controller
                 'days' => (int) Referral::query()->get()->sum(fn ($r) => $r->reward['days'] ?? 0),
                 'cashback_inr' => (int) round(Referral::query()->get()->sum(fn ($r) => $r->reward['cashback_paise'] ?? 0) / 100),
             ],
+            'applications' => PartnerApplication::query()->where('status', 'new')->orderBy('id')->get()->map(fn (PartnerApplication $a) => [
+                'id' => $a->id, 'organisation' => $a->organisation, 'kind' => $a->kind, 'contact_name' => $a->contact_name, 'phone' => $a->phone,
+                'email' => $a->email, 'place' => "{$a->city}, {$a->state}", 'students' => $a->students, 'message' => $a->message,
+                'at' => $a->created_at->timezone('Asia/Kolkata')->format('d M Y'),
+            ]),
+            'link' => session('partner.link'),
             'partners' => Partner::query()->with('code')->orderBy('name')->get()->map(fn (Partner $p) => [
                 'id' => $p->id, 'name' => $p->name, 'kind' => $p->kind, 'contact_name' => $p->contact_name, 'phone' => $p->phone, 'email' => $p->email,
                 'state' => $p->state, 'commission_pct' => $p->commission_pct, 'commission_months' => $p->commission_months, 'active' => $p->active,
                 'code' => $referrals->codeForPartner($p)->code, 'over_floor' => $p->commission_pct > $max,
                 'has_payout' => ! empty($p->payout), 'students' => Referral::query()->where('referral_code_id', $p->code?->id)->count(),
                 'balance' => $referrals->balance($p),
+                'people' => $p->users()->whereNotNull('role')->get()->map(fn ($u) => ['id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role?->label()]),
+                'terms' => $p->terms_accepted_at?->timezone('Asia/Kolkata')->format('d M Y'),
             ]),
         ]);
     }
@@ -83,6 +94,40 @@ class ReferralController extends Controller
         $referrals->codeForPartner($partner);
 
         return back()->with('success', "Saved. {$partner->name}'s code is {$partner->fresh('code')->code->code}.");
+    }
+
+    /** Sprint 9B: approve a website application; the owner gets a one-time set-password link. */
+    public function approve(Request $request, PartnerApplication $application, Partners $partners, Referrals $referrals): RedirectResponse
+    {
+        $max = $referrals->maxSharePct();
+        $d = $request->validate([
+            'commission_pct' => ['required', 'numeric', 'min:0', 'max:'.$max], 'commission_months' => ['required', 'integer', 'between:1,36'],
+        ], ['commission_pct.max' => "That is above the margin floor: at most {$max}% keeps the target margin (Unit economics)."]);
+        $r = $partners->approve($application, (float) $d['commission_pct'], (int) $d['commission_months'], $request->user());
+
+        return back()->with('partner.link', ['name' => $application->contact_name, 'url' => $r['link'], 'partner' => $r['partner']->name])
+            ->with('success', "{$r['partner']->name} approved. Send {$application->contact_name} the link below to set a password.");
+    }
+
+    public function decline(Request $request, PartnerApplication $application, Partners $partners): RedirectResponse
+    {
+        $d = $request->validate(['note' => ['nullable', 'string', 'max:300']]);
+        $partners->decline($application, $d['note'] ?? null, $request->user());
+
+        return back()->with('success', 'Application declined.');
+    }
+
+    /** Sprint 9B: a sign-in for a partner HQ added by hand (owner), or a fresh link for someone who lost theirs. */
+    public function owner(Request $request, Partner $partner, Partners $partners): RedirectResponse
+    {
+        $existing = $partner->users()->where('role', PortalRole::PartnerOwner->value)->first();
+        if ($existing) {
+            return back()->with('partner.link', ['name' => $existing->name, 'url' => $partners->link($existing), 'partner' => $partner->name]);
+        }
+        $d = $request->validate(['name' => ['required', 'string', 'max:120'], 'email' => ['required', 'email', 'max:160']]);
+        $owner = $partners->person($partner, $d['name'], $d['email'], PortalRole::PartnerOwner);
+
+        return back()->with('partner.link', ['name' => $owner->name, 'url' => $partners->link($owner), 'partner' => $partner->name]);
     }
 
     public function payout(Request $request, Partner $partner, Referrals $referrals): RedirectResponse

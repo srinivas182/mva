@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\DoubtController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\ParentShareController;
+use App\Http\Controllers\Api\V1\PartnerShareController;
 use App\Http\Controllers\Api\V1\PlanController;
 use App\Http\Controllers\Api\V1\PracticeController;
 use App\Http\Controllers\Api\V1\ReportController;
@@ -122,6 +123,11 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('billing')->nam
     Route::post('redeem', [BillingController::class, 'redeem'])->middleware('throttle:redeem')->name('redeem');
     Route::post('cancel', [BillingController::class, 'cancel'])->name('cancel');
     Route::get('invite', [BillingController::class, 'referrals'])->name('invite');
+});
+// Sprint 9B: sharing study days with the partner that sent the student (off unless the student turns it on).
+Route::middleware(['auth:sanctum', 'student:consented'])->prefix('partner-share')->name('api.partner-share.')->group(function () {
+    Route::get('/', [PartnerShareController::class, 'show'])->name('show');
+    Route::post('/', [PartnerShareController::class, 'update'])->middleware('throttle:redeem')->name('update');
 });
 // The checkout page's success call (signed link) and Razorpay's webhook (signed body).
 Route::post('pay/{payment}/confirm', [PayController::class, 'confirm'])->middleware(['signed', 'throttle:test-start'])->name('pay.confirm');

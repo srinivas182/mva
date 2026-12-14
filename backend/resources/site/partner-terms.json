@@ -1,0 +1,56 @@
+{
+    "slug": "partner-terms",
+    "title": "Partner terms · Mayura Virtual Academy",
+    "description": "The terms for schools, coaching centres, teachers and NGOs who partner with Mayura Virtual Academy.",
+    "blocks": [
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Partner terms",
+                "body": "Version 2026-12-v1, 14 December 2026. These terms are between MCSpoorthi IT Solutions Private Limited, trading as Mayura Consultancy Services (\"MVA\", \"we\"), and the partner named in the partner portal (\"you\"). The partner's owner accepts them in the portal for the partner. This draft is to be reviewed by our lawyer before launch."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "1. What partners do",
+                "body": "You tell students and parents about Mayura Virtual Academy using your code, link and poster, and you may buy seats for your students. You act honestly and in your own name; you do not claim to be MVA or speak for MVA.\n\nYou do not: post your code on coupon, deal or cashback sites or in paid ads that bid on our name; offer students money or gifts to join; use your code for yourself, your staff or your own family; pressure students or parents; or collect money from students for MVA plans unless you bought seats from us."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "2. Commission",
+                "body": "For students who join with your code and pay us, you earn the share agreed in the portal, of what the student paid after GST and less any refund, for the agreed number of months from the student's first payment. Earnings become available 15 days after the student's payment, once the 7-day refund window and our checks have passed (the portal shows the exact date). A refund or chargeback later reverses the earning. No commission is paid on seats you buy; the partner price is your benefit."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "3. KYC, payouts and tax",
+                "body": "Before any payout you give us your PAN and a bank account or UPI ID in the partner's name, which we check. We pay monthly, once your available earnings reach the minimum shown in the portal. We deduct TDS as the Income-tax Act requires and show it on your statement. If you are registered for GST, you give us a GST invoice for your commission before we pay it."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "4. Students' privacy",
+                "body": "Students' information belongs to the students and their parents. You see only what the portal shows: who joined, who has started, and, only if a student chooses (with a parent's yes for under-18s), study days and lessons finished. You never see marks, ranks or anything about wellbeing, and you may not ask students to share their screens or sign-ins. You keep what you see confidential and use it only to support your students. You follow India's Digital Personal Data Protection Act, 2023."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "5. Checks and holds",
+                "body": "We check partner activity for misuse, such as use of a partner's own code or one bank account used by two partners. While we check, we may hold earnings or pause a code; we tell you within 7 days and explain why. Students never lose access because of a check. If misuse is confirmed, earnings from it are cancelled and we may end the partnership."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "6. Ending and changes",
+                "body": "Either side may end the partnership with 30 days' notice in writing (email is fine). Earnings already available are paid in the next payout. We may change these terms with 30 days' notice; the portal asks you to accept the new version. These terms follow Indian law; courts in Bengaluru, Karnataka decide disputes."
+            }
+        }
+    ]
+}

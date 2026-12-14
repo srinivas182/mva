@@ -6,6 +6,7 @@ namespace App\Models;
 use App\Enums\PortalRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -60,6 +61,21 @@ class User extends Authenticatable
     public function isHqAdmin(): bool
     {
         return $this->role === PortalRole::HqAdmin;
+    }
+
+    public function isPartner(): bool
+    {
+        return (bool) $this->role?->isPartner() && $this->partner_id !== null;
+    }
+
+    public function isPartnerOwner(): bool
+    {
+        return $this->role === PortalRole::PartnerOwner && $this->partner_id !== null;
+    }
+
+    public function partner(): BelongsTo
+    {
+        return $this->belongsTo(Partner::class);
     }
 
     public function isSubjectExpert(): bool
