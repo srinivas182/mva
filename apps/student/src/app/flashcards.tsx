@@ -5,6 +5,7 @@ import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from '
 import Svg, { Path } from 'react-native-svg';
 import { LogoRing } from '@/components/brand';
 import { ReportButton } from '@/components/ReportButton';
+import { ShareToGroup } from '@/components/ShareToGroup';
 import { Button, Card, ErrorText, Lead, Loading, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
@@ -172,6 +173,7 @@ export default function Flashcards() {
         </Animated.View>
       </Pressable>
       {turned ? <ReportButton key={`${card.item_id}-${card.card}`} kind="flashcard" id={card.item_id} card={card.card} /> : null}
+      {turned ? <ShareToGroup key={`s${card.item_id}-${card.card}`} itemId={card.item_id} card={card.card} /> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
     </Page>
   );

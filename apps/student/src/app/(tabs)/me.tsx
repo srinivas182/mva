@@ -130,6 +130,11 @@ export default function Me() {
       ) : null}
       <MentorCard />
       <CollegeCard />
+      <Card>
+        <Label>{t.groups.title}</Label>
+        <Lead muted>{t.groups.lead}</Lead>
+        <Button title={t.groups.title} kind="secondary" onPress={() => router.push('/groups')} />
+      </Card>
       {partner ? (
         <Card>
           <Label>{t.partnerShare.title(partner.partner)}</Label>

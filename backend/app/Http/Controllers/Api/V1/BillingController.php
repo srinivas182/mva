@@ -13,6 +13,7 @@ use App\Services\Billing\Codes;
 use App\Services\Billing\Razorpay;
 use App\Services\Billing\Referrals;
 use App\Services\College\Batches;
+use App\Services\College\Groups;
 use App\Services\Partners\Seats;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -84,6 +85,11 @@ class BillingController extends Controller
     public function redeem(Request $request, Codes $codes, Access $access, Referrals $referrals): JsonResponse
     {
         $data = $request->validate(['code' => ['required', 'string', 'max:30']]);
+        if (Groups::looksLikeGroup($data['code'])) { // Sprint 10D: a friend's study group
+            $g = app(Groups::class)->joinFriends($request->user(), $data['code']);
+
+            return response()->json(['group' => ['id' => $g->id, 'name' => $g->name], 'access' => $access->status($request->user())]);
+        }
         if (Batches::looksLikeBatch($data['code'])) { // Sprint 10A: a class code from a college
             $batches = app(Batches::class);
             $m = $batches->join($request->user(), $data['code']);

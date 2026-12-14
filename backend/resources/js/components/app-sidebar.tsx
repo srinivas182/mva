@@ -30,6 +30,7 @@ import {
     Ticket,
     UserCog,
     Users,
+    UsersRound,
     Wallet,
 } from 'lucide-react';
 import AppLogo from './app-logo';
@@ -62,6 +63,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Payments and packages', url: '/hq/billing', icon: IndianRupee });
     if (can?.manage) items.push({ title: 'Referrals and partners', url: '/hq/referrals', icon: Handshake });
     if (can?.manage) items.push({ title: 'Partner payouts', url: '/hq/payouts', icon: Banknote });
+    if (can?.manage) items.push({ title: 'Study groups', url: '/hq/groups', icon: UsersRound });
     if (can?.manage) items.push({ title: 'Counsellor referrals', url: '/hq/counsellor-referrals', icon: LifeBuoy });
     if (can?.manage) items.push({ title: 'Misuse alerts', url: '/hq/misuse', icon: ShieldAlert });
     if (can?.manage) items.push({ title: 'Parents on WhatsApp', url: '/hq/parents', icon: MessagesSquare });

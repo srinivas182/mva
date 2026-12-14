@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\CollegeController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DoubtController;
+use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\ParentShareController;
@@ -154,4 +155,20 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('college')->nam
     Route::get('mentor', [CollegeController::class, 'mentor'])->name('mentor');
     Route::post('mentor/goals/{message}', [CollegeController::class, 'goal'])->middleware('throttle:redeem')->name('mentor.goal');
     Route::post('{member}', [CollegeController::class, 'act'])->middleware('throttle:redeem')->name('act');
+});
+
+// Sprint 10D: study groups (college, open and friends). No free-text chat unless HQ switches it on for friends groups (10F).
+Route::middleware(['auth:sanctum', 'student:consented'])->prefix('groups')->name('api.groups.')->controller(GroupController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->middleware('throttle:redeem')->name('store');
+    Route::post('join', 'join')->middleware('throttle:redeem')->name('join');
+    Route::get('{group}', 'show')->name('show');
+    Route::post('{group}/posts', 'post')->middleware('throttle:60,1')->name('post');
+    Route::post('{group}/studying', 'studying')->name('studying');
+    Route::post('{group}/goal', 'goal')->name('goal');
+    Route::get('{group}/challenge', 'challenge')->name('challenge');
+    Route::post('{group}/challenge', 'answer')->middleware('throttle:60,1')->name('answer');
+    Route::post('{group}/report', 'report')->middleware('throttle:redeem')->name('report');
+    Route::post('{group}/block', 'block')->name('block');
+    Route::post('{group}/leave', 'leave')->name('leave');
 });
