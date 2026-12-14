@@ -27,11 +27,12 @@ class PayoutController extends Controller
         return Inertia::render('partner/payouts', [
             'kyc' => Kyc::summary($p),
             'balance' => $referrals->balance($p),
-            'hold' => $payouts->holdReason($p),
+            'hold' => $p->payouts_held_at ? Payouts::PARTNER_HOLD_TEXT : $payouts->holdReason($p),
             'rules' => ['day' => $s['day'], 'min_inr' => $s['min_inr'], 'tds_pct' => $s['tds_pct'], 'tds_threshold_inr' => $s['tds_threshold_inr'], 'gst_pct' => $s['gst_pct']],
             'payouts' => PayoutItem::query()->with('run:id,month')->where('partner_id', $p->id)->latest('id')->limit(36)->get()->map(fn (PayoutItem $i) => [
                 'id' => $i->id, 'month' => $i->run->month, 'commission' => $i->commission_paise / 100, 'gst' => $i->gst_paise / 100, 'tds' => $i->tds_paise / 100,
-                'net' => $i->net_paise / 100, 'status' => $i->status, 'reason' => $i->status === 'held' || $i->status === 'failed' ? $i->hold_reason : null,
+                'net' => $i->net_paise / 100, 'status' => $i->status,
+                'reason' => $i->status === 'held' ? (str_starts_with((string) $i->hold_reason, 'On hold') ? Payouts::PARTNER_HOLD_TEXT : $i->hold_reason) : ($i->status === 'failed' ? $i->hold_reason : null),
                 'reference' => $i->status === 'paid' ? $i->reference : null, 'paid' => $i->paid_at?->timezone('Asia/Kolkata')->format('d M Y'),
             ]),
             'years' => collect(range(0, 2))->map(fn ($n) => Payouts::financialYearStart()->subYears($n)->year)->all(),

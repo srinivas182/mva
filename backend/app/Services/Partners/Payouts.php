@@ -69,6 +69,9 @@ class Payouts
         return ['tds' => max(0, min($due, $commissionPaise)), 'pct' => (float) $s['tds_pct']];
     }
 
+    /** What the partner itself is told about a hold: never an accusation. */
+    public const PARTNER_HOLD_TEXT = 'Some earnings are on hold while we check them. We will contact you within 7 days.';
+
     /** Why a partner cannot be paid now, or null. */
     public function holdReason(Partner $partner): ?string
     {

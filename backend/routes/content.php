@@ -7,6 +7,7 @@ use App\Http\Controllers\Hq\EconomicsController;
 use App\Http\Controllers\Hq\ExamController;
 use App\Http\Controllers\Hq\GenerationController;
 use App\Http\Controllers\Hq\IntegrationController;
+use App\Http\Controllers\Hq\MisuseController;
 use App\Http\Controllers\Hq\ParentController as HqParentController;
 use App\Http\Controllers\Hq\PastPaperController;
 use App\Http\Controllers\Hq\PatternCatalogueController;
@@ -228,6 +229,10 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('referrals/partners/{partner}/payout', [HqReferralController::class, 'payout'])->name('referrals.partners.payout');
     Route::post('referrals/applications/{application}/approve', [HqReferralController::class, 'approve'])->name('referrals.applications.approve');
     Route::post('referrals/applications/{application}/decline', [HqReferralController::class, 'decline'])->name('referrals.applications.decline');
+    // Sprint 9E: misuse alerts.
+    Route::get('misuse', [MisuseController::class, 'index'])->name('misuse.index');
+    Route::post('misuse/run', [MisuseController::class, 'run'])->name('misuse.run');
+    Route::post('misuse/{alert}', [MisuseController::class, 'act'])->name('misuse.act');
     // Sprint 9D: partner payouts.
     Route::get('payouts', [PayoutController::class, 'index'])->name('payouts.index');
     Route::post('payouts/settings', [PayoutController::class, 'settings'])->name('payouts.settings');

@@ -39,7 +39,11 @@ Status: ✅ done · 🟡 partly, with what is left · ⏳ planned (sprint)
 | A payment counts only with Razorpay's signature; webhooks are HMAC-checked and safe to receive twice | ✅ | `Billing/Checkout`, `Billing/Webhooks` |
 | Card and UPI details never touch MVA | ✅ hosted Razorpay checkout | `billing/checkout.blade.php` |
 | Commission and cashback never above the margin floor | ✅ | `Billing/Referrals`, `Hq/ReferralController` |
-| Partner payout details encrypted | ✅ | `Partner` model |
+| Partner payout details encrypted | ✅ PAN, bank account and UPI ID encrypted; shown masked to the partner; cheque images on the private disk, HQ only | `Partner` model, `Kyc` |
+| Partner sign-ins | ✅ same two-step sign-in as staff; owner and staff roles (staff never see money); partner terms accepted per version | `EnsurePartner`, gates `partner`, `partner-money` |
+| Partner payouts | ✅ bank check (penny drop) or HQ document check before any payout; two HQ approvals above ₹1 lakh; RazorpayX webhooks HMAC-checked; idempotent payout references | `Payouts`, `RazorpayX` |
+| Misuse | ✅ nightly checks; automatic earnings holds only for clear cases; never cuts off students; every action in the audit log | `Misuse` |
+| Website payment links | ✅ signed, 7 days, for one student only; first name only on the page | `PayPlansController` |
 
 ## Secrets and data (ASVS V6, V8, V9)
 | Requirement | Status | Where |
