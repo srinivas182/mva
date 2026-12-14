@@ -40,6 +40,19 @@ class Razorpay
         return $this->send('post', '/orders', ['amount' => $amountPaise, 'currency' => 'INR', 'receipt' => mb_substr($receipt, 0, 40), 'notes' => $notes]);
     }
 
+    /**
+     * Sprint 9C: a payment link for a partner's seat order (no student in the checkout). Razorpay
+     * emails or texts it if asked; we show it in the portal. Paid links arrive as payment_link.paid.
+     */
+    public function createPaymentLink(int $amountPaise, string $reference, string $description, array $customer, array $notes, string $callbackUrl): array
+    {
+        return $this->send('post', '/payment_links', [
+            'amount' => $amountPaise, 'currency' => 'INR', 'reference_id' => mb_substr($reference, 0, 40), 'description' => mb_substr($description, 0, 2048),
+            'customer' => array_filter($customer), 'notify' => ['sms' => false, 'email' => false], 'reminder_enable' => false,
+            'notes' => $notes, 'callback_url' => $callbackUrl, 'callback_method' => 'get', 'expire_by' => now()->addDays(14)->timestamp,
+        ]);
+    }
+
     /** A Razorpay plan for a monthly package; made again only when HQ changes the price. */
     public function planFor(Package $package): string
     {

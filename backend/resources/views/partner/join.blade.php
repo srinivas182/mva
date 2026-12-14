@@ -16,16 +16,20 @@
 <div class="band">
     <div class="brand"><img src="/site/logo-mark.png" alt="" aria-hidden="true">Mayura Virtual Academy</div>
     <h1>NEET and JEE preparation, on your phone</h1>
-    <p>{{ $from ? "{$from} invites you to study with Mayura Virtual Academy." : 'You have been invited to study with Mayura Virtual Academy.' }}</p>
+    @if (! empty($seat))
+        <p>{{ $from }} has given you a seat: <b>{{ $seat }}</b>, paid for. Nothing to pay.</p>
+    @else
+        <p>{{ $from ? "{$from} invites you to study with Mayura Virtual Academy." : 'You have been invited to study with Mayura Virtual Academy.' }}</p>
+    @endif
 </div>
 <main>
-    <p class="muted">Your code</p>
+    <p class="muted">{{ empty($seat) ? 'Your code' : 'Your seat code' }}</p>
     <div class="code" aria-label="Code {{ implode(' ', str_split($code)) }}">{{ $code }}</div>
     <div class="card" style="margin-top:16px">
         <ol>
             <li>Install the Mayura Virtual Academy app, or use it in your browser.</li>
             <li>Sign in with your mobile number.</li>
-            <li>Go to <b>Me → Your plan → Have a code?</b> and enter <b>{{ $code }}</b> within 30 days.</li>
+            <li>Go to <b>Me → Your plan → Have a code?</b> and enter <b>{{ $code }}</b>{{ empty($seat) ? ' within 30 days' : '' }}.</li>
         </ol>
     </div>
     <a class="btn pay" href="{{ $androidUrl }}">Get the Android app</a>

@@ -214,7 +214,7 @@ class BillingTest extends TestCase
         $this->assertSame([599, false], [$pkg->fresh()->price_inr, $pkg->fresh()->placeholder]);
         $preview = $this->actingAs($admin)->postJson('/hq/billing/preview', ['price_inr' => 4800, 'months' => 12, 'billing' => 'one_time'])->assertOk()->json();
         $this->assertSame(400.0, (float) $preview['price']);
-        $this->actingAs($admin)->post('/hq/billing/settings', ['trial_days' => 7, 'enforce' => true, 'autopay' => false, 'invoice_prefix' => 'MVA',
+        $this->actingAs($admin)->post('/hq/billing/settings', ['trial_days' => 7, 'enforce' => true, 'autopay' => false, 'bank' => '', 'invoice_prefix' => 'MVA',
             'seller' => ['legal_name' => 'X', 'address' => 'Y', 'gstin' => '07ABCDE1234F1Z5', 'state' => 'Karnataka']])->assertSessionHasErrors('seller.gstin');
 
         $codes = $this->actingAs($admin)->postJson('/hq/billing/codes', ['package_id' => $pkg->id, 'count' => 3, 'days' => 30, 'max_uses' => 1, 'batch' => 'Scholarship'])->assertOk()->json('codes');

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Partner;
 use App\Models\PartnerShare;
 use App\Models\ReferralCode;
+use App\Models\Seat;
 use App\Services\Billing\Referrals;
 use App\Services\Partners\Partners;
 use App\Services\Site\Pages;
@@ -42,6 +43,15 @@ class PartnerPublicController extends Controller
         abort_unless($rc, 404);
 
         return view('partner.join', ['code' => $rc->code, 'from' => $rc->partner?->active ? $rc->partner->name : null] + app(Pages::class)->links());
+    }
+
+    /** /s/{SEAT-CODE}: the page a seat invite links to. Shows how to use it; never who it was given to. */
+    public function seat(string $code): View
+    {
+        $seat = Seat::query()->with('partner', 'order.package')->where('code', strtoupper($code))->first();
+        abort_unless($seat && in_array($seat->status, ['available', 'assigned'], true), 404);
+
+        return view('partner.join', ['code' => $seat->code, 'from' => $seat->partner->name, 'seat' => $seat->order->package->name] + app(Pages::class)->links());
     }
 
     public function share(PartnerShare $share): View

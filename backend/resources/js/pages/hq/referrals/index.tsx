@@ -59,6 +59,23 @@ type Props = {
     partners: PartnerRow[];
     applications: Application[];
     link: { name: string; url: string; partner: string } | null;
+    seat_settings: SeatSettings;
+    seat_orders: SeatOrderRow[];
+};
+type SeatSettings = { tiers: [number, number][]; min_seats: number; max_seats: number; expiry_months: number; takeback_days: number };
+type SeatOrderRow = {
+    id: number;
+    partner: string;
+    package: string;
+    seats: number;
+    discount_pct: number;
+    amount: number;
+    status: string;
+    method: string;
+    utr: string | null;
+    invoice: string | null;
+    at: string;
+    gstin: string | null;
 };
 
 const select = 'border-input bg-background h-9 rounded-md border px-3 text-sm';
@@ -277,6 +294,104 @@ function ApplicationCard({ a, kinds, max }: { a: Application; kinds: Record<stri
     );
 }
 
+function SeatOrderCard({ o }: { o: SeatOrderRow }) {
+    const form = useForm({ utr: '' });
+    return (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border p-3 text-sm">
+            <span className="font-semibold">Order {o.id}</span>
+            <span>
+                {o.partner}: {o.seats} × {o.package} · ₹{o.amount.toLocaleString('en-IN')} ({o.discount_pct}% off) ·{' '}
+                {o.method === 'bank' ? 'bank transfer' : 'online'} · {o.at}
+                {o.gstin ? ` · GSTIN ${o.gstin}` : ''}
+            </span>
+            {o.status === 'paid' ? (
+                <Badge className="bg-emerald-100 text-emerald-900">
+                    Paid{o.utr ? ` (UTR ${o.utr})` : ''}
+                    {o.invoice ? ` · ${o.invoice}` : ''}
+                </Badge>
+            ) : o.status === 'cancelled' ? (
+                <Badge variant="outline">Cancelled</Badge>
+            ) : (
+                <span className="ml-auto flex flex-wrap items-center gap-2">
+                    <Input
+                        className="w-44"
+                        placeholder="UTR of the transfer"
+                        value={form.data.utr}
+                        onChange={(e) => form.setData('utr', e.target.value)}
+                    />
+                    <Button size="sm" disabled={form.processing} onClick={() => form.post(`/hq/seats/${o.id}/paid`, { preserveScroll: true })}>
+                        Money received
+                    </Button>
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-red-700"
+                        onClick={() => window.confirm(`Cancel order ${o.id}?`) && form.post(`/hq/seats/${o.id}/cancel`, { preserveScroll: true })}
+                    >
+                        Cancel
+                    </Button>
+                </span>
+            )}
+            {form.errors.utr ? <p className="w-full text-sm text-red-600">{form.errors.utr}</p> : null}
+        </div>
+    );
+}
+
+function SeatSettingsForm({ s, max }: { s: SeatSettings; max: number }) {
+    const form = useForm<SeatSettings>(s);
+    const d = form.data;
+    const tier = (i: number, k: 0 | 1, v: number) =>
+        form.setData('tiers', d.tiers.map((t, j) => (j === i ? (k === 0 ? [v, t[1]] : [t[0], v]) : t)) as [number, number][]);
+    return (
+        <div className="grid gap-3">
+            <div className="flex flex-wrap gap-4">
+                {d.tiers.map((t, i) => (
+                    <div key={i} className="flex items-end gap-2">
+                        <div className="grid gap-1">
+                            <Label>From seats</Label>
+                            <Input className="w-24" type="number" value={t[0]} onChange={(e) => tier(i, 0, Number(e.target.value))} />
+                        </div>
+                        <div className="grid gap-1">
+                            <Label>% off (at most {max})</Label>
+                            <Input className="w-24" type="number" step="0.5" value={t[1]} onChange={(e) => tier(i, 1, Number(e.target.value))} />
+                        </div>
+                    </div>
+                ))}
+            </div>
+            <div className="flex flex-wrap gap-4">
+                <div className="grid gap-1">
+                    <Label>Fewest seats per order</Label>
+                    <Input className="w-24" type="number" value={d.min_seats} onChange={(e) => form.setData('min_seats', Number(e.target.value))} />
+                </div>
+                <div className="grid gap-1">
+                    <Label>Unused seats lapse after (months)</Label>
+                    <Input
+                        className="w-24"
+                        type="number"
+                        value={d.expiry_months}
+                        onChange={(e) => form.setData('expiry_months', Number(e.target.value))}
+                    />
+                </div>
+                <div className="grid gap-1">
+                    <Label>Take back unused seats after (days)</Label>
+                    <Input
+                        className="w-24"
+                        type="number"
+                        value={d.takeback_days}
+                        onChange={(e) => form.setData('takeback_days', Number(e.target.value))}
+                    />
+                </div>
+            </div>
+            {Object.values(form.errors).length ? <p className="text-sm text-red-600">{Object.values(form.errors)[0]}</p> : null}
+            <div>
+                <Button size="sm" disabled={form.processing} onClick={() => form.post('/hq/seats/settings', { preserveScroll: true })}>
+                    Save seat settings
+                </Button>
+            </div>
+        </div>
+    );
+}
+
 function OwnerSignIn({ p }: { p: PartnerRow }) {
     const form = useForm({ name: p.contact_name ?? '', email: p.email ?? '' });
     const owner = p.people.find((x) => x.role === 'Partner owner');
@@ -309,7 +424,7 @@ function OwnerSignIn({ p }: { p: PartnerRow }) {
     );
 }
 
-export default function Referrals({ settings, modes, kinds, max_pct: max, counts, partners, applications, link }: Props) {
+export default function Referrals({ settings, modes, kinds, max_pct: max, counts, partners, applications, link, seat_settings, seat_orders }: Props) {
     const form = useForm<Settings>(settings);
     const d = form.data;
     const [adding, setAdding] = useState(false);
@@ -470,6 +585,23 @@ export default function Referrals({ settings, modes, kinds, max_pct: max, counts
                         </div>
                     ))}
                 </div>
+            </Section>
+            <Section
+                title="Seats"
+                description="Partners buy seats for their students at a partner price. Bank transfers: check the money arrived, then type the UTR. Online payments confirm themselves. Each paid order issues a GST tax invoice (with the partner's GSTIN when given)."
+            >
+                <div className="grid gap-2">
+                    {seat_orders.length === 0 ? <p className="text-muted-foreground text-sm">No seat orders yet.</p> : null}
+                    {seat_orders.map((o) => (
+                        <SeatOrderCard key={o.id} o={o} />
+                    ))}
+                </div>
+                <details>
+                    <summary className="text-primary cursor-pointer text-sm">Partner price and seat rules</summary>
+                    <div className="mt-3">
+                        <SeatSettingsForm s={seat_settings} max={max} />
+                    </div>
+                </details>
             </Section>
         </Page>
     );

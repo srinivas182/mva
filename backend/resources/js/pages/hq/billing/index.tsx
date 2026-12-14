@@ -27,6 +27,7 @@ type Settings = {
     trial_days: number;
     enforce: boolean;
     autopay: boolean;
+    bank: string;
     invoice_prefix: string;
     seller: { legal_name: string; trade_name: string; address: string; gstin: string; state: string; email: string };
 };
@@ -252,6 +253,17 @@ function SettingsForm({ settings, states, sac }: { settings: Settings; states: s
                         </span>
                     </span>
                 </label>
+                <div className="grid gap-1.5 sm:col-span-2">
+                    <Label htmlFor="bank">Bank details for partners paying by transfer (shown on proforma invoices)</Label>
+                    <textarea
+                        id="bank"
+                        rows={4}
+                        className="border-input bg-background rounded-md border px-3 py-2 text-sm"
+                        placeholder={'Account name, bank, account number, IFSC, branch\nUPI ID (optional)'}
+                        value={d.bank ?? ''}
+                        onChange={(e) => form.setData('bank', e.target.value)}
+                    />
+                </div>
                 <label className="flex items-start gap-2 text-sm">
                     <input className="mt-1" type="checkbox" checked={d.autopay} onChange={(e) => form.setData('autopay', e.target.checked)} />
                     <span>

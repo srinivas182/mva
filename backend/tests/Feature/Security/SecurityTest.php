@@ -89,7 +89,7 @@ class SecurityTest extends TestCase
         $u = User::factory()->hqAdmin()->create();
         $this->actingAs($u)->post('/hq/referrals/settings', ['on' => true])->assertSessionHasErrors(); // refused: not recorded
         $this->assertFalse(AuditLog::query()->where('action', 'like', 'staff.%')->exists());
-        $this->actingAs($u)->post('/hq/billing/settings', ['trial_days' => 7, 'enforce' => true, 'autopay' => false, 'invoice_prefix' => 'MVA',
+        $this->actingAs($u)->post('/hq/billing/settings', ['trial_days' => 7, 'enforce' => true, 'autopay' => false, 'bank' => '', 'invoice_prefix' => 'MVA',
             'seller' => ['legal_name' => 'MCSpoorthi IT Solutions Private Limited', 'address' => 'Chintamani', 'gstin' => '29ABCDE1234F1Z5', 'state' => 'Karnataka']])->assertSessionHasNoErrors();
         $log = AuditLog::query()->where('action', 'staff.hq.billing.settings')->sole();
         $this->assertSame($u->id, $log->actor_id);

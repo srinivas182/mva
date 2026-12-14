@@ -49,9 +49,10 @@
     <td>
         <div class="muted">To</div>
         <b>{{ $i->buyer['name'] }}</b><br>
-        Mobile: {{ $i->buyer['phone'] }}<br>
+        @if(! empty($i->buyer['address'])){{ $i->buyer['address'] }}<br>@endif
+        @if(! empty($i->buyer['phone']))Mobile: {{ $i->buyer['phone'] }}<br>@endif
         Place of supply: {{ $i->buyer['state'] }} ({{ $i->buyer['state_code'] ?? '' }})<br>
-        Unregistered (consumer)
+        @if(! empty($i->buyer['gstin']))GSTIN: {{ $i->buyer['gstin'] }}@else Unregistered @endif
     </td>
 </tr></table>
 
@@ -71,7 +72,11 @@
 @endif
 
 <div class="foot">
+    @if($i->seatOrder)
+        {{ $i->seatOrder->method === 'bank' ? 'Paid by bank transfer'.($i->seatOrder->utr ? ' (UTR '.$i->seatOrder->utr.')' : '') : 'Paid online through Razorpay'.($i->seatOrder->razorpay_payment_id ? ' (payment '.$i->seatOrder->razorpay_payment_id.')' : '') }}. Seat order {{ $i->seatOrder->id }}. Tax is not payable on reverse charge.
+    @else
     Paid online through Razorpay{{ $i->payment?->razorpay_payment_id ? ' (payment '.$i->payment->razorpay_payment_id.')' : '' }}. Tax is not payable on reverse charge.
+    @endif
     This is a computer-generated document and needs no signature.
 </div>
 </body>
