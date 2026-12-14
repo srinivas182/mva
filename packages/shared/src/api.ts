@@ -550,7 +550,7 @@ export interface CollegeClass {
 
 /** Sprint 10D: study groups. */
 export interface GroupList {
-  mine: { id: number; kind: 'college' | 'open' | 'friends'; name: string; members: number; studying: number }[];
+  mine: { id: number; kind: 'college' | 'open' | 'friends'; name: string; members: number; studying: number; cheering: number }[];
   open: { id: number; name: string; members: number; max: number; full: boolean }[];
   presets: Record<string, string>;
   cheers: Record<string, string>;
@@ -575,6 +575,10 @@ export interface GroupDetail {
     studying_now: boolean;
   };
   members: { id: number; name: string; me: boolean; studying: boolean }[];
+  /** How many members cheered for this student this week. */
+  cheering: number;
+  /** Members whose days went quiet, to cheer on (never shown to them as "quiet"). */
+  cheer_for: { id: number; name: string }[];
   goal: { kind: 'questions' | 'minutes'; target: number; done: number };
   challenge: GroupChallengeSummary | null;
   posts: {
@@ -823,6 +827,7 @@ export function createApiClient(
         kind: 'preset' | 'cheer' | 'share' | 'chat';
         preset?: string;
         post_id?: number;
+        member_id?: number;
         question_id?: number;
         content_item_id?: number;
         card?: number;

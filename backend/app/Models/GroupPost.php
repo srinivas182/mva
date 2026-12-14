@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Sprint 10D: an item in a group's feed: a preset message, a cheer, a shared question or flashcard (chat: Sprint 10F). */
 class GroupPost extends Model
 {
-    protected $fillable = ['study_group_id', 'student_id', 'kind', 'preset', 'post_id', 'question_id', 'content_item_id', 'card', 'text', 'hidden_at'];
+    protected $fillable = ['study_group_id', 'student_id', 'kind', 'preset', 'post_id', 'to_student_id', 'question_id', 'content_item_id', 'card', 'text', 'hidden_at'];
 
     protected function casts(): array
     {

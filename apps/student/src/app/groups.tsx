@@ -69,6 +69,7 @@ export default function Groups() {
             <Text style={styles.kind}>{T.kind[g.kind]}</Text>
             <Text style={styles.title}>{g.name}</Text>
             <Text style={styles.small}>{T.members(g.members, g.studying)}</Text>
+            {g.cheering ? <Text style={styles.kind}>{T.cheering(g.cheering)}</Text> : null}
           </View>
           <Text style={styles.go}>›</Text>
         </Pressable>

@@ -100,9 +100,13 @@ class Groups
                 ->where(fn ($q) => $q->where('exam_year', $profile->exam_year)->orWhereNull('exam_year')))
             ->withCount(['members as size' => fn ($q) => $q->whereNull('left_at')])->orderByRaw('case when state = ? then 0 else 1 end', [$profile?->state])->orderBy('name')->limit(30)->get();
 
+        $cheering = GroupPost::query()->whereIn('study_group_id', $mine->pluck('study_group_id'))->where('to_student_id', $student->id)
+            ->where('created_at', '>=', self::week()->utc())->selectRaw('study_group_id, count(distinct student_id) n')->groupBy('study_group_id')->pluck('n', 'study_group_id');
+
         return [
             'mine' => $mine->map(fn (GroupMember $m) => ['id' => $m->group->id, 'kind' => $m->group->kind, 'name' => $m->group->name,
-                'members' => (int) ($counts[$m->study_group_id] ?? 0), 'studying' => (int) ($studying[$m->study_group_id] ?? 0)])->all(),
+                'members' => (int) ($counts[$m->study_group_id] ?? 0), 'studying' => (int) ($studying[$m->study_group_id] ?? 0),
+                'cheering' => (int) ($cheering[$m->study_group_id] ?? 0)])->all(),
             'open' => $open->map(fn (StudyGroup $g) => ['id' => $g->id, 'name' => $g->name, 'members' => $g->size, 'max' => (int) self::setting('open_max'), 'full' => $g->size >= self::setting('open_max')])->values()->all(),
             'presets' => self::PRESETS, 'cheers' => self::CHEERS, 'reasons' => self::REPORT_REASONS,
         ];
@@ -221,15 +225,26 @@ class Groups
         $members = GroupMember::query()->with('student:id,name')->where('study_group_id', $g->id)->whereNull('left_at')->get();
         $visible = $members->filter(fn (GroupMember $m) => ! $m->hidden_at && ! in_array($m->student_id, $blocked, true));
         $names = $members->mapWithKeys(fn (GroupMember $m) => [$m->student_id => self::nameOf($g, $m)]);
-        $posts = GroupPost::query()->with('question.pattern', 'flashcards')->withCount('cheers')->where('study_group_id', $g->id)->whereNull('post_id')->whereNull('hidden_at')
+        $posts = GroupPost::query()->with('question.pattern', 'flashcards')->withCount('cheers')->where('study_group_id', $g->id)->whereNull('post_id')->whereNull('to_student_id')->whereNull('hidden_at')
             ->whereNotIn('student_id', array_merge($blocked, $members->whereNotNull('hidden_at')->pluck('student_id')->all()))
             ->latest('id')->limit(40)->get();
         $myCheers = GroupPost::query()->where('student_id', $student->id)->whereIn('post_id', $posts->pluck('id'))->pluck('post_id')->all();
+
+        // Learner promise: when a member's days go quiet, the group is nudged to cheer; the member sees only that the group is cheering.
+        $quietDays = app(Faculty::class)->studyDays($visible->pluck('student_id')->all(), now()->subDays(Faculty::QUIET_DAYS));
+        $cheeredThisWeek = GroupPost::query()->where('study_group_id', $g->id)->where('student_id', $student->id)->whereNotNull('to_student_id')
+            ->where('created_at', '>=', self::week()->utc())->pluck('to_student_id')->all();
+        $cheerFor = $visible->filter(fn (GroupMember $m) => $m->student_id !== $student->id && ($quietDays[$m->student_id] ?? 0) === 0
+            && ! in_array($m->student_id, $cheeredThisWeek, true))->take(3)->map(fn (GroupMember $m) => ['id' => $m->student_id, 'name' => $names[$m->student_id]])->values()->all();
+        $cheering = GroupPost::query()->where('study_group_id', $g->id)->where('to_student_id', $student->id)->where('created_at', '>=', self::week()->utc())
+            ->whereNotIn('student_id', $blocked)->distinct()->count('student_id');
 
         return [
             'group' => ['id' => $g->id, 'kind' => $g->kind, 'name' => $g->name, 'code' => $g->kind === 'friends' ? $g->code : null,
                 'owner' => $g->owner_id === $student->id, 'chat' => $this->chatAllowed($g), 'me' => self::nameOf($g, $me),
                 'studying_now' => $me->studying_until?->isFuture() ?? false],
+            'cheering' => $cheering,
+            'cheer_for' => $cheerFor,
             'members' => $visible->map(fn (GroupMember $m) => ['id' => $m->student_id, 'name' => $names[$m->student_id], 'me' => $m->student_id === $student->id,
                 'studying' => $m->studying_until?->isFuture() ?? false])->sortByDesc('studying')->values()->all(),
             'goal' => $this->goal($g, $members),
@@ -293,6 +308,18 @@ class Groups
                 $row['question_id'] = isset($d['question_id']) ? Question::query()->whereKey($d['question_id'])->value('id') : null;
                 break;
             case 'cheer':
+                if (isset($d['member_id'])) { // a cheer for a member whose days went quiet
+                    $to = (int) $d['member_id'];
+                    abort_unless($to !== $student->id && GroupMember::query()->where('study_group_id', $g->id)->where('student_id', $to)->whereNull('left_at')->exists(), 404);
+                    $existing = GroupPost::query()->where('study_group_id', $g->id)->where('student_id', $student->id)->where('to_student_id', $to)
+                        ->where('created_at', '>=', self::week()->utc())->first();
+                    if ($existing) {
+                        return $existing;
+                    }
+                    $row['to_student_id'] = $to;
+                    $row['preset'] = isset(self::CHEERS[$d['preset'] ?? '']) ? $d['preset'] : 'strong';
+                    break;
+                }
                 $target = GroupPost::query()->where('study_group_id', $g->id)->whereNull('post_id')->findOrFail($d['post_id'] ?? 0);
                 $existing = GroupPost::query()->where('post_id', $target->id)->where('student_id', $student->id)->first();
                 if ($existing) {
@@ -405,6 +432,13 @@ class Groups
         }
         $ids = GroupMember::query()->where('study_group_id', $g->id)->whereNull('left_at')->pluck('student_id');
         $level = (int) round((float) (PracticeSession::query()->whereIn('student_id', $ids)->where('updated_at', '>=', now()->subDays(14))->avg('level') ?: 2));
+        // Toughness rises with correct answers: a strong group result last week steps the level up, a hard week steps it down.
+        $last = GroupChallenge::query()->where('study_group_id', $g->id)->whereDate('week_of', self::week()->subWeek()->toDateString())->first();
+        if ($last) {
+            $answers = GroupChallengeAnswer::query()->where('group_challenge_id', $last->id)->get(['correct']);
+            $pct = $answers->count() ? $answers->where('correct', true)->count() / $answers->count() : null;
+            $level = $pct === null ? $last->level : ($pct >= 0.75 ? $last->level + 1 : ($pct < 0.4 ? $last->level - 1 : max($level, $last->level)));
+        }
         $level = max(1, min(5, $level));
         $topicIds = Topic::query()->whereIn('unit_id', $this->unitIds($g))->pluck('id');
         $pick = Question::query()->whereIn('topic_id', $topicIds)->where('status', 'approved')->where('answer_type', 'single')

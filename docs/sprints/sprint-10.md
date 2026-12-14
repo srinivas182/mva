@@ -1,6 +1,6 @@
 # Sprint 10 — Colleges: faculty portal, batches, study groups, mentor dashboard
 
-Status: **approved by Srini on 14 Dec 2026**: all four recommendations agreed, plus **10F** (his addition: the four rules as HQ settings, and the items the answers had put off built now).
+Status: **complete, 14 Dec 2026** (PRs #44 10A+10B, #45 10C, #46 10D, #47 10F, and this end review). Approved by Srini on 14 Dec 2026: all four recommendations agreed, plus **10F** (his addition: the four rules as HQ settings, and the items the answers had put off built now).
 
 "College" here means the PU or junior college (Class 11–12) a student attends, which partners with MVA (Sprint 9: a partner of kind school or college, often with seats).
 
@@ -158,3 +158,58 @@ The status of every requirement and the agreed changes, plus the leaders review.
 2. **Messages:** no free-text chat in Sprint 10. Lecturers and mentors send cheer cards and short notes screened for pressure words; groups use preset messages and shared questions. Free chat between friends can come later, with moderation. Agree?
 3. **Mentors:** come from the college (default caseload 30). MVA's own mentors (HQ staff, later alumni in Sprint 23) use the same dashboard. Agree?
 4. **Groups:** open groups run by MVA, nicknames, up to 50 members; friends groups up to 10 with an invite code; no individual ranks in challenges. Agree?
+
+## End-of-sprint review (14 Dec 2026)
+
+### Where MVA stands against the leaders
+- **The college's own lecturers get a view no coaching app gives them.** PW and Allen build analytics for their own large batches. MVA gives a rural PU college's lecturers a chapter-by-chapter view of their batch, the week's most-missed questions with the tempting wrong option, and who needs a nudge and why. They can set a focus chapter that goes into every student's plan, pick a trap of the week for the night tip, and hold class tests in a time window. Students agree first, and a parent too for under-18s.
+- **No ranks anywhere.** PW's batch analytics compare ranks, and study-room apps post daily rankings. MVA's batch view shows the batch as a whole, and each student only on their own page. Class-test results have no names. Group challenges show only the group's score ("72% right, up from 64%").
+- **Mentoring that scales.** Allen gives every student a dedicated mentor, which is costly. MVA mentors see only the students who need them this week, with the reason, a suggested cheer, a goal the student agrees to, and a check-in record that passes on at handover. If a mentor or lecturer is worried, they refer to the counsellor with a reason category only.
+- **Safe study groups instead of WhatsApp and Telegram.**
+  - College, friends and MVA-run open groups, with nicknames in open groups and no phone numbers or links.
+  - No free-text chat by default. Friends chat is moderated and is off until HQ switches it on.
+  - Report and block on everything, with HQ moderation.
+
+### Requirements
+
+| Requirement | Status |
+|---|---|
+| College roles: lecturer and mentor (a lecturer can also mentor), two-step sign-in, never money | ✅ 10A |
+| Batches: code, lecturers by subject, students join by code, by number or with a seat; students agree first, parent's yes for under-18s; leave any time | ✅ 10A |
+| Faculty portal: active this week, coverage, chapter heatmap, most-missed with the tempting option, needs a nudge, student page with no comparison | ✅ 10B |
+| Focus chapter into plans ("Your lecturer suggests"); class tests in a window, marked automatically, results with no names; trap of the week in the night tip | ✅ 10B |
+| Mentor dashboard: caseload (default 30), this-week reasons, cheer cards, screened notes, agreed goals, check-in record, counsellor referral | ✅ 10C |
+| Study groups: college, open (nicknames, 50), friends (code, 10); weekly goal, group challenge, cheers, studying now, share questions and flashcards, preset messages | ✅ 10D |
+| Safety: no free-text chat by default, no phone numbers, report and block, hidden until HQ looks, HQ moderation, leave any time | ✅ 10D |
+| **Agreed rule 1:** academic detail only for students who agreed, parent too for under-18s; never wellbeing; no rank lists | ✅ 10A, 10B; HQ can switch items off (10F) |
+| **Agreed rule 2:** no free-text chat; screened cheer cards and notes; preset group messages | ✅ 10C, 10D; pressure words editable in HQ (10F) |
+| **Agreed rule 3:** mentors from the college (caseload 30); MVA mentors on the same dashboard | ✅ 10C, 10F |
+| **Agreed rule 4:** open groups by MVA, nicknames, up to 50; friends up to 10; no individual ranks | ✅ 10D; sizes in HQ (10F) |
+| **10F:** the four rules as HQ settings | ✅ HQ → Colleges, mentors and groups |
+| **10F:** moderated friends chat (off by default) | ✅ friends groups only, screened, reportable |
+| **10F:** MVA mentors with their own caseload | ✅ HQ → MVA mentors; students ask from Me |
+| **10F:** counsellor referral link | ✅ HQ → Counsellor referrals (the Sprint 11 counsellor portal picks these up) |
+
+### Learner promises in this sprint
+- **Toughness rises with correct answers.** A group challenge starts at the group's level. After a week when the group gets 75% or more right, the next challenge is a level tougher; after a hard week (under 40%), it eases back. A lecturer's focus chapter runs on the same adaptive ladder as all practice.
+- **Cheering when a day or week goes down.**
+  - Mentors see "no study in 3 days" or "a slower week than last" with a comeback cheer ready to send.
+  - Group members are nudged to cheer anyone whose days have gone quiet. The member sees only "Your group is cheering for you", never that they fell behind.
+  - Lecturers see the reason only, never a ranking.
+- **Morning and night tips.** The night tip carries the batch's trap of the week, once per week, chosen from the lecturer's most-missed questions.
+
+### Found and fixed during the sprint
+- Seats given by number for a batch were not keeping the batch (10A).
+- HQ → Team could change a lecturer's or mentor's role by a direct request. Now it changes HQ people only (10F).
+
+### To do after deployment
+- **WhatsApp template to submit to Meta:** `mva_batch_consent`.
+- **Colleges:** add lecturers and mentors under Team, then create batches and share the class codes.
+- **HQ:** review the settings (Colleges, mentors and groups), create the first open groups, and add MVA mentors if they will be offered from launch.
+
+### Checks
+- Backend: 253 tests pass.
+- Portal and app: types and lint clean.
+- App tests: 28 pass.
+- CI green on every PR.
+
