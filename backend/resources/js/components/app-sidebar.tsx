@@ -25,6 +25,7 @@ import {
     QrCode,
     School,
     ScrollText,
+    Settings2,
     ShieldAlert,
     Signal,
     Ticket,
@@ -63,6 +64,8 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Payments and packages', url: '/hq/billing', icon: IndianRupee });
     if (can?.manage) items.push({ title: 'Referrals and partners', url: '/hq/referrals', icon: Handshake });
     if (can?.manage) items.push({ title: 'Partner payouts', url: '/hq/payouts', icon: Banknote });
+    if (can?.manage) items.push({ title: 'Colleges, mentors and groups', url: '/hq/college-settings', icon: Settings2 });
+    if (can?.manage) items.push({ title: 'MVA mentors', url: '/hq/mentors', icon: HeartHandshake });
     if (can?.manage) items.push({ title: 'Study groups', url: '/hq/groups', icon: UsersRound });
     if (can?.manage) items.push({ title: 'Counsellor referrals', url: '/hq/counsellor-referrals', icon: LifeBuoy });
     if (can?.manage) items.push({ title: 'Misuse alerts', url: '/hq/misuse', icon: ShieldAlert });

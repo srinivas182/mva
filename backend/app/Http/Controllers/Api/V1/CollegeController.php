@@ -60,4 +60,12 @@ class CollegeController extends Controller
 
         return response()->json($mentors->forStudent($request->user()));
     }
+
+    /** Sprint 10F: ask for an MVA mentor. */
+    public function requestMentor(Request $request, Mentors $mentors): JsonResponse
+    {
+        $mentors->request($request->user());
+
+        return response()->json($mentors->forStudent($request->user()));
+    }
 }

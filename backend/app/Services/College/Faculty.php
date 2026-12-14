@@ -60,7 +60,7 @@ class Faculty
 
     public function home(User $faculty, Batch $batch): array
     {
-        return Cache::remember("faculty-home:{$faculty->id}:{$batch->id}", 300, fn () => $this->buildHome($faculty, $batch));
+        return Cache::remember("faculty-home:{$faculty->id}:{$batch->id}:".Cache::get('college.settings.v', 0), 300, fn () => $this->buildHome($faculty, $batch));
     }
 
     private function buildHome(User $faculty, Batch $batch): array

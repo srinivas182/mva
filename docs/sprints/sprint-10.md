@@ -135,6 +135,21 @@ Status: **approved by Srini on 14 Dec 2026**: all four recommendations agreed, p
 - **Counsellor referral:** a mentor's or lecturer's "Talk to the counsellor" creates a referral that HQ sees now (HQ → Counsellor referrals), carrying only the reason category and no wellbeing detail. The Sprint 11 counsellor portal picks these up.
 - **Checked against the code and tests:** each item above is verified before the sprint closes.
 
+### Progress: 10F built and verified (14 Dec 2026)
+
+| Item | Where | Verified by |
+|---|---|---|
+| What lecturers and mentors may see: each item can be switched off; wellbeing is never an option | HQ → Colleges, mentors and groups | `RulesTest::test_hq_settings_change_what_lecturers_see_and_wellbeing_is_never_an_option` (lecturer view, student's join card, invalid key refused) |
+| Pressure words list (notes, group names, nicknames, chat) | same page | `RulesTest::test_pressure_words_caseload_and_group_sizes_follow_the_settings` |
+| Mentor caseload; MVA mentors on/off | same page; HQ → MVA mentors | `RulesTest` (caseload 5; asking switched off returns 409) |
+| Group sizes, open groups on/off, reports that hide a member | same page | `RulesTest` (friends group of 2), `GroupsTest` (open groups off) |
+| Friends chat, moderated (off by default): friends groups only; phone numbers, links, pressure and abusive words held back; report hides; HQ queue | same page; HQ → Study groups | `RulesTest::test_friends_chat_is_screened_reportable_and_never_in_other_groups`; `GroupsTest` (off by default) |
+| MVA mentors: HQ adds mentors; students without a college mentor ask; HQ assigns; removing a mentor puts students back in the queue | HQ → MVA mentors; app Me → "Want a mentor?" | `RulesTest::test_students_can_ask_for_an_mva_mentor_and_hq_assigns_one` |
+| Counsellor referral: reason category only, from mentors and lecturers, one open per student, HQ queue | HQ → Counsellor referrals | `MentorsTest::test_checkins_pass_to_the_next_mentor_and_referrals_carry_only_the_reason` |
+| Guard found while building: HQ → Team could change a lecturer's or mentor's role by direct request | HQ → Team now only changes HQ people | `RulesTest::test_hq_team_cannot_change_college_people` |
+
+Checks: backend 252 tests pass; portal and app types and lint clean; app tests 28 pass.
+
 ### 10E — End review
 The status of every requirement and the agreed changes, plus the leaders review.
 

@@ -153,6 +153,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('college')->nam
     Route::get('tests', [CollegeController::class, 'tests'])->name('tests');
     Route::post('tests/{test}/start', [CollegeController::class, 'startTest'])->middleware(['access', 'throttle:test-start'])->name('tests.start');
     Route::get('mentor', [CollegeController::class, 'mentor'])->name('mentor');
+    Route::post('mentor/request', [CollegeController::class, 'requestMentor'])->middleware('throttle:redeem')->name('mentor.request');
     Route::post('mentor/goals/{message}', [CollegeController::class, 'goal'])->middleware('throttle:redeem')->name('mentor.goal');
     Route::post('{member}', [CollegeController::class, 'act'])->middleware('throttle:redeem')->name('act');
 });

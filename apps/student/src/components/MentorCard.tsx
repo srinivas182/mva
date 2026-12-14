@@ -30,6 +30,21 @@ export function MentorCard() {
     }
   }
 
+  if (inbox && !inbox.mentor && (inbox.can_request || inbox.requested)) {
+    return (
+      <Card>
+        <Label>{T.askTitle}</Label>
+        <Text style={styles.small}>{T.askLead}</Text>
+        <Text style={styles.small}>{T.sees(inbox.sees.join('; '))}</Text>
+        <Text style={styles.small}>{inbox.never}</Text>
+        {inbox.requested ? (
+          <Text style={styles.title}>{T.asked}</Text>
+        ) : (
+          <Button title={T.ask} kind="secondary" onPress={() => api.requestMentor().then(setInbox, () => undefined)} />
+        )}
+      </Card>
+    );
+  }
   if (!inbox?.mentor) return null;
   const goal = inbox.messages.find((m) => m.kind === 'goal' && m.goal?.done !== null);
   const others = inbox.messages.filter((m) => m.kind !== 'goal').slice(0, 3);

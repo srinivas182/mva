@@ -615,6 +615,10 @@ export interface MentorMessage {
 export interface MentorInbox {
   mentor: { name: string; from: string } | null;
   messages: MentorMessage[];
+  can_request: boolean;
+  requested: boolean;
+  sees: string[];
+  never: string;
 }
 
 /** Sprint 10B: a test the student's lecturer set, open in a time window. */
@@ -808,6 +812,7 @@ export function createApiClient(
     classes: () => call<{ classes: CollegeClass[] }>('GET', '/college'),
     classTests: () => call<{ tests: ClassTest[] }>('GET', '/college/tests'),
     mentor: () => call<MentorInbox>('GET', '/college/mentor'),
+    requestMentor: () => call<MentorInbox>('POST', '/college/mentor/request'),
     groups: () => call<GroupList>('GET', '/groups'),
     createGroup: (name: string) => call<{ id: number; code: string }>('POST', '/groups', { name }),
     joinGroup: (p: { code?: string; group_id?: number; nickname?: string }) => call<{ id: number }>('POST', '/groups/join', p),

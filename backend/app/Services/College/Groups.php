@@ -327,7 +327,7 @@ class Groups
     /** Sprint 10F: free-text chat only in friends groups, only when HQ has switched it on. */
     public function chatAllowed(StudyGroup $g): bool
     {
-        return $g->kind === 'friends' && (bool) self::setting('chat_on') && $g->chat_on;
+        return $g->kind === 'friends' && (bool) self::setting('chat_on');
     }
 
     public function leave(Student $student, StudyGroup $g): void
