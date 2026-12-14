@@ -120,6 +120,27 @@ export default function Group() {
     >
       {error ? <ErrorText>{error}</ErrorText> : null}
       {note ? <Lead>{note}</Lead> : null}
+      {g.cheering ? (
+        <Card>
+          <Text style={styles.title}>💪 {T.cheering(g.cheering)}</Text>
+        </Card>
+      ) : null}
+      {g.cheer_for.length ? (
+        <Card>
+          <Label>{T.cheerOn}</Label>
+          <Lead muted>{T.cheerOnLead}</Lead>
+          <Chips>
+            {g.cheer_for.map((m) => (
+              <Chip
+                key={m.id}
+                label={`💪 ${m.name}`}
+                selected={false}
+                onPress={() => act(() => api.groupPost(id, { kind: 'cheer', member_id: m.id }))}
+              />
+            ))}
+          </Chips>
+        </Card>
+      ) : null}
 
       {challenge && q ? (
         <Card>

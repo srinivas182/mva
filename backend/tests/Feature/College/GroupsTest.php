@@ -5,6 +5,8 @@ namespace Tests\Feature\College;
 use App\Models\AppSetting;
 use App\Models\GroupMember;
 use App\Models\GroupPost;
+use App\Models\PracticeAttempt;
+use App\Models\PracticeSession;
 use App\Models\Question;
 use App\Models\Student;
 use App\Models\StudyGroup;
@@ -172,5 +174,32 @@ class GroupsTest extends TestCase
         $this->as($ravi)->postJson("/api/v1/groups/{$id}/block", ['member_id' => $asha->id])->assertOk()->assertJsonCount(0, 'posts')->assertJsonMissing(['name' => 'Asha']);
         $this->as($asha)->postJson("/api/v1/groups/{$id}/posts", ['kind' => 'preset', 'preset' => 'done'])->assertOk()->assertJsonMissing(['name' => 'Ravi']);
         $this->as($kiran)->getJson("/api/v1/groups/{$id}")->assertJsonCount(2, 'posts');
+    }
+
+    public function test_a_group_cheers_a_quiet_member_and_the_challenge_steps_up_after_a_strong_week(): void
+    {
+        $asha = $this->student('+919811111111', 'Asha');
+        $ravi = $this->student('+919822222222', 'Ravi');
+        $this->join($asha);
+        $this->join($ravi);
+        $id = $this->as($asha)->getJson('/api/v1/groups')->json('mine.0.id');
+        PracticeSession::create(['student_id' => $asha->id, 'unit_id' => $this->units['Physics']->id, 'size' => 10, 'level' => 2]);
+        PracticeAttempt::create(['practice_session_id' => PracticeSession::query()->first()->id, 'student_id' => $asha->id,
+            'question_id' => Question::query()->first()->id, 'unit_id' => $this->units['Physics']->id, 'level' => 1, 'correct' => true, 'answer' => 'A']);
+
+        // Ravi has been quiet: Asha is nudged to cheer him; Ravi sees only that the group is cheering.
+        $this->as($asha)->getJson("/api/v1/groups/{$id}")->assertJsonPath('cheer_for.0.name', 'Ravi');
+        $this->postJson("/api/v1/groups/{$id}/posts", ['kind' => 'cheer', 'member_id' => $ravi->id])->assertOk()->assertJsonPath('cheer_for', [])->assertJsonCount(0, 'posts');
+        $this->as($ravi)->getJson("/api/v1/groups/{$id}")->assertJsonPath('cheering', 1)->assertJsonPath('cheer_for', []);
+        $this->getJson('/api/v1/groups')->assertJsonPath('mine.0.cheering', 1);
+        $this->assertStringNotContainsString('quiet', $this->getJson("/api/v1/groups/{$id}")->getContent());
+
+        // A strong group result this week steps next week's challenge up a level.
+        $qs = $this->as($asha)->getJson("/api/v1/groups/{$id}/challenge")->json();
+        foreach ($qs['questions'] as $q) {
+            $this->postJson("/api/v1/groups/{$id}/challenge", ['question_id' => $q['id'], 'answer' => 'A']);
+        }
+        $this->travel(7)->days();
+        $this->assertSame($qs['level'] + 1, $this->getJson("/api/v1/groups/{$id}/challenge")->json('level'));
     }
 }

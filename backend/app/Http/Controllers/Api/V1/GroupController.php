@@ -44,7 +44,7 @@ class GroupController extends Controller
     public function post(Request $request, StudyGroup $group): JsonResponse
     {
         $d = $request->validate(['kind' => ['required', 'in:preset,cheer,share,chat'], 'preset' => ['nullable', 'string', 'max:16'], 'post_id' => ['nullable', 'integer'],
-            'question_id' => ['nullable', 'integer'], 'content_item_id' => ['nullable', 'integer'], 'card' => ['nullable', 'integer', 'min:0'], 'text' => ['nullable', 'string', 'max:300']]);
+            'question_id' => ['nullable', 'integer'], 'content_item_id' => ['nullable', 'integer'], 'card' => ['nullable', 'integer', 'min:0'], 'member_id' => ['nullable', 'integer'], 'text' => ['nullable', 'string', 'max:300']]);
         $this->groups->post($request->user(), $group, $d);
 
         return response()->json($this->groups->show($request->user(), $group));
