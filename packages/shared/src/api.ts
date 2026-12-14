@@ -529,6 +529,13 @@ export interface Plan {
   per_month: number;
 }
 
+/** Sprint 9B: sharing study days with the partner (school, teacher…) whose code the student used. */
+export interface PartnerShare {
+  partner: string;
+  status: 'off' | 'on' | 'waiting_parent' | 'parent_declined';
+  needs_parent: boolean;
+}
+
 /** Sprint 8A: the student's invite code. Rewards come after the friend pays and the refund window passes. */
 export interface Invite {
   on: boolean;
@@ -702,6 +709,8 @@ export function createApiClient(
       }>('POST', '/billing/redeem', { code }),
     /** Sprint 8A: the student's invite code and what it has earned. */
     invite: () => call<{ invite: Invite }>('GET', '/billing/invite'),
+    partnerShare: () => call<{ share: PartnerShare | null }>('GET', '/partner-share'),
+    setPartnerShare: (on: boolean) => call<{ share: PartnerShare | null }>('POST', '/partner-share', { on }),
     cancelRenewal: () => call<{ access: Access }>('POST', '/billing/cancel'),
     /** Sprint 7B: Ask Mayura. Pass a FormData with question, via and/or photo. */
     askMayura: (body: FormData) => call<{ doubt: Doubt }>('POST', '/ask', body),

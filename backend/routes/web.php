@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Partner\PortalController;
+use App\Http\Controllers\PartnerPublicController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\PayPlansController;
 use App\Http\Controllers\SiteController;
@@ -19,6 +21,26 @@ Route::get('invoices/{invoice}.pdf', [PayController::class, 'invoice'])->middlew
 
 Route::middleware(['auth', 'two-factor', 'audit'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+});
+
+// Sprint 9B: partners — applying on the website, the code link students open, a parent's yes to sharing, and the portal.
+Route::post('partners/apply', [PartnerPublicController::class, 'apply'])->middleware('throttle:5,10')->name('partners.apply');
+Route::get('j/{code}', [PartnerPublicController::class, 'join'])->where('code', '[A-Za-z0-9]{4,16}')->middleware('throttle:60,1')->name('join');
+Route::get('partner-share/{share}', [PartnerPublicController::class, 'share'])->middleware('signed')->name('partner-share.show');
+Route::post('partner-share/{share}', [PartnerPublicController::class, 'answer'])->middleware(['signed', 'throttle:10,1'])->name('partner-share.answer');
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefix('partner')->name('partner.')->controller(PortalController::class)->group(function () {
+    Route::get('/', 'home')->name('home');
+    Route::get('students', 'students')->name('students');
+    Route::get('codes', 'codes')->name('codes');
+    Route::get('poster', 'poster')->name('poster');
+    Route::get('terms', 'terms')->name('terms');
+    Route::post('terms', 'acceptTerms')->name('terms.accept');
+    Route::middleware('can:partner-money')->group(function () {
+        Route::get('team', 'team')->name('team');
+        Route::post('team', 'addStaff')->name('team.store');
+        Route::post('team/{user}/link', 'resend')->name('team.link');
+        Route::delete('team/{user}', 'removeStaff')->name('team.destroy');
+    });
 });
 
 require __DIR__.'/content.php';

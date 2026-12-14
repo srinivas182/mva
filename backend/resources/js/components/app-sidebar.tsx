@@ -19,6 +19,7 @@ import {
     MessagesSquare,
     Mic,
     PlugZap,
+    QrCode,
     ScrollText,
     Signal,
     UserCog,
@@ -29,7 +30,13 @@ import AppLogo from './app-logo';
 
 export function AppSidebar() {
     const { can } = usePage<SharedData>().props;
-    const items: NavItem[] = [{ title: 'Dashboard', url: '/dashboard', icon: LayoutGrid }];
+    const home = can?.partner ? '/partner' : '/dashboard';
+    const items: NavItem[] = [{ title: can?.partner ? 'Home' : 'Dashboard', url: home, icon: LayoutGrid }];
+    // Sprint 9B: the partner portal.
+    if (can?.partner) items.push({ title: 'Students', url: '/partner/students', icon: Users });
+    if (can?.partner) items.push({ title: 'Code and poster', url: '/partner/codes', icon: QrCode });
+    if (can?.partnerMoney) items.push({ title: 'Team', url: '/partner/team', icon: UserCog });
+    if (can?.partner) items.push({ title: 'Partner terms', url: '/partner/terms', icon: ScrollText });
     if (can?.manage) items.push({ title: 'Students', url: '/hq/students', icon: Users });
     if (can?.manage) items.push({ title: 'Exams & content', url: '/hq/exams', icon: GraduationCap });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });
@@ -58,7 +65,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href="/dashboard" prefetch>
+                            <Link href={home} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>

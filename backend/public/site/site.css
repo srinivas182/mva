@@ -302,6 +302,16 @@ body[data-theme=dawn]{--gen-bg:#FFF8EA;--gen-accent:#B57F0D;--gen-band:#2B1E05}
 .gen-cta{background:var(--gen-band);color:#fff;padding:96px 0}
 .gen-cta .wrap{display:flex;align-items:center;justify-content:space-between;gap:40px}
 .gen-cta p{color:#BFD6D8}
+.gen-apply form{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin-top:40px}
+.gen-apply label{display:grid;gap:8px;font-weight:700;font-size:15px;color:var(--gen-fg)}
+.gen-apply .full{grid-column:1/-1}
+.gen-apply input,.gen-apply select,.gen-apply textarea{font:500 16px Manrope,sans-serif;padding:14px;border:1.5px solid rgba(7,26,36,.18);border-radius:14px;background:#fff;color:#071A24}
+.gen-apply .check{display:flex;gap:12px;align-items:flex-start;font-weight:500}
+.gen-apply .check input{width:22px;height:22px;margin-top:2px}
+.gen-apply .hp{position:absolute;left:-9999px}
+.gen-apply .note{border-radius:16px;padding:18px;margin-top:32px;background:var(--gen-card)}
+.gen-apply button.btn{border:0;cursor:pointer;font-family:inherit}
+.gen-apply .err{color:#B42318;font-weight:600}
 .gen :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media (max-width: 900px){
  .gen{padding:72px 0}.wrap.narrow{width:auto}
@@ -309,4 +319,5 @@ body[data-theme=dawn]{--gen-bg:#FFF8EA;--gen-accent:#B57F0D;--gen-band:#2B1E05}
  .gen-cards{grid-template-columns:1fr;gap:16px;margin-top:32px}
  .gen-two{grid-template-columns:1fr;gap:32px}.gen-media.flip .gen-art{order:0}
  .gen-cta .wrap{flex-direction:column;align-items:flex-start}
+ .gen-apply form{grid-template-columns:1fr}
 }

@@ -1,0 +1,84 @@
+{
+    "slug": "partners",
+    "title": "Partner with us · Mayura Virtual Academy",
+    "description": "Schools, coaching centres, teachers and NGOs: bring NEET and JEE preparation to your students, see who has started, and earn a share of what students pay.",
+    "blocks": [
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Partner with Mayura Virtual Academy",
+                "body": "Schools, coaching centres, teachers and NGOs already know the students who need help most. Partner with us and your students get daily NEET and JEE preparation on any phone, with AI teachers, practice that grows with them and tips every morning and night.\n\nYou get a code, a link and a poster for your notice board. You see who has started, and you earn a share of what students pay after the 7-day refund window. Or buy seats for your students at a partner price."
+            }
+        },
+        {
+            "type": "feature_grid",
+            "data": {
+                "title": "What you get",
+                "sub": "Everything is in your partner portal, with two-step sign-in.",
+                "items": [
+                    {
+                        "title": "Your code and poster",
+                        "text": "A code, a link and a QR poster in the Mayura brand. Students enter the code in the app or open your link."
+                    },
+                    {
+                        "title": "Who has started",
+                        "text": "See which students joined with your code, who has begun and who has a plan. Study days only when a student chooses to share them."
+                    },
+                    {
+                        "title": "Earnings you can check",
+                        "text": "A share of what students pay, counted after the refund window, paid monthly with a TDS statement."
+                    },
+                    {
+                        "title": "Seats for your students",
+                        "text": "Buy seats in bulk at a partner price and give them by phone number or printed codes."
+                    },
+                    {
+                        "title": "No pressure on students",
+                        "text": "No ranks, no leaderboards and no messages from partners to students. Wellbeing is always private."
+                    },
+                    {
+                        "title": "Your team",
+                        "text": "Add teachers or counsellors who see students but not money."
+                    }
+                ]
+            }
+        },
+        {
+            "type": "faq",
+            "data": {
+                "title": "Questions partners ask",
+                "items": [
+                    {
+                        "q": "Who can partner?",
+                        "a": "Schools, colleges, coaching centres, teachers, NGOs and trusts. Partners must be adults or organisations."
+                    },
+                    {
+                        "q": "How much do we earn?",
+                        "a": "A share of what each student pays (after GST and any refund), for an agreed number of months. We agree the share when we approve your application."
+                    },
+                    {
+                        "q": "When are we paid?",
+                        "a": "Every month, once your earnings pass the 7-day refund window and your PAN and bank details are checked. TDS is deducted as the law requires and shown on your statement."
+                    },
+                    {
+                        "q": "Can we see students' marks?",
+                        "a": "No. You see who joined and who has started. A student can choose to share study days and lessons finished with you; under-18s need a parent's yes. Marks, ranks and anything about wellbeing stay private."
+                    },
+                    {
+                        "q": "Can we message students in the app?",
+                        "a": "No. Partners cannot send messages through Mayura. This keeps the app free of pressure."
+                    }
+                ]
+            }
+        },
+        {
+            "type": "partner_apply",
+            "data": {
+                "title": "Apply to partner",
+                "lead": "Tell us about you. We check every application and call you within 3 working days.",
+                "button": "Apply to partner",
+                "thanks": "Thank you. We will call you within 3 working days."
+            }
+        }
+    ]
+}

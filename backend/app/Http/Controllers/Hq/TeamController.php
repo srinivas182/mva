@@ -31,12 +31,12 @@ class TeamController extends Controller
         $signIns = AuditLog::query()->where('action', 'user.signed_in')->where('actor_type', 'user')->selectRaw('actor_id, max(created_at) as at')->groupBy('actor_id')->pluck('at', 'actor_id');
 
         return Inertia::render('hq/team/index', [
-            'people' => User::query()->whereNotNull('role')->orderBy('name')->get()->map(fn (User $u) => [
+            'people' => User::query()->whereIn('role', array_map(fn ($r) => $r->value, PortalRole::hq()))->orderBy('name')->get()->map(fn (User $u) => [
                 'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role?->value, 'subjects' => $u->expert_subjects ?? [],
                 'two_factor' => TwoFactor::enabled($u), 'me' => $u->id === $request->user()->id,
                 'last_sign_in' => isset($signIns[$u->id]) ? Carbon::parse($signIns[$u->id])->timezone('Asia/Kolkata')->format('d M Y, g:i a') : null,
             ]),
-            'roles' => collect(PortalRole::cases())->mapWithKeys(fn ($r) => [$r->value => $r->label()]),
+            'roles' => collect(PortalRole::hq())->mapWithKeys(fn ($r) => [$r->value => $r->label()]),
             'subjects' => Subject::query()->orderBy('name')->distinct()->pluck('name')->values(),
             'link' => $request->session()->get('team.link'),
             'two_factor_required' => TwoFactor::required(),
@@ -54,6 +54,7 @@ class TeamController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        abort_if($user->role?->isPartner(), 404); // partner people are managed by their partner and HQ → Partners
         $d = $this->validated($request, $user);
         if ($user->role === PortalRole::HqAdmin && $d['role'] !== PortalRole::HqAdmin->value) {
             $this->keepOneAdmin($user);
@@ -73,13 +74,14 @@ class TeamController extends Controller
 
     public function resend(User $user): RedirectResponse
     {
-        abort_if($user->role === null, 404);
+        abort_if($user->role === null || $user->role->isPartner(), 404);
 
         return back()->with('team.link', ['name' => $user->name, 'url' => $this->link($user)]);
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
+        abort_if($user->role?->isPartner(), 404);
         if ($user->id === $request->user()->id) {
             throw ValidationException::withMessages(['user' => 'You cannot remove yourself.']);
         }
@@ -97,7 +99,7 @@ class TeamController extends Controller
         $d = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => [$user ? 'nullable' : 'required', 'email', 'max:160', Rule::unique('users', 'email')->ignore($user?->id)],
-            'role' => ['required', Rule::in(array_map(fn ($r) => $r->value, PortalRole::cases()))],
+            'role' => ['required', Rule::in(array_map(fn ($r) => $r->value, PortalRole::hq()))],
             'subjects' => ['array'], 'subjects.*' => ['string', 'max:60'],
         ]);
         if ($d['role'] === PortalRole::SubjectExpert->value && empty($d['subjects'])) {

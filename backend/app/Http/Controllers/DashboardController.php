@@ -7,6 +7,7 @@ use App\Models\Exam;
 use App\Models\Question;
 use App\Services\AiMediaClient;
 use App\Services\Costs\VideoCosts;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -14,9 +15,12 @@ use Inertia\Response;
 /** Portal home: what needs attention for the signed-in role. */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, AiMediaClient $ai, VideoCosts $videoCosts): Response
+    public function __invoke(Request $request, AiMediaClient $ai, VideoCosts $videoCosts): Response|RedirectResponse
     {
         $user = $request->user();
+        if ($user->isPartner()) {
+            return redirect()->route('partner.home'); // Sprint 9B: partners have their own portal
+        }
         $canManage = $user->can('manage-content');
         $canReview = $user->can('review-content');
 

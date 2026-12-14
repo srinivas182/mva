@@ -11,5 +11,5 @@
   <path d="M260 760 C 420 740, 560 700, 700 680" stroke="#F2B233" stroke-width="5" fill="none" stroke-linecap="round"/>
   <g fill="#06141D"><circle cx="704" cy="626" r="13"/><path d="M694 640 C 688 656, 690 672, 694 684 L 714 684 C 716 670, 716 654, 712 642Z"/><path d="M712 648 L 736 628 L 740 634 L 716 658Z"/></g>
  </svg>
- <div class="pwrap" id="partners"><div class="wrap partners"><div><h3>{{ $b['partners_title'] }}</h3><p style="color:#BFD6D8">{{ $b['partners_text'] }}</p></div><a class="btn ghost" href="{{ $contactUrl }}">{{ $b['partners_cta'] }}</a></div></div>
+ <div class="pwrap" id="partners"><div class="wrap partners"><div><h3>{{ $b['partners_title'] }}</h3><p style="color:#BFD6D8">{{ $b['partners_text'] }}</p></div><a class="btn ghost" href="/partners">{{ $b['partners_cta'] }}</a></div></div>
 </section>
