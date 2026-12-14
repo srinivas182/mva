@@ -49,6 +49,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_mentor' => 'boolean',
             'password' => 'hashed',
             'role' => PortalRole::class,
             'expert_subjects' => 'array',
@@ -66,6 +67,17 @@ class User extends Authenticatable
     public function isPartner(): bool
     {
         return (bool) $this->role?->isPartner() && $this->partner_id !== null;
+    }
+
+    public function isFaculty(): bool
+    {
+        return $this->role === PortalRole::Faculty && $this->partner_id !== null;
+    }
+
+    /** A mentor: a college's mentor, a lecturer who also mentors, or (Sprint 10F) one of MVA's own mentors. */
+    public function isMentor(): bool
+    {
+        return $this->role === PortalRole::Mentor || ($this->role === PortalRole::Faculty && $this->is_mentor);
     }
 
     public function isPartnerOwner(): bool

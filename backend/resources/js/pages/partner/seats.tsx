@@ -43,6 +43,7 @@ type Props = {
     expiry_months: number;
     buyer: { name: string; state: string | null; gstin: string; address: string };
     states: string[];
+    batches: { id: number; name: string }[];
 };
 type Quote = { seats: number; list_price_inr: number; discount_pct: number; per_seat_inr: number; total_inr: number };
 
@@ -162,7 +163,7 @@ function Buy({
 }
 
 export default function PartnerSeats(p: Props) {
-    const give = useForm({ lines: '' });
+    const give = useForm<{ lines: string; batch_id: number | '' }>({ lines: '', batch_id: '' });
     const [printCount, setPrintCount] = useState(30);
     const c = p.counts;
     return (
@@ -190,6 +191,23 @@ export default function PartnerSeats(p: Props) {
                     onChange={(e) => give.setData('lines', e.target.value)}
                     aria-label="Mobile numbers"
                 />
+                {p.batches.length ? (
+                    <label className="flex flex-wrap items-center gap-2 text-sm">
+                        For batch (the student is asked to join it too)
+                        <select
+                            className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                            value={give.data.batch_id}
+                            onChange={(e) => give.setData('batch_id', e.target.value ? Number(e.target.value) : '')}
+                        >
+                            <option value="">No batch</option>
+                            {p.batches.map((b) => (
+                                <option key={b.id} value={b.id}>
+                                    {b.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                ) : null}
                 <div className="flex flex-wrap items-center gap-3">
                     <Button
                         disabled={!c.available || give.processing}
@@ -199,6 +217,7 @@ export default function PartnerSeats(p: Props) {
                     </Button>
                     <form method="post" action="/partner/seats/print" target="_blank" className="flex items-center gap-2">
                         <input type="hidden" name="_token" value={csrf()} />
+                        {give.data.batch_id ? <input type="hidden" name="batch_id" value={give.data.batch_id} /> : null}
                         <Label htmlFor="count">or print</Label>
                         <Input
                             id="count"

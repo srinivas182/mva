@@ -21,6 +21,7 @@ import {
     Mic,
     PlugZap,
     QrCode,
+    School,
     ScrollText,
     ShieldAlert,
     Signal,
@@ -33,12 +34,14 @@ import AppLogo from './app-logo';
 
 export function AppSidebar() {
     const { can } = usePage<SharedData>().props;
-    const home = can?.partner ? '/partner' : '/dashboard';
-    const items: NavItem[] = [{ title: can?.partner ? 'Home' : 'Dashboard', url: home, icon: LayoutGrid }];
+    const home = can?.partner ? '/partner' : can?.faculty ? '/faculty' : '/dashboard';
+    const items: NavItem[] = can?.faculty && !can?.partner ? [] : [{ title: can?.partner ? 'Home' : 'Dashboard', url: home, icon: LayoutGrid }];
     // Sprint 9B: the partner portal.
+    if (can?.faculty) items.push({ title: 'My batches', url: '/faculty', icon: GraduationCap });
     if (can?.partner) items.push({ title: 'Students', url: '/partner/students', icon: Users });
     if (can?.partner) items.push({ title: 'Code and poster', url: '/partner/codes', icon: QrCode });
     if (can?.partner) items.push({ title: 'Seats', url: '/partner/seats', icon: Ticket });
+    if (can?.partner) items.push({ title: 'Batches', url: '/partner/batches', icon: School });
     if (can?.partnerMoney) items.push({ title: 'Payouts', url: '/partner/payouts', icon: Wallet });
     if (can?.partnerMoney) items.push({ title: 'Team', url: '/partner/team', icon: UserCog });
     if (can?.partner) items.push({ title: 'Partner terms', url: '/partner/terms', icon: ScrollText });

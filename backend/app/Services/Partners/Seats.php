@@ -4,6 +4,7 @@ namespace App\Services\Partners;
 
 use App\Models\AppSetting;
 use App\Models\AuditLog;
+use App\Models\Batch;
 use App\Models\Package;
 use App\Models\Partner;
 use App\Models\Seat;
@@ -14,6 +15,7 @@ use App\Services\Billing\Access;
 use App\Services\Billing\Invoices;
 use App\Services\Billing\Razorpay;
 use App\Services\Billing\Referrals;
+use App\Services\College\Batches;
 use App\Services\Identity\Phone;
 use App\Services\Messaging\Messenger;
 use Illuminate\Support\Collection;
@@ -153,7 +155,7 @@ class Seats
      * @param  list<array{phone: string, label?: string|null}>  $people
      * @return array{given: int, skipped: list<string>}
      */
-    public function assign(Partner $partner, array $people): array
+    public function assign(Partner $partner, array $people, ?int $batchId = null): array
     {
         $given = 0;
         $skipped = [];
@@ -169,9 +171,9 @@ class Seats
 
                 continue;
             }
-            $seat = DB::transaction(function () use ($partner, $phone, $p) {
+            $seat = DB::transaction(function () use ($partner, $phone, $p, $batchId) {
                 $seat = $this->available($partner)->whereNull('printed_at')->lockForUpdate()->first();
-                $seat?->update(['status' => 'assigned', 'phone' => $phone, 'label' => $p['label'] ?? null, 'assigned_at' => now()]);
+                $seat?->update(['status' => 'assigned', 'phone' => $phone, 'label' => $p['label'] ?? null, 'assigned_at' => now(), 'batch_id' => $batchId]);
 
                 return $seat;
             });
@@ -198,11 +200,11 @@ class Seats
     }
 
     /** Marks the next seats as printed (they then go to whoever holds the paper) and returns their codes. */
-    public function print(Partner $partner, int $count): Collection
+    public function print(Partner $partner, int $count, ?int $batchId = null): Collection
     {
-        return DB::transaction(function () use ($partner, $count) {
+        return DB::transaction(function () use ($partner, $count, $batchId) {
             $seats = $this->available($partner)->whereNull('printed_at')->limit($count)->lockForUpdate()->get();
-            Seat::query()->whereIn('id', $seats->pluck('id'))->update(['printed_at' => now()]);
+            Seat::query()->whereIn('id', $seats->pluck('id'))->update(['printed_at' => now(), 'batch_id' => $batchId]);
 
             return $seats->pluck('code');
         });
@@ -216,7 +218,7 @@ class Seats
         if ($age > 24 && $age < $days * 24) {
             throw ValidationException::withMessages(['seat' => "A seat can be taken back within a day of giving it (to fix a mistake), or after {$days} days if it is still unused."]);
         }
-        $seat->update(['status' => 'available', 'phone' => null, 'label' => null, 'assigned_at' => null]);
+        $seat->update(['status' => 'available', 'phone' => null, 'label' => null, 'assigned_at' => null, 'batch_id' => null]);
     }
 
     /** The student enters a seat code ("Have a code?"). */
@@ -248,6 +250,9 @@ class Seats
             }
             $seat->update(['status' => 'used', 'student_id' => $student->id, 'used_at' => now(), 'phone' => $seat->phone ?? $student->phone]);
             $sub = $this->access->extend($student, 'seat', $seat->order->package_id, (int) $seat->order->package->months);
+            if ($seat->batch_id && ($batch = Batch::query()->find($seat->batch_id)) && $batch->active) {
+                app(Batches::class)->invite($batch, $student, 'seat'); // Sprint 10A: still asks the student to agree
+            }
 
             return ['days' => (int) $sub->starts_at->diffInDays($sub->ends_at), 'package' => $seat->order->package->name, 'until' => $sub->ends_at->toIso8601String(), 'from' => $seat->partner->name];
         });

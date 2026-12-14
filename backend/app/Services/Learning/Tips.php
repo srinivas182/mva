@@ -11,6 +11,7 @@ use App\Models\PushToken;
 use App\Models\Student;
 use App\Models\StudentProfile;
 use App\Models\Tip;
+use App\Services\College\Faculty;
 use App\Services\Messaging\Messenger;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
@@ -104,6 +105,15 @@ class Tips
         if (! $cheeredThisWeek && $week->sum('minutes') >= 60 && $week->where('status', 'done')->sum('minutes') < 0.5 * $week->sum('minutes')) {
             $lines[] = __('tips.light_week');
             $data['week_cheer'] = true;
+        }
+
+        // Sprint 10B: the trap the student's lecturer picked for the batch this week, on the first night after it was set.
+        $trap = Faculty::trapFor($student, $day);
+        $sentTrap = $trap && Tip::query()->where('student_id', $student->id)->where('slot', 'night')
+            ->whereBetween('day', [$day->startOfWeek()->toDateString(), $day->subDay()->toDateString()])->get()->contains(fn (Tip $t) => ($t->data['batch_trap_id'] ?? null) === $trap->id);
+        if ($trap && ! $sentTrap) {
+            $lines[] = __('tips.batch_trap', ['stem' => Str::limit((string) $trap->question?->stem, 100)]).($trap->note ? ' '.rtrim($trap->note, '.').'.' : '');
+            $data['batch_trap_id'] = $trap->id;
         }
 
         $tomorrow = $day->addDay();

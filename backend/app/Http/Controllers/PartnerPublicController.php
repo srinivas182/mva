@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BatchStudent;
 use App\Models\Partner;
 use App\Models\PartnerShare;
 use App\Models\ReferralCode;
 use App\Models\Seat;
 use App\Services\Billing\Referrals;
+use App\Services\College\Batches;
 use App\Services\Partners\Partners;
 use App\Services\Site\Pages;
 use Illuminate\Http\RedirectResponse;
@@ -52,6 +54,23 @@ class PartnerPublicController extends Controller
         abort_unless($seat && in_array($seat->status, ['available', 'assigned'], true), 404);
 
         return view('partner.join', ['code' => $seat->code, 'from' => $seat->partner->name, 'seat' => $seat->order->package->name] + app(Pages::class)->links());
+    }
+
+    /** Sprint 10A: a parent says yes or no to their child joining a college class. */
+    public function batchConsent(BatchStudent $member): View
+    {
+        $member->load('student', 'batch.partner');
+
+        return view('partner.batch-consent', ['m' => $member, 'done' => $member->status !== 'waiting_parent', 'action' => request()->fullUrl(),
+            'sees' => array_values(Batches::sees()), 'never' => Batches::NEVER]);
+    }
+
+    public function batchAnswer(Request $request, BatchStudent $member, Batches $batches): RedirectResponse
+    {
+        $d = $request->validate(['answer' => ['required', Rule::in(['yes', 'no'])]]);
+        $batches->parentAnswer($member, $d['answer'] === 'yes');
+
+        return back();
     }
 
     public function share(PartnerShare $share): View

@@ -31,7 +31,7 @@ function goBack() {
  */
 export default function Exam() {
   const { api } = useSession();
-  const params = useLocalSearchParams<{ id?: string; kind?: string; unit?: string; exam?: string; task?: string }>();
+  const params = useLocalSearchParams<{ id?: string; kind?: string; unit?: string; exam?: string; task?: string; classTest?: string }>();
   const [paper, setPaper] = useState<TestPaper | null>(null);
   const [responses, setResponses] = useState<Record<number, TestResponseState>>({});
   const [current, setCurrent] = useState(0);
@@ -54,14 +54,16 @@ export default function Exam() {
   useEffect(() => {
     const load = params.id
       ? api.test(Number(params.id)).then((r) => r.test)
-      : api
-          .startTest({
-            kind: (params.kind as TestKind) ?? 'mini_mock',
-            unit_id: params.unit ? Number(params.unit) : undefined,
-            exam_id: params.exam ? Number(params.exam) : undefined,
-            plan_task_id: params.task ? Number(params.task) : undefined,
-          })
-          .then((r) => r.test);
+      : params.classTest
+        ? api.startClassTest(Number(params.classTest)).then((r) => r.test)
+        : api
+            .startTest({
+              kind: (params.kind as TestKind) ?? 'mini_mock',
+              unit_id: params.unit ? Number(params.unit) : undefined,
+              exam_id: params.exam ? Number(params.exam) : undefined,
+              plan_task_id: params.task ? Number(params.task) : undefined,
+            })
+            .then((r) => r.test);
     load.then(
       (p) => {
         if (p.status === 'submitted') return router.replace({ pathname: '/result/[id]', params: { id: String(p.id) } });
@@ -81,7 +83,7 @@ export default function Exam() {
         else setError(e instanceof ApiError ? e.message : t.common.offline);
       },
     );
-  }, [api, params.id, params.kind, params.unit, params.exam, params.task]);
+  }, [api, params.id, params.kind, params.unit, params.exam, params.task, params.classTest]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(tick()), 1000);

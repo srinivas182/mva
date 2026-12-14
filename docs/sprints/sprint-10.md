@@ -1,0 +1,126 @@
+# Sprint 10 — Colleges: faculty portal, batches, study groups, mentor dashboard
+
+Status: **approved by Srini on 14 Dec 2026**: all four recommendations agreed, plus **10F** (his addition: the four rules as HQ settings, and the items the answers had put off built now).
+
+"College" here means the PU or junior college (Class 11–12) a student attends, which partners with MVA (Sprint 9: a partner of kind school or college, often with seats).
+
+## Start-of-sprint review
+
+### What the leaders do
+- **PW:** Power Batch uses two teachers, one teaching live and one for doubts and mentoring. The School Integrated Program brings PW into schools with teacher training and account managers. Vidyapeeth centres give parents a student-and-parent dashboard with performance and attendance, plus parent-teacher meetings. PW's batch analytics track study streaks and compare ranks and accuracy.
+- **Allen Digital:** each student gets a dedicated mentor, and parents get e-PTMs. Allen's mentors build schedules and track progress. One App Store review complains of "no faculty assigned to your batch" when asking a doubt.
+- **Peer study:** students turn to WhatsApp and Telegram groups, "virtual library" study rooms with daily rankings, and apps with peer leaderboards.
+
+### Their gaps
+- **Built for large coaching batches, not rural colleges:** lecturers at a PU college get no view of what their own students practise, where they get stuck, or who has gone quiet.
+- **Ranks everywhere:** rank comparisons, daily rankings in study rooms and peer leaderboards bring back the pressure MVA has removed.
+- **Unmoderated groups:** WhatsApp and Telegram groups mix minors and strangers and share phone numbers, with no reporting.
+- **Mentoring that does not scale:** one mentor per student is costly, so mentors end up chasing everyone instead of the few who need help that week.
+
+### What MVA does instead
+- **A faculty portal for the college's own lecturers:**
+  - batch by batch, which chapters are covered;
+  - a chapter heatmap of where the batch is strong or weak;
+  - this week's most-missed questions and traps;
+  - "who needs a nudge" (gone quiet, stuck on a chapter).
+  Lecturers can **set a focus chapter** (it appears in each student's plan) and **hold a batch test** in a time window.
+- **No rank lists anywhere:** lecturers see the batch as a heatmap and each student on their own page, never a list sorted by marks.
+- **Mentors see only the students who need them this week:** quiet for 3 days, a day or week that went down, stuck on a chapter, a test missed. They act with a warm cheer card, a short note and a goal agreed with the student.
+- **Safe study groups:**
+  - three kinds: **college** groups (made from batches), **open** groups run by MVA (by exam, state and subject, with nicknames only) and **friends** groups (invite code, up to 10);
+  - shared weekly goals, group challenges (the same questions for all, showing the group's result, never individual ranks), cheers and "studying now";
+  - **no free-text chat** with strangers, no phone numbers shown, and report and block on everything.
+
+### Learner promises in this sprint
+- **Toughness rises with correct answers:** group challenges start at the group's level and step up as the group gets them right. A lecturer's focus chapter still runs on the adaptive ladder.
+- **Cheering when a day or week goes down:** mentors and groups get a nudge to cheer. The student sees "Your group is cheering for you", never "you fell behind".
+- **Morning and night tips:** the night tip can carry the batch's trap of the week, chosen from the lecturer's most-missed questions.
+
+## The plan, in five parts
+
+### 10A — Colleges, faculty and batches
+- **New college roles:** **Faculty** (lecturer) and **Mentor**, added by the college's owner under Team, with two-step sign-in. They see students' learning, never money. A lecturer can also be a mentor.
+- **Batches:** for example "12 Science A · NEET", with an exam, a year and its lecturers by subject.
+- **How students join:**
+  - with a **batch code** (in the app, "Have a code?");
+  - automatically when a seat given with a batch label is used;
+  - or added by number by the college; the student must still accept.
+- **Joining asks the student** (and the parent, for under-18s) **to agree** to what lecturers and mentors will see:
+  - practice and test results by chapter, weak chapters and mistakes;
+  - never wellbeing, counselling, Ask Mayura questions or anything private.
+- **Leaving:** a student can leave a batch any time; lecturers then see nothing more.
+
+### 10B — Faculty portal
+- **Batch home:**
+  - who is active this week;
+  - syllabus coverage;
+  - a **chapter heatmap** (mastery across the batch);
+  - **most-missed questions and traps** this week, with the tempting wrong option;
+  - **needs a nudge**.
+- **Student page:** chapters, mastery, recent tests, mistakes by type and study days. **No comparison with classmates.**
+- **Set a focus chapter for the week:** it shows in each student's Today as "Your lecturer suggests: Optics", and the planner works it in without dropping the student's own plan.
+- **Batch tests:** a chapter test or mini mock, open in a time window (for example Saturday 10–11 am), marked automatically, with results for the batch as a heatmap and for each student on their own page.
+- **Trap of the week:** pick one of the batch's most-missed questions, and Gargi uses it in that night's tip for the batch.
+
+### Progress: 10A + 10B built (14 Dec 2026)
+
+- Batches: the college creates a batch (class code `CLASS-XXXX-XX`), names its lecturers per subject, and adds students by class code, by mobile number, or with a seat given for the batch. Numbers not yet on MVA become invitations when that number signs in.
+- Students agree first: the invitation shows who teaches and exactly what lecturers see, and what they never see. Under-18s wait for a parent's yes on WhatsApp (template `mva_batch_consent`: "{{1}} has been invited to join {{2}} at {{3}} on Mayura Virtual Academy. Their lecturers would see their practice, tests and chapters, never how they feel. Answer here: {{4}}"). Students can leave at any time.
+- Faculty portal: chapter heatmap for the lecturer's subjects (no names, no ranks), studied-this-week count, coverage, most-missed questions with the tempting wrong option, "needs a nudge" with the reason only, one student's own page, focus chapter into plans ("Your lecturer suggests"), trap of the week in the batch's night tip (once a week), class tests open only in their window (times in India time) with nameless results.
+- App: "From your lecturer" class tests on the Tests screen; class invitations in Me; class codes work in the code box.
+- Fixed while testing: seats given by number for a batch now keep the batch.
+- Checks: backend 238 tests pass; portal and app types and lint clean; app tests 28 pass.
+
+### 10C — Mentor dashboard
+- **Caseload:** set by the college (default up to 30 students each); students see who their mentor is.
+- **This week:** only the students who need attention, each with the reason (quiet 3 days, a down week, stuck on a chapter, a missed batch test), and an "all fine" list kept short.
+- **Actions:**
+  - **cheer cards** (warm, ready-written, in the Mayura voice);
+  - a **short note** (checked for pressure words such as "rank" or "fail");
+  - a **goal agreed with the student** (for example "3 practice sessions this week"), which the student accepts or changes.
+- **Weekly check-in record:** a few words for the mentor's own continuity, which other mentors see on handover.
+- **What mentors never see:** wellbeing. If they are worried, a "Talk to the counsellor" referral goes to the counsellor portal (Sprint 11).
+
+### 10D — Study groups
+- **College groups:** one per batch, made automatically. Members are classmates.
+- **Open groups (MVA-run):**
+  - by exam, state and subject, for example "NEET 2027 · Karnataka · Biology";
+  - up to 50 members, nickname only, joined from a list;
+  - HQ can open, close and moderate them.
+- **Friends groups:** made by a student with an invite code, up to 10 members.
+- **Inside a group:**
+  - a shared weekly goal (minutes or questions);
+  - a **group challenge** of 10 questions at the group's level, showing "the group got 72% right, up from 64%", never who scored what;
+  - cheers (preset reactions) and "studying now";
+  - share a flashcard or question;
+  - a preset messages bar ("Stuck on this one", "Done for today!").
+- **Safety:**
+  - no free-text chat, no phone numbers, nicknames in open groups;
+  - **report and block** on every member and item; repeated reports hide a member until HQ looks;
+  - HQ → Groups moderation;
+  - a student can leave any group any time.
+
+### 10F — The four rules as HQ settings, and the deferred items built now (added 14 Dec 2026)
+- **HQ settings for the four agreed rules:**
+  - what lecturers and mentors may see (each item can be switched off; wellbeing is never an option);
+  - the words that hold back a note or message (pressure words list);
+  - mentor caseload and MVA mentors on or off;
+  - group sizes (open, friends) and whether open groups exist.
+- **Friends chat, moderated:**
+  - free-text chat inside **friends groups only**, switched on in HQ (off by default);
+  - every message is screened before it shows (phone numbers, links, pressure and abusive words are blocked, with the reason);
+  - report and block on every message; reported messages are hidden until HQ looks;
+  - HQ moderation queue;
+  - never in open or college groups.
+- **MVA mentors:** HQ adds its own mentors and gives each a caseload of students (any college or none), on the same mentor dashboard.
+- **Counsellor referral:** a mentor's or lecturer's "Talk to the counsellor" creates a referral that HQ sees now (HQ → Counsellor referrals), carrying only the reason category and no wellbeing detail. The Sprint 11 counsellor portal picks these up.
+- **Checked against the code and tests:** each item above is verified before the sprint closes.
+
+### 10E — End review
+The status of every requirement and the agreed changes, plus the leaders review.
+
+## Questions for Srini
+1. **What lecturers and mentors see:** academic detail (practice and tests by chapter, weak chapters, mistakes), only for students who agreed when joining the batch (the parent too, for under-18s). Never wellbeing, and no rank lists. Agree?
+2. **Messages:** no free-text chat in Sprint 10. Lecturers and mentors send cheer cards and short notes screened for pressure words; groups use preset messages and shared questions. Free chat between friends can come later, with moderation. Agree?
+3. **Mentors:** come from the college (default caseload 30). MVA's own mentors (HQ staff, later alumni in Sprint 23) use the same dashboard. Agree?
+4. **Groups:** open groups run by MVA, nicknames, up to 50 members; friends groups up to 10 with an invite code; no individual ranks in challenges. Agree?

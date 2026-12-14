@@ -358,6 +358,20 @@ export const en = {
     } as Record<string, string>,
     meta: (q: number, m: number) => `${q} questions · ${m} min`,
     start: 'Start',
+    classTests: 'From your lecturer',
+    classWindow: (batch: string, opens: string, closes: string, state: string) => {
+      const d = (iso: string) =>
+        new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+      const tm = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+      return state === 'open'
+        ? `${batch} · open now, until ${tm(closes)}`
+        : state === 'upcoming'
+          ? `${batch} · opens ${d(opens)}`
+          : `${batch} · closed`;
+    },
+    startNow: 'Start',
+    seeResult: 'Result',
+    soon: 'Soon',
     resume: 'Continue',
     left: (clock: string) => `${clock} left`,
     preparing: 'Being prepared by our teachers',
@@ -577,6 +591,21 @@ export const en = {
     lead: 'Smoother lessons on older or budget phones: simpler 3D, fewer animations, longer battery. Auto turns it on for phones that need it.',
     options: { auto: 'Auto', on: 'On', off: 'Off' },
   },
+  college: {
+    title: 'Your college',
+    invite: (batch: string, college: string) => `${college} asks you to join ${batch}.`,
+    in: (batch: string, college: string) => `You are in ${batch} at ${college}.`,
+    teachers: 'Lecturers',
+    sees: 'They will see',
+    seen: 'They see',
+    join: 'Join the class',
+    joinParent: 'Join (asks your parent first)',
+    no: 'Not now',
+    leave: 'Leave the class',
+    leaveConfirm: 'Leave this class? Your lecturers will stop seeing your learning.',
+    waiting: 'Waiting for your parent to say yes on WhatsApp.',
+    parentNo: 'Your parent said no, so you have not joined.',
+  },
   partnerShare: {
     title: (name: string) => `Sharing with ${name}`,
     lead: (name: string) =>
@@ -650,6 +679,7 @@ export const en = {
     code: 'Have a code from a friend, your school or a partner?',
     codePlaceholder: 'Enter the code',
     invited: (days: number, from: string) => `Welcome! ${days} extra free days, thanks to ${from}.`,
+    classFound: (batch: string, college: string) => `Found ${batch} at ${college}. Open Me to see what your lecturers will see, and join.`,
     redeem: 'Use code',
     redeemed: (days: number, until: string) => `Code added: ${days} days. Open until ${until}.`,
     invoices: 'Invoices',

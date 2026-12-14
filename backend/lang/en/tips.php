@@ -18,5 +18,6 @@ return [
     'nothing_yet' => 'Tomorrow is a fresh start. Open the app and do just the first task: that is enough to begin.',
     'tomorrow_test' => 'Tomorrow is your weekly test. Sleep on time, and read the traps on your examiner card once in the morning.',
     'tomorrow_mistake' => 'Tomorrow this comes back from your notebook: ":stem". Think about why it went wrong before you sleep.',
+    'batch_trap' => 'Your lecturer\'s trap of the week: ":stem". Many in your class fell for the same option. Look at it once more before you sleep.',
     'tomorrow_first' => 'Tomorrow starts with: :title.',
 ];

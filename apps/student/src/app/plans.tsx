@@ -100,7 +100,13 @@ export default function Plans() {
       const r = await api.redeem(code);
       setAccess(r.access);
       setMessage(
-        r.invited ? T.invited(r.invited.days, r.invited.from) : r.redeemed ? T.redeemed(r.redeemed.days, day(r.redeemed.until)) : null,
+        r.batch
+          ? T.classFound(r.batch.batch, r.batch.college)
+          : r.invited
+            ? T.invited(r.invited.days, r.invited.from)
+            : r.redeemed
+              ? T.redeemed(r.redeemed.days, day(r.redeemed.until))
+              : null,
       );
       setCode('');
     } catch (e) {

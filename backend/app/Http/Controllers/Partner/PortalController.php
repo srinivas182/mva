@@ -67,7 +67,8 @@ class PortalController extends Controller
 
         return Inertia::render('partner/team', [
             'people' => $p->users()->whereNotNull('role')->orderBy('name')->get()->map(fn (User $u) => [
-                'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role?->label(), 'owner' => $u->role === PortalRole::PartnerOwner, 'me' => $u->id === $request->user()->id,
+                'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role?->label().($u->role === PortalRole::Faculty && $u->is_mentor ? ' and mentor' : ''),
+                'owner' => $u->role === PortalRole::PartnerOwner, 'me' => $u->id === $request->user()->id,
             ]),
             'link' => $request->session()->get('partner.link'),
         ]);
@@ -75,22 +76,27 @@ class PortalController extends Controller
 
     public function addStaff(Request $request): RedirectResponse
     {
-        $d = $request->validate(['name' => ['required', 'string', 'max:120'], 'email' => ['required', 'email', 'max:160']]);
-        $u = $this->partners->person($this->partner($request), $d['name'], $d['email'], PortalRole::PartnerStaff);
+        $d = $request->validate(['name' => ['required', 'string', 'max:120'], 'email' => ['required', 'email', 'max:160'],
+            'role' => ['nullable', 'in:partner_staff,faculty,mentor'], 'is_mentor' => ['nullable', 'boolean']]);
+        $role = PortalRole::from($d['role'] ?? 'partner_staff');
+        $u = $this->partners->person($this->partner($request), $d['name'], $d['email'], $role);
+        if ($role === PortalRole::Faculty && ! empty($d['is_mentor'])) {
+            $u->forceFill(['is_mentor' => true])->save();
+        }
 
         return back()->with('partner.link', ['name' => $u->name, 'url' => $this->partners->link($u)])->with('success', "{$u->name} added. Send them the link below to set a password.");
     }
 
     public function resend(Request $request, User $user): RedirectResponse
     {
-        abort_unless($user->partner_id === $request->user()->partner_id && $user->role === PortalRole::PartnerStaff, 404);
+        abort_unless($user->partner_id === $request->user()->partner_id && in_array($user->role, [PortalRole::PartnerStaff, PortalRole::Faculty, PortalRole::Mentor], true), 404);
 
         return back()->with('partner.link', ['name' => $user->name, 'url' => $this->partners->link($user)]);
     }
 
     public function removeStaff(Request $request, User $user): RedirectResponse
     {
-        abort_unless($user->partner_id === $request->user()->partner_id && $user->role === PortalRole::PartnerStaff, 404);
+        abort_unless($user->partner_id === $request->user()->partner_id && in_array($user->role, [PortalRole::PartnerStaff, PortalRole::Faculty, PortalRole::Mentor], true), 404);
         $this->partners->removePerson($user);
 
         return back()->with('success', "{$user->name} can no longer sign in.");

@@ -1,4 +1,4 @@
-import { ApiError, colors, radius, spacing, type TestHub } from '@mva/shared';
+import { ApiError, type ClassTest, colors, radius, spacing, type TestHub } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -15,10 +15,15 @@ export default function Tests() {
   const { api } = useSession();
   const [hub, setHub] = useState<TestHub | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [classTests, setClassTests] = useState<ClassTest[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       api.tests().then(setHub, (e) => setError(e instanceof ApiError ? e.message : t.common.offline));
+      api.classTests().then(
+        (r) => setClassTests(r.tests.filter((c) => c.state !== 'closed' || c.done)),
+        () => undefined,
+      );
     }, [api]),
   );
 
@@ -39,6 +44,29 @@ export default function Tests() {
       }
     >
       {error ? <ErrorText>{error}</ErrorText> : null}
+      {classTests.length ? <Label>{T.classTests}</Label> : null}
+      {classTests.map((c) => {
+        const go = c.done
+          ? () => router.push({ pathname: '/result/[id]', params: { id: String(c.attempt_id) } })
+          : c.state === 'open'
+            ? () => router.push({ pathname: '/exam', params: c.attempt_id ? { id: String(c.attempt_id) } : { classTest: String(c.id) } })
+            : undefined;
+        return (
+          <Pressable
+            key={`c${c.id}`}
+            accessibilityRole="button"
+            disabled={!go}
+            onPress={go}
+            style={[styles.kind, c.state === 'open' && !c.done ? styles.resume : null]}
+          >
+            <View style={styles.flex}>
+              <Text style={styles.title}>{c.title}</Text>
+              <Text style={styles.small}>{T.classWindow(c.batch, c.opens_at, c.closes_at, c.state)}</Text>
+            </View>
+            <Text style={styles.go}>{c.done ? T.seeResult : c.state === 'open' ? T.startNow : T.soon}</Text>
+          </Pressable>
+        );
+      })}
       {hub?.in_progress.map((p) => (
         <Pressable
           key={p.id}
