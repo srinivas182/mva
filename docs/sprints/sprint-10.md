@@ -110,6 +110,15 @@ Status: **approved by Srini on 14 Dec 2026**: all four recommendations agreed, p
   - HQ → Groups moderation;
   - a student can leave any group any time.
 
+### Progress: 10D built (14 Dec 2026)
+
+- College groups: one per batch, made automatically, first names only; leaving the batch leaves the group.
+- Friends groups: started by a student (up to 3), invite code `GRP-XXXX-XX` (also works in the code box), up to 10 members; ownership passes on if the owner leaves.
+- Open groups: created and closed by HQ (exam, year, state, subject), up to 50, nickname only (real first name, phone numbers and hurtful words refused).
+- Inside: "studying now" (60 minutes), shared weekly goal (questions or minutes; the friends-group owner can change it), weekly challenge of 10 questions at the group's level showing only the group's percentage and last week's, quick messages, cheers, share a question or flashcard from practice and flashcards.
+- Safety: no free-text chat; report on every member and item (two reporters hide an item, three hide a member, until HQ looks); block hides both people's posts from each other; HQ → Study groups for reports, hidden members and open groups; leave any group any time.
+- Checks: backend 247 tests pass; portal and app types and lint clean; app tests 28 pass.
+
 ### 10F — The four rules as HQ settings, and the deferred items built now (added 14 Dec 2026)
 - **HQ settings for the four agreed rules:**
   - what lecturers and mentors may see (each item can be switched off; wellbeing is never an option);

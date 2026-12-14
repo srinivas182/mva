@@ -7,6 +7,7 @@ use App\Http\Controllers\Hq\CounsellorReferralController;
 use App\Http\Controllers\Hq\EconomicsController;
 use App\Http\Controllers\Hq\ExamController;
 use App\Http\Controllers\Hq\GenerationController;
+use App\Http\Controllers\Hq\GroupController;
 use App\Http\Controllers\Hq\IntegrationController;
 use App\Http\Controllers\Hq\MisuseController;
 use App\Http\Controllers\Hq\ParentController as HqParentController;
@@ -230,6 +231,12 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('referrals/partners/{partner}/payout', [HqReferralController::class, 'payout'])->name('referrals.partners.payout');
     Route::post('referrals/applications/{application}/approve', [HqReferralController::class, 'approve'])->name('referrals.applications.approve');
     Route::post('referrals/applications/{application}/decline', [HqReferralController::class, 'decline'])->name('referrals.applications.decline');
+    // Sprint 10D: study groups moderation.
+    Route::get('groups', [GroupController::class, 'index'])->name('groups.index');
+    Route::post('groups', [GroupController::class, 'store'])->name('groups.store');
+    Route::put('groups/{group}', [GroupController::class, 'update'])->name('groups.update');
+    Route::post('groups/reports/{report}', [GroupController::class, 'resolve'])->name('groups.resolve');
+    Route::post('groups/members/{member}/unhide', [GroupController::class, 'unhide'])->name('groups.unhide');
     // Sprint 10C: counsellor referrals from mentors and lecturers.
     Route::get('counsellor-referrals', [CounsellorReferralController::class, 'index'])->name('counsellor-referrals.index');
     Route::post('counsellor-referrals/{referral}', [CounsellorReferralController::class, 'update'])->name('counsellor-referrals.update');

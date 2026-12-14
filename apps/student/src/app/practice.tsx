@@ -18,6 +18,7 @@ import Svg, { Path } from 'react-native-svg';
 import { LogoRing } from '@/components/brand';
 import { Ladder } from '@/components/practice/Ladder';
 import { ReportButton } from '@/components/ReportButton';
+import { ShareToGroup } from '@/components/ShareToGroup';
 import { Button, Card, ErrorText, Field, Lead, Loading, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { flush, loadPracticePack, queue } from '@/lib/offline';
@@ -368,6 +369,7 @@ export default function Practice() {
         </Card>
       ) : null}
       {result && !offline ? <ReportButton key={q.id} kind="question" id={q.id} /> : null}
+      {result && !offline ? <ShareToGroup key={`s${q.id}`} questionId={q.id} /> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
     </Page>
   );

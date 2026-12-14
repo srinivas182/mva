@@ -548,6 +548,55 @@ export interface CollegeClass {
   needs_parent: boolean;
 }
 
+/** Sprint 10D: study groups. */
+export interface GroupList {
+  mine: { id: number; kind: 'college' | 'open' | 'friends'; name: string; members: number; studying: number }[];
+  open: { id: number; name: string; members: number; max: number; full: boolean }[];
+  presets: Record<string, string>;
+  cheers: Record<string, string>;
+  reasons: Record<string, string>;
+}
+export interface GroupChallengeSummary {
+  pct: number | null;
+  last_pct: number | null;
+  people: number;
+  my_answered: number;
+  size: number;
+}
+export interface GroupDetail {
+  group: {
+    id: number;
+    kind: 'college' | 'open' | 'friends';
+    name: string;
+    code: string | null;
+    owner: boolean;
+    chat: boolean;
+    me: string;
+    studying_now: boolean;
+  };
+  members: { id: number; name: string; me: boolean; studying: boolean }[];
+  goal: { kind: 'questions' | 'minutes'; target: number; done: number };
+  challenge: GroupChallengeSummary | null;
+  posts: {
+    id: number;
+    kind: 'preset' | 'share' | 'chat';
+    by: string;
+    mine: boolean;
+    author_id: number;
+    text: string;
+    question: { id: number; stem: string; options: { label: string; text: string }[] } | null;
+    card: { front: string; back: string } | null;
+    cheers: number;
+    cheered: boolean;
+    at: string;
+  }[];
+}
+export interface GroupChallenge {
+  level: number;
+  questions: { id: number; stem: string; answer_type: string; options: { label: string; text: string }[]; answered: boolean }[];
+  summary: GroupChallengeSummary;
+}
+
 /** Sprint 10C: the student's mentor and what they sent. */
 export interface MentorMessage {
   id: number;
@@ -750,6 +799,7 @@ export function createApiClient(
         redeemed?: { days: number; package: string; until: string };
         invited?: { days: number; from: string; until: string | null };
         batch?: CollegeClass;
+        group?: { id: number; name: string };
         access: Access;
       }>('POST', '/billing/redeem', { code }),
     /** Sprint 8A: the student's invite code and what it has earned. */
@@ -758,6 +808,36 @@ export function createApiClient(
     classes: () => call<{ classes: CollegeClass[] }>('GET', '/college'),
     classTests: () => call<{ tests: ClassTest[] }>('GET', '/college/tests'),
     mentor: () => call<MentorInbox>('GET', '/college/mentor'),
+    groups: () => call<GroupList>('GET', '/groups'),
+    createGroup: (name: string) => call<{ id: number; code: string }>('POST', '/groups', { name }),
+    joinGroup: (p: { code?: string; group_id?: number; nickname?: string }) => call<{ id: number }>('POST', '/groups/join', p),
+    group: (id: number) => call<GroupDetail>('GET', `/groups/${id}`),
+    groupPost: (
+      id: number,
+      p: {
+        kind: 'preset' | 'cheer' | 'share' | 'chat';
+        preset?: string;
+        post_id?: number;
+        question_id?: number;
+        content_item_id?: number;
+        card?: number;
+        text?: string;
+      },
+    ) => call<GroupDetail>('POST', `/groups/${id}/posts`, p),
+    groupStudying: (id: number, on: boolean) => call<GroupDetail>('POST', `/groups/${id}/studying`, { on }),
+    groupGoal: (id: number, kind: 'questions' | 'minutes', target: number) =>
+      call<GroupDetail>('POST', `/groups/${id}/goal`, { kind, target }),
+    groupChallenge: (id: number) => call<GroupChallenge>('GET', `/groups/${id}/challenge`),
+    groupAnswer: (id: number, question_id: number, answer: unknown) =>
+      call<{
+        correct: boolean;
+        feedback: { answer: unknown; options: { label: string; text: string; correct: boolean }[]; solution: string[] };
+        summary: GroupChallengeSummary;
+      }>('POST', `/groups/${id}/challenge`, { question_id, answer }),
+    groupReport: (id: number, p: { reason: string; post_id?: number; member_id?: number }) =>
+      call<{ ok: boolean; message: string }>('POST', `/groups/${id}/report`, p),
+    groupBlock: (id: number, member_id: number) => call<GroupDetail>('POST', `/groups/${id}/block`, { member_id }),
+    groupLeave: (id: number) => call<GroupList>('POST', `/groups/${id}/leave`),
     answerGoal: (id: number, answer: 'accept' | 'change', target?: number) =>
       call<MentorInbox>('POST', `/college/mentor/goals/${id}`, { answer, target }),
     startClassTest: (id: number) => call<{ test: TestPaper }>('POST', `/college/tests/${id}/start`),
