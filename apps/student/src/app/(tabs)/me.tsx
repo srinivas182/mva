@@ -3,6 +3,7 @@ import { type Access, colors, type Invite, type PartnerShare, type MyReport, rad
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { CollegeCard } from '@/components/CollegeCard';
 import { Button, Card, Chip, Chips, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
 import type { LiteSetting } from '@/lib/deviceTier';
 import { t } from '@/i18n/en';
@@ -126,6 +127,7 @@ export default function Me() {
           <Text style={styles.small}>{t.invite.how(invite.hold_days)}</Text>
         </Card>
       ) : null}
+      <CollegeCard />
       {partner ? (
         <Card>
           <Label>{t.partnerShare.title(partner.partner)}</Label>

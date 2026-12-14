@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Partner\BatchController;
 use App\Http\Controllers\Partner\PayoutController;
 use App\Http\Controllers\Partner\PortalController;
 use App\Http\Controllers\Partner\SeatController;
@@ -72,4 +73,27 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner', 'can:pa
     Route::get('/', 'index');
     Route::post('kyc', 'kyc')->middleware('throttle:10,1')->name('.kyc');
     Route::get('statement/{year}.csv', 'statement')->whereNumber('year')->name('.statement');
+});
+
+// Sprint 10A: the college's batches (owner and staff), and a parent's yes to a class.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefix('partner/batches')->name('partner.batches.')->controller(BatchController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->name('store');
+    Route::get('{batch}', 'show')->name('show');
+    Route::put('{batch}', 'update')->name('update');
+    Route::post('{batch}/students', 'add')->name('add');
+    Route::delete('{batch}/students/{member}', 'remove')->name('remove');
+});
+Route::get('batch-consent/{member}', [PartnerPublicController::class, 'batchConsent'])->middleware('signed')->name('batch-consent.show');
+Route::post('batch-consent/{member}', [PartnerPublicController::class, 'batchAnswer'])->middleware(['signed', 'throttle:10,1'])->name('batch-consent.answer');
+
+// Sprint 10B: the faculty portal (a college's lecturers).
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:faculty'])->prefix('faculty')->name('faculty.')->controller(App\Http\Controllers\Faculty\PortalController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('batches/{batch}', 'batch')->name('batch');
+    Route::get('batches/{batch}/students/{student}', 'student')->name('student');
+    Route::post('batches/{batch}/focus', 'focus')->name('focus');
+    Route::post('batches/{batch}/trap', 'trap')->name('trap');
+    Route::post('batches/{batch}/tests', 'storeTest')->name('tests.store');
+    Route::get('batches/{batch}/tests/{test}', 'results')->name('tests.show');
 });

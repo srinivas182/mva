@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Http\Controllers\Faculty;
+
+use App\Http\Controllers\Controller;
+use App\Models\Batch;
+use App\Models\BatchFocus;
+use App\Models\BatchTest;
+use App\Models\BatchTrap;
+use App\Models\Exam;
+use App\Models\Question;
+use App\Models\Student;
+use App\Models\Unit;
+use App\Services\College\Batches;
+use App\Services\College\BatchTests;
+use App\Services\College\Faculty;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/** Sprint 10B: the faculty portal for a college's lecturers. */
+class PortalController extends Controller
+{
+    public function __construct(private readonly Faculty $faculty, private readonly BatchTests $tests) {}
+
+    private function teach(Request $request, Batch $batch): Batch
+    {
+        abort_unless(Batches::teaches($request->user(), $batch) && $batch->active, 404);
+
+        return $batch;
+    }
+
+    public function index(Request $request): Response|RedirectResponse
+    {
+        $batches = $this->faculty->batches($request->user());
+        if ($batches->count() === 1) {
+            return redirect()->route('faculty.batch', $batches->first());
+        }
+
+        return Inertia::render('faculty/index', ['batches' => $batches->map(fn (Batch $b) => ['id' => $b->id, 'name' => $b->name, 'students' => count($b->activeStudentIds())])]);
+    }
+
+    public function batch(Request $request, Batch $batch): Response
+    {
+        $this->teach($request, $batch);
+        $week = CarbonImmutable::now('Asia/Kolkata')->startOfWeek()->toDateString();
+
+        return Inertia::render('faculty/batch', [
+            'batch' => ['id' => $batch->id, 'name' => $batch->name, 'college' => $batch->partner->name],
+            'others' => $this->faculty->batches($request->user())->where('id', '!=', $batch->id)->map(fn ($b) => ['id' => $b->id, 'name' => $b->name])->values(),
+            'home' => $this->faculty->home($request->user(), $batch),
+            'units' => $this->faculty->units($request->user(), $batch)->map(fn (Unit $u) => ['id' => $u->id, 'title' => $u->title, 'subject' => $u->subject?->name, 'exam_id' => $u->subject?->exam_id]),
+            'exams' => Exam::query()->whereIn('id', $this->faculty->units($request->user(), $batch)->pluck('subject.exam_id')->unique())->get(['id', 'name']),
+            'focus' => ($f = BatchFocus::query()->with('unit:id,title')->where('batch_id', $batch->id)->where('week_of', $week)->latest('id')->first()) ? ['title' => $f->unit?->title, 'students' => $f->students] : null,
+            'trap' => BatchTrap::query()->with('question:id,stem')->where('batch_id', $batch->id)->where('week_of', $week)->first()?->question?->stem,
+            'tests' => BatchTest::query()->where('batch_id', $batch->id)->latest('opens_at')->limit(10)->get()->map(fn (BatchTest $t) => ['id' => $t->id, 'title' => $t->title,
+                'state' => $t->state(), 'opens_at' => $t->opens_at->timezone('Asia/Kolkata')->format('D d M, g:i a'), 'closes_at' => $t->closes_at->timezone('Asia/Kolkata')->format('g:i a'),
+                'taken' => $t->attempts()->where('status', 'submitted')->count()]),
+            'sees' => array_values(Batches::sees()),
+        ]);
+    }
+
+    public function student(Request $request, Batch $batch, Student $student): Response
+    {
+        $this->teach($request, $batch);
+
+        return Inertia::render('faculty/student', ['batch' => ['id' => $batch->id, 'name' => $batch->name], 'student' => $this->faculty->student($request->user(), $batch, $student)]);
+    }
+
+    public function focus(Request $request, Batch $batch): RedirectResponse
+    {
+        $this->teach($request, $batch);
+        $d = $request->validate(['unit_id' => ['required', 'integer']]);
+        $f = $this->faculty->focus($request->user(), $batch, Unit::query()->findOrFail($d['unit_id']));
+        Cache::forget("faculty-home:{$request->user()->id}:{$batch->id}");
+
+        return back()->with('success', "Focus set: it is in {$f->students} students' plans this week as \"Your lecturer suggests\".");
+    }
+
+    public function trap(Request $request, Batch $batch): RedirectResponse
+    {
+        $this->teach($request, $batch);
+        $d = $request->validate(['question_id' => ['required', 'integer'], 'note' => ['nullable', 'string', 'max:300']]);
+        $this->faculty->trap($request->user(), $batch, Question::query()->findOrFail($d['question_id']), $d['note'] ?? null);
+
+        return back()->with('success', 'Trap of the week set. Gargi brings it up in tonight\'s tip for the batch.');
+    }
+
+    public function storeTest(Request $request, Batch $batch): RedirectResponse
+    {
+        $this->teach($request, $batch);
+        $d = $request->validate([
+            'kind' => ['required', 'in:chapter,mini_mock'], 'exam_id' => ['required', 'integer'], 'unit_id' => ['required_if:kind,chapter', 'nullable', 'integer'],
+            'title' => ['nullable', 'string', 'max:120'], 'opens_at' => ['required', 'date'], 'closes_at' => ['required', 'date', 'after:opens_at'],
+        ]);
+        // The lecturer enters India time; it is stored in UTC.
+        $d['opens_at'] = CarbonImmutable::parse($d['opens_at'], 'Asia/Kolkata')->utc();
+        $d['closes_at'] = CarbonImmutable::parse($d['closes_at'], 'Asia/Kolkata')->utc();
+        if ($d['closes_at']->lte(now())) {
+            throw ValidationException::withMessages(['closes_at' => 'Choose a closing time that is still to come.']);
+        }
+        $t = $this->tests->create($request->user(), $batch, $d);
+
+        return back()->with('success', "\"{$t->title}\" set. Students see it under Tests from now and can take it in the window.");
+    }
+
+    public function results(Request $request, Batch $batch, BatchTest $test): Response
+    {
+        $this->teach($request, $batch);
+        abort_unless($test->batch_id === $batch->id, 404);
+
+        return Inertia::render('faculty/test', ['batch' => ['id' => $batch->id, 'name' => $batch->name], 'results' => $this->tests->results($test)]);
+    }
+}

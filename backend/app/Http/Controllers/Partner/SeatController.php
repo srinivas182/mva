@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Partner;
 
 use App\Http\Controllers\Controller;
+use App\Models\Batch;
 use App\Models\Package;
 use App\Models\Seat;
 use App\Models\SeatOrder;
@@ -48,6 +49,7 @@ class SeatController extends Controller
             'takeback_days' => $s['takeback_days'], 'expiry_months' => $s['expiry_months'],
             'buyer' => ['name' => $p->name, 'state' => $p->state, 'gstin' => '', 'address' => ''],
             'states' => array_keys(config('billing.states')),
+            'batches' => Batch::query()->where('partner_id', $p->id)->where('active', true)->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -92,13 +94,14 @@ class SeatController extends Controller
 
     public function assign(Request $request): RedirectResponse
     {
-        $d = $request->validate(['lines' => ['required', 'string', 'max:20000']]);
+        $d = $request->validate(['lines' => ['required', 'string', 'max:20000'], 'batch_id' => ['nullable', 'integer']]);
+        $batchId = $this->batchId($request, $d['batch_id'] ?? null);
         $people = collect(preg_split('/\r?\n/', $d['lines']))->map(fn ($l) => trim($l))->filter()->take(500)->map(function ($l) {
             [$phone, $label] = array_pad(array_map('trim', preg_split('/[,\t;]/', $l, 2)), 2, null);
 
             return ['phone' => $phone, 'label' => $label ? mb_substr($label, 0, 80) : null];
         })->values()->all();
-        $r = $this->seats->assign($request->user()->partner, $people);
+        $r = $this->seats->assign($request->user()->partner, $people, $batchId);
         $msg = "{$r['given']} ".($r['given'] === 1 ? 'seat' : 'seats').' given; each student gets the code by WhatsApp or SMS.';
 
         return back()->with('success', $msg.($r['skipped'] ? ' Not given: '.implode('; ', array_slice($r['skipped'], 0, 10)).(count($r['skipped']) > 10 ? '…' : '') : ''));
@@ -106,11 +109,17 @@ class SeatController extends Controller
 
     public function print(Request $request): View
     {
-        $d = $request->validate(['count' => ['required', 'integer', 'between:1,200']]);
-        $codes = $this->seats->print($request->user()->partner, (int) $d['count']);
+        $d = $request->validate(['count' => ['required', 'integer', 'between:1,200'], 'batch_id' => ['nullable', 'integer']]);
+        $codes = $this->seats->print($request->user()->partner, (int) $d['count'], $this->batchId($request, $d['batch_id'] ?? null));
         abort_if($codes->isEmpty(), 422, 'No unused seats left to print.');
 
         return view('partner.seat-cards', ['codes' => $codes, 'partner' => $request->user()->partner->name]);
+    }
+
+    /** Sprint 10A: seats can be given for a batch; the student is then invited to it (and still agrees). */
+    private function batchId(Request $request, ?int $id): ?int
+    {
+        return $id ? (Batch::query()->where('partner_id', $request->user()->partner_id)->whereKey($id)->value('id') ?? abort(422)) : null;
     }
 
     public function takeBack(Request $request, Seat $seat): RedirectResponse

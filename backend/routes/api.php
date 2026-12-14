@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BillingController;
+use App\Http\Controllers\Api\V1\CollegeController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DoubtController;
 use App\Http\Controllers\Api\V1\LessonController;
@@ -144,3 +145,11 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.parent.')->g
 
 // Model files load inside the 3D view, which cannot send the app's token: a signed link instead.
 Route::get('models/{model}.glb', [LessonController::class, 'model'])->middleware('signed')->name('api.lessons.model');
+
+// Sprint 10A: the student's classes at their college (joining needs their agreement, and a parent's for under-18s).
+Route::middleware(['auth:sanctum', 'student:consented'])->prefix('college')->name('api.college.')->group(function () {
+    Route::get('/', [CollegeController::class, 'index'])->name('index');
+    Route::get('tests', [CollegeController::class, 'tests'])->name('tests');
+    Route::post('tests/{test}/start', [CollegeController::class, 'startTest'])->middleware(['access', 'throttle:test-start'])->name('tests.start');
+    Route::post('{member}', [CollegeController::class, 'act'])->middleware('throttle:redeem')->name('act');
+});

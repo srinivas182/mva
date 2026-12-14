@@ -48,6 +48,8 @@ class HandleInertiaRequests extends Middleware
                 'review' => fn () => (bool) $request->user()?->can('review-content'),
                 'partner' => fn () => (bool) $request->user()?->can('partner'),
                 'partnerMoney' => fn () => (bool) $request->user()?->can('partner-money'),
+                'faculty' => fn () => (bool) $request->user()?->can('faculty'),
+                'mentor' => fn () => (bool) $request->user()?->can('mentor'),
             ],
             'auth' => [
                 'user' => $request->user(),

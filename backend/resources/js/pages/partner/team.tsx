@@ -8,12 +8,17 @@ import { router, useForm } from '@inertiajs/react';
 type Person = { id: number; name: string; email: string; role: string; owner: boolean; me: boolean };
 
 export default function PartnerTeam({ people, link }: { people: Person[]; link: { name: string; url: string } | null }) {
-    const form = useForm({ name: '', email: '' });
+    const form = useForm<{ name: string; email: string; role: string; is_mentor: boolean }>({
+        name: '',
+        email: '',
+        role: 'faculty',
+        is_mentor: false,
+    });
     return (
         <Page
             title="Team"
             breadcrumbs={[{ title: 'Team', href: '/partner/team' }]}
-            description="Add teachers or counsellors. They see your students and your code, but not earnings or payouts. Everyone signs in with two-step sign-in."
+            description="Add lecturers, mentors and office staff. Lecturers see the learning of students in their batches; mentors see the students given to them; staff see students and seats. Only you see earnings and payouts. Everyone signs in with two-step sign-in."
         >
             {link ? (
                 <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm">
@@ -58,8 +63,27 @@ export default function PartnerTeam({ people, link }: { people: Person[]; link: 
                     ))}
                 </div>
             </Section>
-            <Section title="Add a teacher or counsellor">
-                <div className="grid gap-3 sm:grid-cols-3">
+            <Section title="Add someone">
+                <div className="grid gap-3 sm:grid-cols-4">
+                    <div className="grid gap-1">
+                        <Label htmlFor="role">Role</Label>
+                        <select
+                            id="role"
+                            className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                            value={form.data.role}
+                            onChange={(e) => form.setData('role', e.target.value)}
+                        >
+                            <option value="faculty">Lecturer</option>
+                            <option value="mentor">Mentor</option>
+                            <option value="partner_staff">Office staff</option>
+                        </select>
+                        {form.data.role === 'faculty' ? (
+                            <label className="flex items-center gap-2 text-xs">
+                                <input type="checkbox" checked={form.data.is_mentor} onChange={(e) => form.setData('is_mentor', e.target.checked)} />{' '}
+                                Also a mentor
+                            </label>
+                        ) : null}
+                    </div>
                     <div className="grid gap-1">
                         <Label htmlFor="name">Name</Label>
                         <Input id="name" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />

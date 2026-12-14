@@ -9,6 +9,8 @@ enum PortalRole: string
     case SubjectExpert = 'subject_expert';
     case PartnerOwner = 'partner_owner'; // Sprint 9B: runs a partner's account, sees money
     case PartnerStaff = 'partner_staff'; // Sprint 9B: a partner's counsellor or teacher; sees students, not money
+    case Faculty = 'faculty'; // Sprint 10A: a college's lecturer; sees the learning of students in their batches
+    case Mentor = 'mentor'; // Sprint 10A: a college's (or, Sprint 10F, MVA's own) mentor for a caseload of students
 
     public function label(): string
     {
@@ -17,12 +19,20 @@ enum PortalRole: string
             self::SubjectExpert => 'Subject expert',
             self::PartnerOwner => 'Partner owner',
             self::PartnerStaff => 'Partner staff',
+            self::Faculty => 'Lecturer',
+            self::Mentor => 'Mentor',
         };
     }
 
     public function isPartner(): bool
     {
         return $this === self::PartnerOwner || $this === self::PartnerStaff;
+    }
+
+    /** College people who teach or mentor (Sprint 10). */
+    public function isCollege(): bool
+    {
+        return $this === self::Faculty || $this === self::Mentor;
     }
 
     /** @return list<self> the roles HQ manages under HQ → Team */

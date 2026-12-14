@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Sprint 9C: one seat: a code a student redeems once; given to a phone number or printed. */
 class Seat extends Model
 {
-    protected $fillable = ['seat_order_id', 'partner_id', 'code', 'status', 'phone', 'label', 'assigned_at', 'printed_at', 'student_id', 'used_at'];
+    protected $fillable = ['seat_order_id', 'partner_id', 'batch_id', 'code', 'status', 'phone', 'label', 'assigned_at', 'printed_at', 'student_id', 'used_at'];
 
     protected function casts(): array
     {

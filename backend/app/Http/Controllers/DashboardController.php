@@ -21,6 +21,9 @@ class DashboardController extends Controller
         if ($user->isPartner()) {
             return redirect()->route('partner.home'); // Sprint 9B: partners have their own portal
         }
+        if ($user->can('faculty')) {
+            return redirect()->route('faculty.index'); // Sprint 10B
+        }
         $canManage = $user->can('manage-content');
         $canReview = $user->can('review-content');
 

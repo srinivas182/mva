@@ -536,6 +536,30 @@ export interface PartnerShare {
   needs_parent: boolean;
 }
 
+/** Sprint 10A: a class at the student's college: an invitation, or a class they are in. */
+export interface CollegeClass {
+  id: number;
+  status: 'invited' | 'waiting_parent' | 'active' | 'parent_declined';
+  batch: string;
+  college: string;
+  lecturers: { name: string; subject: string | null }[];
+  sees: string[];
+  never: string;
+  needs_parent: boolean;
+}
+
+/** Sprint 10B: a test the student's lecturer set, open in a time window. */
+export interface ClassTest {
+  id: number;
+  title: string;
+  batch: string;
+  state: 'upcoming' | 'open' | 'closed';
+  opens_at: string;
+  closes_at: string;
+  attempt_id: number | null;
+  done: boolean;
+}
+
 /** Sprint 8A: the student's invite code. Rewards come after the friend pays and the refund window passes. */
 export interface Invite {
   on: boolean;
@@ -705,11 +729,17 @@ export function createApiClient(
       call<{
         redeemed?: { days: number; package: string; until: string };
         invited?: { days: number; from: string; until: string | null };
+        batch?: CollegeClass;
         access: Access;
       }>('POST', '/billing/redeem', { code }),
     /** Sprint 8A: the student's invite code and what it has earned. */
     invite: () => call<{ invite: Invite }>('GET', '/billing/invite'),
     partnerShare: () => call<{ share: PartnerShare | null }>('GET', '/partner-share'),
+    classes: () => call<{ classes: CollegeClass[] }>('GET', '/college'),
+    classTests: () => call<{ tests: ClassTest[] }>('GET', '/college/tests'),
+    startClassTest: (id: number) => call<{ test: TestPaper }>('POST', `/college/tests/${id}/start`),
+    classAction: (id: number, action: 'agree' | 'decline' | 'leave') =>
+      call<{ classes: CollegeClass[] }>('POST', `/college/${id}`, { action }),
     setPartnerShare: (on: boolean) => call<{ share: PartnerShare | null }>('POST', '/partner-share', { on }),
     cancelRenewal: () => call<{ access: Access }>('POST', '/billing/cancel'),
     /** Sprint 7B: Ask Mayura. Pass a FormData with question, via and/or photo. */

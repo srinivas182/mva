@@ -4,6 +4,7 @@ namespace App\Services\Partners;
 
 use App\Enums\PortalRole;
 use App\Models\AuditLog;
+use App\Models\BatchFaculty;
 use App\Models\Consent;
 use App\Models\LessonProgress;
 use App\Models\Partner;
@@ -100,7 +101,8 @@ class Partners
 
     public function removePerson(User $user): void
     {
-        $user->forceFill(['role' => null, 'partner_id' => null, 'password' => Str::random(48), 'remember_token' => null])->save();
+        $user->forceFill(['role' => null, 'partner_id' => null, 'is_mentor' => false, 'password' => Str::random(48), 'remember_token' => null])->save();
+        BatchFaculty::query()->where('user_id', $user->id)->delete();
         DB::table('sessions')->where('user_id', $user->id)->delete();
     }
 
