@@ -27,14 +27,14 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 | Lucky guesses vs real learning | "How sure are you?" confidence tag; sure-but-wrong first in the notebook (S5) | Built |
 | Forgetting | Mistake notebook returns at 1, 3, 7, 14 days; flashcards with spaced repetition (S5) | Built |
 | Time pressure and exam screen | NTA computer-based screen with all five palette states, timer, +4/−1 (S6) | Built |
-| Pen-and-paper (OMR) exam day | OMR mode with camera scoring, Mayura Exam Day | Planned, S14 |
+| Pen-and-paper (OMR) exam day | OMR mode with camera scoring, Mayura Exam Day, readiness report with bubbling slips | Built (S14); field test with real phones before launch |
 | Hands-on concept handling | 3D scenes the student turns, "now you try" steps (S4) | Built for the lens chapter; more chapters as content is produced |
 | Explaining in own words | Explain-it-back | Planned, S18 |
 | Thinking like the paper setter | Examiner card per chapter (S1, S5); examiner exercises | Card built; exercises in S18 |
 | Learning with others | Group challenges (same questions, group result, no ranks) (S10) | Built |
 | Low days and stress | Gargi's kind replan (S4), automatic encouragement and light days (S12), Saathi and counsellors (S12) | Built |
 
-**Open learning-lens gaps to keep in view:** JEE Advanced formats (S21), explain-it-back and 3D problem scenes (S18), OMR practice (S14), past-paper frequencies (needs the papers uploaded), real content for more chapters (content production after all sprints).
+**Open learning-lens gaps to keep in view:** JEE Advanced formats (S21), explain-it-back and 3D problem scenes (S18), OMR field test with real phones (S14 built), past-paper frequencies (needs the papers uploaded), real content for more chapters (content production after all sprints).
 
 ## Sprint 0
 | Leaders do | Their gap | Our recommendation | Status |
@@ -150,7 +150,7 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 ## Sprint 14
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
-| PW, Unacademy, Aakash: offline CBT mocks at city centres | Rural students far from a centre practise on a phone (touch, not mouse) | The NTA screen faithful on a computer (keypad, mouse, instructions screens, first-time practice round); lab mode for college computer labs | Planned |
-| Allen and PW post paper tests home with OMR sheets the student marks by hand | Bubbling mistakes never caught | Printable MVA OMR sheet read from a phone photo; doubtful bubbles confirmed; bubbling mistakes in the analysis | Planned |
-| Mocks end in an All India Rank | Pressure; the rank says nothing about what to fix | Mayura Exam Day once a month at the real exam time; personal readiness report; college totals; no rank | Planned |
-| Exam-day rules as a PDF | Documents, travel, sleep and the last week left to chance | Exam-day checklist and last seven days with Gargi; HQ updates it from NTA's bulletin | Planned |
+| PW, Unacademy, Aakash: offline CBT mocks at city centres | Rural students far from a centre practise on a phone (touch, not mouse) | The NTA screen faithful on a computer (keypad, mouse, instructions screens, first-time practice round); lab mode for college computer labs | Built |
+| Allen and PW post paper tests home with OMR sheets the student marks by hand | Bubbling mistakes never caught | Printable MVA OMR sheet read from a phone photo; doubtful bubbles confirmed; bubbling mistakes in the analysis | Built |
+| Mocks end in an All India Rank | Pressure; the rank says nothing about what to fix | Mayura Exam Day once a month at the real exam time; personal readiness report; college totals; no rank | Built |
+| Exam-day rules as a PDF | Documents, travel, sleep and the last week left to chance | Exam-day checklist and last seven days with Gargi; HQ updates it from NTA's bulletin | Built |
