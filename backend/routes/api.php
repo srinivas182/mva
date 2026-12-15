@@ -153,6 +153,8 @@ Route::get('models/{model}.glb', [LessonController::class, 'model'])->middleware
 Route::middleware(['auth:sanctum', 'student:consented'])->prefix('college')->name('api.college.')->group(function () {
     Route::get('/', [CollegeController::class, 'index'])->name('index');
     Route::get('tests', [CollegeController::class, 'tests'])->name('tests');
+    Route::post('lab', [CollegeController::class, 'joinLab'])->middleware('throttle:redeem')->name('lab.join');
+    Route::get('tests/{test}', [CollegeController::class, 'showTest'])->name('tests.show');
     Route::post('tests/{test}/start', [CollegeController::class, 'startTest'])->middleware(['access', 'throttle:test-start'])->name('tests.start');
     Route::get('mentor', [CollegeController::class, 'mentor'])->name('mentor');
     Route::get('sponsor', [CollegeController::class, 'sponsor'])->name('sponsor');

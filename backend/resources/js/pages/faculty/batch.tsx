@@ -32,7 +32,7 @@ type Props = {
     exams: { id: number; name: string }[];
     focus: { title: string | null; students: number } | null;
     trap: string | null;
-    tests: { id: number; title: string; state: string; opens_at: string; closes_at: string; taken: number }[];
+    tests: { id: number; title: string; mode: string; state: string; opens_at: string; closes_at: string; taken: number }[];
     sees: string[];
 };
 
@@ -227,6 +227,7 @@ export default function FacultyBatch({ batch, others, home, units, exams, focus,
                         <select className={select} value={testForm.data.kind} onChange={(e) => testForm.setData('kind', e.target.value)}>
                             <option value="chapter">Chapter test</option>
                             <option value="mini_mock">Mini mock</option>
+                            <option value="mock">Full mock (lab only)</option>
                         </select>
                     </div>
                     {testForm.data.kind === 'chapter' ? (
@@ -285,14 +286,25 @@ export default function FacultyBatch({ batch, others, home, units, exams, focus,
                     </div>
                 </div>
                 {Object.values(testForm.errors).length ? <p className="text-sm text-red-600">{Object.values(testForm.errors)[0]}</p> : null}
-                <div>
+                <div className="flex flex-wrap gap-2">
                     <Button
                         disabled={testForm.processing}
                         onClick={() => testForm.post(`/faculty/batches/${batch.id}/tests`, { preserveScroll: true })}
                     >
                         Set class test
                     </Button>
+                    <Button
+                        variant="outline"
+                        disabled={testForm.processing}
+                        onClick={() => testForm.post(`/faculty/batches/${batch.id}/lab`, { preserveScroll: true })}
+                    >
+                        Run it now in the computer lab
+                    </Button>
                 </div>
+                <p className="text-muted-foreground text-xs">
+                    In the lab, students sign in on the computers, open Tests → Lab test and type the code you get. Everyone starts when you press
+                    Start and finishes together, on the same screen as the real exam. The window times are not used.
+                </p>
                 <div className="grid gap-1">
                     {tests.map((t) => (
                         <Link
@@ -301,7 +313,16 @@ export default function FacultyBatch({ batch, others, home, units, exams, focus,
                             className="hover:bg-muted/50 flex flex-wrap items-center gap-2 rounded-lg border p-2 text-sm"
                         >
                             <span className="font-medium">{t.title}</span>
-                            <Badge variant="outline">{t.state === 'open' ? 'Open now' : t.state === 'upcoming' ? 'Upcoming' : 'Closed'}</Badge>
+                            {t.mode === 'lab' ? <Badge>Lab</Badge> : null}
+                            <Badge variant="outline">
+                                {t.state === 'open'
+                                    ? 'Open now'
+                                    : t.state === 'upcoming'
+                                      ? 'Upcoming'
+                                      : t.state === 'waiting'
+                                        ? 'Waiting to start'
+                                        : 'Closed'}
+                            </Badge>
                             <span className="text-muted-foreground text-xs">
                                 {t.opens_at} to {t.closes_at} · {t.taken} taken
                             </span>

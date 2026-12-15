@@ -1,12 +1,13 @@
 import { ApiError, colors, radius, type TestKind, type TestPaper, type TestQuestion, type TestResponseState } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { NumericKeypad } from '@/components/NumericKeypad';
 import { ReportButton } from '@/components/ReportButton';
 import { Button, Card, ErrorText, Lead, Loading, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
-import { clock, counts, merge, type PaletteState, stateOf } from '@/lib/examState';
+import { clock, counts, merge, type PaletteState, stateOf, tourPaper } from '@/lib/examState';
 import { clearTestState, loadTestState, saveTestState } from '@/lib/offline';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
@@ -31,7 +32,22 @@ function goBack() {
  */
 export default function Exam() {
   const { api } = useSession();
-  const params = useLocalSearchParams<{ id?: string; kind?: string; unit?: string; exam?: string; task?: string; classTest?: string }>();
+  const params = useLocalSearchParams<{
+    id?: string;
+    kind?: string;
+    unit?: string;
+    exam?: string;
+    task?: string;
+    classTest?: string;
+    tour?: string;
+  }>();
+  const tour = params.tour === '1';
+  // Sprint 14A: like the NTA hall, a full or mini mock begins with the instructions (before the clock starts).
+  const needsBrief = !params.id && !params.classTest && (tour || params.kind === 'mock' || params.kind === 'mini_mock');
+  const [briefed, setBriefed] = useState(!needsBrief);
+  const [agree, setAgree] = useState(false);
+  const { width } = useWindowDimensions();
+  const wide = width >= 960;
   const [paper, setPaper] = useState<TestPaper | null>(null);
   const [responses, setResponses] = useState<Record<number, TestResponseState>>({});
   const [current, setCurrent] = useState(0);
@@ -52,18 +68,21 @@ export default function Exam() {
 
   // Open (or resume) the paper, then merge the answers kept on this phone.
   useEffect(() => {
-    const load = params.id
-      ? api.test(Number(params.id)).then((r) => r.test)
-      : params.classTest
-        ? api.startClassTest(Number(params.classTest)).then((r) => r.test)
-        : api
-            .startTest({
-              kind: (params.kind as TestKind) ?? 'mini_mock',
-              unit_id: params.unit ? Number(params.unit) : undefined,
-              exam_id: params.exam ? Number(params.exam) : undefined,
-              plan_task_id: params.task ? Number(params.task) : undefined,
-            })
-            .then((r) => r.test);
+    if (!briefed) return;
+    const load = tour
+      ? Promise.resolve(tourPaper(tick()))
+      : params.id
+        ? api.test(Number(params.id)).then((r) => r.test)
+        : params.classTest
+          ? api.startClassTest(Number(params.classTest)).then((r) => r.test)
+          : api
+              .startTest({
+                kind: (params.kind as TestKind) ?? 'mini_mock',
+                unit_id: params.unit ? Number(params.unit) : undefined,
+                exam_id: params.exam ? Number(params.exam) : undefined,
+                plan_task_id: params.task ? Number(params.task) : undefined,
+              })
+              .then((r) => r.test);
     load.then(
       (p) => {
         if (p.status === 'submitted') return router.replace({ pathname: '/result/[id]', params: { id: String(p.id) } });
@@ -83,7 +102,7 @@ export default function Exam() {
         else setError(e instanceof ApiError ? e.message : t.common.offline);
       },
     );
-  }, [api, params.id, params.kind, params.unit, params.exam, params.task, params.classTest]);
+  }, [api, briefed, tour, params.id, params.kind, params.unit, params.exam, params.task, params.classTest]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(tick()), 1000);
@@ -95,13 +114,14 @@ export default function Exam() {
   const persist = useCallback(
     (next: Record<number, TestResponseState>, at: number, submit = false) => {
       if (!paper) return;
+      if (tour) return; // the practice round is not saved
       saveTestState(paper.id, { responses: next, current: at, submit } satisfies Local);
       api.saveTest(paper.id, Object.values(next)).then(
         () => setOffline(false),
         (e) => setOffline(!(e instanceof ApiError)),
       );
     },
-    [api, paper],
+    [api, paper, tour],
   );
 
   /** Moves to a question: time on the last one is counted, the new one is marked visited. */
@@ -137,6 +157,10 @@ export default function Exam() {
     if (!paper || submitting) return;
     setSubmitting(true);
     setConfirm(false);
+    if (tour) {
+      router.replace({ pathname: '/tests', params: { tour: 'done' } });
+      return;
+    }
     const spent = Math.round((tick() - shownAt.current) / 1000);
     const final = { ...responses };
     if (q && final[q.id]) final[q.id] = { ...final[q.id], seconds: final[q.id].seconds + spent };
@@ -160,6 +184,50 @@ export default function Exam() {
     return () => clearTimeout(retry);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timeUp, offline, submitting]);
+
+  if (!briefed)
+    return (
+      <Page
+        footer={
+          <Button
+            title={tour ? X.brief.startTour : X.brief.ready}
+            disabled={!agree}
+            onPress={() => {
+              setBriefed(true);
+            }}
+          />
+        }
+      >
+        <Card>
+          <Text accessibilityRole="header" style={styles.paletteTitle}>
+            {X.brief.title}
+          </Text>
+          <Lead>{tour ? X.brief.tourLead : X.brief.lead}</Lead>
+          {X.brief.points.map((line) => (
+            <Text key={line} style={styles.briefLine}>
+              • {line}
+            </Text>
+          ))}
+          <View style={styles.legend}>
+            {(['not_visited', 'not_answered', 'answered', 'marked', 'answered_marked'] as PaletteState[]).map((st, i) => (
+              <View key={st} style={styles.legendRow}>
+                <Cell state={st} label={String(i + 1)} />
+                <Text style={styles.legendText}>{X.states[st]}</Text>
+              </View>
+            ))}
+          </View>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: agree }}
+            onPress={() => setAgree((a) => !a)}
+            style={styles.agree}
+          >
+            <View style={[styles.box, agree && styles.boxOn]}>{agree ? <Text style={styles.tick}>✓</Text> : null}</View>
+            <Text style={styles.legendText}>{X.brief.agree}</Text>
+          </Pressable>
+        </Card>
+      </Page>
+    );
 
   if (blocked)
     return (
@@ -193,6 +261,42 @@ export default function Exam() {
     );
   const chosen = (label: string) => (Array.isArray(draft) ? draft.includes(label) : draft === label);
 
+  const paletteBody = (after?: () => void) => (
+    <>
+      <View style={styles.legend}>
+        {(Object.keys(tally) as PaletteState[]).map((s) => (
+          <View key={s} style={styles.legendRow}>
+            <Cell state={s} label={String(tally[s])} />
+            <Text style={styles.legendText}>{X.states[s]}</Text>
+          </View>
+        ))}
+      </View>
+      {paper.sections.map((s, si) => (
+        <View key={s.label} style={styles.paletteSection}>
+          <Text style={styles.paletteLabel}>{s.label}</Text>
+          <View style={styles.cells}>
+            {questions
+              .map((x, i) => ({ x, i }))
+              .filter(({ x }) => x.section === si)
+              .map(({ x, i }) => (
+                <Pressable
+                  key={x.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${X.question(x.position)}: ${X.states[stateOf(responses[x.id])]}`}
+                  onPress={() => {
+                    after?.();
+                    open(i);
+                  }}
+                >
+                  <Cell state={stateOf(responses[x.id])} label={String(x.position)} current={i === current} />
+                </Pressable>
+              ))}
+          </View>
+        </View>
+      ))}
+    </>
+  );
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.top}>
@@ -210,9 +314,11 @@ export default function Exam() {
           >
             {clock(secondsLeft)}
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={X.palette} onPress={() => setPalette(true)} style={styles.gridBtn}>
-            <GridIcon />
-          </Pressable>
+          {wide ? null : (
+            <Pressable accessibilityRole="button" accessibilityLabel={X.palette} onPress={() => setPalette(true)} style={styles.gridBtn}>
+              <GridIcon />
+            </Pressable>
+          )}
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sections}>
           {paper.sections.map((s, si) => {
@@ -233,51 +339,53 @@ export default function Exam() {
         </ScrollView>
       </View>
 
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        <View style={styles.column}>
-          {offline ? <Text style={styles.offline}>{X.offlineSaved}</Text> : null}
-          {timeUp ? <Text style={styles.offline}>{X.timeUp}</Text> : null}
-          <View style={styles.metaRow}>
-            <Text style={styles.type}>{isNumber ? X.numerical : q.answer_type === 'multiple' ? X.multiple : X.single}</Text>
-            <Text style={styles.marking}>{X.marking(paper.marking.right, paper.marking.wrong)}</Text>
-          </View>
-          {q.demo ? <Text style={styles.demo}>{t.practice.demo}</Text> : null}
-          <Text accessibilityRole="header" style={styles.stem}>
-            {q.stem}
-          </Text>
-          {isNumber ? (
-            <TextInput
-              accessibilityLabel={X.numberLabel}
-              placeholder={X.numberLabel}
-              placeholderTextColor={colors.textMuted}
-              keyboardType="numbers-and-punctuation"
-              value={typeof draft === 'string' ? draft : ''}
-              onChangeText={setDraft}
-              style={styles.number}
-            />
-          ) : (
-            <View style={styles.options} accessibilityRole={q.answer_type === 'multiple' ? undefined : 'radiogroup'}>
-              {q.options.map((o) => {
-                const on = chosen(o.label);
-                return (
-                  <Pressable
-                    key={o.label}
-                    accessibilityRole={q.answer_type === 'multiple' ? 'checkbox' : 'radio'}
-                    accessibilityState={q.answer_type === 'multiple' ? { checked: on } : { selected: on }}
-                    onPress={() => toggle(o.label)}
-                    style={[styles.option, on && styles.optionOn]}
-                  >
-                    <Text style={[styles.letter, on && styles.letterOn]}>{o.label}</Text>
-                    <Text style={[styles.optionText, on && styles.optionTextOn]}>{o.text}</Text>
-                  </Pressable>
-                );
-              })}
+      <View style={styles.main}>
+        <ScrollView style={styles.flex} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <View style={styles.column}>
+            {tour ? <Text style={styles.offline}>{X.brief.tourBanner}</Text> : null}
+            {offline ? <Text style={styles.offline}>{X.offlineSaved}</Text> : null}
+            {timeUp ? <Text style={styles.offline}>{X.timeUp}</Text> : null}
+            <View style={styles.metaRow}>
+              <Text style={styles.type}>{isNumber ? X.numerical : q.answer_type === 'multiple' ? X.multiple : X.single}</Text>
+              <Text style={styles.marking}>{X.marking(paper.marking.right, paper.marking.wrong)}</Text>
             </View>
-          )}
-          <ReportButton key={q.id} kind="question" id={q.id} />
-          {error ? <ErrorText>{error}</ErrorText> : null}
-        </View>
-      </ScrollView>
+            {q.demo ? <Text style={styles.demo}>{t.practice.demo}</Text> : null}
+            <Text accessibilityRole="header" style={styles.stem}>
+              {q.stem}
+            </Text>
+            {isNumber ? (
+              <NumericKeypad value={typeof draft === 'string' ? draft : ''} onChange={setDraft} />
+            ) : (
+              <View style={styles.options} accessibilityRole={q.answer_type === 'multiple' ? undefined : 'radiogroup'}>
+                {q.options.map((o) => {
+                  const on = chosen(o.label);
+                  return (
+                    <Pressable
+                      key={o.label}
+                      accessibilityRole={q.answer_type === 'multiple' ? 'checkbox' : 'radio'}
+                      accessibilityState={q.answer_type === 'multiple' ? { checked: on } : { selected: on }}
+                      onPress={() => toggle(o.label)}
+                      style={[styles.option, on && styles.optionOn]}
+                    >
+                      <Text style={[styles.letter, on && styles.letterOn]}>{o.label}</Text>
+                      <Text style={[styles.optionText, on && styles.optionTextOn]}>{o.text}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+            {tour ? null : <ReportButton key={q.id} kind="question" id={q.id} />}
+            {error ? <ErrorText>{error}</ErrorText> : null}
+          </View>
+        </ScrollView>
+        {wide ? (
+          <ScrollView style={styles.side} contentContainerStyle={styles.sideBody}>
+            <Text style={styles.paletteTitle}>{X.palette}</Text>
+            {paletteBody()}
+            <Button title={X.submit} onPress={() => setConfirm(true)} busy={submitting} />
+          </ScrollView>
+        ) : null}
+      </View>
 
       <View style={styles.footer}>
         <View style={[styles.column, styles.footerRow]}>
@@ -321,37 +429,7 @@ export default function Exam() {
           </View>
           <ScrollView contentContainerStyle={styles.body}>
             <View style={styles.column}>
-              <View style={styles.legend}>
-                {(Object.keys(tally) as PaletteState[]).map((s) => (
-                  <View key={s} style={styles.legendRow}>
-                    <Cell state={s} label={String(tally[s])} />
-                    <Text style={styles.legendText}>{X.states[s]}</Text>
-                  </View>
-                ))}
-              </View>
-              {paper.sections.map((s, si) => (
-                <View key={s.label} style={styles.paletteSection}>
-                  <Text style={styles.paletteLabel}>{s.label}</Text>
-                  <View style={styles.cells}>
-                    {questions
-                      .map((x, i) => ({ x, i }))
-                      .filter(({ x }) => x.section === si)
-                      .map(({ x, i }) => (
-                        <Pressable
-                          key={x.id}
-                          accessibilityRole="button"
-                          accessibilityLabel={`${X.question(x.position)}: ${X.states[stateOf(responses[x.id])]}`}
-                          onPress={() => {
-                            setPalette(false);
-                            open(i);
-                          }}
-                        >
-                          <Cell state={stateOf(responses[x.id])} label={String(x.position)} current={i === current} />
-                        </Pressable>
-                      ))}
-                  </View>
-                </View>
-              ))}
+              {paletteBody(() => setPalette(false))}
               <Button title={X.submit} onPress={() => setConfirm(true)} busy={submitting} />
               <Pressable accessibilityRole="button" onPress={goBack} style={styles.leave}>
                 <Text style={styles.leaveText}>{X.leave}</Text>
@@ -418,6 +496,22 @@ const cellStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
+  main: { flex: 1, flexDirection: 'row' },
+  side: { width: 340, flexGrow: 0, borderLeftWidth: 1, borderLeftColor: colors.border, backgroundColor: '#F7FAFA' },
+  sideBody: { padding: 16, gap: 14 },
+  briefLine: { color: colors.text, fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
+  agree: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
+  box: {
+    width: 26,
+    height: 26,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  boxOn: { backgroundColor: colors.primary },
+  tick: { color: '#fff', fontFamily: fonts.bodyBold, fontSize: 16 },
   column: { width: '100%', maxWidth: 720, alignSelf: 'center', gap: 14 },
   top: { backgroundColor: colors.primaryDeep, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, gap: 10 },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', maxWidth: 720, alignSelf: 'center' },
@@ -475,17 +569,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   stem: { color: colors.text, fontFamily: fonts.heading, fontSize: 19, lineHeight: 27 },
-  number: {
-    minHeight: 56,
-    paddingHorizontal: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#C7D8DA',
-    backgroundColor: colors.surface,
-    color: colors.text,
-    fontFamily: fonts.heading,
-    fontSize: 20,
-  },
   options: { gap: 10 },
   option: {
     flexDirection: 'row',

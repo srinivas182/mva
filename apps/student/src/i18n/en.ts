@@ -362,6 +362,11 @@ export const en = {
     meta: (q: number, m: number) => `${q} questions · ${m} min`,
     start: 'Start',
     classTests: 'From your lecturer',
+    lab: 'Lab test',
+    labLead: 'In the college computer lab, enter the code your lecturer shows',
+    tour: 'First time on a computer?',
+    tourLead: 'A 10-minute practice round on the real exam screen: mouse, palette and keypad',
+    tourDone: 'Practice round done. The real tests use exactly this screen.',
     classWindow: (batch: string, opens: string, closes: string, state: string) => {
       const d = (iso: string) =>
         new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -415,6 +420,41 @@ export const en = {
     savedOffline: 'Saved on this phone',
     close: 'Close',
     leave: 'Leave for now (the clock keeps running)',
+    keypad: {
+      value: (v: string) => (v ? `Your answer: ${v}` : 'No answer yet'),
+      minus: 'Minus',
+      point: 'Decimal point',
+      back: 'Backspace',
+      clear: 'Clear all',
+    },
+    brief: {
+      title: 'Instructions',
+      lead: 'Read these as you would in the exam hall. The clock starts when you press "I am ready to begin".',
+      tourLead: 'A short practice round on the real exam screen. Nothing is saved or marked.',
+      points: [
+        'The timer at the top shows the time left. When it reaches zero your answers are submitted.',
+        'The palette shows every question. On a computer it stays on the right; on a phone, open it with the grid button.',
+        'Choose an answer, then press "Save & next". Moving away without saving does not keep a new answer.',
+        '"Mark for review & next" saves and marks the question. A marked question with an answer is still evaluated.',
+        'For a numerical answer use the on-screen keypad, as in JEE Main. Your keyboard is not used.',
+        'Use paper for rough work. You cannot write on the screen.',
+      ],
+      agree: 'I have read and understood the instructions',
+      ready: 'I am ready to begin',
+      startTour: 'Start the practice round',
+      tourBanner: 'Practice round: nothing here is saved or marked.',
+    },
+  },
+  lab: {
+    title: 'Lab test',
+    lead: 'Type the code your lecturer shows on the board.',
+    code: 'Code',
+    join: 'Join',
+    waiting: 'You are in. Waiting for your lecturer to press Start…',
+    joined: (n: number) => `${n} in the lab so far`,
+    minutes: (m: number) => `${m} minutes once it starts. Everyone finishes at the same time.`,
+    starting: 'Starting…',
+    closed: 'This lab test has closed.',
   },
   result: {
     title: 'Your result',

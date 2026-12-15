@@ -31,6 +31,21 @@ class CollegeController extends Controller
         return response()->json(['tests' => $tests->forStudent($request->user())]);
     }
 
+    /** Sprint 14A: join a lab test with the lecturer's code, then wait for Start. */
+    public function joinLab(Request $request, BatchTests $tests): JsonResponse
+    {
+        $d = $request->validate(['code' => ['required', 'string', 'max:12']]);
+
+        return response()->json(['test' => $tests->summary($tests->joinLab($request->user(), $d['code']), $request->user())]);
+    }
+
+    public function showTest(Request $request, BatchTest $test, BatchTests $tests): JsonResponse
+    {
+        abort_unless(BatchStudent::query()->where('student_id', $request->user()->id)->where('batch_id', $test->batch_id)->where('status', 'active')->exists(), 404);
+
+        return response()->json(['test' => $tests->summary($test->load('batch:id,name'), $request->user())]);
+    }
+
     public function startTest(Request $request, BatchTest $test, BatchTests $tests, Tests $papers): JsonResponse
     {
         return response()->json(['test' => $papers->paper($tests->start($request->user(), $test))]);
