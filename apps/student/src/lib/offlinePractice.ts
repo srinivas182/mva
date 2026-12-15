@@ -73,7 +73,7 @@ export class OfflineRun {
 
   step(): PracticeStep | null {
     if (!this.current) return null;
-    const { answer: _a, solution: _s, concept: _c, hint_texts: _h, pattern_id: _p, ...q } = this.current;
+    const { answer: _a, solution: _s, concept: _c, credit: _cr, hint_texts: _h, pattern_id: _p, ...q } = this.current;
     return {
       question: { ...q, options: q.options.map((o) => ({ label: o.label, text: o.text })) } as PracticeStep['question'],
       progress: { asked: this.answers.length, total: this.size, level: this.level, max_level: this.pack.rules.max_level },
@@ -144,6 +144,7 @@ export class OfflineRun {
       options: q.options.map((o) => ({ ...o, chosen: chosen.includes(o.label) })),
       solution: q.solution,
       concept: q.concept,
+      credit: q.credit ?? null,
       level: { from, to },
       cheer: this.words.cheer(key, to),
       notebook: correct ? null : { added: true, returns_on: tomorrow(), ask_cause: !skipped },

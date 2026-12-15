@@ -10,6 +10,7 @@ import {
     CalendarDays,
     Clapperboard,
     ClipboardCheck,
+    FilePlus2,
     Flag,
     FlagTriangleRight,
     Globe,
@@ -17,6 +18,7 @@ import {
     HandHeart,
     Handshake,
     HeartHandshake,
+    Inbox,
     IndianRupee,
     LayoutGrid,
     LifeBuoy,
@@ -49,6 +51,8 @@ export function AppSidebar() {
     if (can?.faculty) items.push({ title: 'My batches', url: '/faculty', icon: GraduationCap });
     if (can?.mentor) items.push({ title: 'My mentees', url: '/mentor', icon: HeartHandshake });
     if (can?.counsellor) items.push({ title: 'Counsellor', url: '/counsellor', icon: LifeBuoy });
+    // Sprint 13: contributors (subject experts and partner college lecturers).
+    if (can?.contribute) items.push({ title: 'Contribute', url: '/contribute', icon: FilePlus2 });
     const college = can?.partner && !can?.sponsor; // Sprint 11: sponsors see their sponsorships, seats and reports only
     if (college) items.push({ title: 'Students', url: '/partner/students', icon: Users });
     if (college) items.push({ title: 'College students', url: '/partner/college-students', icon: BadgeCheck });
@@ -64,6 +68,7 @@ export function AppSidebar() {
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });
     if (can?.review) items.push({ title: 'Doubts to check', url: '/review/doubts', icon: MessageCircleQuestion });
     if (can?.review) items.push({ title: 'Student reports', url: '/hq/reports', icon: FlagTriangleRight });
+    if (can?.review) items.push({ title: 'Contributions', url: '/hq/contributions', icon: Inbox });
     if (can?.review) items.push({ title: 'Lessons', url: '/lessons', icon: Clapperboard });
     if (can?.review) items.push({ title: '3D models', url: '/models', icon: Box });
     if (can?.manage) items.push({ title: 'Integrations', url: '/hq/integrations', icon: PlugZap });

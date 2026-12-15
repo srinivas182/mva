@@ -13,10 +13,12 @@ use App\Models\Question;
 use App\Models\Student;
 use App\Models\Unit;
 use App\Services\Content\Publishing;
+use App\Services\Contributions\Contributing;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -165,6 +167,8 @@ class Practice
             'hints' => count($q->hints ?? []),
             'estimated_seconds' => $q->estimated_seconds,
             'demo' => $q->source === 'demo',
+            // Sprint 13: a contributor's figure (a signed link that lasts longer than an offline pack).
+            'figure_url' => $q->figure_path ? URL::temporarySignedRoute('figures.show', now()->addDays(8), ['question' => $q->id]) : null,
         ];
     }
 
@@ -339,6 +343,7 @@ class Practice
             ])->values()->all() : [],
             'solution' => array_values($q->solution_steps ?? []),
             'concept' => $q->concept,
+            'credit' => Contributing::publicCredit($q->contributor_id), // Sprint 13: "Question by …" when the contributor chose it
         ];
     }
 

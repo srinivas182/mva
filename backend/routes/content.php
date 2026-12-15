@@ -4,6 +4,7 @@ use App\Http\Controllers\GateController;
 use App\Http\Controllers\Hq\AuditController;
 use App\Http\Controllers\Hq\BillingController as HqBillingController;
 use App\Http\Controllers\Hq\CollegeSettingsController;
+use App\Http\Controllers\Hq\ContributionController;
 use App\Http\Controllers\Hq\CounsellorController;
 use App\Http\Controllers\Hq\CounsellorReferralController;
 use App\Http\Controllers\Hq\EconomicsController;
@@ -305,4 +306,16 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-conten
     Route::get('/', [ReportController::class, 'index'])->name('index');
     Route::post('settings', [ReportController::class, 'settings'])->name('settings');
     Route::post('{type}/{id}', [ReportController::class, 'resolve'])->whereIn('type', ['question', 'scene', 'model', 'item'])->whereNumber('id')->name('resolve');
+});
+
+// Contributions (Sprint 13): HQ and subject experts decide; HQ admins set the rules and manage contributors.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-content'])->prefix('hq/contributions')->name('hq.contributions.')->controller(ContributionController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('settings', 'settings')->name('settings');
+    Route::post('contributors/{user}', 'contributor')->name('contributor');
+    Route::get('{item}', 'show')->whereNumber('item')->name('show');
+    Route::post('{item}', 'decide')->whereNumber('item')->name('decide');
+    Route::post('{item}/recheck', 'recheck')->whereNumber('item')->name('recheck');
+    Route::get('{item}/figure', 'figure')->whereNumber('item')->name('figure');
+    Route::get('{item}/file', 'file')->whereNumber('item')->name('file');
 });

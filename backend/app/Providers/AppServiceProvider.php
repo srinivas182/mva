@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Contributions\Contributing;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -42,6 +43,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('faculty', fn (User $user) => $user->isFaculty() && $user->partner?->active);
         Gate::define('counsellor', fn (User $user) => $user->isCounsellor()); // Sprint 12C
         Gate::define('mentor', fn (User $user) => $user->isMentor() && ($user->partner_id === null || $user->partner?->active));
+        // Sprint 13: subject experts, HQ and (unless HQ switched them off) partner college lecturers send content.
+        Gate::define('contribute', fn (User $user) => $user->isHqAdmin() || $user->isSubjectExpert() || ($user->isFaculty() && $user->partner?->active && Contributing::settings()['lecturers']));
         Gate::define('review-content', fn (User $user) => $user->isHqAdmin() || $user->isSubjectExpert());
     }
 }
