@@ -12,16 +12,24 @@ export interface QuestionPhoto {
 const MAX_SIDE = 1600;
 
 /** Opens the camera or the gallery. Returns null if the student cancels or says no. */
-export async function pickQuestionPhoto(from: 'camera' | 'library'): Promise<QuestionPhoto | null> {
+export async function pickQuestionPhoto(
+  from: 'camera' | 'library',
+  opts: { maxSide?: number; crop?: boolean } = {},
+): Promise<QuestionPhoto | null> {
+  const maxSide = opts.maxSide ?? MAX_SIDE;
   if (from === 'camera') {
     const p = await ImagePicker.requestCameraPermissionsAsync();
     if (!p.granted) return null;
   }
-  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, allowsEditing: Platform.OS !== 'web' };
+  const options: ImagePicker.ImagePickerOptions = {
+    mediaTypes: ['images'],
+    quality: 1,
+    allowsEditing: (opts.crop ?? true) && Platform.OS !== 'web',
+  };
   const res = from === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
   const asset = res.canceled ? null : res.assets[0];
   if (!asset) return null;
-  const scale = Math.min(1, MAX_SIDE / Math.max(asset.width || MAX_SIDE, asset.height || MAX_SIDE));
+  const scale = Math.min(1, maxSide / Math.max(asset.width || maxSide, asset.height || maxSide));
   const ctx = ImageManipulator.manipulate(asset.uri);
   if (scale < 1) ctx.resize({ width: Math.round(asset.width * scale) });
   const image = await ctx.renderAsync();
@@ -30,11 +38,11 @@ export async function pickQuestionPhoto(from: 'camera' | 'library'): Promise<Que
 }
 
 /** Adds the photo to a form the way each platform expects. */
-export async function appendPhoto(form: FormData, photo: QuestionPhoto): Promise<void> {
+export async function appendPhoto(form: FormData, photo: QuestionPhoto, name = 'question.jpg'): Promise<void> {
   if (Platform.OS === 'web') {
     const blob = await (await fetch(photo.uri)).blob();
-    form.append('photo', blob, 'question.jpg');
+    form.append('photo', blob, name);
     return;
   }
-  form.append('photo', { uri: photo.uri, name: 'question.jpg', type: 'image/jpeg' } as unknown as Blob);
+  form.append('photo', { uri: photo.uri, name, type: 'image/jpeg' } as unknown as Blob);
 }

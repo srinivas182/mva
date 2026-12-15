@@ -329,4 +329,28 @@ class AiMediaClient
     {
         return $this->post('/v1/contrib/assess', ['context' => $context, 'question' => $question], 120);
     }
+
+    /** Sprint 14B: printable answer sheets as one PDF. @param list<array{code:int, title:string, name:string, questions:int}> $sheets */
+    public function omrSheets(array $sheets): string
+    {
+        $response = $this->http(120)->post('/v1/omr/sheets', ['sheets' => $sheets]);
+        if ($response->failed()) {
+            throw new RuntimeException(self::detail($response));
+        }
+
+        return $response->body();
+    }
+
+    /** Sprint 14B: reads a photo of a filled answer sheet (its code and every bubble). */
+    public function omrRead(string $path, int $questions, bool $multiple = false): array
+    {
+        $response = $this->http(120)->asMultipart()
+            ->attach('file', Storage::disk('local')->get($path), basename($path))
+            ->post('/v1/omr/read', ['questions' => (string) $questions, 'multiple' => $multiple ? 'true' : 'false']);
+        if ($response->failed()) {
+            throw new RuntimeException(self::detail($response));
+        }
+
+        return $response->json();
+    }
 }

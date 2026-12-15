@@ -300,6 +300,13 @@ export default function FacultyBatch({ batch, others, home, units, exams, focus,
                     >
                         Run it now in the computer lab
                     </Button>
+                    <Button
+                        variant="outline"
+                        disabled={testForm.processing}
+                        onClick={() => testForm.post(`/faculty/batches/${batch.id}/paper`, { preserveScroll: true })}
+                    >
+                        Print it as a paper test (OMR)
+                    </Button>
                 </div>
                 <p className="text-muted-foreground text-xs">
                     In the lab, students sign in on the computers, open Tests → Lab test and type the code you get. Everyone starts when you press
@@ -313,7 +320,7 @@ export default function FacultyBatch({ batch, others, home, units, exams, focus,
                             className="hover:bg-muted/50 flex flex-wrap items-center gap-2 rounded-lg border p-2 text-sm"
                         >
                             <span className="font-medium">{t.title}</span>
-                            {t.mode === 'lab' ? <Badge>Lab</Badge> : null}
+                            {t.mode === 'lab' ? <Badge>Lab</Badge> : t.mode === 'paper' ? <Badge>Paper</Badge> : null}
                             <Badge variant="outline">
                                 {t.state === 'open'
                                     ? 'Open now'

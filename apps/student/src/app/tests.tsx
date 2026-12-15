@@ -80,6 +80,13 @@ export default function Tests() {
         </View>
         <Text style={styles.go}>{T.startNow}</Text>
       </Pressable>
+      <Pressable accessibilityRole="button" onPress={() => router.push('/paper')} style={styles.kind}>
+        <View style={styles.flex}>
+          <Text style={styles.title}>{T.paper}</Text>
+          <Text style={styles.small}>{T.paperLead}</Text>
+        </View>
+        <Text style={styles.go}>{T.startNow}</Text>
+      </Pressable>
       <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/exam', params: { tour: '1' } })} style={styles.kind}>
         <View style={styles.flex}>
           <Text style={styles.title}>{T.tour}</Text>

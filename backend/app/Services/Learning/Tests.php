@@ -234,15 +234,57 @@ class Tests
     }
 
     /**
+     * Sprint 14B: one paper for a whole class (a printed paper test). The same rules as a
+     * student's own paper, without a student's history.
+     *
+     * @return array{sections: list<array>, marking: array, minutes: int, title: string, count: int}
+     */
+    public function sharedPaper(string $kind, Exam $exam, ?Unit $unit = null): array
+    {
+        $layout = $this->layout(null, $kind, $exam, $unit);
+        if (! $this->coverage($layout)['ready']) {
+            throw ValidationException::withMessages(['kind' => 'There are not enough checked questions for this paper yet. Try a chapter test or a mini mock.']);
+        }
+        $sections = [];
+        $taken = [];
+        foreach ($layout['parts'] as $part) {
+            $ids = $this->pick(null, $part, $kind, $taken);
+            $taken = [...$taken, ...$ids];
+            $sections[] = ['label' => $part['label'], 'subject' => $part['subject'], 'types' => $part['types'], 'question_ids' => $ids];
+        }
+
+        return ['sections' => $sections, 'marking' => $layout['marking'], 'minutes' => $layout['minutes'], 'title' => $layout['title'], 'count' => count($taken)];
+    }
+
+    /** Sprint 14B: a student's attempt on a paper fixed in advance (a class paper test). */
+    public function startFixed(Student $student, string $kind, Exam $exam, ?Unit $unit, array $paper, array $extra = []): TestAttempt
+    {
+        return DB::transaction(function () use ($student, $kind, $exam, $unit, $paper, $extra) {
+            $ids = collect($paper['sections'])->flatMap(fn ($s) => $s['question_ids'])->values()->all();
+            $attempt = TestAttempt::create([
+                'student_id' => $student->id, 'status' => 'in_progress', 'exam_id' => $exam->id, 'kind' => $kind, 'unit_id' => $unit?->id,
+                'title' => $paper['title'], 'paper' => ['sections' => $paper['sections'], 'marking' => $paper['marking']] + $extra, 'minutes' => $paper['minutes'],
+                'started_at' => now(), 'deadline_at' => now()->addDays(7), 'max_score' => count($ids) * $paper['marking']['right'],
+            ]);
+            foreach ($ids as $i => $qid) {
+                TestResponse::create(['test_attempt_id' => $attempt->id, 'question_id' => $qid, 'position' => $i + 1]);
+            }
+
+            return $attempt;
+        });
+    }
+
+    /**
      * Picks questions for one part: unseen first, the level mix (mocks) or around the student's
      * level (chapter tests), spread over chapters and question types.
      */
-    private function pick(Student $student, array $part, string $kind, array $exclude): array
+    private function pick(?Student $student, array $part, string $kind, array $exclude): array
     {
         $pool = $this->pool($part)->reject(fn ($q) => in_array($q->id, $exclude, true))->values();
+        $sid = $student?->id ?? 0; // no student: a shared class paper (Sprint 14B)
         $seenInTests = TestResponse::query()->join('test_attempts', 'test_attempts.id', '=', 'test_responses.test_attempt_id')
-            ->where('test_attempts.student_id', $student->id)->pluck('test_responses.question_id')->flip();
-        $seenInPractice = PracticeAttempt::query()->where('student_id', $student->id)->where('created_at', '>=', now()->subDays(30))->pluck('question_id')->flip();
+            ->where('test_attempts.student_id', $sid)->pluck('test_responses.question_id')->flip();
+        $seenInPractice = PracticeAttempt::query()->where('student_id', $sid)->where('created_at', '>=', now()->subDays(30))->pluck('question_id')->flip();
         $targets = $this->targetLevels($student, $part, $kind);
         $unitUse = [];
         $patternUse = [];
@@ -264,11 +306,11 @@ class Tests
     }
 
     /** The level wanted for each question of a part. */
-    private function targetLevels(Student $student, array $part, string $kind): array
+    private function targetLevels(?Student $student, array $part, string $kind): array
     {
         $n = $part['count'];
         if ($kind === 'chapter') {
-            $at = (int) (PracticeSession::query()->where('student_id', $student->id)->where('unit_id', $part['units'][0] ?? 0)->latest('id')->value('level') ?? 2);
+            $at = (int) (PracticeSession::query()->where('student_id', $student?->id ?? 0)->where('unit_id', $part['units'][0] ?? 0)->latest('id')->value('level') ?? 2);
             $mix = [max(1, $at - 1) => 30, $at => 40, min(5, $at + 1) => 30];
         } else {
             $mix = $this->plan()['level_mix'];
@@ -433,6 +475,9 @@ class Tests
             'change' => $previous ? $a->score - $previous['score'] : null,
             'guessing' => $attempted->count() >= 5 && $wrong / $attempted->count() > 0.34,
             'late' => $a->late,
+            // Sprint 14B: on a paper (OMR) test, bubbling mistakes the student confirmed.
+            'mode' => $a->paper['mode'] ?? 'screen',
+            'slips' => $a->paper['slips'] ?? null,
         ];
     }
 

@@ -92,3 +92,14 @@ Already in place: the NTA computer-based screen on phone and web with all five p
 | Lab mode: the lecturer runs a chapter test, mini mock or full mock in the college lab; students join with a 6-letter code, wait, start when the lecturer presses Start and finish together; outsiders cannot join | faculty batch and test pages; app `lab.tsx`; `BatchTests::createLab/startLab/joinLab` | `LabModeTest` (2 tests) |
 
 Tests: backend 287 passed; app 31 passed.
+
+## Progress — Sprint 14B (15 Dec 2026)
+
+| Item | Where | Verified by |
+| --- | --- | --- |
+| The MVA answer sheet: one A4 layout, up to 180 questions × 4 bubbles like NEET, four corner squares, an orientation mark and a coded strip (20-bit code + check) so a photo finds its student and paper | AI service `app/omr.py`, `/v1/omr/sheets` | `test_omr.py` |
+| Reading a phone photo: finds and straightens the sheet (tilt, perspective, shadow, upside down), reads the code and every bubble against the photo's own empty bubbles; two marks and faint marks come back as doubts, never guessed; unusable photos are explained in plain words | `/v1/omr/read` | `test_omr.py` (synthetic photos: tilted, shadowed, JPEG, upside down) |
+| A student's own paper test: printable question paper and answer sheet (signed links), photograph, check doubts and type numerical answers, confirm → marked with the same analysis plus bubbling slips | API `/paper-tests`; app `paper.tsx`; result screen | `PaperTestsTest::test_a_student_prints_…` |
+| A class paper test: one shared paper, a named answer sheet per student; the lecturer photographs many sheets at once, each matched by its code; checks doubts; each student gets their result; another test's sheet is refused | faculty batch and test pages | `PaperTestsTest::test_a_lecturer_prints_…` |
+
+Tests: backend 289 passed; AI service 74 passed, 1 skipped; app 31 passed.

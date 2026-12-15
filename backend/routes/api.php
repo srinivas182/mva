@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\DoubtController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\OnboardingController;
+use App\Http\Controllers\Api\V1\PaperTestController;
 use App\Http\Controllers\Api\V1\ParentShareController;
 use App\Http\Controllers\Api\V1\PartnerShareController;
 use App\Http\Controllers\Api\V1\PlanController;
@@ -107,6 +108,11 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.te
     Route::put('tests/{test}/responses', [TestController::class, 'save'])->middleware('throttle:test-save')->name('save');
     Route::post('tests/{test}/submit', [TestController::class, 'submit'])->middleware('throttle:test-start')->name('submit');
     Route::get('tests/{test}/review', [TestController::class, 'review'])->name('review');
+    // Sprint 14B: paper tests with an MVA answer sheet read from a photo.
+    Route::post('paper-tests', [PaperTestController::class, 'start'])->middleware('throttle:test-start')->name('paper.start');
+    Route::get('paper-tests/{test}', [PaperTestController::class, 'show'])->name('paper.show');
+    Route::post('paper-tests/{test}/scan', [PaperTestController::class, 'scan'])->middleware('throttle:test-start')->name('paper.scan');
+    Route::post('paper-tests/{test}/confirm', [PaperTestController::class, 'confirm'])->middleware('throttle:test-start')->name('paper.confirm');
 });
 // Tips from Gargi and app notifications (Sprint 7A).
 Route::middleware(['auth:sanctum', 'student:consented'])->name('api.tips.')->group(function () {
@@ -147,6 +153,8 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.parent.')->g
 });
 
 // Model files load inside the 3D view, which cannot send the app's token: a signed link instead.
+Route::get('paper/{attempt}/questions.pdf', [PaperTestController::class, 'questions'])->middleware('signed')->name('api.paper.questions');
+Route::get('paper/{attempt}/sheet.pdf', [PaperTestController::class, 'sheet'])->middleware('signed')->name('api.paper.sheet');
 Route::get('models/{model}.glb', [LessonController::class, 'model'])->middleware('signed')->name('api.lessons.model');
 
 // Sprint 10A: the student's classes at their college (joining needs their agreement, and a parent's for under-18s).
