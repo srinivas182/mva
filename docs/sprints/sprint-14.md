@@ -1,6 +1,6 @@
 # Sprint 14 — OMR mode, laptop and web mocks, Mayura Exam Day, exam-day checklist
 
-Status: **approved 15 Dec 2026** ("proceed with ur recommendations"): the computer screen and lab mode are the main work and OMR stays for college paper tests and in case NTA stays on paper; OMR sheets are read on the server from a phone photo; Mayura Exam Day once a month at the real exam time, no rank; the checklist is drafted from NTA bulletins and approved by HQ each year.
+Status: **complete 15 Dec 2026** (14A–14D merged; end review below). Start review **approved 15 Dec 2026** ("proceed with ur recommendations"): the computer screen and lab mode are the main work and OMR stays for college paper tests and in case NTA stays on paper; OMR sheets are read on the server from a phone photo; Mayura Exam Day once a month at the real exam time, no rank; the checklist is drafted from NTA bulletins and approved by HQ each year.
 
 ## Start-of-sprint review
 
@@ -128,3 +128,42 @@ Tests: backend 291 passed; app 31 passed.
 Sources for the draft: NTA's NEET (UG) 2026 and JEE (Main) 2026 bulletins, as summarised by Careers360, Physics Wallah and Collegedunia (May and March 2026). HQ must confirm them against the official PDFs each year before approving.
 
 Tests: backend 293 passed; app 31 passed.
+
+## End-of-sprint review (15 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| The NTA screen on a computer: instructions screen before the clock starts, on-screen numeric keypad (typing off), palette on the right on a wide screen, keyboard and mouse | Built (14A). A separate candidate-details screen is not built; the student's name already shows on the exam screen |
+| "First time on a computer?" practice round (mouse, long passage, palette, Mark for Review, keypad), never saved | Built (14A) |
+| Lab mode: one code, the lecturer starts it, everyone finishes together; results go to each student and the faculty portal | Built (14A) |
+| Computer screen and lab mode as the main work; OMR for college paper tests and in case NTA stays on paper (decision 1) | Followed |
+| OMR mode: printable MVA sheet, read on the server from a phone photo (decision 2); doubtful bubbles confirmed, never guessed; bulk class scanning; bubbling slips in the analysis | Built (14B). Tested on synthetic photos only: a field test with real phones and printers is needed before launch. The sheet uses a coded strip instead of a QR code (same job, easier to read from a tilted photo) |
+| Mayura Exam Day once a month at the real exam time, no rank (decision 3); on screen or on paper; start window, same finish for everyone; readiness report; college totals | Built (14C). JEE Main days use the 9:00 am shift only |
+| Readiness report on every mock: time by subject, accuracy early vs late, marked-but-blank, blanks, bubbling slips, one fix each, what went well | Built (14C) |
+| Exam-day checklist drafted from NTA bulletins, approved by HQ each year (decision 4); countdown; saved ticks | Built (14D). The draft comes from coaching-site summaries of the 2026 bulletins; HQ must check it against NTA's PDF before approving. JEE Advanced has no draft yet (Sprint 21) |
+| The last seven days: revision only, recaps, practice papers at exam time, light day before, nothing on the day; Gargi's lines | Built (14D). The practice papers are timed like a weekly test, not a full paper; the student is asked to sit them at the exam time |
+
+### Where MVA stands against the leaders
+| Leaders | MVA after Sprint 14 |
+| --- | --- |
+| PW, Unacademy, Aakash: CBT practice at city centres | The same NTA routine (instructions, keypad, palette, mouse) on any laptop or in the student's own college lab, with a first-time practice round |
+| Allen, PW: paper tests and OMR sheets at home, marked by hand | A phone photo marks the sheet; double and faint marks are flagged, and bubbling slips are reported as lost marks with a fix |
+| All-India mocks end in a rank | Mayura Exam Day: the real time, the real paper's balance, everyone finishing together; a readiness report and a kind word instead of a rank; colleges see totals, never names |
+| Exam-day rules sit in a PDF | An approved checklist the student ticks, a countdown on Today, and a final week the plan turns into revision with Gargi's lines each morning and night |
+
+### Learning lens
+- **The exam itself is trained:** time per subject, late-paper accuracy, Mark for Review left blank, keypad entry and clean bubbling are each measured and come back with one fix.
+- **Every question type in the exam's own setting:** mocks, lab tests, paper tests and Exam Day all use the same blueprint, so every format of the paper shows up in the real layout.
+- **Mistakes that are not about knowledge get caught:** bubbling slips, unanswered marked questions and running out of time are their own lines in the report.
+- **Still open:** JEE Advanced paper layouts and partial marking (Sprint 21); predicted score from item calibration (Sprint 17); tips on time checkpoints drawn from each student's own Exam Day report (the report has the data; the tips use it from Sprint 17).
+
+### Learner promises
+- **Adaptive toughness:** lab and paper chapter tests use the student's ladder level; Exam Day uses the real paper's mix so the student sees where they stand.
+- **Cheering:** after Exam Day, "a practice day, not a verdict" with one thing that went well; a missed Exam Day gets the next date, never a warning; the night after the real exam says rest.
+- **Tips:** Exam Day eve, morning and night; every morning and night of the final week; the exam morning (eat light, reach before the reporting time, skip and come back).
+
+### Still open (not blocking)
+- Field test of OMR reading with real phones and printed sheets.
+- HQ to check the checklist against NTA's 2027 bulletins when they come out, set the dates and approve.
+- JEE Main afternoon shift for Exam Day; JEE Advanced checklist (Sprint 21).
