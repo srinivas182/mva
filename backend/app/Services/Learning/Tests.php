@@ -239,21 +239,21 @@ class Tests
      *
      * @return array{sections: list<array>, marking: array, minutes: int, title: string, count: int}
      */
-    public function sharedPaper(string $kind, Exam $exam, ?Unit $unit = null): array
+    public function sharedPaper(string $kind, Exam $exam, ?Unit $unit = null, array $exclude = []): array
     {
         $layout = $this->layout(null, $kind, $exam, $unit);
         if (! $this->coverage($layout)['ready']) {
             throw ValidationException::withMessages(['kind' => 'There are not enough checked questions for this paper yet. Try a chapter test or a mini mock.']);
         }
         $sections = [];
-        $taken = [];
+        $taken = $exclude; // Sprint 15C: the endline check uses none of the baseline's questions
         foreach ($layout['parts'] as $part) {
             $ids = $this->pick(null, $part, $kind, $taken);
             $taken = [...$taken, ...$ids];
             $sections[] = ['label' => $part['label'], 'subject' => $part['subject'], 'types' => $part['types'], 'question_ids' => $ids];
         }
 
-        return ['sections' => $sections, 'marking' => $layout['marking'], 'minutes' => $layout['minutes'], 'title' => $layout['title'], 'count' => count($taken)];
+        return ['sections' => $sections, 'marking' => $layout['marking'], 'minutes' => $layout['minutes'], 'title' => $layout['title'], 'count' => count($taken) - count($exclude)];
     }
 
     /** Sprint 14B: a student's attempt on a paper fixed in advance (a class paper test). */

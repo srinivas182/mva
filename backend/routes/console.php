@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Backup;
+use App\Models\Pilot;
 use App\Models\StudentProfile;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
@@ -15,6 +16,7 @@ use App\Services\Outcomes\EarlyWarning;
 use App\Services\Partners\Misuse;
 use App\Services\Partners\Payouts;
 use App\Services\Partners\Seats;
+use App\Services\Pilots\Pilots;
 use App\Services\Wellbeing\Saathi;
 use App\Services\Wellbeing\Sessions;
 use App\Services\Wellbeing\Wellbeing;
@@ -155,3 +157,10 @@ Artisan::command('mva:early-warning', function (EarlyWarning $warnings) {
     $this->info('Emails: '.$warnings->notify());
 })->purpose('Find students who have gone quiet or slowed down, and tell their mentor or lecturers');
 Schedule::command('mva:early-warning')->dailyAt('16:40')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 15C: students who join a pilot's batches during the starting-check window join the pilot.
+Artisan::command('mva:pilots', function (Pilots $pilots) {
+    $n = Pilot::query()->where('status', 'running')->get()->sum(fn ($p) => $pilots->syncStudents($p));
+    $this->info("Students added to pilots: {$n}");
+})->purpose('Add new students to running pilots');
+Schedule::command('mva:pilots')->dailyAt('05:20')->timezone('Asia/Kolkata')->withoutOverlapping();

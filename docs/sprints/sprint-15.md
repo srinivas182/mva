@@ -121,3 +121,15 @@ Tests: backend 301 passed; app 32 passed.
 | Early warning: "no study for 4 days" (after being active) and "study time halved". A short daily email to the mentor and the batch's lecturers (4:40 pm, no names in the email). A "Check in today" list on their pages with "I checked in"; alerts close by themselves when the student comes back. Only people who teach or mentor the student can close one; the student never sees it | `EarlyWarning`, `mva:early-warning`, mentor and faculty pages | `OutcomesTest` |
 
 Tests: backend 303 passed.
+
+## Progress — Sprint 15C (15 Dec 2026)
+
+| Item | Where | Verified by |
+| --- | --- | --- |
+| HQ → Pilots: create a pilot for an exam, choose pilot batches and optional comparison batches (decision 3), and edit the success criteria. They start from the five Srini accepted (decision 2) | `Pilots`, `hq/pilots` | `PilotsTest` |
+| Starting a pilot locks the criteria and the groups, and fixes two papers for everyone: the starting check and the 8-week check. Both use the same blueprint with different questions; it refuses to start if the bank cannot fill both. Students of the batches join during the first check's window | `Pilots::start`, `mva:pilots` | `PilotsTest` |
+| The student's check on Today: open for 14 days; one attempt that can be resumed; the same paper for pilot and comparison students | API `/pilot`, `/pilot/check`; app `PilotCard` | `PilotsTest` |
+| Feedback near the end: 3 questions (1–5) plus an optional comment. Students answer in the app; parents answer through a signed link the student shares; lecturers answer in the faculty portal | API `/pilot/feedback`; `pilot-feedback` page; faculty pages | `PilotsTest` |
+| Progress for HQ: students, starting and 8-week checks taken (pilot and comparison), feedback counts | `hq/pilots/show` | `PilotsTest` |
+
+Tests: backend 305 passed; app 32 passed.

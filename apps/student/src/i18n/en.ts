@@ -448,6 +448,23 @@ export const en = {
       tourBanner: 'Practice round: nothing here is saved or marked.',
     },
   },
+  pilot: {
+    checkTitle: { baseline: 'Your starting check', endline: 'Your 8-week check' } as Record<string, string>,
+    checkLead: (q: number, m: number, closes: string) =>
+      `${q} questions, ${m} minutes, like a short mock. It shows how far you have come, not a rank. Open until ${closes}.`,
+    endlineLead: 'Same kind of questions as your starting check, all new. See how much you have grown.',
+    start: 'Start the check',
+    resume: 'Continue the check',
+    done: 'Check done. Thank you!',
+    feedbackTitle: 'Three quick questions',
+    feedbackLead: 'Choose 1 (not at all) to 5 (very much). It helps make MVA better for every student.',
+    comment: 'Anything else? (optional)',
+    send: 'Send',
+    thanks: 'Thank you! Your answers help every student after you.',
+    askParent: 'Ask a parent for their three answers',
+    shareText: (link: string) => `MVA would like to hear from you: three quick questions about my studies. ${link}`,
+    open: 'Answer three quick questions',
+  },
   oops: {
     title: 'Something went wrong on this screen',
     body: 'Your work is saved. We have been told about it, without any of your details. Try again, or go back.',

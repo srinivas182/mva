@@ -11,6 +11,7 @@ use App\Http\Controllers\Partner\SponsorController;
 use App\Http\Controllers\PartnerPublicController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\PayPlansController;
+use App\Http\Controllers\PilotParentController;
 use App\Http\Controllers\SiteController;
 use App\Models\Question;
 use Illuminate\Support\Facades\Route;
@@ -107,6 +108,9 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefi
     Route::post('{batch}/students', 'add')->name('add');
     Route::delete('{batch}/students/{member}', 'remove')->name('remove');
 });
+// Sprint 15C: a parent's pilot feedback, from a signed link the student shares.
+Route::get('pilot-feedback/{pilot}/{student}', [PilotParentController::class, 'show'])->middleware('signed')->name('pilot.parent');
+Route::post('pilot-feedback/{pilot}/{student}', [PilotParentController::class, 'store'])->middleware(['signed', 'throttle:10,1'])->name('pilot.parent.store');
 Route::get('batch-consent/{member}', [PartnerPublicController::class, 'batchConsent'])->middleware('signed')->name('batch-consent.show');
 Route::post('batch-consent/{member}', [PartnerPublicController::class, 'batchAnswer'])->middleware(['signed', 'throttle:10,1'])->name('batch-consent.answer');
 
@@ -165,6 +169,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:faculty'])->p
     Route::get('batches/{batch}', 'batch')->name('batch');
     Route::get('batches/{batch}/students/{student}', 'student')->name('student');
     Route::post('batches/{batch}/alerts/{alert}/done', 'alertDone')->name('alert.done'); // Sprint 15B
+    Route::post('pilots/{pilot}/feedback', 'pilotFeedback')->middleware('throttle:10,1')->name('pilot.feedback'); // Sprint 15C
     Route::post('batches/{batch}/focus', 'focus')->name('focus');
     Route::post('batches/{batch}/trap', 'trap')->name('trap');
     Route::post('batches/{batch}/tests', 'storeTest')->name('tests.store');

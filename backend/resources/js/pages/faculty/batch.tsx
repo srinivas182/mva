@@ -1,5 +1,6 @@
 import { CheckIn } from '@/components/check-in';
 import { Empty, Page, Section } from '@/components/content/ui';
+import { PilotFeedback, type PilotAsk } from '@/components/pilot-feedback';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +20,7 @@ type Missed = {
     why: string | null;
 };
 type Props = {
+    pilotFeedback: PilotAsk[];
     alerts: { id: number; student_id: number; name: string; reason: string; since: string; detail: string | null }[];
     batch: { id: number; name: string; college: string };
     others: { id: number; name: string }[];
@@ -69,7 +71,7 @@ function Heat({ r, total }: { r: Row; total: number }) {
     );
 }
 
-export default function FacultyBatch({ batch, others, home, units, exams, focus, trap, tests, sees, examDay, alerts }: Props) {
+export default function FacultyBatch({ batch, others, home, units, exams, focus, trap, tests, sees, examDay, alerts, pilotFeedback }: Props) {
     const focusForm = useForm({ unit_id: units[0]?.id ?? 0 });
     const trapForm = useForm({ question_id: 0, note: '' });
     const testForm = useForm({ kind: 'chapter', exam_id: exams[0]?.id ?? 0, unit_id: units[0]?.id ?? 0, title: '', opens_at: '', closes_at: '' });
@@ -179,6 +181,7 @@ export default function FacultyBatch({ batch, others, home, units, exams, focus,
                     </div>
                 )}
             </Section>
+            <PilotFeedback asks={pilotFeedback} />
             {alerts.length > 0 ? (
                 <CheckIn alerts={alerts} base={`/faculty/batches/${batch.id}`} link={(id) => `/faculty/batches/${batch.id}/students/${id}`} />
             ) : null}
