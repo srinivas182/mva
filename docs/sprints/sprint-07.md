@@ -34,6 +34,17 @@ Approved by Srini on 13 Dec 2026 ("proceed one after other to complete").
 | 7C | HQ | Package editor with live cost per student, GST, gateway fee and margin |
 | 7D | Parents | WhatsApp bot v1: a Sunday summary of effort (days studied, weekly test done, chapters strong). PLAN / HELP / STOP replies. No marks unless the student shares them. Nothing about wellbeing |
 
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Help arrives where the student is stuck: Ask Mayura takes a typed question, a voice note or a photo of any question and routes it to the right AI teacher.
+- Morning tips name today's focus and one trap; night tips go back over what went well and what tomorrow starts with, so each day starts and ends with learning, not reminders.
+- Not covered here: new question types (practice is Sprint 5).
+
+### Learner promises
+- **Adaptive toughness:** tips follow the student's own plan and level.
+- **Cheering:** the night tip gives a kind word when the day or week was lighter.
+- **Tips:** this sprint sends them, at the student's chosen times and never in quiet hours.
+
 ## Decisions (13 Dec 2026)
 1. **Payment provider:** Razorpay (UPI AutoPay, cards, net banking, subscriptions). Keys entered in HQ → Integrations after deployment.
 2. **Pricing:** prices shown including GST; a 7-day free trial with no payment details; ₹500 a month stays a placeholder until the price review.
@@ -330,3 +341,8 @@ Backend: 189 passed, three runs in a row. The type-coverage test passed 60 runs 
 - **Real Android check:** notifications, voice, camera and the payment browser, plus the earlier items.
 - **Price review:** the placeholder prices.
 - **Legal check (Sprint 25):** DPDP, now including the parent summaries.
+
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Built: Ask Mayura (type, voice, photo), morning and night tips from the plan, mistakes and traps.
+- Open: real AI answers need the AI key; photo questions with diagrams depend on the AI provider's reading.

@@ -31,6 +31,12 @@ Status: **complete, 14 Dec 2026** (PRs #44 10A+10B, #45 10C, #46 10D, #47 10F, a
   - shared weekly goals, group challenges (the same questions for all, showing the group's result, never individual ranks), cheers and "studying now";
   - **no free-text chat** with strangers, no phone numbers shown, and report and block on everything.
 
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Learning with others: group challenges give a whole group the same questions, starting at the group's level and stepping up as it gets them right, with a group result and no ranks.
+- Lecturers see this week's most-missed questions and traps for their batch and can set a focus chapter or hold a batch test, so classroom teaching meets the app on the same question types.
+- The batch's trap of the week can ride in the night tip.
+
 ### Learner promises in this sprint
 - **Toughness rises with correct answers:** group challenges start at the group's level and step up as the group gets them right. A lecturer's focus chapter still runs on the adaptive ladder.
 - **Cheering when a day or week goes down:** mentors and groups get a nudge to cheer. The student sees "Your group is cheering for you", never "you fell behind".
@@ -213,3 +219,7 @@ The status of every requirement and the agreed changes, plus the leaders review.
 - App tests: 28 pass.
 - CI green on every PR.
 
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Built: group challenges, focus chapter in the plan, batch tests in a time window, most-missed questions and traps, trap of the week.
+- Open: lecturers answering escalated doubts (Sprint 20); optional live doubt sessions (Sprint 23).

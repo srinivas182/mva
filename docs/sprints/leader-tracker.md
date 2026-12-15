@@ -1,0 +1,139 @@
+# Leaders, gaps and recommendations — tracker
+
+One place to see, sprint by sprint, what the market leaders do, where they fall short for our students, what MVA recommended, and whether each recommendation is built.
+
+- Started 15 Dec 2026, after Srini noticed that reviews for Sprints 9–12 had dropped the learning lens and that Sprints 11–12 reviews were not posted in chat for approval.
+- Updated at the start of every sprint (new rows, status "planned") and at the end (status changed to built / partly / moved).
+- `scripts/check_sprint_reviews.py` (CI job `sprint-reviews`) fails when a sprint doc lacks a required review section or this tracker lacks the sprint.
+- Template for every review: `docs/sprints/review-template.md`.
+
+**Leaders watched:** Allen (Allen Digital), Aakash (Aakash Digital, AIATS), Physics Wallah (PW Pi, Vidyapeeth, Test Pass), Unacademy, Vedantu, and SATHEE (IIT Kanpur, free, government-backed). Sources for each sprint are in that sprint's doc.
+
+**Status key:** Built · Partly (what is missing is named) · Moved (to a later sprint) · Waiting (built, needs a key, account or field test).
+
+## The learning lens across sprints
+
+The question Srini asked every sprint to answer: *does this make learning engaging and interactive, so students grasp concepts and get trained for every scenario and question type?*
+
+| Question type or scenario | Where it is trained | Status |
+| --- | --- | --- |
+| Single correct answer (NEET, JEE Main) | Practice ladder L1–L5, tests, mocks (S5, S6) | Built |
+| More than one correct (JEE Advanced) | Answer format in practice (S5); Advanced partial marking and paper layout | Partly: format built; partial marking and Advanced mocks in S21 |
+| Numerical / integer answer | Practice and JEE Main mocks (S5, S6) | Built; Maths pipeline in S20 |
+| Assertion–reason, statement I/II, "how many statements are correct" (NEET patterns) | Pattern catalogue per topic (S1), every pattern in turn on the ladder (S5) | Built as patterns; past-paper frequency needs past papers uploaded |
+| Paragraph / comprehension, matrix match (JEE Advanced) | — | Moved to S21 |
+| Diagram and graph reading | 3D scenes and ray diagrams (S2, S4); diagram questions from past papers need HQ completion (S1) | Partly |
+| Traps and misconceptions | "Why not B?" for every wrong option (S1, S5); trap clips (S2); traps in night tips (S7); batch trap of the week (S10) | Built |
+| Lucky guesses vs real learning | "How sure are you?" confidence tag; sure-but-wrong first in the notebook (S5) | Built |
+| Forgetting | Mistake notebook returns at 1, 3, 7, 14 days; flashcards with spaced repetition (S5) | Built |
+| Time pressure and exam screen | NTA computer-based screen with all five palette states, timer, +4/−1 (S6) | Built |
+| Pen-and-paper (OMR) exam day | OMR mode with camera scoring, Mayura Exam Day | Planned, S14 |
+| Hands-on concept handling | 3D scenes the student turns, "now you try" steps (S4) | Built for the lens chapter; more chapters as content is produced |
+| Explaining in own words | Explain-it-back | Planned, S18 |
+| Thinking like the paper setter | Examiner card per chapter (S1, S5); examiner exercises | Card built; exercises in S18 |
+| Learning with others | Group challenges (same questions, group result, no ranks) (S10) | Built |
+| Low days and stress | Gargi's kind replan (S4), automatic encouragement and light days (S12), Saathi and counsellors (S12) | Built |
+
+**Open learning-lens gaps to keep in view:** JEE Advanced formats (S21), explain-it-back and 3D problem scenes (S18), OMR practice (S14), past-paper frequencies (needs the papers uploaded), real content for more chapters (content production after all sprints).
+
+## Sprint 0
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Native apps with lecture video and downloads; separate web | Heavy apps and video on low-cost phones and weak networks; app and web differ | One Expo codebase for Android, iOS and web; performance budgets in code; offline-first data | Built |
+| Same lecture library for everyone | Little interactivity or visualisation | Shared scene engine and domain rules so every later sprint can be interactive | Built (engine in S2) |
+
+## Sprint 1
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Fixed question banks and DPP sheets | Strong students run out; others repeat | Generation per examiner pattern × 5 levels, duplicate check | Built — waiting for the AI key |
+| Solution for the right option only | No reason why a wrong option tempted | Every wrong option tied to a misconception | Built |
+| Faculty know-how stays with faculty | Students never see what the examiner asks | Examiner card per topic; pattern catalogue with past-paper frequency | Built — frequencies need past papers |
+| Manual rewrite on syllabus change | Slow | Regenerate only changed units, with expert review | Built |
+
+## Sprint 2
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Long recorded or live lectures | Data-heavy; buffering in villages | 8–10 minute scene lessons; audio-only to 720p ladder; captions | Built |
+| Watch-only animation (BYJU'S style) | Student cannot handle the object | Same scene file plays as video and as interactive 3D in the app | Built (app side in S4) |
+| No check that an idea landed | — | Checkpoint per scene; toughness steps up on right answers, replay on wrong | Built |
+| CDN choice tuned for cities | No published rural performance | Provider chosen by field test on village phones | Waiting — trial accounts and testers |
+
+## Sprint 3
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| SMS OTP sign-in | SMS fails in weak-signal villages | WhatsApp OTP first, SMS backup | Built — waiting for Meta/MSG91 |
+| Consent as a tick box | Under-18 data rules (DPDP) | Parent consent by WhatsApp link, withdrawable | Built — legal review before launch |
+| Timed, ranked admission tests | Low day-one score scares beginners away | 25–30 minute starting check, no score, harder after right answers | Built |
+| "Last device wins" | Shared family phones | One phone plus web, 2 self-service moves in 30 days | Built |
+
+## Sprint 4
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Lectures to watch; Ask AI in the player (PW Pi) | Nothing to handle | 3D "now you try" scenes; toughness rises inside the lesson | Built (lens chapter) |
+| Personalised schedules (Allen) | Batch moves on when days are missed | Planner re-spreads missed work over 3 days with Gargi's kind note; dual track | Built |
+| AI doubts (PW, Allen, SATHEE) | Answers nobody checks | Labelled AI teacher per subject; unsure or unhelpful answers go to experts | Built — waiting for the AI key |
+| Heavy video | Weak signal, small phones | 3D drawn on the phone, encrypted overnight downloads, captions | Built |
+
+## Sprint 5
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Adaptive quizzes, Improvement Book (Allen) | Sets fixed by batch; mistakes re-attempted only when remembered | Ladder L1–L5; self-fixing mistake notebook at 1/3/7/14 days | Built |
+| Quizzes after lectures (PW) | No sense of how sure the student was | Confidence tag; sure-but-wrong first | Built |
+| Solutions only | Why the wrong option tempted is never taught | Hints in two steps, worked solution, "why not B?" | Built |
+| Online practice | Needs a connection | Encrypted offline packs; sync later | Built |
+| — | Question types practised at random | Every question type and answer format in turn per chapter | Built for single, multiple, numerical, integer; Advanced formats S21 |
+
+## Sprint 6
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| AITS / Test Pass with All India Rank | Rank pressure; analysis up to 48 hours later | Instant analysis: marks lost, easy marks left, time sinks; no rank | Built |
+| Analysis names weak topics | Next days do not change | Chapters to fix go straight into the plan | Built |
+| CBT practice at centres | New computer-based NEET from 2027 | NTA screen on phone and web with all five palette states | Built |
+| — | Papers built without enough questions | Coverage gate shows HQ what is short | Built |
+
+## Sprint 7
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| AI help inside a video or book | Not where the student is stuck | Ask Mayura: type, voice or photo, routed to the right AI teacher | Built — waiting for the AI key |
+| Parent updates lead with ranks | Pressure at home | Sunday WhatsApp effort summary; marks only if the student shares | Built — waiting for WhatsApp |
+| Reminders by batch schedule | Not about the student's own plan and mistakes | Gargi's morning and night tips from the day's plan, mistakes and traps | Built |
+| Monthly fees | Cost per student unknown | Package editor with live cost, GST, fees, margin | Built |
+
+## Sprint 8
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Cash referrals up to ₹10,000 (PW) | Students turned into sellers | Free days or small cashback, monthly cap, no leaderboard | Built |
+| Static marketing pages | Changes need developers | Page builder with AI drafts, approval and version history | Built |
+| City-phone performance | Budget phones at 4 GB RAM | Budgets for a 4 GB Android phone | Built |
+| — | Security checked late | Two-step sign-in for HQ and experts, headers, audit log, ASVS/MASVS checklist | Built; outside pen test before launch |
+
+## Sprint 9
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Affiliates paid per sign-up through networks | Codes on coupon sites; rewards for sign-ups, not students who stay | Direct partner portal; share of net revenue after the refund window | Built |
+| School programmes (PW SIP) | Schools cannot see seat use, or see ranks | Seats by phone number; who has started; nothing about marks or wellbeing | Built |
+| Network dashboards | Opaque payouts | KYC once, monthly payouts with TDS statement and plain hold reasons | Built |
+| — | Misuse punishes students | Alerts pause money, never students | Built |
+
+## Sprint 10
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Two-teacher batches, mentors (PW, Allen) | Rural college lecturers see nothing of their students | Faculty portal: chapter heatmap, most-missed questions, who needs a nudge, focus chapter, batch test | Built |
+| Rank comparisons in study rooms | Pressure | Heatmaps and single-student pages, never sorted lists | Built |
+| WhatsApp/Telegram groups | Minors and strangers mixed; numbers shared | College, open and friends groups; nicknames; screened friends chat (off by default) | Built |
+| One mentor per student | Does not scale | Mentors see only who needs them this week | Built |
+
+## Sprint 11
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Government tie-ups with PW (30-day courses, 5,000 students); Avanti Fellows (selective); Andhra Pradesh free coaching in junior colleges | A test picks the few; short bursts; help stops when the teacher leaves | Sponsor role; bulk seats and whole-college sponsorship (every verified student free, all year) | Built |
+| Fee per batch, many plans | Confusing for parents | Yearly fee per course by default; NEET + JEE bundle saves ₹1,900 | Built |
+| CSR reports as annual PDFs | Sponsors see little live evidence | Impact reports and utilisation certificates from group totals (min group 10) | Built |
+
+## Sprint 12
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| PW Prerna helpline (10 am–9 pm, six days); Allen Sanishtha centre in Kota | Help is a phone number or a city campus; it waits to be asked for | Daily check-ins, light days, automatic encouragement; private to the student | Built |
+| Helplines closed at night; mixed qualifications | No clear path from "I'm stressed" to a qualified person or an emergency | Saathi with crisis protocol (Tele-MANAS 14416, 112), counsellor alert without student details | Built — waiting for the AI key |
+| Rank lists and marks-based batches (Supreme Court, July 2025, told institutions to stop) | Pressure built into the product | Kind start and wind-down tips; no ranks, no pressure words | Built |
+| Counsellors on campus (Allen, Kota) | Rural students far from any campus | Counsellor portal, booking, video or call, chat 5 minutes before | Built — waiting for Exotel |

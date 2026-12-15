@@ -49,6 +49,11 @@ Status: **complete, 15 Dec 2026** (PRs #49 11A–C, #50 11D, and this end review
   - Students already on a plan keep it.
 - **On the website:** a "Sponsor a college" page and a sponsor section, inside the locked v4 design. The student-first landing page stays as it is.
 
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Sponsored students get the full journey for the whole academic year, not a 30-day crash course, so every chapter and every question type is covered across Class 11–12.
+- A college code lets a whole class join together, which makes group challenges and the faculty portal useful for every student in a government college.
+
 ### Learner promises in this sprint
 - **A sponsored student gets exactly the same experience:**
   - the starting check, the plan, and practice that gets tougher as answers come right;
@@ -156,6 +161,11 @@ Status: **complete, 15 Dec 2026** (PRs #49 11A–C, #50 11D, and this end review
 - Portal and app: types and lint clean.
 - App tests: 28 pass.
 - CI green on every PR.
+
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Built: year-long sponsored access, college join by code, sponsor thanks cards in the app.
+- No new question types in this sprint.
 
 ## Questions for Srini (answered 15 Dec 2026: agreed to all)
 1. **Confirming students:** for a sponsored college, who confirms that a student really studies there? **My recommendation:** the college's principal or a nodal lecturer uploads the student list (name, class, phone), or approves students who join with the college code. Only confirmed students get free access. Agree?

@@ -33,6 +33,13 @@ Sources: as listed in the Sprint 4 review (allen.in, pw.live, aakash.ac.in, the 
 | Subject experts | Nothing changes for them: only approved questions, hints, solutions and "why not" notes reach students |
 | HQ | Practice rules: questions per sitting, levels, step-down rule, how many mistakes mix in, return days |
 
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- This is the sprint where every question type is trained: each chapter cycles through every pattern the examiner uses and every answer format (one answer, more than one, numerical, integer) on the L1–L5 ladder.
+- Learning from mistakes is built in: two-step hints, worked solution, "why not B?", sure-but-wrong first, and mistakes returning until right twice.
+- Flashcards and the examiner card keep traps and time savers in front of the student.
+- Not covered here: JEE Advanced paragraph and matrix-match formats and partial marking (Sprint 21).
+
 ### Learner promises
 - **Adaptive toughness:** the level rises with every confident right answer.
 - **Cheering:** Gargi's words after every answer ("Two tricky ones in a row. The next one is a step easier…"); a kind summary with the level climbed, never a score or rank.
@@ -235,6 +242,11 @@ Full backend suite: 146 passed.
 - **Content:** real questions are generated and expert-approved after deployment. The demo questions stay clearly marked.
 - **Reviewer view:** the "why not" reasons already show in question review (Sprint 1). A side-by-side view of what students chose most is planned with analytics (Sprint 9).
 - **Price decision and the AI key in HQ** after deployment (carried over).
+
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Built: ladder L1–L5 over every pattern; four answer formats; hints, solutions, "why not"; confidence; self-fixing notebook; flashcards; examiner card; offline packs.
+- Open: paragraph and matrix-match formats (Sprint 21); explain-it-back and examiner exercises (Sprint 18).
 
 ## Sprint 5E — Open publishing with student reports (13 Dec 2026)
 

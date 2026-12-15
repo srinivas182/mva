@@ -32,6 +32,12 @@ Approved by Srini on 13 Dec 2026 ("Yes").
 | Students | Mastery for every chapter: Not started → Learning → Practising → Strong → Mastered, plus "Needs a refresh" |
 | HQ | Coverage gate: a paper is built only when the live question bank covers it, otherwise HQ sees what is short. Blueprints and test settings in HQ |
 
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Tests train the exam scenario itself: the NTA computer-based screen with all five palette states, mark for review, sections, timer and exact +4 / −1, so exam day holds no surprises.
+- Instant analysis turns a test into learning: marks lost to wrong answers, easy marks left behind, time sinks, by subject, chapter and question type, straight into the plan.
+- Not covered here: pen-and-paper OMR practice (Sprint 14) and JEE Advanced paper layouts (Sprint 21).
+
 ### Learner promises
 - **Adaptive:** chapter tests centre on the student's level; weekly tests follow the week's chapters.
 - **Cheering:** Gargi after a low test ("this shows exactly what to fix next"), with the new plan.
@@ -236,3 +242,8 @@ Backend: 161 passed.
 - **Content:** full mocks need the full question bank, produced after deployment; the coverage page shows exactly what is short.
 - **Real Android check:** the exam screen's file storage, plus the items carried over from Sprints 4 and 5.
 - **Paper OMR mode:** Sprint 13, as planned.
+
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Built: chapter, weekly, mini and full mocks from one blueprint; NTA screen; instant analysis by question type; mastery states.
+- Open: OMR mode (Sprint 14); Advanced paper layouts and partial marking (Sprint 21); predicted score (Sprint 17).

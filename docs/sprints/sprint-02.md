@@ -29,6 +29,13 @@ Turn an expert-approved lesson script (scenes with narration, what is on screen,
 - **Accurate 3D at low cost**: AI-generated models from CGTrader, automatic size checks and optimisation, an AI look-check of rendered views, expert glance for anatomy, "AI-generated 3D illustration" label and "Report a problem" in the app.
 - **Avatar only where it helps** (introduction, summary, encouragement), not for the whole lesson — keeps cost down and attention on the concept.
 
+## Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Lessons become short scenes, each teaching one idea and ending in a checkpoint question drawn from the topic's patterns, so a student checks understanding every few minutes instead of after an hour.
+- The same scene file becomes interactive 3D in the app (Sprint 4): students turn the lens, move the object and watch the image move, which builds the picture behind the formula.
+- Trap clips (20–30 seconds) teach the common wrong turns directly.
+- Not covered here: practice across every question type (Sprint 5).
+
 ## Learner promises in this sprint
 - **Checkpoints that adapt**: each scene ends with a checkpoint question. Right → the next checkpoint steps up a level (and a bonus challenge is offered); wrong → a 20–30 second "see it again" replay of the key moment, then an easier question. The same rule as practice: toughness rises with correct answers, never a dead end.
 - **Trap clips**: every lesson also produces 20–30 second clips for the topic's traps ("why students pick the wrong sign for u"). These feed the **night tips** from Sprint 7.
@@ -174,3 +181,32 @@ Local check: a 43-second Thin lens lesson built end to end in 42 seconds on CPU 
 - Voice and HeyGen keys, so videos have a real voice.
 - Expert approval of packs, scenes and videos.
 - Scorecards from Srini and the experts.
+
+## End-of-sprint review — Sprint 2
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+
+### Requirements status
+| Requirement | Status |
+| --- | --- |
+| 3D model library with automatic size check and AI look-check | Built (2A–2B); look-check needs the AI key |
+| 3D scene builder with AI first draft and expert review | Built (2B) |
+| Media pipeline: narration, presenter, scenes, assembly, captions, quality ladder, trap clips | Built (2C); real voice and HeyGen need keys |
+| Video provider test, Bunny Stream vs VdoCipher | Built (2D); waiting for trial accounts and village testers |
+| Gate 1 | Waiting: AI, voice and HeyGen keys, expert approval, scorecards |
+
+### Where MVA stands against the leaders
+| Leaders | MVA after Sprint 2 |
+| --- | --- |
+| Hour-long lectures streamed from city CDNs | 8–10 minute scene lessons from audio-only (48 kbps) to 720p, with captions |
+| Watch-only animation (BYJU'S) | One scene file for the video and the interactive 3D scene |
+| No checkpoint inside a lesson | A checkpoint per scene that steps up on right answers and replays on wrong |
+| Provider chosen without rural data | Choice by measurement on village phones and networks |
+
+### Learning lens
+- Built: scene lessons with checkpoints, trap clips, the scene engine that the app will run as interactive 3D.
+- Open: the interactive side in the app (built in Sprint 4); real lessons need keys and expert approval.
+
+### Learner promises
+- **Adaptive toughness:** checkpoints step up after right answers.
+- **Cheering:** the presenter's encouragement segment in every lesson.
+- **Tips:** trap clips feed night tips (Sprint 7).

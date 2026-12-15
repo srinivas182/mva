@@ -33,3 +33,6 @@ Every sprint starts and ends with the leader review (see `CLAUDE.md`).
 | S25 | Scale | Load testing, security audit, DPDP review, release v1.0 |
 
 Content production (expert review, 3D models at about 100 a month) starts after the full platform is built and deployed (decision 13 Dec 2026). **Gate 1** (two finished pilot chapters judged by Srini and the experts) therefore moves to just before the pilot; all sprints until then are built and tested with clearly marked demo content.
+
+## Reviews
+Every sprint's start and end reviews follow `review-template.md`; leaders, gaps, recommendations and their status are tracked in `leader-tracker.md` (from 15 Dec 2026).

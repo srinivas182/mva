@@ -20,6 +20,14 @@
 - Every provider switchable from HQ Integrations (ADR 0004, 0005).
 - Domain rules shared across app, portals and API (`isMastered`, track choice NEET / JEE / both).
 
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Set-up sprint: no student-facing learning yet. What it fixed for later learning: one codebase so every interactive scene and practice screen behaves the same on phone and web, and offline-first data so practice never stops on a weak signal.
+- Question types: the shared domain rules (track choice, mastery) were written so a new exam or format is a setting, not a new screen.
+
+### Learner promises
+- Adaptive toughness, cheering and tips: none yet; the shared rules (`isMastered`) and the offline design are what Sprints 4–7 built them on.
+
 ## Deliverables and status
 
 | Item | Status |
@@ -36,6 +44,25 @@
 
 ## Needs the founders
 See `docs/setup/accounts-checklist.md`. Start WhatsApp Business verification and SMS DLT registration now — both take weeks.
+
+## End-of-sprint review — Sprint 0
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+
+### Requirements status
+All items in "Deliverables and status" above are done; Expo EAS release activates once the Expo account is linked.
+
+### Where MVA stands against the leaders
+| Leaders | MVA after Sprint 0 |
+| --- | --- |
+| Native apps plus a different web experience | One Expo codebase for Android, iOS and web |
+| Heavy apps tuned for city phones | Performance budgets in code, checked at model import and later in CI |
+| Lecture order fixed for everyone | Offline-first data so practice adapts per student, even without signal |
+
+### Learning lens
+Foundation only; nothing for students to use yet.
+
+### Learner promises
+Not yet visible to students; first live in Sprint 3 (starting check) and Sprint 4 (planner, lessons).
 
 ## Next: Sprint 1 — Content pipeline v1
 Exam setup, curriculum tree from the syllabus, pattern catalogue from past papers, generation of notes/questions/scripts, independent solve check, review queue, two pilot chapters. Sprint 1 starts with its leader review and detailed spec for approval.

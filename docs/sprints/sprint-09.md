@@ -26,6 +26,11 @@ Status: **approved by Srini on 14 Dec 2026** with all four recommendations (prog
 - **KYC once, payouts monthly,** with a statement showing TDS, and a plain reason whenever anything is held.
 - **Misuse alerts** that pause money, not students: a student never loses access because of a partner's misuse.
 
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Seat students get exactly the same learning: starting check, plan, the practice ladder over every question type, tests and tips. A partner changes who pays, never how the student learns.
+- Nothing a partner sees (marks, ranks, wellbeing) can bring pressure back into learning.
+
 ### Learner promises in this sprint
 - Seat students get exactly the same experience: the starting check, the plan, practice that gets tougher as answers come right, cheers when a day or week goes down, morning and night tips.
 - Partners cannot message students, see ranks or see wellbeing; no pressure reaches the student through a partner.
@@ -313,3 +318,8 @@ Tests: backend 231 passed (4 new misuse tests). App: 28 passed.
 - **Optional, RazorpayX:** keys, account number, and the webhook `/api/v1/webhooks/razorpayx`.
 - **HQ → Payments:** bank details for proforma invoices.
 - **The accountant** confirms the TDS, GST and payout settings. **The lawyer** reviews the partner terms (Sprint 25).
+
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Built: seat students use the full journey; partners see only who has started.
+- No new question types in this sprint.
