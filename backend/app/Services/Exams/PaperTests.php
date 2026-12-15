@@ -40,14 +40,14 @@ class PaperTests
 
     // ---------------------------------------------------------------- a student on their own
 
-    public function startForStudent(Student $student, string $kind, Exam $exam, ?Unit $unit = null): TestAttempt
+    public function startForStudent(Student $student, string $kind, Exam $exam, ?Unit $unit = null, bool $fresh = false): TestAttempt
     {
-        $open = TestAttempt::query()->where('student_id', $student->id)->where('status', 'in_progress')->where('kind', $kind)->where('exam_id', $exam->id)
+        $open = $fresh ? null : TestAttempt::query()->where('student_id', $student->id)->where('status', 'in_progress')->where('kind', $kind)->where('exam_id', $exam->id)
             ->where('paper->mode', 'omr')->when($unit, fn ($q) => $q->where('unit_id', $unit->id))->latest('id')->first();
         if ($open) {
             return $open;
         }
-        $attempt = $this->tests->start($student, $kind, $exam, $unit);
+        $attempt = $this->tests->start($student, $kind, $exam, $unit, null, $fresh);
         // The student keeps time on paper; the attempt stays open for a week to photograph the sheet.
         $attempt->update(['paper' => $attempt->paper + ['mode' => 'omr'], 'deadline_at' => now()->addDays(7)]);
         OmrSheet::create(['code' => OmrSheet::newCode(), 'student_id' => $student->id, 'test_attempt_id' => $attempt->id, 'questions' => $attempt->responses()->count()]);

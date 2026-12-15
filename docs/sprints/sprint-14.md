@@ -103,3 +103,15 @@ Tests: backend 287 passed; app 31 passed.
 | A class paper test: one shared paper, a named answer sheet per student; the lecturer photographs many sheets at once, each matched by its code; checks doubts; each student gets their result; another test's sheet is refused | faculty batch and test pages | `PaperTestsTest::test_a_lecturer_prints_…` |
 
 Tests: backend 289 passed; AI service 69 passed, 1 skipped; app 31 passed.
+
+## Progress — Sprint 14C (15 Dec 2026)
+
+| Item | Where | Verified by |
+| --- | --- | --- |
+| Mayura Exam Day scheduled automatically: the first Sunday of each month, three months ahead, at the real exam time (NEET 2:00 pm, JEE Main 9:00 am IST); HQ can add, cancel and refill | `ExamDays::schedule`, `mva:exam-days` (03:30 IST), HQ → Exam Day | `ExamDaysTest` |
+| Start window (30 minutes by default); everyone finishes at the same time; on screen (phone or computer, with the instructions first) or on paper with the OMR sheet | API `/exam-days`, app `ExamDayCard` on Today (3 days ahead) and Tests | `ExamDaysTest` |
+| Readiness report on every mock and mini mock: time by subject, accuracy early vs late, marked-for-review left blank, blanks, bubbling slips, one fix each, and what went well; "a practice day, not a verdict" for Exam Day; never a rank | `Tests::readiness`, result screen | `ExamDaysTest` |
+| Gargi's tips: the night before, the morning of, and that night (a kind word if taken, the next date if missed) | `Tips`, `lang/en/exam_day.php` | `ExamDaysTest` |
+| Colleges see their batch's totals for the latest Exam Day (how many sat it, score bands, the most common fixes), never names | faculty batch page | `ExamDaysTest` |
+
+Tests: backend 291 passed; app 31 passed.

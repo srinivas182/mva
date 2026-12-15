@@ -1,10 +1,11 @@
-import type { ChapterRow, PlanDay, PlanTask, Tip } from '@mva/shared';
+import type { ChapterRow, ExamDay, PlanDay, PlanTask, Tip } from '@mva/shared';
 import { colors } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { LogoMark } from '@/components/brand';
+import { ExamDayCard } from '@/components/ExamDayCard';
 import { ErrorText, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { cachePlan, cachedPlan, downloadAhead, flush, listDownloads } from '@/lib/offline';
@@ -70,6 +71,7 @@ export default function Home() {
   const [offline, setOffline] = useState(false);
   const [saved, setSaved] = useState<number[]>([]);
   const [tip, setTip] = useState<Tip | null>(null);
+  const [examDays, setExamDays] = useState<ExamDay[]>([]);
 
   useFocusEffect(
     useCallback(() => {
@@ -100,6 +102,13 @@ export default function Home() {
           );
           api.latestTip().then(
             (r) => active && setTip(r.tip),
+            () => undefined,
+          );
+          // Sprint 14C: Mayura Exam Day shows on Today from three days before.
+          api.examDays().then(
+            (r) =>
+              active &&
+              setExamDays(r.exam_days.filter((d) => Date.parse(d.starts_at) - Date.now() < 3 * 86400000 && d.state !== 'cancelled')),
             () => undefined,
           );
           await downloadAhead(api); // on Wi-Fi (or allowed mobile data) the next days' lessons are saved now
@@ -187,6 +196,9 @@ export default function Home() {
         </View>
       ) : null}
 
+      {examDays.map((d) => (
+        <ExamDayCard key={d.id} day={d} />
+      ))}
       {day?.encouragement ? (
         <View style={styles.tip}>
           <View style={styles.tipIcon}>

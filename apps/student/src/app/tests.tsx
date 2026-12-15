@@ -1,7 +1,8 @@
-import { ApiError, type ClassTest, colors, radius, spacing, type TestHub } from '@mva/shared';
+import { ApiError, type ClassTest, colors, type ExamDay, radius, spacing, type TestHub } from '@mva/shared';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ExamDayCard } from '@/components/ExamDayCard';
 import { Button, Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { clock } from '@/lib/examState';
@@ -17,10 +18,15 @@ export default function Tests() {
   const [error, setError] = useState<string | null>(null);
   const tourDone = useLocalSearchParams<{ tour?: string }>().tour === 'done';
   const [classTests, setClassTests] = useState<ClassTest[]>([]);
+  const [examDays, setExamDays] = useState<ExamDay[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       api.tests().then(setHub, (e) => setError(e instanceof ApiError ? e.message : t.common.offline));
+      api.examDays().then(
+        (r) => setExamDays(r.exam_days),
+        () => undefined,
+      );
       api.classTests().then(
         (r) => setClassTests(r.tests.filter((c) => c.state !== 'closed' || c.done)),
         () => undefined,
@@ -50,6 +56,9 @@ export default function Tests() {
           <Lead>{T.tourDone}</Lead>
         </Card>
       ) : null}
+      {examDays.map((d) => (
+        <ExamDayCard key={d.id} day={d} />
+      ))}
       {classTests.length ? <Label>{T.classTests}</Label> : null}
       {classTests.map((c) => {
         const go = c.done

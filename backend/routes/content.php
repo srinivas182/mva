@@ -9,6 +9,7 @@ use App\Http\Controllers\Hq\CounsellorController;
 use App\Http\Controllers\Hq\CounsellorReferralController;
 use App\Http\Controllers\Hq\EconomicsController;
 use App\Http\Controllers\Hq\ExamController;
+use App\Http\Controllers\Hq\ExamDayController;
 use App\Http\Controllers\Hq\GenerationController;
 use App\Http\Controllers\Hq\GroupController;
 use App\Http\Controllers\Hq\IntegrationController;
@@ -319,4 +320,12 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-conten
     Route::post('{item}/recheck', 'recheck')->whereNumber('item')->name('recheck');
     Route::get('{item}/figure', 'figure')->whereNumber('item')->name('figure');
     Route::get('{item}/file', 'file')->whereNumber('item')->name('file');
+});
+
+// Mayura Exam Day (Sprint 14C): HQ schedules, moves or cancels.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq/exam-days')->name('hq.exam_days.')->controller(ExamDayController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->name('store');
+    Route::post('schedule', 'schedule')->name('schedule');
+    Route::post('{day}/cancel', 'cancel')->name('cancel');
 });

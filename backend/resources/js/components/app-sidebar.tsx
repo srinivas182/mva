@@ -65,6 +65,7 @@ export function AppSidebar() {
     if (can?.partner) items.push({ title: can?.sponsor ? 'Sponsor terms' : 'Partner terms', url: '/partner/terms', icon: ScrollText });
     if (can?.manage) items.push({ title: 'Students', url: '/hq/students', icon: Users });
     if (can?.manage) items.push({ title: 'Exams & content', url: '/hq/exams', icon: GraduationCap });
+    if (can?.manage) items.push({ title: 'Exam Day', url: '/hq/exam-days', icon: CalendarDays });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });
     if (can?.review) items.push({ title: 'Doubts to check', url: '/review/doubts', icon: MessageCircleQuestion });
     if (can?.review) items.push({ title: 'Student reports', url: '/hq/reports', icon: FlagTriangleRight });

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\CollegeController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DoubtController;
+use App\Http\Controllers\Api\V1\ExamDayController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\OnboardingController;
@@ -108,6 +109,9 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.te
     Route::put('tests/{test}/responses', [TestController::class, 'save'])->middleware('throttle:test-save')->name('save');
     Route::post('tests/{test}/submit', [TestController::class, 'submit'])->middleware('throttle:test-start')->name('submit');
     Route::get('tests/{test}/review', [TestController::class, 'review'])->name('review');
+    // Sprint 14C: Mayura Exam Day.
+    Route::get('exam-days', [ExamDayController::class, 'index'])->name('exam_days');
+    Route::post('exam-days/{day}/start', [ExamDayController::class, 'start'])->middleware('throttle:test-start')->name('exam_days.start');
     // Sprint 14B: paper tests with an MVA answer sheet read from a photo.
     Route::post('paper-tests', [PaperTestController::class, 'start'])->middleware('throttle:test-start')->name('paper.start');
     Route::get('paper-tests/{test}', [PaperTestController::class, 'show'])->name('paper.show');
