@@ -192,10 +192,10 @@ class Tests
     }
 
     /** Starts a test, or resumes the one in progress of the same kind. */
-    public function start(Student $student, string $kind, Exam $exam, ?Unit $unit = null, ?PlanTask $task = null): TestAttempt
+    public function start(Student $student, string $kind, Exam $exam, ?Unit $unit = null, ?PlanTask $task = null, bool $fresh = false): TestAttempt
     {
         abort_unless($this->exams($student)->contains('id', $exam->id), 422, 'Choose this exam in your profile first.');
-        $open = TestAttempt::query()->where('student_id', $student->id)->where('status', 'in_progress')->where('kind', $kind)->where('exam_id', $exam->id)
+        $open = $fresh ? null : TestAttempt::query()->where('student_id', $student->id)->where('status', 'in_progress')->where('kind', $kind)->where('exam_id', $exam->id)
             ->when($kind === 'chapter', fn ($q) => $q->where('unit_id', $unit?->id))->latest('id')->first();
         if ($open) {
             return $open;
@@ -478,6 +478,60 @@ class Tests
             // Sprint 14B: on a paper (OMR) test, bubbling mistakes the student confirmed.
             'mode' => $a->paper['mode'] ?? 'screen',
             'slips' => $a->paper['slips'] ?? null,
+            // Sprint 14C: exam technique for mocks and Mayura Exam Day.
+            'readiness' => in_array($a->kind, ['mock', 'mini_mock'], true) ? $this->readiness($a, $rows, $section) : null,
+            'exam_day' => $a->exam_day_id !== null,
+        ];
+    }
+
+    /**
+     * Sprint 14C: the readiness report. Not marks again, but how the paper was handled: time by
+     * section, accuracy late in the paper against earlier, questions marked for review and left
+     * without an answer, blanks and bubbling slips, each with one fix; and what went well.
+     */
+    private function readiness(TestAttempt $a, Collection $rows, array $section): array
+    {
+        $ordered = $rows->sortBy('position')->values();
+        $cut = (int) floor($ordered->count() * 2 / 3);
+        $acc = function (Collection $c) {
+            $tried = $c->filter(fn ($r) => $r->correct !== null);
+
+            return $tried->count() >= 3 ? (int) round(100 * $tried->where('correct', true)->count() / $tried->count()) : null;
+        };
+        $early = $acc($ordered->take($cut));
+        $late = $acc($ordered->slice($cut));
+        $total = max(1, (int) $rows->sum('seconds'));
+        $time = $rows->groupBy(fn ($r) => $section[$r->question_id] ?? 'Other')->map(fn (Collection $c, $s) => [
+            'subject' => $s, 'minutes' => (int) round($c->sum('seconds') / 60), 'share' => (int) round(100 * $c->sum('seconds') / $total),
+            'question_share' => (int) round(100 * $c->count() / max(1, $rows->count())),
+            'accuracy' => $acc($c),
+        ])->values();
+        $markedBlank = $rows->filter(fn ($r) => $r->marked && $r->correct === null)->count();
+        $blank = $rows->filter(fn ($r) => $r->correct === null)->count();
+        $slips = $a->paper['slips'] ?? null;
+
+        $fixes = [];
+        if ($early !== null && $late !== null && $early - $late >= 15) {
+            $fixes[] = __('exam_day.fix_late', ['early' => $early, 'late' => $late]);
+        }
+        if ($markedBlank >= 3) {
+            $fixes[] = __('exam_day.fix_marked', ['count' => $markedBlank]);
+        }
+        if (($a->paper['mode'] ?? 'screen') === 'screen' && $rows->sum('seconds') > 0) {
+            $over = $time->first(fn ($t) => $t['share'] - $t['question_share'] >= 15);
+            if ($over) {
+                $fixes[] = __('exam_day.fix_time', ['subject' => $over['subject'], 'share' => $over['share'], 'questions' => $over['question_share']]);
+            }
+        }
+        if ($slips && ($slips['two_marks'] + $slips['faint']) > 0) {
+            $fixes[] = __('exam_day.fix_bubbles', ['count' => $slips['two_marks'] + $slips['faint']]);
+        }
+        $best = $time->filter(fn ($t) => $t['accuracy'] !== null)->sortByDesc('accuracy')->first();
+
+        return [
+            'accuracy_early' => $early, 'accuracy_late' => $late, 'marked_blank' => $markedBlank, 'blank' => $blank,
+            'time' => $time->all(), 'fixes' => $fixes,
+            'well' => $best ? __('exam_day.well', ['subject' => $best['subject'], 'accuracy' => $best['accuracy']]) : null,
         ];
     }
 

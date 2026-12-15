@@ -486,6 +486,9 @@ export interface TestAnalysis {
   /** Sprint 14B: a paper (OMR) test, and the bubbling slips the student confirmed. */
   mode?: 'screen' | 'omr';
   slips?: { two_marks: number; faint: number } | null;
+  /** Sprint 14C: exam technique for mocks, and whether this was Mayura Exam Day. */
+  readiness?: Readiness | null;
+  exam_day?: boolean;
   /** Sprint 6C: chapters added to the plan from this test. */
   planned?: { unit_id: number; title: string; day: string }[];
 }
@@ -514,6 +517,28 @@ export interface TestHub {
   }[];
   in_progress: { id: number; kind: TestKind; title: string; seconds_left: number }[];
   history: { id: number; kind: TestKind; title: string; score: number; max: number; date: string | null; change: number | null }[];
+}
+
+/** Sprint 14C: Mayura Exam Day. */
+export interface ExamDay {
+  id: number;
+  title: string;
+  exam: string;
+  state: 'upcoming' | 'soon' | 'open' | 'running' | 'over' | 'cancelled';
+  starts_at: string;
+  join_until: string;
+  ends_at: string;
+  minutes: number;
+  attempt: { id: number; status: 'in_progress' | 'submitted'; mode: 'screen' | 'omr' } | null;
+}
+export interface Readiness {
+  accuracy_early: number | null;
+  accuracy_late: number | null;
+  marked_blank: number;
+  blank: number;
+  time: { subject: string; minutes: number; share: number; question_share: number; accuracy: number | null }[];
+  fixes: string[];
+  well: string | null;
 }
 
 /** Sprint 14B: a paper test with an MVA answer sheet read from a photo. */
@@ -1054,6 +1079,9 @@ export function createApiClient(
     readTip: (id: number) => call<{ ok: true }>('POST', `/tips/${id}/read`),
     pushToken: (token: string, platform: 'android' | 'ios') => call<{ ok: true }>('POST', '/push-token', { token, platform }),
     tests: () => call<TestHub>('GET', '/tests'),
+    examDays: () => call<{ exam_days: ExamDay[] }>('GET', '/exam-days'),
+    startExamDay: (id: number, mode: 'screen' | 'paper' = 'screen') =>
+      call<{ mode: 'screen'; test: TestPaper } | { mode: 'paper'; paper: PaperStatus }>('POST', `/exam-days/${id}/start`, { mode }),
     startPaper: (b: { kind: TestKind; exam_id: number; unit_id?: number }) => call<{ paper: PaperStatus }>('POST', '/paper-tests', b),
     paperTest: (id: number) => call<{ paper: PaperStatus }>('GET', `/paper-tests/${id}`),
     /** FormData with a "photo" of the filled answer sheet. */

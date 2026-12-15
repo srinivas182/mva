@@ -17,6 +17,7 @@ use App\Services\College\Batches;
 use App\Services\College\BatchTests;
 use App\Services\College\Faculty;
 use App\Services\College\Mentors;
+use App\Services\Exams\ExamDays;
 use App\Services\Exams\PaperTests;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -66,6 +67,7 @@ class PortalController extends Controller
                 'state' => $t->state(), 'opens_at' => $t->opens_at->timezone('Asia/Kolkata')->format('D d M, g:i a'), 'closes_at' => $t->closes_at->timezone('Asia/Kolkata')->format('g:i a'),
                 'taken' => $t->attempts()->where('status', 'submitted')->count()]),
             'sees' => array_values(Batches::sees()),
+            'examDay' => app(ExamDays::class)->forBatch($batch), // Sprint 14C: totals only
         ]);
     }
 

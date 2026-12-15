@@ -91,8 +91,38 @@ export default function Result() {
       }
     >
       <Text style={styles.cheer}>{cheer}</Text>
+      {a.exam_day ? <Lead>{R.examDayCheer}</Lead> : null}
       {a.late ? <Lead muted>{R.late}</Lead> : null}
       {a.slips && a.slips.two_marks + a.slips.faint > 0 ? <Lead muted>{R.slips(a.slips.two_marks, a.slips.faint)}</Lead> : null}
+
+      {a.readiness ? (
+        <Card>
+          <Text style={styles.h}>{R.readiness}</Text>
+          <Lead muted>{R.readinessLead}</Lead>
+          {a.readiness.well ? <Text style={styles.small}>{a.readiness.well}</Text> : null}
+          {a.readiness.accuracy_early !== null && a.readiness.accuracy_late !== null ? (
+            <Text style={styles.small}>{R.early(a.readiness.accuracy_early, a.readiness.accuracy_late)}</Text>
+          ) : null}
+          {a.readiness.time.some((x) => x.minutes > 0)
+            ? a.readiness.time.map((x) => (
+                <Text key={x.subject} style={styles.small}>
+                  {R.timeLine(x.subject, x.minutes, x.share)}
+                </Text>
+              ))
+            : null}
+          {a.readiness.marked_blank ? <Text style={styles.small}>{R.markedBlank(a.readiness.marked_blank)}</Text> : null}
+          {a.readiness.fixes.length ? (
+            <>
+              <Text style={styles.h}>{R.fixes}</Text>
+              {a.readiness.fixes.map((f) => (
+                <Text key={f} style={styles.small}>
+                  • {f}
+                </Text>
+              ))}
+            </>
+          ) : null}
+        </Card>
+      ) : null}
 
       {a.marks_lost_to_wrong > 0 ? (
         <Card>

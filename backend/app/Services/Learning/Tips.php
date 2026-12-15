@@ -14,6 +14,7 @@ use App\Models\StudentProfile;
 use App\Models\Tip;
 use App\Models\WellbeingCheckin;
 use App\Services\College\Faculty;
+use App\Services\Exams\ExamDays;
 use App\Services\Messaging\Messenger;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
@@ -79,6 +80,10 @@ class Tips
         if ($low) {
             array_unshift($lines, __('tips.kind_start'));
         }
+        // Sprint 14C: Mayura Exam Day today.
+        if ($line = app(ExamDays::class)->tipLine($student, $day, 'morning')) {
+            array_unshift($lines, $line);
+        }
         $name = $this->firstName($student);
 
         return [$name ? __('tips.morning_title', ['name' => $name]) : __('tips.morning_title_plain'), $lines, ['task_id' => $first['id'] ?? null, 'unit_id' => $first['unit_id'] ?? null]];
@@ -138,6 +143,11 @@ class Tips
         } elseif ($next) {
             $lines[] = __('tips.tomorrow_first', ['title' => $next->title]);
             $data['task_id'] = $next->id;
+        }
+        // Sprint 14C: the night before Mayura Exam Day, and the night of it (taken: a kind word; missed: the next date).
+        $examDayLine = app(ExamDays::class)->tipLine($student, $day, 'night');
+        if ($examDayLine) {
+            $lines[] = $examDayLine;
         }
         // Sprint 12A: a wind-down line every third night, and every night before a test (just before "tomorrow").
         if ($test || $day->dayOfYear % 3 === 0) {

@@ -32,6 +32,14 @@ type Props = {
     exams: { id: number; name: string }[];
     focus: { title: string | null; students: number } | null;
     trap: string | null;
+    examDay: {
+        title: string;
+        state: string;
+        taken: number;
+        students: number;
+        spread: Record<string, number>;
+        common_fixes: { fix: string; students: number }[];
+    } | null;
     tests: { id: number; title: string; mode: string; state: string; opens_at: string; closes_at: string; taken: number }[];
     sees: string[];
 };
@@ -59,7 +67,7 @@ function Heat({ r, total }: { r: Row; total: number }) {
     );
 }
 
-export default function FacultyBatch({ batch, others, home, units, exams, focus, trap, tests, sees }: Props) {
+export default function FacultyBatch({ batch, others, home, units, exams, focus, trap, tests, sees, examDay }: Props) {
     const focusForm = useForm({ unit_id: units[0]?.id ?? 0 });
     const trapForm = useForm({ question_id: 0, note: '' });
     const testForm = useForm({ kind: 'chapter', exam_id: exams[0]?.id ?? 0, unit_id: units[0]?.id ?? 0, title: '', opens_at: '', closes_at: '' });
@@ -217,6 +225,35 @@ export default function FacultyBatch({ batch, others, home, units, exams, focus,
                     </Button>
                 </div>
             </Section>
+            {examDay ? (
+                <Section
+                    title={`Mayura Exam Day: ${examDay.title}`}
+                    description="Totals for this batch only. No names, no ranks: each student has their own readiness report."
+                >
+                    <p className="text-sm">
+                        {examDay.taken} of {examDay.students} students sat it.
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2 text-sm">
+                        {Object.entries(examDay.spread).map(([band, n]) => (
+                            <Badge key={band} variant="outline">
+                                {band}: {n}
+                            </Badge>
+                        ))}
+                    </div>
+                    {examDay.common_fixes.length ? (
+                        <div className="mt-3 text-sm">
+                            <p className="font-medium">Most common thing to fix in exam technique:</p>
+                            <ul className="list-disc pl-5">
+                                {examDay.common_fixes.map((f) => (
+                                    <li key={f.fix}>
+                                        {f.fix} ({f.students})
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ) : null}
+                </Section>
+            ) : null}
             <Section
                 title="Class tests"
                 description="Each student gets their own paper from the same rules, open only in your window, marked automatically."

@@ -5,6 +5,7 @@ use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
 use App\Services\Contributions\AnswerSignals;
 use App\Services\Costs\VideoCosts;
+use App\Services\Exams\ExamDays;
 use App\Services\Learning\Tips;
 use App\Services\Messaging\ParentBot;
 use App\Services\Partners\Misuse;
@@ -106,3 +107,9 @@ Artisan::command('mva:question-signals', function (AnswerSignals $signals) {
     $this->info('Questions with signals: '.$signals->refresh());
 })->purpose('Refresh answer signals on live questions');
 Schedule::command('mva:question-signals')->dailyAt('02:40')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 14C: keep the next three months of Mayura Exam Day scheduled.
+Artisan::command('mva:exam-days', function (ExamDays $days) {
+    $this->info('Exam Days added: '.$days->schedule());
+})->purpose('Schedule Mayura Exam Day for the next three months');
+Schedule::command('mva:exam-days')->dailyAt('03:30')->timezone('Asia/Kolkata')->withoutOverlapping();
