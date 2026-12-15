@@ -11,6 +11,7 @@ use App\Services\Learning\Tips;
 use App\Services\Messaging\ParentBot;
 use App\Services\Ops\Backups;
 use App\Services\Ops\Health;
+use App\Services\Outcomes\EarlyWarning;
 use App\Services\Partners\Misuse;
 use App\Services\Partners\Payouts;
 use App\Services\Partners\Seats;
@@ -147,3 +148,10 @@ Artisan::command('mva:backup-verify', function (Backups $backups) {
     return $b->verify_ok ? 0 : 1;
 })->purpose('Restore drill: read back the latest backup');
 Schedule::command('mva:backup-verify')->weeklyOn(0, '04:20')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 15B: early warning for mentors and lecturers (before the evening study hours), with one short email each.
+Artisan::command('mva:early-warning', function (EarlyWarning $warnings) {
+    $this->info('New alerts: '.$warnings->run());
+    $this->info('Emails: '.$warnings->notify());
+})->purpose('Find students who have gone quiet or slowed down, and tell their mentor or lecturers');
+Schedule::command('mva:early-warning')->dailyAt('16:40')->timezone('Asia/Kolkata')->withoutOverlapping();

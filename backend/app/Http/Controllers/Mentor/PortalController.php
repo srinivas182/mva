@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Mentor;
 use App\Http\Controllers\Controller;
 use App\Models\CounsellorReferral;
 use App\Models\Student;
+use App\Models\StudyAlert;
 use App\Services\College\Mentors;
+use App\Services\Outcomes\EarlyWarning;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,7 +20,18 @@ class PortalController extends Controller
 
     public function index(Request $request): Response
     {
-        return Inertia::render('mentor/index', ['week' => $this->mentors->thisWeek($request->user()), 'cards' => Mentors::CARDS]);
+        return Inertia::render('mentor/index', [
+            'week' => $this->mentors->thisWeek($request->user()), 'cards' => Mentors::CARDS,
+            'alerts' => app(EarlyWarning::class)->openFor($this->mentors->students($request->user())->pluck('id')->all()), // Sprint 15B
+        ]);
+    }
+
+    /** Sprint 15B: "I checked in" on an early warning. */
+    public function alertDone(Request $request, StudyAlert $alert, EarlyWarning $warnings): RedirectResponse
+    {
+        $warnings->checkedIn($alert, $request->user());
+
+        return back()->with('success', 'Thank you for checking in.');
     }
 
     public function student(Request $request, Student $student): Response

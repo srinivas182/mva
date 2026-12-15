@@ -12,6 +12,7 @@ use App\Models\Exam;
 use App\Models\OmrSheet;
 use App\Models\Question;
 use App\Models\Student;
+use App\Models\StudyAlert;
 use App\Models\Unit;
 use App\Services\College\Batches;
 use App\Services\College\BatchTests;
@@ -19,6 +20,7 @@ use App\Services\College\Faculty;
 use App\Services\College\Mentors;
 use App\Services\Exams\ExamDays;
 use App\Services\Exams\PaperTests;
+use App\Services\Outcomes\EarlyWarning;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -68,7 +70,18 @@ class PortalController extends Controller
                 'taken' => $t->attempts()->where('status', 'submitted')->count()]),
             'sees' => array_values(Batches::sees()),
             'examDay' => app(ExamDays::class)->forBatch($batch), // Sprint 14C: totals only
+            'alerts' => app(EarlyWarning::class)->openFor($batch->activeStudentIds()), // Sprint 15B
         ]);
+    }
+
+    /** Sprint 15B: "I checked in" on an early warning for a student of this batch. */
+    public function alertDone(Request $request, Batch $batch, StudyAlert $alert, EarlyWarning $warnings): RedirectResponse
+    {
+        $this->teach($request, $batch);
+        abort_unless(in_array($alert->student_id, $batch->activeStudentIds(), true), 404);
+        $warnings->checkedIn($alert, $request->user());
+
+        return back()->with('success', 'Thank you for checking in.');
     }
 
     public function student(Request $request, Batch $batch, Student $student): Response

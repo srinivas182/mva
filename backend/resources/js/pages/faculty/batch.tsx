@@ -1,3 +1,4 @@
+import { CheckIn } from '@/components/check-in';
 import { Empty, Page, Section } from '@/components/content/ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ type Missed = {
     why: string | null;
 };
 type Props = {
+    alerts: { id: number; student_id: number; name: string; reason: string; since: string; detail: string | null }[];
     batch: { id: number; name: string; college: string };
     others: { id: number; name: string }[];
     home: {
@@ -67,7 +69,7 @@ function Heat({ r, total }: { r: Row; total: number }) {
     );
 }
 
-export default function FacultyBatch({ batch, others, home, units, exams, focus, trap, tests, sees, examDay }: Props) {
+export default function FacultyBatch({ batch, others, home, units, exams, focus, trap, tests, sees, examDay, alerts }: Props) {
     const focusForm = useForm({ unit_id: units[0]?.id ?? 0 });
     const trapForm = useForm({ question_id: 0, note: '' });
     const testForm = useForm({ kind: 'chapter', exam_id: exams[0]?.id ?? 0, unit_id: units[0]?.id ?? 0, title: '', opens_at: '', closes_at: '' });
@@ -177,6 +179,9 @@ export default function FacultyBatch({ batch, others, home, units, exams, focus,
                     </div>
                 )}
             </Section>
+            {alerts.length > 0 ? (
+                <CheckIn alerts={alerts} base={`/faculty/batches/${batch.id}`} link={(id) => `/faculty/batches/${batch.id}/students/${id}`} />
+            ) : null}
             <Section title="Needs a nudge" description="Only students with a reason this week. Open one to see their own page.">
                 {home.nudge.length === 0 ? (
                     <Empty>Everyone is moving. Nothing to chase this week.</Empty>

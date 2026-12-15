@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Outcomes\StudyTime;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -26,5 +27,11 @@ class PracticeAttempt extends Model
     public function question(): BelongsTo
     {
         return $this->belongsTo(Question::class);
+    }
+
+    /** Sprint 15B: every answer adds its time to the student's day. */
+    protected static function booted(): void
+    {
+        static::created(fn (PracticeAttempt $a) => app(StudyTime::class)->add($a->student_id, 'practice', (int) $a->seconds, $a->created_at, 1));
     }
 }

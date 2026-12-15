@@ -35,6 +35,7 @@ import {
     ShieldAlert,
     Signal,
     Ticket,
+    TrendingUp,
     UserCog,
     Users,
     UsersRound,
@@ -69,6 +70,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Exams & content', url: '/hq/exams', icon: GraduationCap });
     if (can?.manage) items.push({ title: 'Exam Day', url: '/hq/exam-days', icon: CalendarDays });
     if (can?.manage) items.push({ title: 'Exam checklist', url: '/hq/exam-checklist', icon: ListChecks });
+    if (can?.manage) items.push({ title: 'Outcomes', url: '/hq/outcomes', icon: TrendingUp });
     if (can?.manage) items.push({ title: 'System health', url: '/hq/system', icon: Activity });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });
     if (can?.review) items.push({ title: 'Doubts to check', url: '/review/doubts', icon: MessageCircleQuestion });

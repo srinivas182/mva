@@ -111,3 +111,13 @@ Context that changes how this sprint can work:
 | Every migration rolls back and forward again. Three broken rollbacks were found and fixed (an index left on a dropped column) | migrations | `MigrationsTest` |
 
 Tests: backend 301 passed; app 32 passed.
+
+## Progress — Sprint 15B (15 Dec 2026)
+
+| Item | Where | Verified by |
+| --- | --- | --- |
+| Time on task per student per day (lessons, practice, tests), capped so a phone left open does not count: 30 min per lesson update, 10 min per answer, a test no longer than its paper | `study_days`, `StudyTime`, hooks on lesson progress, practice answers and submitted tests | `OutcomesTest` |
+| HQ → Outcomes, filtered by exam, college, sponsor, month joined and period: students who studied this week; studying on 4+ days; median time a week; chapters reaching strong; ladder health (accuracy by level, with "too easy" and "too hard" flags); mock readiness by week; how soon students come back after a quiet spell; tips opened, and active days of students who read their tips vs those who do not; whether students check in on wellbeing (never what). Groups only, no names, no ranking | `Outcomes`, `hq/outcomes` | `OutcomesTest` |
+| Early warning: "no study for 4 days" (after being active) and "study time halved". A short daily email to the mentor and the batch's lecturers (4:40 pm, no names in the email). A "Check in today" list on their pages with "I checked in"; alerts close by themselves when the student comes back. Only people who teach or mentor the student can close one; the student never sees it | `EarlyWarning`, `mva:early-warning`, mentor and faculty pages | `OutcomesTest` |
+
+Tests: backend 303 passed.

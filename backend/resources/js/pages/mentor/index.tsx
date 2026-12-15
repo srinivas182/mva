@@ -1,20 +1,24 @@
+import { CheckIn } from '@/components/check-in';
 import { Empty, Page, Section } from '@/components/content/ui';
 import { Badge } from '@/components/ui/badge';
 import { Link } from '@inertiajs/react';
 
 type Row = { id: number; name: string; days: number; contacted: boolean };
+type Alert = { id: number; student_id: number; name: string; reason: string; since: string; detail: string | null };
 type Props = {
+    alerts: Alert[];
     week: { attention: (Row & { why: string[]; card: string })[]; fine: Row[]; caseload: number; count: number };
     cards: Record<string, string>;
 };
 
-export default function MentorHome({ week, cards }: Props) {
+export default function MentorHome({ week, cards, alerts }: Props) {
     return (
         <Page
             title="Your students this week"
             breadcrumbs={[{ title: 'Mentor', href: '/mentor' }]}
             description={`${week.count} students (caseload up to ${week.caseload}). You see their learning, never how they feel. If you are worried about someone, use "Talk to the counsellor" on their page.`}
         >
+            {alerts.length > 0 ? <CheckIn alerts={alerts} base="/mentor" link={(id) => `/mentor/students/${id}`} /> : null}
             <Section title="Needs you this week" description="Only students with a reason. A suggested cheer is ready on their page.">
                 {week.attention.length === 0 ? (
                     <Empty>Everyone is moving. A quick cheer to the steady ones still helps.</Empty>
