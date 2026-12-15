@@ -225,6 +225,15 @@
             }
         },
         {
+            "type": "cta_band",
+            "data": {
+                "title": "Sponsor a college. Every student learns free.",
+                "lead": "Companies, foundations and donors can sponsor every student of a government college for a year, and see the difference it makes.",
+                "button": "Sponsor a college",
+                "url": "/sponsors"
+            }
+        },
+        {
             "type": "final_cta",
             "data": {
                 "title": "Your first step takes 25 minutes.",

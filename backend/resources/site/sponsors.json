@@ -1,0 +1,85 @@
+{
+    "slug": "sponsors",
+    "title": "Sponsor a college · Mayura Virtual Academy",
+    "description": "Companies, foundations and donors: sponsor every student of a government college for NEET and JEE preparation, and see the impact.",
+    "blocks": [
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Sponsor a college. Every student learns free.",
+                "body": "Most free coaching picks a few students with a test. With Mayura Virtual Academy you sponsor a whole college for the academic year: every Class 11 and 12 student the college confirms gets the full app, a daily plan, practice that gets tougher as they improve, AI teachers for every subject and mock tests, free, on the phones they already have.\n\nYou pay only for students the college confirms, at our bulk price, and you see what your support achieves."
+            }
+        },
+        {
+            "type": "feature_grid",
+            "data": {
+                "title": "How it works",
+                "sub": "From your first message to students learning, usually within two weeks.",
+                "items": [
+                    {
+                        "title": "Choose a college",
+                        "text": "Pick a government college looking for a sponsor, or tell us the college you want to support. We bring it on board."
+                    },
+                    {
+                        "title": "The college confirms its students",
+                        "text": "The principal or a nodal lecturer uploads the student list, or approves students who join with the college code. No selection test."
+                    },
+                    {
+                        "title": "Pay for confirmed students",
+                        "text": "A proforma for the college's estimated strength at the bulk price, paid by bank transfer, then a GST invoice. More students later? Top up in one click."
+                    },
+                    {
+                        "title": "Students start the same day",
+                        "text": "Every confirmed student gets the same plan as any other student, until 30 June after the academic year. Nothing marks them out as sponsored."
+                    },
+                    {
+                        "title": "See the impact",
+                        "text": "College totals: students learning, study days, hours, questions answered and how test scores moved. Shown once 10 students have started."
+                    },
+                    {
+                        "title": "Reports for your board",
+                        "text": "An impact report, a month-by-month spreadsheet and a utilisation certificate for every college you sponsor."
+                    }
+                ]
+            }
+        },
+        {
+            "type": "faq",
+            "data": {
+                "title": "Questions sponsors ask",
+                "items": [
+                    {
+                        "q": "Do we see students' names or marks?",
+                        "a": "No. You see totals for each college, never names, phone numbers, ranks or anything about wellbeing. Figures appear once at least 10 students have started, so no one can be identified."
+                    },
+                    {
+                        "q": "Can this be our CSR spend?",
+                        "a": "Education is listed in Schedule VII of the Companies Act, 2013. Many companies fund programmes like this directly, and we give you invoices, an impact report and a utilisation certificate. Whether it counts as your CSR is for your board and auditors to decide. If you must work through a registered implementing agency, we can work with an NGO you choose."
+                    },
+                    {
+                        "q": "What does it cost?",
+                        "a": "The yearly course price for each confirmed student, less our bulk discount (10% from 25 students, 15% from 100, 20% from 500). You see the exact amount before you pay."
+                    },
+                    {
+                        "q": "What if fewer students join than we paid for?",
+                        "a": "Places stay open for the college's students all year. If the college removes a student within 30 days, the place goes back to you for another student."
+                    },
+                    {
+                        "q": "Can we sponsor more than one college?",
+                        "a": "Yes. Your sponsor portal lists every college, with totals for each and for all of them together."
+                    }
+                ]
+            }
+        },
+        {
+            "type": "partner_apply",
+            "data": {
+                "title": "Become a sponsor",
+                "lead": "Tell us about your organisation. We call you within 3 working days and open your sponsor portal.",
+                "button": "Apply to sponsor",
+                "thanks": "Thank you. We will call you within 3 working days.",
+                "kind": "sponsor"
+            }
+        }
+    ]
+}

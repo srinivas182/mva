@@ -733,6 +733,7 @@ export const en = {
     monthly: 'Every month',
     once: (months: number) => `${months} months, paid once`,
     perMonth: (n: number) => `₹${n} a month`,
+    bundleSaves: (n: number) => `NEET + JEE together: you save ₹${n.toLocaleString('en-IN')}`,
     autopay: 'UPI AutoPay or card. Cancel any time.',
     noRenew: 'No auto-renew.',
     state: 'Your state',

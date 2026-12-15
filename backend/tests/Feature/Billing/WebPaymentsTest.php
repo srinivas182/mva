@@ -33,6 +33,7 @@ class WebPaymentsTest extends TestCase
     {
         parent::setUp();
         Http::preventStrayRequests();
+        Billing::save(['yearly_only' => false]); // these tests cover the shorter plans HQ can switch back on (Sprint 11D)
         Http::fake([
             'api.razorpay.com/v1/orders' => Http::response(['id' => 'order_W1']),
             'graph.facebook.com/*' => function (Request $r) {

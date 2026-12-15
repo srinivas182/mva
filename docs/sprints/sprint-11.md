@@ -93,6 +93,17 @@ Status: **approved by Srini on 15 Dec 2026** ("Agreed to all"). Decisions: the c
 - **HQ → Sponsors:** sponsorships, linking requested colleges, marking payments, and flagging colleges as government or looking for a sponsor, with their strength and district.
 - **Checks:** backend 258 tests pass (5 new in `tests/Feature/Partners/SponsorsTest.php`); portal and app types and lint clean.
 
+### Progress: 11D built (15 Dec 2026)
+- **Yearly plans only, by default:**
+  - students see one yearly fee per course: NEET ₹4,800 or JEE ₹4,800; a student who chose both sees the NEET + JEE bundle at ₹7,700, marked "you save ₹1,900";
+  - HQ → Payments has a "Yearly plans only" switch that brings back the shorter plans; bulk seats follow the same rule;
+  - students already on a plan keep it.
+- **Website:**
+  - a "Sponsor a college" band on the home page (the locked v4 design is otherwise unchanged);
+  - a `/sponsors` page covering how it works, questions sponsors ask (including CSR, cost and privacy) and the application form with "Sponsor" already chosen;
+  - public sponsor terms.
+- **Checks:** backend 261 tests pass (3 new in `tests/Feature/Billing/YearlyPricingTest.php`; older billing tests switch the shorter plans on); portal and app types and lint clean; app tests 28 pass.
+
 
 ## Questions for Srini
 1. **Confirming students:** for a sponsored college, who confirms that a student really studies there? **My recommendation:** the college's principal or a nodal lecturer uploads the student list (name, class, phone), or approves students who join with the college code. Only confirmed students get free access. Agree?

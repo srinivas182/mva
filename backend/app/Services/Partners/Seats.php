@@ -12,6 +12,7 @@ use App\Models\SeatOrder;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\Billing\Access;
+use App\Services\Billing\Billing;
 use App\Services\Billing\Invoices;
 use App\Services\Billing\Razorpay;
 use App\Services\Billing\Referrals;
@@ -80,7 +81,9 @@ class Seats
     /** @return Collection<int, Package> the plans a partner can buy seats of (one-time plans only) */
     public function packages(): Collection
     {
-        return Package::query()->where('active', true)->where('billing', '!=', 'monthly')->orderBy('sort')->get();
+        return Package::query()->where('active', true)->where('billing', '!=', 'monthly')
+            ->when(Billing::settings()['yearly_only'], fn ($q) => $q->where('months', 12)) // Sprint 11D
+            ->orderBy('sort')->get();
     }
 
     public function quote(Package $package, int $seats): array

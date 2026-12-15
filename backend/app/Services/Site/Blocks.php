@@ -84,6 +84,8 @@ class Blocks
             // Sprint 9B: the partner application form (fields are fixed; only the words around it are edited).
             'partner_apply' => ['label' => 'Partner application form', 'designed' => false, 'fields' => [
                 'title' => $t('Title', 120), 'lead' => $a('Lead', 400), 'button' => $t('Button', 40), 'thanks' => $a('Thank-you message', 300),
+                // Sprint 11D: the sponsor page opens the form with "Sponsor" already chosen.
+                'kind' => ['type' => 'choice', 'label' => 'Applicant type', 'options' => ['any' => 'Let them choose', 'sponsor' => 'Sponsor (company CSR, foundation or donor)']],
             ]],
             'cta_band' => ['label' => 'Call to action band', 'designed' => false, 'fields' => [
                 'title' => $t('Title', 100), 'lead' => $a('Lead', 300), 'button' => $t('Button', 40), 'url' => ['type' => 'url', 'label' => 'Button link'],

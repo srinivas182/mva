@@ -527,6 +527,8 @@ export interface Plan {
   price: number;
   was: number | null;
   per_month: number;
+  /** Sprint 11D: what the NEET + JEE bundle saves against buying both courses. */
+  saves?: number | null;
 }
 
 /** Sprint 9B: sharing study days with the partner (school, teacher…) whose code the student used. */

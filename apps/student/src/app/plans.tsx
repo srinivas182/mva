@@ -198,6 +198,7 @@ export default function Plans() {
             <Text style={[styles.planSub, on && styles.onSub]}>
               {p.billing === 'monthly' ? T.autopay : `${T.perMonth(p.per_month)} · ${T.noRenew}`}
             </Text>
+            {p.saves ? <Text style={[styles.planSub, on && styles.onSub]}>{T.bundleSaves(p.saves)}</Text> : null}
             {p.summary ? <Text style={[styles.planSub, on && styles.onSub]}>{p.summary}</Text> : null}
           </Pressable>
         );
