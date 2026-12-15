@@ -272,6 +272,8 @@ export interface PracticeQuestion {
   demo: boolean;
   /** A mistake coming back from the notebook. */
   from_notebook: boolean;
+  /** Sprint 13: a figure sent with a contributor's question (signed link). */
+  figure_url?: string | null;
 }
 export interface PracticeStep {
   question: PracticeQuestion;
@@ -287,6 +289,8 @@ export interface PracticeResult {
   solution: string[];
   concept: string | null;
   level: { from: number; to: number };
+  /** Sprint 13: "Question by …" when the contributing teacher chose to be credited. */
+  credit?: string | null;
   /** Gargi's words. */
   cheer: string;
   notebook: { added: true; returns_on: string; ask_cause: boolean } | { status: 'right' | 'fixed' } | null;
@@ -372,7 +376,7 @@ export interface ExaminerCard {
 
 /** Sprint 5D: an offline practice pack (kept encrypted on the phone). */
 export type PackQuestion = Omit<PracticeQuestion, 'options'> &
-  Pick<PracticeResult, 'answer' | 'options' | 'solution' | 'concept'> & { pattern_id: number | null; hint_texts: string[] };
+  Pick<PracticeResult, 'answer' | 'options' | 'solution' | 'concept' | 'credit'> & { pattern_id: number | null; hint_texts: string[] };
 export interface PracticePack {
   unit_id: number;
   chapter: string;

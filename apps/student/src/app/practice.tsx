@@ -13,7 +13,7 @@ import {
 } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { LogoRing } from '@/components/brand';
 import { Ladder } from '@/components/practice/Ladder';
@@ -273,6 +273,13 @@ export default function Practice() {
       <Text accessibilityRole="header" style={styles.stem}>
         {q.stem}
       </Text>
+      {q.figure_url ? (
+        offline ? (
+          <Lead muted>{P.figureOffline}</Lead>
+        ) : (
+          <Image source={{ uri: q.figure_url }} style={styles.figure} resizeMode="contain" accessibilityLabel={P.figure} />
+        )
+      ) : null}
 
       {result ? (
         <Feedback result={result} isNumber={isNumber} given={number} />
@@ -482,6 +489,7 @@ function Feedback({ result, isNumber, given }: { result: PracticeResult; isNumbe
               {result.concept}
             </Text>
           ) : null}
+          {result.credit ? <Text style={styles.concept}>{P.credit(result.credit)}</Text> : null}
         </Card>
       ) : null}
     </View>
@@ -657,6 +665,7 @@ const styles = StyleSheet.create({
   },
   solutionText: { flex: 1, color: colors.text, fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
   concept: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 14 },
+  figure: { width: '100%', height: 220, borderRadius: 14, backgroundColor: '#fff' },
   conceptLabel: { color: colors.primary, fontFamily: fonts.strong },
   causes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cause: { paddingHorizontal: 12, minHeight: 40, justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: '#C7D8DA' },

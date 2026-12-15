@@ -33,6 +33,7 @@ export interface SharedData {
         mentor: boolean;
         sponsor: boolean;
         counsellor: boolean;
+        contribute: boolean;
     };
     quote: { message: string; author: string };
     auth: Auth;

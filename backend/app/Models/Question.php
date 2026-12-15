@@ -21,7 +21,7 @@ class Question extends Model
     protected $fillable = [
         'topic_id', 'pattern_id', 'level', 'answer_type', 'stem', 'options', 'numerical_answer', 'tolerance',
         'hints', 'solution_steps', 'concept', 'estimated_seconds', 'fingerprint', 'status', 'flagged', 'checks',
-        'version', 'source', 'provider', 'generation_run_id', 'paused',
+        'version', 'source', 'provider', 'generation_run_id', 'paused', 'contributor_id', 'figure_path', 'signals', 'signals_at',
     ];
 
     protected function casts(): array
@@ -34,6 +34,8 @@ class Question extends Model
             'checks' => 'array',
             'flagged' => 'boolean',
             'paused' => 'boolean',
+            'signals' => 'array',
+            'signals_at' => 'datetime',
             'numerical_answer' => 'float',
             'tolerance' => 'float',
         ];

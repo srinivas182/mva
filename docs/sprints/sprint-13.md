@@ -1,6 +1,6 @@
 # Sprint 13 — Contributors, AI quality report, approval and automatic production; sync; feedback loops
 
-Status: **start review, waiting for Srini's approval (15 Dec 2026).** Nothing is built until it is approved.
+Status: **approved 15 Dec 2026** ("continue one after other to finish sprint 13"): all four recommendations taken — contributors are MVA subject experts and partner college lecturers; credit plus an optional honorarium set in HQ; questions go live after the checks (lesson and video builds wait for Build); likely-copied items go back to the contributor to confirm before HQ decides.
 
 ## Start-of-sprint review
 
@@ -64,3 +64,22 @@ Already in place: student "Report a problem" with auto-pause after 3 reports (Sp
 2. **Reward:** credit plus an optional per-item honorarium set in HQ (recommended), or credit only?
 3. **Automatic production:** questions go live after the checks, as with open publishing; lesson and video builds wait for an HQ "Build" button because they cost money (recommended). Agree?
 4. **Copied material:** reject anything that the AI flags as likely copied from a coaching institute's module unless the contributor confirms it is their own (recommended)?
+
+## Progress — Sprint 13A–C (15 Dec 2026)
+
+| Item | Where | Verified by |
+| --- | --- | --- |
+| Contributor portal for subject experts and partner college lecturers (lecturers can be switched off in HQ); paused contributors cannot upload | `/contribute` | `ContributionsTest::test_past_paper_and_rules_and_pausing` |
+| Uploads: paste, Word, PDF, CSV, photo (questions); notes; past papers with key; 3D models (.glb). Sheets split exactly as written; the AI never invents an answer (rule-based reader for typed sheets, AI for messy sheets and photos) | AI service `/v1/contrib/parse`; `SheetParser` (CSV) | `test_contrib.py` (4 tests); `test_a_sheet_is_split_…` |
+| Each item tagged to chapter, topic, question type and level; the contributor checks and corrects every item; sending needs "this is my own work" | `/contribute/{id}` | `test_a_sheet_is_split_…` |
+| Wanted board from coverage gaps (live questions per type and level, items on the way count); "Send for this" pre-tags the upload | `/contribute` | `test_wanted_board_…` |
+| AI quality report: fills hints, worked solution and "why not B?" without changing the contributor's stem, options or answer; level estimate; copy check; then independent solve, duplicate, syllabus; reading level advice only | AI service `/v1/contrib/assess`; `QualityReport` | `test_quality_report_then_hq_approval_…`, `test_failed_checks_…` |
+| Likely copied → back to the contributor to confirm it is their own; then HQ decides (never live without HQ) | same | `test_failed_checks_and_copied_material_never_go_live` |
+| First 10 approved items (HQ setting) always wait for HQ; after that, items that pass every check go live at once while HQ still approves; sending back takes them off | `Contributing`, `Production::goLive` | `test_trusted_contributors_go_live_…` |
+| HQ approval screen: report, corrections saved as a new version, approve / send back / reject (a note is required), check again; subject experts decide only their subjects and never their own items | `/hq/contributions` | `test_quality_report_then_hq_approval_…` |
+| Automatic production: questions join the bank with their type (matched or created) and level; notes add credited traps (night tips, examiner card), flashcards and notes; past papers are read and tagged; models go through the 3D library checks (AI-made ones keep the label). Lesson and video builds wait for Build | `Production` | `test_notes_add_…`, `test_past_paper_…` |
+| Credit and honorarium: credit name, optional public credit under the solution, honorarium per approved item by kind (0 = credit only), HQ records payments with a reference | `/contribute/me`, HQ contributors table | `test_quality_report_then_hq_approval_…` |
+| Contributor page: approved, waiting, sent back, students who answered, % right, reports open and fixed, honorarium | `/contribute/me` | same |
+| Figures sent with a question show in practice (signed link; offline shows "connect to see it") | app practice screen | `npx tsc`, app tests |
+
+Tests: backend 282 passed; AI service 64 passed, 1 skipped; app 28 passed.

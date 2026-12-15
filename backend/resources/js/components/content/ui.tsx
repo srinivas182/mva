@@ -23,6 +23,11 @@ const STATUS: Record<string, { label: string; tone: string }> = {
     extracted: { label: 'Questions read', tone: 'blue' },
     tagging: { label: 'Tagging', tone: 'blue' },
     tagged: { label: 'Tagged', tone: 'green' },
+    processing: { label: 'Reading', tone: 'blue' },
+    ready: { label: 'Check and send', tone: 'amber' },
+    submitted: { label: 'Sent', tone: 'blue' },
+    checking: { label: 'Checking', tone: 'blue' },
+    live: { label: 'Live, HQ to approve', tone: 'green' },
 };
 
 const TONES: Record<string, string> = {

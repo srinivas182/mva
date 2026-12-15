@@ -12,7 +12,9 @@ use App\Http\Controllers\PartnerPublicController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\PayPlansController;
 use App\Http\Controllers\SiteController;
+use App\Models\Question;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // Public website (Sprint 4D): the locked v4 landing page, built from blocks.
 Route::get('/', [SiteController::class, 'home'])->name('home');
@@ -23,6 +25,12 @@ Route::get('pay/{payment}', [PayController::class, 'show'])->whereNumber('paymen
 Route::get('pay/s/{student}', [PayPlansController::class, 'show'])->middleware('signed')->name('pay.plans');
 Route::post('pay/s/{student}', [PayPlansController::class, 'start'])->middleware(['signed', 'throttle:10,1'])->name('pay.plans.start');
 Route::get('pay/done', [PayPlansController::class, 'done'])->name('pay.done');
+// Sprint 13: a contributor's figure inside a question (signed link sent with the question).
+Route::get('figures/{question}', function (Question $question) {
+    abort_unless($question->figure_path && Storage::disk('local')->exists($question->figure_path), 404);
+
+    return Storage::disk('local')->response($question->figure_path, null, ['Cache-Control' => 'private, max-age=604800']);
+})->middleware('signed')->name('figures.show');
 Route::get('invoices/{invoice}.pdf', [PayController::class, 'invoice'])->middleware('signed')->name('invoices.pdf');
 
 Route::middleware(['auth', 'two-factor', 'audit'])->group(function () {
@@ -48,6 +56,18 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefi
         Route::post('team/{user}/link', 'resend')->name('team.link');
         Route::delete('team/{user}', 'removeStaff')->name('team.destroy');
     });
+});
+
+// Sprint 13: contributors (subject experts and partner college lecturers).
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:contribute'])->prefix('contribute')->name('contribute.')->controller(App\Http\Controllers\Contribute\PortalController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->middleware('throttle:20,10')->name('store');
+    Route::get('me', 'me')->name('me');
+    Route::post('me', 'profile')->name('profile');
+    Route::get('{contribution}', 'show')->whereNumber('contribution')->name('show');
+    Route::post('{contribution}/submit', 'submit')->whereNumber('contribution')->name('submit');
+    Route::post('items/{item}', 'updateItem')->name('items.update');
+    Route::post('items/{item}/remove', 'removeItem')->name('items.remove');
 });
 
 require __DIR__.'/content.php';

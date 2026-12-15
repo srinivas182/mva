@@ -305,4 +305,28 @@ class AiMediaClient
     {
         return $this->post('/v1/media/assemble', $payload, 3600);
     }
+
+    /**
+     * Sprint 13: splits a contributor's sheet (typed text or a stored PDF, Word file or photo)
+     * into draft questions, or notes into traps and flashcards. Never invents an answer.
+     */
+    public function contribParse(string $kind, string $text = '', ?string $path = null): array
+    {
+        $request = $this->http(300)->asMultipart(); // FastAPI reads form fields here, not JSON
+        if ($path) {
+            $request = $request->attach('file', Storage::disk('local')->get($path), basename($path));
+        }
+        $response = $request->post('/v1/contrib/parse', ['kind' => $kind, 'text' => $text]);
+        if ($response->failed()) {
+            throw new RuntimeException(self::detail($response));
+        }
+
+        return $response->json();
+    }
+
+    /** Sprint 13: quality report for one contributed question (fills what is missing, level, signs of copying). */
+    public function contribAssess(array $context, array $question): array
+    {
+        return $this->post('/v1/contrib/assess', ['context' => $context, 'question' => $question], 120);
+    }
 }

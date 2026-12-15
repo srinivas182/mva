@@ -6,14 +6,16 @@ extraction, content generation and automatic checks.
 
 from __future__ import annotations
 
+import base64
 import json
 import tempfile
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated
 
 import httpx
-from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
@@ -44,6 +46,9 @@ from app.ai.schemas import (
     TopicPack,
 )
 from app.budgets import MAX_TEXTURE_SIZE, MAX_TRIANGLES, BudgetViolation, ModelMeta, check_model_budget
+from app.contrib import AssessRequest, AssessResponse, ParseResponse, docx_text
+from app.contrib import assess as contrib_assess
+from app.contrib import parse as contrib_parse
 from app.media import (
     AssembleRequest,
     AssembleResult,
@@ -230,6 +235,58 @@ def ai_site_draft(req: SiteDraftRequest, llm: LLMDep) -> SiteDraftResponse:
 @app.post("/v1/ai/saathi")
 def ai_saathi(req: SaathiRequest, llm: LLMDep) -> SaathiResponse:
     return _run(lambda: service.saathi(llm, req))
+
+
+# ----------------------------------------------------------------- contributors (Sprint 13)
+
+_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+
+
+@app.post("/v1/contrib/parse")
+async def contrib_parse_upload(
+    llm: LLMDep,
+    kind: Annotated[str, Form()] = "questions",
+    text: Annotated[str, Form()] = "",
+    file: Annotated[UploadFile | None, File()] = None,
+) -> ParseResponse:
+    """Splits a contributor's sheet (typed text, PDF, Word or a photo) into draft items."""
+    if kind not in ("questions", "notes"):
+        raise HTTPException(422, "kind must be questions or notes")
+    image: tuple[str, str] | None = None
+    if file is not None:
+        data = await file.read()
+        if len(data) > 20 * 1024 * 1024:
+            raise HTTPException(413, "File is larger than 20 MB")
+        name = (file.filename or "").lower()
+        ctype = file.content_type or ""
+        if name.endswith(".pdf") or ctype == "application/pdf":
+            with tempfile.TemporaryDirectory() as d:
+                path = Path(d) / "sheet.pdf"
+                path.write_bytes(data)
+                text = "\n".join(pdf_to_pages(path))
+        elif name.endswith(".docx"):
+            try:
+                text = docx_text(data)
+            except (KeyError, zipfile.BadZipFile) as e:
+                raise HTTPException(422, "This Word file could not be read. Save it as .docx and try again.") from e
+        elif ctype in _IMAGE_TYPES or name.endswith((".jpg", ".jpeg", ".png", ".webp")):
+            mime = ctype if ctype in _IMAGE_TYPES else "image/png" if name.endswith(".png") else "image/jpeg"
+            image = (mime, base64.b64encode(data).decode())
+        else:
+            text = data.decode("utf8", "replace")
+    if not text.strip() and image is None:
+        raise HTTPException(422, "Nothing to read: paste the text or attach a file.")
+    k = "notes" if kind == "notes" else "questions"
+    return await run_in_threadpool(lambda: _run(lambda: contrib_parse(llm, k, text, image)))
+
+
+@app.post("/v1/contrib/assess")
+def contrib_assess_question(req: AssessRequest, llm: LLMDep) -> AssessResponse:
+    """Quality report for one contributed question: fills what is missing, level, signs of copying."""
+    try:
+        return _run(lambda: contrib_assess(llm, req))
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
 
 
 @app.post("/v1/ai/mayura")

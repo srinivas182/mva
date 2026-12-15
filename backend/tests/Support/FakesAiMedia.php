@@ -21,6 +21,9 @@ trait FakesAiMedia
 
     protected bool $readable = true;
 
+    /** Sprint 13: the contributor quality report says the question looks copied. */
+    protected bool $assessCopied = false;
+
     protected bool $optimiserMissing = false;
 
     protected bool $rendererMissing = false;
@@ -170,6 +173,31 @@ trait FakesAiMedia
                 ],
                 'answers_found' => 1, 'needs_review' => 1,
             ]),
+            "{$base}/v1/contrib/parse" => fn (Request $r) => Http::response(preg_match('/name="kind".*?\r\n\r\nnotes/s', $r->body())
+                ? ['questions' => [], 'traps' => [['trap' => 'Sign of u', 'why_students_fall' => 'Measure from the object', 'how_to_avoid' => 'Measure from the lens']],
+                    'flashcards' => [['front' => 'Unit of power?', 'back' => 'Dioptre']], 'notes_markdown' => 'Lens notes from class.', 'source_text_chars' => 40]
+                : ['questions' => [
+                    ['stem' => 'An object is 30 cm from a convex lens of focal length 10 cm. Where is the image?', 'answer_type' => 'single',
+                        'options' => [['label' => 'A', 'text' => '15 cm', 'is_correct' => true], ['label' => 'B', 'text' => '20 cm', 'is_correct' => false],
+                            ['label' => 'C', 'text' => '30 cm', 'is_correct' => false], ['label' => 'D', 'text' => '60 cm', 'is_correct' => false]],
+                        'numerical_answer' => null, 'tolerance' => null, 'hints' => ['Use the lens formula.'], 'solution_steps' => [], 'has_figure' => false, 'needs_review' => false, 'review_reason' => null],
+                    ['stem' => 'A ray passes through the optical centre as shown in the figure. What happens?', 'answer_type' => 'single',
+                        'options' => [['label' => 'A', 'text' => 'It bends', 'is_correct' => false], ['label' => 'B', 'text' => 'It goes straight', 'is_correct' => false]],
+                        'numerical_answer' => null, 'tolerance' => null, 'hints' => [], 'solution_steps' => [], 'has_figure' => true, 'needs_review' => true, 'review_reason' => 'No answer given'],
+                ], 'traps' => [], 'flashcards' => [], 'notes_markdown' => '', 'source_text_chars' => 300]),
+            "{$base}/v1/contrib/assess" => function (Request $r) {
+                $q = $r->data()['question'];
+                $options = array_map(fn ($o) => $o + ['why_tempting' => ($o['is_correct'] ?? false) ? null : 'Used the mirror formula'], $q['options'] ?? []);
+
+                return Http::response([
+                    'completed' => ['pattern_code' => 'contributed', 'level' => 3, 'answer_type' => $q['answer_type'], 'stem' => $q['stem'], 'options' => $options,
+                        'numerical_answer' => $q['numerical_answer'] ?? null, 'tolerance' => null, 'hints' => $q['hints'] ?: ['Draw the ray diagram.'],
+                        'solution_steps' => $q['solution_steps'] ?: ['1/v = 1/f + 1/u', 'v = 15 cm'], 'concept' => 'Lens formula', 'estimated_seconds' => 80],
+                    'added' => ['why each wrong option tempts', 'worked solution'], 'level' => 3,
+                    'copy_check' => ['likely_copied' => $this->assessCopied, 'reason' => $this->assessCopied ? 'Mentions “DPP”' : 'No signs of copied material'],
+                    'clarity' => [],
+                ]);
+            },
             "{$base}/v1/papers/tag" => function (Request $request) {
                 $candidate = collect($request->data()['candidates'])->first(fn ($c) => str_contains(strtolower($c['topic']), 'lens'))
                     ?? $request->data()['candidates'][0];
