@@ -1,6 +1,12 @@
 # Sprint 12 — Wellbeing: check-ins, encouragement, Saathi, counsellors and booking
 
-Status: **start review written 14 Dec 2026; moved from Sprint 11 to Sprint 12 on 15 Dec 2026** (sponsors and yearly pricing come first). The six questions below still need Srini's answers.
+Status: **approved by Srini on 15 Dec 2026** ("Continue to finish it off", after the six questions; recommendations taken as agreed):
+1. MVA empanels qualified counsellors, checked by HQ (colleges' own counsellors later).
+2. Crisis help is always free; 2 booked sessions a month are included (an HQ setting); no paid counselling.
+3. Saathi gives support and tools only. Conversations are deleted after 30 days; flagged words are kept 90 days.
+4. Parents are told only in a safety emergency: always for under-18s, for adults only if the risk is imminent.
+5. Call-backs run 8 am to 10 pm. **Overnight on-call counsellors start from the pilot**, by an HQ switch, which is off at launch.
+6. Sessions use masked phone calls (Exotel) first, with video (a Jitsi link) and chat as options.
 
 Sprint 10 already sends "Talk to the counsellor" referrals from mentors and lecturers to HQ → Counsellor referrals. This sprint builds the counsellor portal that picks them up.
 
@@ -102,3 +108,37 @@ The status of every requirement and the agreed changes, plus the leaders review.
 - NTA and Tele-MANAS: [Free Press Journal, 2026](https://www.freepressjournal.in/amp/education/no-exam-is-more-important-than-your-life-nta-urges-neet-aspirants-to-seek-help-if-stressed-shares-247-helplines-before-may-3-exam); [PIB](https://pib.gov.in/PressReleasePage.aspx?PRID=1866498)
 - DPDP Rules 2025: [DSCI brief](https://www.dsci.in/files/content/knowledge-centre/2025/Insight-Brief-on-DPDP-Rules.pdf); [Storyboard18](https://www.storyboard18.com/digital/dpdp-rules-carve-out-key-exemptions-for-healthcare-providers-schools-and-childcare-services-processing-childrens-data-84208.htm)
 - Aakash and PeakMind: [YourStory](https://yourstory.com/2022/11/startup-peakmind-students-mental-health-competitive-exams)
+
+### Progress: 12A, 12B, 12C and 12D built (15 Dec 2026)
+- **Check-ins (12A):**
+  - mood, energy, sleep and an optional private note;
+  - a 14-day strip and one gentle pattern (from 7 check-ins), seen only by the student unless they share with their counsellor.
+- **Encouragement (12A):**
+  - Gargi sends a warm word once per event: a day that went down, a week that went down (pushed in the evening), coming back, or a low check-in.
+  - A **lighter day** keeps one 15-minute session and moves the rest to the next few days, and the practice ladder **holds its level** that day.
+  - The morning tip opens kindly after a low day, and a wind-down line comes every third night and before tests.
+- **Tools (12A, offline):** 1-minute breathing (respects reduce motion), 5-4-3-2-1 grounding, a worry box (nothing saved), wind-down, and an exam-day calm kit.
+- **Saathi (12B):**
+  - an AI companion, always labelled AI, with a new AI service endpoint `/v1/ai/saathi`;
+  - crisis words are checked on our side and the AI's own risk is honoured too (the higher one wins); a crisis reply never depends on the AI;
+  - a daily limit, deletion after 30 days (flagged words after 90), and the student can delete the conversation.
+- **Crisis protocol (12B):**
+  - Tele-MANAS 14416 and 112 are shown at once, with "Ask a counsellor to call me";
+  - one open flag per student, answered within 15 minutes in hours;
+  - counsellors on duty get a WhatsApp alert (`mva_counsellor_alert`) with no student details; overnight alerts only when HQ switches overnight on-call on;
+  - crisis words in Ask Mayura, check-in notes and session chats raise a flag too.
+- **Counsellor portal (12C):**
+  - Counsellor role, usable only after HQ checks the qualification; on duty and overnight switches; a crisis queue refreshed every 30 seconds with overdue marks;
+  - Sprint 10 referrals; follow-ups; the student record (flag excerpts, flagged Saathi words, check-ins only if shared);
+  - encrypted notes, seen only by counsellors;
+  - masked calls (Exotel, HQ → Integrations), or, without them, the number shown and logged;
+  - parent contact in a safety emergency (under-18s, or adults only if imminent), with the reason recorded;
+  - closing with an outcome.
+- **Booking (12D):**
+  - counsellors set weekly hours; students book 30-minute slots inside call-back hours by phone, video (Jitsi link) or chat;
+  - 2 free sessions a month, at most 2 booked ahead; reschedule and cancel;
+  - reminders about an hour before; a missed session gets a kind message and does not count; chat opens 5 minutes before.
+- **HQ → Counsellors:** add, check and remove counsellors, plus the wellbeing settings (Saathi on/off, response time, hours, overnight, sessions a month, retention capped at 30/90 days).
+- **Policy:** a public `/wellbeing-policy` page (Supreme Court 2025 guidelines, help now, what stays private, when parents are told).
+- **Checks:** backend 275 tests pass (13 new across `tests/Feature/Wellbeing/`); AI service tests pass (3 new); portal and app types and lint clean; app tests 28 pass.
+

@@ -42,10 +42,13 @@ export function AppSidebar() {
     const { can } = usePage<SharedData>().props;
     const home = can?.partner ? '/partner' : can?.faculty ? '/faculty' : '/dashboard';
     const items: NavItem[] =
-        (can?.faculty || can?.mentor) && !can?.partner ? [] : [{ title: can?.partner ? 'Home' : 'Dashboard', url: home, icon: LayoutGrid }];
+        (can?.faculty || can?.mentor || can?.counsellor) && !can?.partner
+            ? []
+            : [{ title: can?.partner ? 'Home' : 'Dashboard', url: home, icon: LayoutGrid }];
     // Sprint 9B: the partner portal.
     if (can?.faculty) items.push({ title: 'My batches', url: '/faculty', icon: GraduationCap });
     if (can?.mentor) items.push({ title: 'My mentees', url: '/mentor', icon: HeartHandshake });
+    if (can?.counsellor) items.push({ title: 'Counsellor', url: '/counsellor', icon: LifeBuoy });
     const college = can?.partner && !can?.sponsor; // Sprint 11: sponsors see their sponsorships, seats and reports only
     if (college) items.push({ title: 'Students', url: '/partner/students', icon: Users });
     if (college) items.push({ title: 'College students', url: '/partner/college-students', icon: BadgeCheck });
@@ -72,6 +75,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Colleges, mentors and groups', url: '/hq/college-settings', icon: Settings2 });
     if (can?.manage) items.push({ title: 'MVA mentors', url: '/hq/mentors', icon: HeartHandshake });
     if (can?.manage) items.push({ title: 'Study groups', url: '/hq/groups', icon: UsersRound });
+    if (can?.manage) items.push({ title: 'Counsellors', url: '/hq/counsellors', icon: LifeBuoy });
     if (can?.manage) items.push({ title: 'Counsellor referrals', url: '/hq/counsellor-referrals', icon: LifeBuoy });
     if (can?.manage) items.push({ title: 'Misuse alerts', url: '/hq/misuse', icon: ShieldAlert });
     if (can?.manage) items.push({ title: 'Parents on WhatsApp', url: '/hq/parents', icon: MessagesSquare });

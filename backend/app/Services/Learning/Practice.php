@@ -286,6 +286,9 @@ class Practice
             $recent = $s->attempts()->orderByDesc('id')->get(['correct']);
             $wrongInARow = $recent->takeWhile(fn ($a) => ! $a->correct)->count();
             $to = self::nextLevel($from, $attempt->correct, $attempt->confidence, $attempt->hints_used, $wrongInARow, (int) $rules['max_level'], (int) $rules['down_after_wrong']);
+            if ($to < $from && DB::table('wellbeing_light_days')->where('student_id', $s->student_id)->whereDate('day', Planner::today()->toDateString())->exists()) {
+                $to = $from; // Sprint 12A: on a lighter day the ladder holds its level; it never drops as a penalty
+            }
             $s->update(['level' => $to, 'level_best' => max($s->level_best, $to)]);
             $streak = $recent->takeWhile(fn ($a) => $a->correct)->count();
         }

@@ -4,6 +4,7 @@ use App\Http\Controllers\GateController;
 use App\Http\Controllers\Hq\AuditController;
 use App\Http\Controllers\Hq\BillingController as HqBillingController;
 use App\Http\Controllers\Hq\CollegeSettingsController;
+use App\Http\Controllers\Hq\CounsellorController;
 use App\Http\Controllers\Hq\CounsellorReferralController;
 use App\Http\Controllers\Hq\EconomicsController;
 use App\Http\Controllers\Hq\ExamController;
@@ -234,6 +235,13 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('referrals/partners/{partner}/payout', [HqReferralController::class, 'payout'])->name('referrals.partners.payout');
     Route::post('referrals/applications/{application}/approve', [HqReferralController::class, 'approve'])->name('referrals.applications.approve');
     Route::post('referrals/applications/{application}/decline', [HqReferralController::class, 'decline'])->name('referrals.applications.decline');
+    // Sprint 12C: counsellors and wellbeing settings.
+    Route::get('counsellors', [CounsellorController::class, 'index'])->name('counsellors.index');
+    Route::post('counsellors', [CounsellorController::class, 'store'])->name('counsellors.store');
+    Route::post('counsellors/settings', [CounsellorController::class, 'settings'])->name('counsellors.settings');
+    Route::post('counsellors/{user}/verify', [CounsellorController::class, 'verify'])->name('counsellors.verify');
+    Route::put('counsellors/{user}', [CounsellorController::class, 'update'])->name('counsellors.update');
+    Route::delete('counsellors/{user}', [CounsellorController::class, 'destroy'])->name('counsellors.destroy');
     // Sprint 11: sponsors and sponsored colleges.
     Route::get('sponsors', [SponsorController::class, 'index'])->name('sponsors.index');
     Route::put('sponsors/colleges/{partner}', [SponsorController::class, 'college'])->name('sponsors.college');

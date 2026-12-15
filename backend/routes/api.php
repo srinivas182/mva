@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\PracticeController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\TestController;
 use App\Http\Controllers\Api\V1\TipController;
+use App\Http\Controllers\Api\V1\WellbeingController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\WhatsappWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -174,4 +175,24 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('groups')->name
     Route::post('{group}/report', 'report')->middleware('throttle:redeem')->name('report');
     Route::post('{group}/block', 'block')->name('block');
     Route::post('{group}/leave', 'leave')->name('leave');
+});
+
+// Sprint 12A/B: wellbeing (private to the student), Saathi and call-backs.
+Route::middleware(['auth:sanctum', 'student:consented'])->prefix('wellbeing')->name('api.wellbeing.')->controller(WellbeingController::class)->group(function () {
+    Route::get('/', 'show')->name('show');
+    Route::post('checkin', 'checkin')->middleware('throttle:20,1')->name('checkin');
+    Route::post('light', 'light')->name('light');
+    Route::post('share', 'share')->name('share');
+    Route::post('callback', 'callback')->middleware('throttle:10,60')->name('callback');
+    Route::post('encouragements/{encouragement}/seen', 'seen')->name('seen');
+    Route::get('saathi', 'saathi')->name('saathi');
+    Route::post('saathi', 'say')->middleware('throttle:20,1')->name('say');
+    Route::delete('saathi', 'clear')->name('clear');
+    // Sprint 12D: booking a counsellor.
+    Route::get('counselling', 'counselling')->name('counselling');
+    Route::post('counselling', 'book')->middleware('throttle:10,1')->name('book');
+    Route::post('counselling/{session}/reschedule', 'reschedule')->middleware('throttle:10,1')->name('reschedule');
+    Route::post('counselling/{session}/cancel', 'cancel')->name('cancel');
+    Route::get('counselling/{session}/chat', 'chat')->name('chat');
+    Route::post('counselling/{session}/chat', 'chatSay')->middleware('throttle:30,1')->name('chat.say');
 });

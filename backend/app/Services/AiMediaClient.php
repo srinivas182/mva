@@ -162,6 +162,12 @@ class AiMediaClient
         return $this->post('/v1/ai/site-draft', $payload, 120);
     }
 
+    /** Saathi (Sprint 12B): an AI companion for feelings. */
+    public function saathi(array $payload): array
+    {
+        return $this->post('/v1/ai/saathi', $payload, 60);
+    }
+
     /** Ask Mayura (Sprint 7B): a doubt from anywhere, with an optional photo of the question. */
     public function mayura(array $payload): array
     {

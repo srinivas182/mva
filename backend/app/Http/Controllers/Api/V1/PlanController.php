@@ -4,16 +4,26 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\PlanTask;
+use App\Models\WellbeingCheckin;
 use App\Services\Learning\Planner;
+use App\Services\Wellbeing\Wellbeing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /** The student's daily plan: today, the week ahead, and marking a task done. */
 class PlanController extends Controller
 {
-    public function today(Request $request, Planner $planner): JsonResponse
+    public function today(Request $request, Planner $planner, Wellbeing $wellbeing): JsonResponse
     {
-        return response()->json($planner->day($request->user()));
+        $day = $planner->day($request->user());
+        if (Wellbeing::on()) { // Sprint 12A: a warm word when a day or week went down, and lighter days
+            $wellbeing->evaluate($request->user());
+            $day['light'] = $wellbeing->isLight($request->user());
+            $day['encouragement'] = $wellbeing->latest($request->user());
+            $day['checked_in'] = WellbeingCheckin::query()->where('student_id', $request->user()->id)->whereDate('day', Wellbeing::today()->toDateString())->exists();
+        }
+
+        return response()->json($day);
     }
 
     public function week(Request $request, Planner $planner): JsonResponse

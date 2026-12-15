@@ -164,6 +164,11 @@ export interface PlanDay {
   /** Today's one thing to focus on; also the morning tip's starting point. */
   focus: string | null;
   week: { date: string; planned: number; done: number }[];
+  /** Sprint 12A: a lighter day (one short session; the rest moved). */
+  light?: boolean;
+  /** Sprint 12A: a warm word from Gargi when a day or week went down, or the student came back. */
+  encouragement?: { id: number; kind: string; text: string; offer_light: boolean } | null;
+  checked_in?: boolean;
 }
 
 /** Sprint 4B: lessons. Only expert-approved lessons, scenes and models reach the app. */
@@ -550,6 +555,54 @@ export interface CollegeClass {
   needs_parent: boolean;
 }
 
+/** Sprint 12: wellbeing (private to the student), Saathi and counselling. */
+export interface Helpline {
+  name: string;
+  number: string;
+  alt: string | null;
+  about: string;
+}
+export type WellbeingTool = 'breathing' | 'grounding' | 'worry_box' | 'wind_down' | 'exam_calm';
+export interface WellbeingSummary {
+  today: { mood: number; energy: number; sleep: number | null; note: string | null } | null;
+  days: { date: string; mood: number | null; energy: number | null }[];
+  pattern: string | null;
+  light_today: boolean;
+  helplines: Helpline[];
+  tools: WellbeingTool[];
+  shared: boolean;
+  saathi?: boolean;
+  callback?: { status: string; in_hours: boolean } | null;
+  encouragement?: { id: number; kind: string; text: string; offer_light: boolean } | null;
+  policy_url?: string;
+}
+export interface SaathiMessage {
+  id: number;
+  role: 'student' | 'saathi';
+  text: string;
+  tool: WellbeingTool | null;
+  risk: 'none' | 'concern' | 'crisis';
+}
+export interface CounsellingSession {
+  id: number;
+  starts_at: string;
+  when: string;
+  mode: 'phone' | 'video' | 'chat';
+  status: string;
+  counsellor: string;
+  video_url: string | null;
+  chat_open: boolean;
+}
+export interface Counselling {
+  allowance: { per_month: number; left: number };
+  upcoming: CounsellingSession[];
+  past: CounsellingSession[];
+  modes: Record<string, string>;
+  slots: { starts_at: string; counsellor_id: number; name: string; languages: string[] }[];
+  in_hours: boolean;
+  hours: [string, string];
+}
+
 /** Sprint 11E: who sponsors the student's plan, and the optional thank-you card. */
 export interface SponsorThanks {
   sponsor: { name: string; college: string | null; sent: string | null } | null;
@@ -680,7 +733,7 @@ export function createApiClient(
 ) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
-  async function call<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
+  async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
     const token = getToken();
     const form = typeof FormData !== 'undefined' && body instanceof FormData;
     const res = await fetchImpl(`${root}${path}`, {
@@ -827,6 +880,37 @@ export function createApiClient(
     mentor: () => call<MentorInbox>('GET', '/college/mentor'),
     requestMentor: () => call<MentorInbox>('POST', '/college/mentor/request'),
     sponsor: () => call<SponsorThanks>('GET', '/college/sponsor'),
+    wellbeing: () => call<WellbeingSummary>('GET', '/wellbeing'),
+    checkin: (d: { mood: number; energy: number; sleep?: number | null; note?: string }) =>
+      call<WellbeingSummary & { reply: string; offer_light: boolean; crisis: boolean }>('POST', '/wellbeing/checkin', d),
+    lighten: () => call<PlanDay>('POST', '/wellbeing/light'),
+    shareCheckins: (on: boolean) => call<{ shared: boolean }>('POST', '/wellbeing/share', { on }),
+    callback: (urgent: boolean) =>
+      call<{ callback: { status: string; in_hours: boolean } | null; helplines: Helpline[] }>('POST', '/wellbeing/callback', { urgent }),
+    encouragementSeen: (id: number) => call<{ ok: boolean }>('POST', `/wellbeing/encouragements/${id}/seen`),
+    saathiHistory: () => call<{ messages: SaathiMessage[]; helplines: Helpline[] }>('GET', '/wellbeing/saathi'),
+    saathiSay: (text: string) =>
+      call<{ reply: SaathiMessage; crisis: boolean; offer_counsellor: boolean; helplines: Helpline[] }>('POST', '/wellbeing/saathi', {
+        text,
+      }),
+    saathiClear: () => call<{ messages: SaathiMessage[] }>('DELETE', '/wellbeing/saathi'),
+    counselling: () => call<Counselling>('GET', '/wellbeing/counselling'),
+    book: (starts_at: string, counsellor_id: number, mode: string) =>
+      call<Counselling>('POST', '/wellbeing/counselling', { starts_at, counsellor_id, mode }),
+    cancelSession: (id: number) => call<Counselling>('POST', `/wellbeing/counselling/${id}/cancel`),
+    sessionChat: (id: number) =>
+      call<{ open: boolean; messages: { id: number; from: 'student' | 'counsellor'; text: string; at: string }[] }>(
+        'GET',
+        `/wellbeing/counselling/${id}/chat`,
+      ),
+    sessionSay: (id: number, text: string) =>
+      call<{ open: boolean; messages: { id: number; from: 'student' | 'counsellor'; text: string; at: string }[] }>(
+        'POST',
+        `/wellbeing/counselling/${id}/chat`,
+        {
+          text,
+        },
+      ),
     thankSponsor: (card: string) => call<SponsorThanks>('POST', '/college/sponsor/thanks', { card }),
     groups: () => call<GroupList>('GET', '/groups'),
     createGroup: (name: string) => call<{ id: number; code: string }>('POST', '/groups', { name }),

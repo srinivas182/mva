@@ -11,6 +11,7 @@ enum PortalRole: string
     case PartnerStaff = 'partner_staff'; // Sprint 9B: a partner's counsellor or teacher; sees students, not money
     case Faculty = 'faculty'; // Sprint 10A: a college's lecturer; sees the learning of students in their batches
     case Mentor = 'mentor'; // Sprint 10A: a college's (or, Sprint 10F, MVA's own) mentor for a caseload of students
+    case Counsellor = 'counsellor'; // Sprint 12C: a qualified counsellor empanelled and checked by MVA
 
     public function label(): string
     {
@@ -21,6 +22,7 @@ enum PortalRole: string
             self::PartnerStaff => 'Partner staff',
             self::Faculty => 'Lecturer',
             self::Mentor => 'Mentor',
+            self::Counsellor => 'Counsellor',
         };
     }
 

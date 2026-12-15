@@ -32,6 +32,9 @@ class Integration extends Model
     /** Sprint 9D: RazorpayX (bank account checks and partner payouts from MCS's current account). */
     public const KIND_PAYOUTS = 'payouts';
 
+    /** Sprint 12C/D: masked phone calls between counsellors and students (Exotel). */
+    public const KIND_CALLS = 'calls';
+
     protected $fillable = [
         'kind', 'provider', 'credentials', 'settings', 'is_active', 'last_checked_at', 'last_check_ok',
         'last_check_message', 'updated_by',

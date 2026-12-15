@@ -6,6 +6,8 @@ use App\Models\AppSetting;
 use App\Models\Doubt;
 use App\Models\Student;
 use App\Services\AiMediaClient;
+use App\Services\Wellbeing\Crisis;
+use App\Services\Wellbeing\Safety;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -79,6 +81,12 @@ class AskMayura
             $kind === 'study' && $confidence < Doubts::MIN_CONFIDENCE => ['flagged', 'low_confidence'],
             default => ['answered', null],
         };
+        if (Safety::assess($question) === 'crisis') { // Sprint 12B: never left with a teacher's answer alone
+            $kind = 'upset';
+            $status = 'private';
+            $out['answer'] = __('saathi.crisis');
+            app(Crisis::class)->raise($student, 'mayura', 'crisis', [$question]);
+        }
         if ($kind === 'upset' && $path) { // a private message keeps nothing it does not need
             Storage::disk('local')->delete($path);
             $path = null;
