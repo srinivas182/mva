@@ -1,6 +1,6 @@
 # Sprint 13 — Contributors, AI quality report, approval and automatic production; sync; feedback loops
 
-Status: **approved 15 Dec 2026** ("continue one after other to finish sprint 13"): all four recommendations taken — contributors are MVA subject experts and partner college lecturers; credit plus an optional honorarium set in HQ; questions go live after the checks (lesson and video builds wait for Build); likely-copied items go back to the contributor to confirm before HQ decides.
+Status: **complete, 15 Dec 2026** (PRs #56 13A–C, #57 13D, and this end review). Approved 15 Dec 2026 ("continue one after other to finish sprint 13"): all four recommendations taken — contributors are MVA subject experts and partner college lecturers; credit plus an optional honorarium set in HQ; questions go live after the checks (lesson and video builds wait for Build); likely-copied items go back to the contributor to confirm before HQ decides.
 
 ## Start-of-sprint review
 
@@ -94,3 +94,47 @@ Tests: backend 282 passed; AI service 64 passed, 1 skipped; app 28 passed.
 | A student whose report led to a fix sees how many students the fix has reached | app Me → your reports | same |
 
 Tests: backend 285 passed; app 29 passed; scene engine 15 passed.
+
+## End-of-sprint review (15 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| Contributor uploads: questions (paste, Word, PDF, CSV, photo), notes, past papers with key, 3D models | Built (13A). Photos and messy sheets need the AI key; typed sheets and CSV are read by rules without it |
+| Who contributes: MVA subject experts and partner college lecturers; HQ can switch lecturers off and pause anyone (decision 1) | Built |
+| Wanted board from coverage gaps, with "Send for this" | Built |
+| AI quality report: fills hints, solution and "why not B?" without changing the contributor's question; level; copy check; independent solve, duplicate, syllabus; reading level advice only | Built (13B). Real completions need the AI key; offline it marks clearly what is missing |
+| Likely copied → back to the contributor to confirm before HQ decides (decision 4) | Built |
+| HQ approval screen with corrections as a new version; send back; reject; experts only in their subjects, never their own items | Built |
+| Questions go live after the checks; a contributor's first 10 approved items wait for HQ; lesson and video builds wait for Build (decision 3) | Built |
+| Automatic production into the bank, traps (night tips, examiner card), flashcards, notes, past papers, the 3D library | Built (13C) |
+| Credit and optional honorarium per approved item set in HQ (decision 2); HQ records payments | Built. TDS on honorarium payments: to confirm with the accountant before the first payment |
+| Contributor page: students reached, % right, reports, signals, honorarium | Built |
+| Sync: fixes reach offline packs | Built (13D) |
+| Feedback loops incl. 3D reports: view and picture with the report; answer signals to contributors and HQ; fix reach for reporters | Built (13D). HQ sees the picture and the camera numbers; opening the scene builder at that exact view is not built (Partly) |
+| Figures with questions | Partly: a figure is attached per question and shown in practice online; diagrams inside a PDF are not cut out automatically |
+
+### Where MVA stands against the leaders
+| Leaders | MVA after Sprint 13 |
+| --- | --- |
+| Unacademy: teachers join through applications and a demo class; content goes into a fixed course | Any partner college lecturer or MVA expert can send one good question; the wanted board points them at exactly what students lack |
+| PW Pi "AI Quiz" generates questions from a lecture with no visible check | Every contributed or generated question shows its checks: a second solve of the answer, duplicate, syllabus, copying, and what the AI added |
+| Coaching institutes' content is written in-house; outside teachers' classroom traps never reach students | A lecturer's traps become credited night tips and examiner-card lines for every student in that chapter |
+| Error reports (even NTA's keys) go into a form and students rarely hear back | Reports go to whoever can fix them; offline copies are fixed too; the student who reported hears how many students the fix reached |
+| 3D or visual errors judged from a still image | The expert sees the student's own angle and moment |
+
+### Learning lens
+- **Every question type, steered:** the wanted board asks for the types and levels that are thin, so practice fills out assertion–reason, statement, numerical and multiple-correct questions at every level instead of what was easiest to write.
+- **Real classroom traps:** lecturers' "why students fall for it" notes now reach practice, flashcards and night tips.
+- **Right answers stay right:** answer signals and fast fixes catch keys and levels that mislead students; offline students get the fix too.
+- **Still open:** JEE Advanced paragraph and matrix-match formats (Sprint 21); full item calibration and predicted scores (Sprint 17); explain-it-back and 3D problem scenes (Sprint 18).
+
+### Learner promises
+- **Adaptive toughness:** contributed questions enter the L1–L5 ladder at a checked level, and signals flag a level that is wrong so the ladder stays honest.
+- **Cheering:** reporters are thanked and told how many students their fix helped; no student's marks are shown to anyone.
+- **Tips:** credited classroom traps feed the morning and night tips of that chapter.
+
+### Still open (not blocking)
+- The AI key in HQ → Integrations, for photos, messy sheets and real completions.
+- TDS on contributor honorarium: confirm the section and threshold with the accountant before the first payment.
+- Opening the scene builder at a reported view; cutting figures out of PDF sheets.

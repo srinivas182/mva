@@ -20,10 +20,10 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 | Single correct answer (NEET, JEE Main) | Practice ladder L1–L5, tests, mocks (S5, S6) | Built |
 | More than one correct (JEE Advanced) | Answer format in practice (S5); Advanced partial marking and paper layout | Partly: format built; partial marking and Advanced mocks in S21 |
 | Numerical / integer answer | Practice and JEE Main mocks (S5, S6) | Built; Maths pipeline in S20 |
-| Assertion–reason, statement I/II, "how many statements are correct" (NEET patterns) | Pattern catalogue per topic (S1), every pattern in turn on the ladder (S5) | Built as patterns; past-paper frequency needs past papers uploaded |
+| Assertion–reason, statement I/II, "how many statements are correct" (NEET patterns) | Pattern catalogue per topic (S1), every pattern in turn on the ladder (S5), wanted board steering contributors to thin types (S13) | Built as patterns; past-paper frequency needs past papers uploaded |
 | Paragraph / comprehension, matrix match (JEE Advanced) | — | Moved to S21 |
 | Diagram and graph reading | 3D scenes and ray diagrams (S2, S4); diagram questions from past papers need HQ completion (S1) | Partly |
-| Traps and misconceptions | "Why not B?" for every wrong option (S1, S5); trap clips (S2); traps in night tips (S7); batch trap of the week (S10) | Built |
+| Traps and misconceptions | "Why not B?" for every wrong option (S1, S5); trap clips (S2); traps in night tips (S7); batch trap of the week (S10); lecturers' classroom traps (S13) | Built |
 | Lucky guesses vs real learning | "How sure are you?" confidence tag; sure-but-wrong first in the notebook (S5) | Built |
 | Forgetting | Mistake notebook returns at 1, 3, 7, 14 days; flashcards with spaced repetition (S5) | Built |
 | Time pressure and exam screen | NTA computer-based screen with all five palette states, timer, +4/−1 (S6) | Built |
@@ -141,8 +141,8 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 ## Sprint 13
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
-| Unacademy: educators apply with documents and a demo class | Contribution is a hiring funnel; a good rural lecturer has no way in | Contributor portal with bulk uploads and a "wanted" board built from coverage gaps | Planned |
-| PW Pi "AI Quiz" generates questions from any lecture | No visible check of the answer, syllabus fit or copying | AI quality report per item; HQ approval; automatic production of hints, solutions and "why not B?" | Planned |
-| Exam keys challenged every year (17 errors flagged in JEE Main 2026 session 1) | Reports go nowhere visible; contributors never learn what confused students | Feedback loops to the item's contributor and experts; fix count shown to reporters | Planned |
-| 3D and visuals judged from a still | "Looks wrong" without the angle or moment | 3D reports carry the camera view, moment and snapshot | Planned |
-| Offline downloads | Fixed or withdrawn items stay on the phone | Sync swaps changed items in offline packs on every connection | Planned |
+| Unacademy: educators apply with documents and a demo class | Contribution is a hiring funnel; a good rural lecturer has no way in | Contributor portal with bulk uploads and a "wanted" board built from coverage gaps | Built |
+| PW Pi "AI Quiz" generates questions from any lecture | No visible check of the answer, syllabus fit or copying | AI quality report per item; HQ approval; automatic production of hints, solutions and "why not B?" | Built — waiting for the AI key for photos and real completions |
+| Exam keys challenged every year (17 errors flagged in JEE Main 2026 session 1) | Reports go nowhere visible; contributors never learn what confused students | Feedback loops to the item's contributor and experts; fix count shown to reporters | Built |
+| 3D and visuals judged from a still | "Looks wrong" without the angle or moment | 3D reports carry the camera view, moment and snapshot | Built (opening the builder at that view: Partly) |
+| Offline downloads | Fixed or withdrawn items stay on the phone | Sync swaps changed items in offline packs on every connection | Built |
