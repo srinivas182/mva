@@ -102,4 +102,4 @@ Tests: backend 287 passed; app 31 passed.
 | A student's own paper test: printable question paper and answer sheet (signed links), photograph, check doubts and type numerical answers, confirm → marked with the same analysis plus bubbling slips | API `/paper-tests`; app `paper.tsx`; result screen | `PaperTestsTest::test_a_student_prints_…` |
 | A class paper test: one shared paper, a named answer sheet per student; the lecturer photographs many sheets at once, each matched by its code; checks doubts; each student gets their result; another test's sheet is refused | faculty batch and test pages | `PaperTestsTest::test_a_lecturer_prints_…` |
 
-Tests: backend 289 passed; AI service 74 passed, 1 skipped; app 31 passed.
+Tests: backend 289 passed; AI service 69 passed, 1 skipped; app 31 passed.
