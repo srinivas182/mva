@@ -550,6 +550,12 @@ export interface CollegeClass {
   needs_parent: boolean;
 }
 
+/** Sprint 11E: who sponsors the student's plan, and the optional thank-you card. */
+export interface SponsorThanks {
+  sponsor: { name: string; college: string | null; sent: string | null } | null;
+  cards: Record<string, string>;
+}
+
 /** Sprint 10D: study groups. */
 export interface GroupList {
   mine: { id: number; kind: 'college' | 'open' | 'friends'; name: string; members: number; studying: number; cheering: number }[];
@@ -820,6 +826,8 @@ export function createApiClient(
     classTests: () => call<{ tests: ClassTest[] }>('GET', '/college/tests'),
     mentor: () => call<MentorInbox>('GET', '/college/mentor'),
     requestMentor: () => call<MentorInbox>('POST', '/college/mentor/request'),
+    sponsor: () => call<SponsorThanks>('GET', '/college/sponsor'),
+    thankSponsor: (card: string) => call<SponsorThanks>('POST', '/college/sponsor/thanks', { card }),
     groups: () => call<GroupList>('GET', '/groups'),
     createGroup: (name: string) => call<{ id: number; code: string }>('POST', '/groups', { name }),
     joinGroup: (p: { code?: string; group_id?: number; nickname?: string }) => call<{ id: number }>('POST', '/groups/join', p),

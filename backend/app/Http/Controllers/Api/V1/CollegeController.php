@@ -10,8 +10,10 @@ use App\Services\College\Batches;
 use App\Services\College\BatchTests;
 use App\Services\College\Mentors;
 use App\Services\Learning\Tests;
+use App\Services\Partners\Sponsorships;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /** Sprint 10A: the student's college classes: invitations, agreeing, leaving. */
 class CollegeController extends Controller
@@ -67,5 +69,23 @@ class CollegeController extends Controller
         $mentors->request($request->user());
 
         return response()->json($mentors->forStudent($request->user()));
+    }
+
+    /** Sprint 11E: who sponsors the student's plan, and the optional thank-you card. */
+    public function sponsor(Request $request): JsonResponse
+    {
+        $s = Sponsorships::coveringFor($request->user());
+        $sent = $s ? DB::table('sponsor_thanks')->where('sponsorship_id', $s->id)->where('student_id', $request->user()->id)->value('card') : null;
+
+        return response()->json(['sponsor' => $s ? ['name' => $s->sponsor->name, 'college' => $s->college?->name, 'sent' => $sent] : null,
+            'cards' => Sponsorships::THANKS]);
+    }
+
+    public function thank(Request $request, Sponsorships $sponsorships): JsonResponse
+    {
+        $d = $request->validate(['card' => ['required', 'string', 'max:16']]);
+        $sponsorships->thank($request->user(), $d['card']);
+
+        return $this->sponsor($request);
     }
 }

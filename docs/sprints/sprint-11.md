@@ -1,6 +1,6 @@
 # Sprint 11 — Sponsors first: organisations and CSR, whole-college sponsorship, yearly pricing
 
-Status: **approved by Srini on 15 Dec 2026** ("Agreed to all"). Decisions: the college confirms its students (list or code); sponsors pay per confirmed student at the bulk price, invoiced for the estimate and topped up; direct CSR spend, with a registered NGO partner only when a sponsor needs one; sponsors see college totals only (nothing under 10 students); yearly prices stay ₹4,800 per course and ₹7,700 for NEET + JEE; the student-first landing page stays, with a "Sponsor a college" section and page added. This sprint was added on 15 Dec 2026. Wellbeing moves to Sprint 12, and the plan stays at 26 sprints: the CSR impact reports move here from Sprint 22, and the rest of Sprint 22 joins it.
+Status: **complete, 15 Dec 2026** (PRs #49 11A–C, #50 11D, and this end review). Approved by Srini on 15 Dec 2026 ("Agreed to all"). Decisions: the college confirms its students (list or code); sponsors pay per confirmed student at the bulk price, invoiced for the estimate and topped up; direct CSR spend, with a registered NGO partner only when a sponsor needs one; sponsors see college totals only (nothing under 10 students); yearly prices stay ₹4,800 per course and ₹7,700 for NEET + JEE; the student-first landing page stays, with a "Sponsor a college" section and page added. This sprint was added on 15 Dec 2026. Wellbeing moves to Sprint 12, and the plan stays at 26 sprints: the CSR impact reports move here from Sprint 22, and the rest of Sprint 22 joins it.
 
 **Goal (Srini, 15 Dec 2026):** sponsors pay first, so students don't have to. Organisations and CSR partners buy seats in bulk, or sponsor a whole government college so that every student there learns free. Charging students comes second.
 
@@ -105,7 +105,59 @@ Status: **approved by Srini on 15 Dec 2026** ("Agreed to all"). Decisions: the c
 - **Checks:** backend 261 tests pass (3 new in `tests/Feature/Billing/YearlyPricingTest.php`; older billing tests switch the shorter plans on); portal and app types and lint clean; app tests 28 pass.
 
 
-## Questions for Srini
+## End-of-sprint review (15 Dec 2026)
+
+### Where MVA stands against the leaders and others
+- **No selection test.** Avanti Fellows' Delhi programme chose about 6,000 of 30,000 science students. With MVA, a sponsor covers every student the college confirms.
+- **A full year, not a crash course.** Delhi's PW tie-up was a 30-day course. An MVA sponsorship runs for the academic year, until 30 June after the exams, with the same daily plan, adaptive practice, AI teachers and mock tests every student gets.
+- **The sponsor sees real use, safely.** Sponsors get live college totals:
+  - students learning, active this week, study days, hours, questions, % right, and how test scores moved;
+  - an impact report, a CSV and a utilisation certificate for their board.
+  - There are no names, numbers, ranks or wellbeing anywhere, and nothing is shown under 10 students.
+- **Pay only for real students.**
+  - The proforma covers the estimated strength at the bulk tier, and is topped up when more students are confirmed.
+  - The college confirms its own students, so a sponsor never decides who is in.
+  - A place used for under 30 days comes back if the college removes the student.
+- **Simpler prices for students who pay themselves:** one yearly fee per course, and the NEET + JEE bundle shows its ₹1,900 saving.
+
+### Requirements
+
+| Requirement | Status |
+|---|---|
+| Organisation / CSR sponsor role (Srini, 15 Dec) | ✅ 11A: sponsor partner kind, no commission, own portal and terms |
+| Sponsors buy seats in bulk | ✅ 11A: Sprint 9 seats, yearly plans, bulk tiers |
+| Sponsor a government college: every confirmed student free | ✅ 11B: per confirmed student, college list or college code, top-ups, 30 June end |
+| Sponsors first, then charging students | ✅ home page band, `/sponsors` page, HQ → Sponsors with government colleges looking for a sponsor listed first |
+| Yearly fee per course by default | ✅ 11D: HQ switch to bring back shorter plans |
+| Bundle discount for NEET + JEE | ✅ 11D: ₹7,700 against ₹9,600, "you save ₹1,900" shown |
+| Agreed 1: the college confirms students | ✅ 11B |
+| Agreed 2: per confirmed student, invoiced for the estimate, topped up | ✅ 11B |
+| Agreed 3: direct CSR spend; registered NGO partner when a sponsor needs one | ✅ in sponsor terms, FAQ and reports (accountant to confirm) |
+| Agreed 4: college totals only, nothing under 10 students | ✅ 11C |
+| Agreed 5: prices ₹4,800 per course, ₹7,700 both | ✅ unchanged |
+| Agreed 6: student-first landing page kept, sponsor section and page added | ✅ 11D |
+| CSR impact reports (moved from Sprint 22) | ✅ 11C: report PDF, CSV, utilisation certificate |
+| Optional thank-you card to the sponsor | ✅ 11E: ready-written lines, anonymous, never required |
+
+### Learner promises in this sprint
+- **A sponsored student gets exactly the same experience:**
+  - the same starting check, plan and adaptive practice (it gets tougher as answers come right);
+  - cheers when a day or week goes down, and morning and night tips.
+  - The app shows the sponsor only on the student's own Me page, with an optional thank-you card. Nothing marks them out to anyone else.
+- **No pressure through sponsors:** sponsors cannot contact students, see who they are or see wellbeing, and thank-you cards are optional and anonymous.
+
+### To do after deployment
+- **HQ:** mark government colleges and those looking for a sponsor (HQ → Sponsors), with strength and district.
+- **The accountant** confirms the GST treatment of sponsorship invoices and the CSR wording in the sponsor terms, FAQ and certificate. **The lawyer** reviews the sponsor terms (Sprint 25).
+- **Bank details** for proformas in HQ → Payments (already needed for seats).
+
+### Checks
+- Backend: 262 tests pass.
+- Portal and app: types and lint clean.
+- App tests: 28 pass.
+- CI green on every PR.
+
+## Questions for Srini (answered 15 Dec 2026: agreed to all)
 1. **Confirming students:** for a sponsored college, who confirms that a student really studies there? **My recommendation:** the college's principal or a nodal lecturer uploads the student list (name, class, phone), or approves students who join with the college code. Only confirmed students get free access. Agree?
 2. **What sponsors pay:** either per confirmed student per year (using the Sprint 9 seat tiers, 10/15/20% off) or a fixed amount per college per year. **My recommendation:** per confirmed student, billed in advance for the college's estimated strength and adjusted at mid-year, so sponsors pay only for real students. Agree?
 3. **CSR route:** MVA is a private company, so a corporate sponsor would book this as direct CSR spend, buying a service for government-college students. MVA provides invoices, utilisation certificates and impact reports. If a sponsor insists on a CSR-1 implementing agency, we partner with a registered NGO. A chartered accountant should confirm this; I'm not giving legal advice. Agree?

@@ -664,6 +664,12 @@ export const en = {
     shared: 'Shared with your group.',
     cancel: 'Cancel',
   },
+  sponsorThanks: {
+    title: (college: string | null) => (college ? `Your plan at ${college}` : 'Your plan'),
+    lead: (name: string) =>
+      `${name} pays for your plan this year. If you like, send them a thank-you card. It is never required, and your name is not shared.`,
+    sent: 'Thank you card sent. Keep going!',
+  },
   mentor: {
     title: (name: string) => `Your mentor: ${name}`,
     from: (org: string) => `From ${org}. Your mentor sees your learning, never how you feel.`,

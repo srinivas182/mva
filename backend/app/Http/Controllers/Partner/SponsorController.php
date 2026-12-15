@@ -43,6 +43,7 @@ class SponsorController extends Controller
         return Inertia::render('partner/sponsor', [
             'sponsor' => ['name' => $p->name],
             'impact' => $this->impact->forSponsor($p),
+            'thanks' => Sponsorships::thanksFor($p), // Sprint 11E
             'sponsorships' => $list->map(fn (Sponsorship $s) => [
                 'id' => $s->id, 'college' => $s->college?->name ?? $s->college_request, 'linked' => (bool) $s->college_id,
                 'government' => (bool) $s->college?->is_government, 'course' => $s->package->name, 'year' => $s->academic_year, 'status' => $s->status,
