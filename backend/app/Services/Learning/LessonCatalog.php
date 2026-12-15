@@ -17,6 +17,7 @@ use App\Models\VideoHosting;
 use App\Services\Content\Publishing;
 use App\Services\Identity\Phone;
 use App\Services\Media\LessonScenes;
+use App\Services\Outcomes\StudyTime;
 use App\Services\Video\VideoHosts;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
@@ -170,6 +171,7 @@ class LessonCatalog
             }
         }
         $p->save();
+        app(StudyTime::class)->add($student->id, 'lesson', (int) ($data['seconds'] ?? 0)); // Sprint 15B: time on task
 
         return $this->progressOf($p, count($payload['scenes']));
     }

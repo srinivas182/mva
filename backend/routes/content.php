@@ -16,6 +16,7 @@ use App\Http\Controllers\Hq\GroupController;
 use App\Http\Controllers\Hq\IntegrationController;
 use App\Http\Controllers\Hq\MentorController;
 use App\Http\Controllers\Hq\MisuseController;
+use App\Http\Controllers\Hq\OutcomeController;
 use App\Http\Controllers\Hq\ParentController as HqParentController;
 use App\Http\Controllers\Hq\PastPaperController;
 use App\Http\Controllers\Hq\PatternCatalogueController;
@@ -347,3 +348,6 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('backups', 'backup')->name('backup');
     Route::post('backups/{backup}/verify', 'verify')->name('verify');
 });
+
+// Outcomes (Sprint 15B): time on task, mastery, ladder health, readiness, coming back; groups only.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->get('hq/outcomes', [OutcomeController::class, 'index'])->name('hq.outcomes.index');

@@ -156,6 +156,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:mentor'])->pr
     Route::post('students/{student}/send', 'send')->middleware('throttle:30,1')->name('send');
     Route::post('students/{student}/checkin', 'checkin')->name('checkin');
     Route::post('students/{student}/refer', 'refer')->middleware('throttle:10,1')->name('refer');
+    Route::post('alerts/{alert}/done', 'alertDone')->name('alert.done'); // Sprint 15B
 });
 
 // Sprint 10B: the faculty portal (a college's lecturers).
@@ -163,6 +164,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:faculty'])->p
     Route::get('/', 'index')->name('index');
     Route::get('batches/{batch}', 'batch')->name('batch');
     Route::get('batches/{batch}/students/{student}', 'student')->name('student');
+    Route::post('batches/{batch}/alerts/{alert}/done', 'alertDone')->name('alert.done'); // Sprint 15B
     Route::post('batches/{batch}/focus', 'focus')->name('focus');
     Route::post('batches/{batch}/trap', 'trap')->name('trap');
     Route::post('batches/{batch}/tests', 'storeTest')->name('tests.store');
