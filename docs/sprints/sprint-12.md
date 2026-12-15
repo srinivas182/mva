@@ -1,6 +1,6 @@
 # Sprint 12 — Wellbeing: check-ins, encouragement, Saathi, counsellors and booking
 
-Status: **approved by Srini on 15 Dec 2026** ("Continue to finish it off", after the six questions; recommendations taken as agreed):
+Status: **complete, 15 Dec 2026** (PRs #52 12A–D and this end review). Approved by Srini on 15 Dec 2026 ("Continue to finish it off", after the six questions; recommendations taken as agreed):
 1. MVA empanels qualified counsellors, checked by HQ (colleges' own counsellors later).
 2. Crisis help is always free; 2 booked sessions a month are included (an HQ setting); no paid counselling.
 3. Saathi gives support and tools only. Conversations are deleted after 30 days; flagged words are kept 90 days.
@@ -141,4 +141,61 @@ The status of every requirement and the agreed changes, plus the leaders review.
 - **HQ → Counsellors:** add, check and remove counsellors, plus the wellbeing settings (Saathi on/off, response time, hours, overnight, sessions a month, retention capped at 30/90 days).
 - **Policy:** a public `/wellbeing-policy` page (Supreme Court 2025 guidelines, help now, what stays private, when parents are told).
 - **Checks:** backend 275 tests pass (13 new across `tests/Feature/Wellbeing/`); AI service tests pass (3 new); portal and app types and lint clean; app tests 28 pass.
+
+## End-of-sprint review (15 Dec 2026)
+
+### Where MVA stands against the leaders
+- **Help reaches out first, and never stops.**
+  - PW's Prerna helpline is open 10 am to 9 pm, six days a week, and Allen's Sanishtha is a Kota campus.
+  - MVA notices when a day or week goes down and sends a warm word with a lighter day.
+  - Tele-MANAS 14416 and 112 are one tap away on every wellbeing screen, at any hour.
+- **Qualified people.** PW says its Prerna counsellors are not clinically certified. MVA's counsellors cannot see a student until HQ has checked their qualification.
+- **Privacy that respects the DPDP Rules.**
+  - There is no behavioural monitoring of children for anyone else: check-ins belong to the student and are shared with a counsellor only by choice.
+  - Mentors and lecturers can refer a student with a reason only.
+  - Parents are told only in a safety emergency, and the reason is recorded.
+- **Built for the Supreme Court's 2025 guidelines:**
+  - a published wellbeing policy;
+  - qualified counsellors with a referral path;
+  - no rank lists or pressure messages;
+  - a crisis answered within 15 minutes in hours.
+
+### Requirements
+
+| Requirement | Status |
+|---|---|
+| Wellbeing tools | ✅ 12A: breathing, grounding, worry box, wind-down, exam-day calm (offline) |
+| Check-ins | ✅ 12A: private, 14-day strip, gentle pattern, optional sharing with the counsellor |
+| Automatic encouragement when a day or week goes down | ✅ 12A: once per event, lighter day, ladder holds its level, kind morning tip |
+| Saathi with crisis protocol | ✅ 12B: AI-labelled, crisis words checked outside the model, helplines at once, call-back, duty alerts, 30/90-day retention |
+| Counsellor portal | ✅ 12C: HQ-checked counsellors, crisis queue, referrals, notes, masked calls, emergency parent contact |
+| Booking | ✅ 12D: phone, video or chat, 2 free a month, reminders, kind no-shows |
+| Agreed 1: MVA-empanelled, HQ-checked counsellors | ✅ |
+| Agreed 2: crisis always free, 2 sessions a month, no paid counselling | ✅ |
+| Agreed 3: no diagnosis or medicines; 30-day deletion, 90 days for flagged words | ✅ (enforced as caps in HQ settings) |
+| Agreed 4: parents only in a safety emergency (under-18s, adults if imminent) | ✅ |
+| Agreed 5: call-backs 8 am to 10 pm; overnight on-call from the pilot | ✅ HQ switch, off at launch |
+| Agreed 6: masked calls first, video and chat as options | ✅ Exotel (HQ → Integrations), Jitsi link, chat |
+| Mental-health policy page | ✅ `/wellbeing-policy` |
+
+### Learner promises in this sprint
+- **Toughness rises with correct answers.** On a lighter day the ladder holds its level and never drops as a penalty. Questions get harder again when answers come right.
+- **Cheering when a day or week goes down.** This is now automatic: a day down, a week down and coming back each get a warm word from Gargi, a lighter day is offered, and "you fell behind" never appears.
+- **Morning and night tips.** The morning opens kindly after a low day, and the night tip carries a wind-down line every third night and before every test.
+
+### To do after deployment
+- **WhatsApp template to submit to Meta:** `mva_counsellor_alert` ("A student needs a counsellor: {{1}}. Open the counsellor portal: {{2}}"). It carries no student details.
+- **HQ:**
+  - add and check counsellors, with phones for alerts and masked calls;
+  - make sure counsellors set their weekly hours and go on duty;
+  - set up Exotel in HQ → Integrations (optional);
+  - switch on overnight on-call from the pilot.
+- **Expert and lawyer review:** a clinical psychologist reviews Saathi's prompt and crisis words, the wellbeing policy and the counsellor workflow before the pilot. The lawyer reviews the policy (Sprint 25).
+
+### Checks
+- Backend: 275 tests pass.
+- AI service: tests pass.
+- Portal and app: types and lint clean.
+- App tests: 28 pass.
+- CI green.
 
