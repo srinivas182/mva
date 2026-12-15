@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PackQuestion, PracticePack } from '@mva/shared';
-import { OfflineRun } from './offlinePractice.ts';
+import { applyPackChanges, OfflineRun } from './offlinePractice.ts';
 
 function q(id: number, level: number, pattern: number, type: 'single' | 'numerical' = 'single'): PackQuestion {
   return {
@@ -98,4 +98,17 @@ test('offline: revision starts a level lower and is shorter', () => {
   const r = new OfflineRun({ ...pack, level: 3 }, 'revise', words, () => 'x');
   assert.equal(r.level, 2);
   assert.equal(r.size, 4);
+});
+
+test('a pack on the phone takes fixes, drops hidden questions and gains new ones (Sprint 13D)', () => {
+  const fixed = { ...q(2, 1, 2), stem: 'Q2 fixed', answer: ['B'] as string[] };
+  const next = applyPackChanges(pack, { version: 'v2', replace: [fixed], remove: [3, 99], add: [q(10, 2, 1), q(1, 1, 1)] });
+  assert.equal(next.version, 'v2');
+  assert.deepEqual(
+    next.questions.map((x) => x.id),
+    [1, 2, 4, 5, 6, 7, 8, 9, 10],
+  );
+  assert.equal(next.questions[1].stem, 'Q2 fixed');
+  assert.deepEqual(next.questions[1].answer, ['B']);
+  assert.equal(pack.questions.length, 9); // the old pack object is untouched
 });

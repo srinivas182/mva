@@ -83,3 +83,14 @@ Already in place: student "Report a problem" with auto-pause after 3 reports (Sp
 | Figures sent with a question show in practice (signed link; offline shows "connect to see it") | app practice screen | `npx tsc`, app tests |
 
 Tests: backend 282 passed; AI service 64 passed, 1 skipped; app 28 passed.
+
+## Progress — Sprint 13D (15 Dec 2026)
+
+| Item | Where | Verified by |
+| --- | --- | --- |
+| Sync: every practice pack on the phone asks what changed since it was saved; fixed questions are replaced, hidden or removed ones go, new live ones are added, without a full download | `POST /api/v1/units/{unit}/practice-pack/changes`; app `refreshPracticePacks`, `applyPackChanges` | `SyncAndSignalsTest::test_a_pack_on_the_phone_…`; app test "a pack on the phone takes fixes …" |
+| 3D reports with the view: "3D looks wrong" or "unclear" on a 3D scene sends the camera position and target, the moment in the scene and a small JPEG; HQ sees the picture and view with the report | scene engine `view()` / `snapshot()`, player `view` message; `Reports::attachSnapshot`; HQ → Student reports | `test_a_3d_report_keeps_the_students_view_…` |
+| Answer signals every night (at least 30 answers, HQ setting): most wrong answers pick one option; a level 4–5 question almost all get right without a hint; a level 1–2 question few get right. Shown on the contributor's page and in HQ → Student reports | `AnswerSignals`, `mva:question-signals` (02:40 IST) | `test_answer_signals_and_how_many_students_a_fix_reached` |
+| A student whose report led to a fix sees how many students the fix has reached | app Me → your reports | same |
+
+Tests: backend 285 passed; app 29 passed; scene engine 15 passed.

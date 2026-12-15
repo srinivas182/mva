@@ -19,6 +19,7 @@ use App\Services\Learning\DiagnosticEngine;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -73,6 +74,7 @@ class Reports
         if (! $item) {
             throw ValidationException::withMessages(['id' => 'We could not find that item. Please try again.']);
         }
+        $view = self::view($detail['view'] ?? null);
         $keep = array_intersect_key($detail, array_flip(['scene_index', 'card', 'lesson_id']));
         if ($kind === 'scene') {
             $keep['lesson_id'] = $id;
@@ -81,7 +83,38 @@ class Reports
             $keep['unit_id'] = $id;
         }
 
-        return [$item, array_map('intval', $keep)];
+        return [$item, array_map('intval', $keep) + ($view ? ['view' => $view] : [])];
+    }
+
+    /**
+     * What the student was looking at in a 3D scene (Sprint 13D): the camera position and target
+     * and the moment in the scene, so the expert can open exactly that view.
+     */
+    public static function view(mixed $v): ?array
+    {
+        if (! is_array($v)) {
+            return null;
+        }
+        $vec = fn ($a) => is_array($a) && count($a) === 3 && collect($a)->every(fn ($x) => is_numeric($x)) ? array_map(fn ($x) => round((float) $x, 3), array_values($a)) : null;
+        $camera = $vec($v['camera'] ?? null);
+        $target = $vec($v['target'] ?? null);
+        if (! $camera || ! $target) {
+            return null;
+        }
+
+        return ['camera' => $camera, 'target' => $target, 't' => round(max(0, (float) ($v['t'] ?? 0)), 2)];
+    }
+
+    /** Saves the small picture of the student's view with the report (JPEG, at most about 300 KB). */
+    public function attachSnapshot(ContentReport $report, string $base64): void
+    {
+        $bytes = base64_decode(preg_replace('#^data:image/\w+;base64,#', '', $base64) ?? '', true);
+        if ($bytes === false || strlen($bytes) > 300_000 || ! str_starts_with($bytes, "\xFF\xD8")) {
+            return; // not a small JPEG: keep the report without the picture
+        }
+        $path = "reports/{$report->id}.jpg";
+        Storage::disk('local')->put($path, $bytes);
+        $report->forceFill(['detail' => ($report->detail ?? []) + ['snapshot' => $path]])->save();
     }
 
     /** The student's own reports and what happened to them. */
@@ -92,6 +125,10 @@ class Reports
                 'id' => $r->id, 'kind' => $r->detail['kind'] ?? null, 'what' => $this->label($r->reportable, $r->detail ?? []), 'reason' => $r->reason,
                 'status' => $r->status, 'reported_at' => $r->created_at?->toDateString(), 'resolved_at' => $r->resolved_at?->toDateString(),
                 'new' => $r->status === 'fixed' && $r->seen_at === null,
+                // Sprint 13D: how many students have answered the fixed question since the fix.
+                'reached' => $r->status === 'fixed' && $r->reportable instanceof Question && $r->resolved_at
+                    ? PracticeAttempt::query()->where('question_id', $r->reportable_id)->where('created_at', '>', $r->resolved_at)->distinct()->count('student_id')
+                    : null,
             ])->all();
     }
 
@@ -118,6 +155,10 @@ class Reports
                     'students' => $rows->pluck('student_id')->unique()->count(),
                     'reasons' => $rows->countBy('reason')->all(),
                     'notes' => $rows->pluck('note')->filter()->take(5)->values()->all(),
+                    // Sprint 13D: what students were looking at when they reported a 3D scene or model.
+                    'views' => $rows->filter(fn (ContentReport $r) => isset($r->detail['view']))->take(3)->map(fn (ContentReport $r) => $r->detail['view'] + [
+                        'snapshot_url' => isset($r->detail['snapshot']) ? route('hq.reports.snapshot', $r) : null,
+                    ])->values()->all(),
                     'first_at' => $rows->min('created_at')?->toDateTimeString(),
                 ];
             })->sortByDesc('students')->values();

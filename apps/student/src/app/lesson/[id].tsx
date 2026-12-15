@@ -1,4 +1,4 @@
-import type { Lesson } from '@mva/shared';
+import type { Lesson, ReportView } from '@mva/shared';
 import { colors, radius, spacing } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -80,8 +80,31 @@ export default function LessonScreen() {
   }, [loadScene]);
   const distance = moved?.idx === idx ? moved.d : null;
 
+  // Sprint 13D: a "3D looks wrong" report carries what the student sees (asked from the player).
+  const viewWaiter = useRef<((v: { view: ReportView; image: string | null } | null) => void) | null>(null);
+  const captureView = useCallback(
+    () =>
+      new Promise<{ view: ReportView; image: string | null } | null>((resolve) => {
+        viewWaiter.current = resolve;
+        player.current?.send({ type: 'view' });
+        setTimeout(() => {
+          if (viewWaiter.current === resolve) {
+            viewWaiter.current = null;
+            resolve(null); // the player did not answer: send the report without the view
+          }
+        }, 1500);
+      }),
+    [],
+  );
+
   const onEvent = useCallback(
     (e: PlayerEvent) => {
+      if (e.type === 'view') {
+        const done = viewWaiter.current;
+        viewWaiter.current = null;
+        done?.(e.camera && e.target ? { view: { camera: e.camera, target: e.target, t: e.t }, image: e.image } : null);
+        return;
+      }
       if (e.type === 'boot') {
         booted.current = true;
         loadScene();
@@ -237,7 +260,7 @@ export default function LessonScreen() {
       <Card>
         <Lead>{scene.narration}</Lead>
       </Card>
-      <ReportButton key={`report-${idx}`} kind="scene" id={lesson.id} sceneIndex={idx} />
+      <ReportButton key={`report-${idx}`} kind="scene" id={lesson.id} sceneIndex={idx} captureView={show3d ? captureView : undefined} />
 
       {scene.checkpoint ? (
         <Card>

@@ -3,6 +3,7 @@
 use App\Models\StudentProfile;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
+use App\Services\Contributions\AnswerSignals;
 use App\Services\Costs\VideoCosts;
 use App\Services\Learning\Tips;
 use App\Services\Messaging\ParentBot;
@@ -99,3 +100,9 @@ Artisan::command('mva:session-reminders', function (Sessions $sessions) {
     $this->info('Reminders: '.$sessions->remind());
 })->purpose('Remind students of counselling sessions');
 Schedule::command('mva:session-reminders')->everyFiveMinutes()->withoutOverlapping();
+
+// Sprint 13D: what students' answers say about each live question, for contributors and HQ.
+Artisan::command('mva:question-signals', function (AnswerSignals $signals) {
+    $this->info('Questions with signals: '.$signals->refresh());
+})->purpose('Refresh answer signals on live questions');
+Schedule::command('mva:question-signals')->dailyAt('02:40')->timezone('Asia/Kolkata')->withoutOverlapping();

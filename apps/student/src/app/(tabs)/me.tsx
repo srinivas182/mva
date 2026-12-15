@@ -288,6 +288,7 @@ export default function Me() {
               <Text style={[styles.small, r.status === 'fixed' && styles.fixed]}>
                 {t.report.reasons[r.reason]} · {t.report.status[r.status]}
               </Text>
+              {r.reached ? <Text style={[styles.small, styles.fixed]}>{t.report.reached(r.reached)}</Text> : null}
             </View>
           ))}
         </Card>

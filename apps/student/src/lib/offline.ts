@@ -3,6 +3,7 @@ import type { ApiClient, Lesson, OfflineSitting, PlanDay, PracticePack } from '@
 import { getRandomBytes } from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Network from 'expo-network';
+import { applyPackChanges } from './offlinePractice';
 import { expiresAt, isExpired, lessonsAhead, mayDownload, practiceAhead } from './offlineRules';
 import { storage } from './storage';
 import { fromBase64, fromUtf8, open, seal, toBase64, utf8 } from './vault';
@@ -185,11 +186,49 @@ export async function loadPracticePack(unitId: number): Promise<PracticePack | n
   }
 }
 
+/**
+ * Sprint 13D: every practice pack on the phone asks what changed since it was saved, so a fixed
+ * question is fixed offline too and hidden ones disappear. Returns how many packs changed.
+ */
+export async function refreshPracticePacks(api: ApiClient): Promise<number> {
+  let changed = 0;
+  for (const f of packs().list()) {
+    if (!(f instanceof File) || !f.name.endsWith('.json')) continue;
+    const unitId = Number(f.name.replace('.json', ''));
+    const pack = await loadPracticePack(unitId);
+    if (!pack) continue;
+    try {
+      const { saved_at } = JSON.parse(await f.text()) as { saved_at: string };
+      const changes = await api.packChanges(
+        unitId,
+        pack.questions.map((x) => x.id),
+        saved_at,
+      );
+      if (changes.version === pack.version && changes.add.length === 0 && changes.remove.length === 0 && changes.replace.length === 0)
+        continue;
+      await savePack(applyPackChanges(pack, changes), JSON.parse(await f.text()) as { expires_at: string });
+      changed++;
+    } catch {
+      /* try again next time */
+    }
+  }
+  return changed;
+}
+
+async function savePack(pack: PracticePack, meta: { expires_at: string }): Promise<void> {
+  await writeSealed(new File(packs(), `${pack.unit_id}.bin`), await vaultKey(), utf8(JSON.stringify(pack)));
+  const m = new File(packs(), `${pack.unit_id}.json`);
+  if (m.exists) m.delete();
+  m.create();
+  m.write(JSON.stringify({ saved_at: new Date().toISOString(), expires_at: meta.expires_at, version: pack.version }));
+}
+
 /** Downloads the next few days' lessons and practice packs that are not on the phone yet. Returns how many lessons were saved. */
 export async function downloadAhead(api: ApiClient): Promise<number> {
   cleanup();
   if (!(await canDownloadNow())) return 0;
   const have = new Set(listDownloads().map((m) => m.id));
+  await refreshPracticePacks(api);
   const { days } = await api.planWeek();
   for (const unitId of practiceAhead(days)) {
     if (await loadPracticePack(unitId)) continue;

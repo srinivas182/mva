@@ -310,6 +310,28 @@ export class SceneEngine {
         this.render();
     }
 
+    /** Sprint 13D: where the viewer is looking, sent with a "3D looks wrong" report. */
+    view(): { camera: [number, number, number]; target: [number, number, number] } {
+        const r = (v: THREE.Vector3) => v.toArray().map((n) => Math.round(n * 1000) / 1000) as [number, number, number];
+        return { camera: r(this.camera.position), target: r(this.controls?.target ?? new THREE.Vector3()) };
+    }
+
+    /**
+     * Sprint 13D: a small JPEG of what is on screen now (drawn first, so it works without
+     * preserveDrawingBuffer). Null where there is no document (the headless renderer).
+     */
+    snapshot(maxWidth = 480, quality = 0.6): string | null {
+        const src = this.renderer.domElement as HTMLCanvasElement;
+        if (typeof document === 'undefined' || typeof src.toDataURL !== 'function' || !src.width) return null;
+        this.renderer.render(this.scene, this.camera);
+        const scale = Math.min(1, maxWidth / src.width);
+        const out = document.createElement('canvas');
+        out.width = Math.max(1, Math.round(src.width * scale));
+        out.height = Math.max(1, Math.round(src.height * scale));
+        out.getContext('2d')?.drawImage(src, 0, 0, out.width, out.height);
+        return out.toDataURL('image/jpeg', quality);
+    }
+
     /** Returns the camera to the timeline after the viewer orbited it. */
     followTimeline(): void {
         this.freeCamera = false;

@@ -15,6 +15,7 @@ use App\Models\Unit;
 use App\Services\Content\Publishing;
 use App\Services\Contributions\Contributing;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -452,22 +453,65 @@ class Practice
     public function pack(Student $student, Unit $unit): array
     {
         $rules = $this->rules();
-        $questions = Question::query()->with('pattern:id,name')->join('topics', 'topics.id', '=', 'questions.topic_id')
-            ->where('topics.unit_id', $unit->id)->tap(fn ($q) => Publishing::questions($q))
-            ->orderBy('questions.level')->orderBy('questions.id')->limit(self::PACK_MAX)->get(['questions.*']);
+        $questions = $this->packQuestions($unit);
         $previous = PracticeSession::query()->where('student_id', $student->id)->where('unit_id', $unit->id)->where('status', 'completed')->latest('id')->first();
 
         return [
             'unit_id' => $unit->id,
             'chapter' => $unit->title,
-            'version' => substr(sha1($questions->map(fn ($q) => $q->id.':'.$q->updated_at?->timestamp)->implode(',')), 0, 12),
+            'version' => self::packVersion($questions),
             'level' => max(1, min((int) $rules['max_level'], (int) ($previous?->level ?? 1))),
             'rules' => array_intersect_key($rules, array_flip(['session_size', 'revise_size', 'max_level', 'down_after_wrong'])),
-            'questions' => $questions->map(fn (Question $q) => self::feedback($q) + self::questionPayload($q) + [
-                'pattern_id' => $q->pattern_id,
-                'hint_texts' => array_values($q->hints ?? []),
-                'from_notebook' => false,
-            ])->values()->all(),
+            'questions' => $questions->map(fn (Question $q) => self::packQuestion($q))->values()->all(),
+        ];
+    }
+
+    /** The chapter's live questions for an offline pack, easiest first. */
+    private function packQuestions(Unit $unit): Collection
+    {
+        return Question::query()->with('pattern:id,name')->join('topics', 'topics.id', '=', 'questions.topic_id')
+            ->where('topics.unit_id', $unit->id)->tap(fn ($q) => Publishing::questions($q))
+            ->orderBy('questions.level')->orderBy('questions.id')->limit(self::PACK_MAX)->get(['questions.*']);
+    }
+
+    private static function packVersion(Collection $questions): string
+    {
+        return substr(sha1($questions->map(fn ($q) => $q->id.':'.$q->updated_at?->timestamp)->implode(',')), 0, 12);
+    }
+
+    private static function packQuestion(Question $q): array
+    {
+        return self::feedback($q) + self::questionPayload($q) + [
+            'pattern_id' => $q->pattern_id,
+            'hint_texts' => array_values($q->hints ?? []),
+            'from_notebook' => false,
+        ];
+    }
+
+    /**
+     * Sync for a pack already on the phone (Sprint 13D): what changed since it was saved, so a
+     * fixed question is fixed offline too, without downloading the whole pack again.
+     * - replace: questions in the pack that changed (a fixed answer key, a new hint);
+     * - remove: questions no longer live (hidden after reports, removed, sent back);
+     * - add: new live questions, up to the pack's size.
+     *
+     * @param  list<int>  $have  question ids in the phone's pack
+     */
+    public function packChanges(Unit $unit, array $have, Carbon $since): array
+    {
+        $live = $this->packQuestions($unit);
+        $liveIds = $live->pluck('id')->flip();
+        $have = array_values(array_unique(array_map('intval', $have)));
+        $remove = array_values(array_filter($have, fn ($id) => ! $liveIds->has($id)));
+        $replace = $live->filter(fn (Question $q) => in_array($q->id, $have, true) && $q->updated_at?->gt($since));
+        $room = max(0, self::PACK_MAX - (count($have) - count($remove)));
+        $add = $live->reject(fn (Question $q) => in_array($q->id, $have, true))->take($room);
+
+        return [
+            'version' => self::packVersion($live),
+            'replace' => $replace->map(fn (Question $q) => self::packQuestion($q))->values()->all(),
+            'remove' => $remove,
+            'add' => $add->map(fn (Question $q) => self::packQuestion($q))->values()->all(),
         ];
     }
 

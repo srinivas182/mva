@@ -5,8 +5,10 @@
  *
  * Messages in:  { type: 'load', doc, models: { [id]: url }, quality? } · play · pause · seek { t }
  *               · rays { id, objectDistance } (the student moves the object) · camera (back to the timeline)
+ *               · view (Sprint 13D: the student is reporting what they see)
  * Messages out: ready · time { t, duration } · end · nogl (no WebGL: the app shows the 2D view) · error { message }
  *               · quality { value: 'low' } (the phone was too slow, so the scene stepped down)
+ *               · view { camera, target, t, image } (a small JPEG data URL, or null)
  */
 import { SceneEngine } from './engine.ts';
 import type { RaysObject, SceneDoc } from './types.ts';
@@ -18,7 +20,8 @@ type In =
     | { type: 'pause' }
     | { type: 'seek'; t: number }
     | { type: 'rays'; id: string; objectDistance: number }
-    | { type: 'camera' };
+    | { type: 'camera' }
+    | { type: 'view' };
 
 declare global {
     interface Window {
@@ -138,6 +141,13 @@ async function handle(msg: In): Promise<void> {
         case 'camera':
             engine?.followTimeline();
             engine?.setTime(t);
+            return;
+        case 'view':
+            if (!engine) {
+                send({ type: 'view', camera: null, target: null, t, image: null });
+                return;
+            }
+            send({ type: 'view', ...engine.view(), t: Math.round(t * 100) / 100, image: engine.snapshot() });
             return;
         case 'rays': {
             if (!doc || !engine) return;

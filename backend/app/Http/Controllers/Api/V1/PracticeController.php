@@ -13,6 +13,7 @@ use App\Services\Learning\Planner;
 use App\Services\Learning\Practice;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 /** Practice (Sprint 5): the ladder, hints, feedback, mistake notebook, flashcards and examiner card. */
@@ -135,6 +136,18 @@ class PracticeController extends Controller
     public function pack(Request $request, Unit $unit): JsonResponse
     {
         return response()->json($this->practice->pack($request->user(), $unit));
+    }
+
+    /** Sprint 13D: what changed in a pack already on the phone. */
+    public function packChanges(Request $request, Unit $unit): JsonResponse
+    {
+        $data = $request->validate([
+            'ids' => ['present', 'array', 'max:300'],
+            'ids.*' => ['integer'],
+            'since' => ['required', 'date'],
+        ]);
+
+        return response()->json($this->practice->packChanges($unit, $data['ids'], Carbon::parse($data['since'])->utc()));
     }
 
     public function sync(Request $request): JsonResponse

@@ -20,8 +20,20 @@ class ReportController extends Controller
             'card' => ['nullable', 'integer', 'min:0', 'max:500'],
             'reason' => ['required', Rule::in(Reports::REASONS)],
             'note' => ['nullable', 'string', 'max:1000'],
+            // Sprint 13D: a 3D report carries the student's view and a small picture of it.
+            'view' => ['nullable', 'array'],
+            'view.camera' => ['required_with:view', 'array', 'size:3'],
+            'view.camera.*' => ['numeric'],
+            'view.target' => ['required_with:view', 'array', 'size:3'],
+            'view.target.*' => ['numeric'],
+            'view.t' => ['nullable', 'numeric', 'min:0', 'max:3600'],
+            'snapshot' => ['nullable', 'string', 'max:420000'],
         ]);
-        $report = $reports->report($request->user(), $data['kind'], (int) $data['id'], array_filter($data, fn ($v, $k) => in_array($k, ['scene_index', 'card'], true) && $v !== null, ARRAY_FILTER_USE_BOTH), $data['reason'], $data['note'] ?? null);
+        $detail = array_filter($data, fn ($v, $k) => in_array($k, ['scene_index', 'card', 'view'], true) && $v !== null, ARRAY_FILTER_USE_BOTH);
+        $report = $reports->report($request->user(), $data['kind'], (int) $data['id'], $detail, $data['reason'], $data['note'] ?? null);
+        if (! empty($data['snapshot']) && in_array($data['kind'], ['scene', 'model'], true)) {
+            $reports->attachSnapshot($report, $data['snapshot']);
+        }
 
         return response()->json(['id' => $report->id, 'message' => 'Thank you. Our team will check it, and we will tell you when it is fixed.']);
     }

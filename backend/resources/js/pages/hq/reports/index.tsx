@@ -16,6 +16,17 @@ type Item = {
     reasons: Record<string, number>;
     notes: string[];
     first_at: string | null;
+    views: { camera: number[]; target: number[]; t: number; snapshot_url: string | null }[];
+};
+type Signal = {
+    id: number;
+    stem: string;
+    level: number;
+    chapter: string | null;
+    contributed: boolean;
+    answers: number;
+    signals: { kind: string; text: string }[];
+    edit_url: string;
 };
 
 const REASONS: Record<string, string> = {
@@ -36,10 +47,12 @@ const KINDS: Record<string, string> = {
 
 export default function Reports({
     items,
+    signals,
     rules,
     canManage,
 }: {
     items: Item[];
+    signals: Signal[];
     rules: { expert_approval: boolean; pause_after_reports: number };
     canManage: boolean;
 }) {
@@ -124,6 +137,24 @@ export default function Reports({
                                     ))}
                                 </ul>
                             ) : null}
+                            {i.views.length ? (
+                                <div className="mt-3 flex flex-wrap gap-3">
+                                    {i.views.map((v, k) => (
+                                        <figure key={k} className="text-muted-foreground w-44 text-xs">
+                                            {v.snapshot_url ? (
+                                                <img
+                                                    src={v.snapshot_url}
+                                                    alt="What the student saw"
+                                                    className="aspect-video w-full rounded border object-cover"
+                                                />
+                                            ) : null}
+                                            <figcaption className="mt-1">
+                                                At {v.t.toFixed(1)} s · camera {v.camera.join(', ')} → {v.target.join(', ')}
+                                            </figcaption>
+                                        </figure>
+                                    ))}
+                                </div>
+                            ) : null}
                             <div className="mt-3 flex flex-wrap gap-2">
                                 {i.edit_url ? (
                                     <Button asChild size="sm" variant="outline">
@@ -143,6 +174,36 @@ export default function Reports({
                         </div>
                     ))}
                 </div>
+            </Section>
+
+            <Section
+                title={`Answer signals (${signals.length})`}
+                description="What students' answers say about live questions, refreshed every night. Hints to look at, not a verdict. Contributors see the same signals on their own page."
+            >
+                {signals.length === 0 ? (
+                    <p className="text-muted-foreground text-sm">No signals yet. They need at least 30 answers per question.</p>
+                ) : null}
+                <ul className="grid gap-3">
+                    {signals.map((s) => (
+                        <li key={s.id} className="rounded-xl border p-4">
+                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                                {s.contributed ? <Badge variant="secondary">Contributed</Badge> : null}
+                                <span className="text-muted-foreground">
+                                    {s.chapter} · L{s.level} · {s.answers} answers
+                                </span>
+                            </div>
+                            <p className="mt-1 line-clamp-2 text-sm font-medium">{s.stem}</p>
+                            <ul className="mt-1 list-disc pl-5 text-sm text-amber-900">
+                                {s.signals.map((x) => (
+                                    <li key={x.kind}>{x.text}</li>
+                                ))}
+                            </ul>
+                            <Button asChild size="sm" variant="outline" className="mt-2">
+                                <Link href={s.edit_url}>Open</Link>
+                            </Button>
+                        </li>
+                    ))}
+                </ul>
             </Section>
         </Page>
     );
