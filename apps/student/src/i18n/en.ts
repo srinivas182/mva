@@ -364,6 +364,8 @@ export const en = {
     classTests: 'From your lecturer',
     lab: 'Lab test',
     labLead: 'In the college computer lab, enter the code your lecturer shows',
+    paper: 'Test on paper (OMR)',
+    paperLead: 'Print it, write it with a pen, photograph the answer sheet',
     tour: 'First time on a computer?',
     tourLead: 'A 10-minute practice round on the real exam screen: mouse, palette and keypad',
     tourDone: 'Practice round done. The real tests use exactly this screen.',
@@ -445,6 +447,36 @@ export const en = {
       tourBanner: 'Practice round: nothing here is saved or marked.',
     },
   },
+  paper: {
+    title: 'Test on paper',
+    lead: 'As in the NEET hall: a printed paper and an answer sheet you fill with a pen. Your phone reads the sheet and marks it.',
+    choose: 'Get the paper',
+    step1: '1. Print',
+    step1Lead: (q: number, m: number) =>
+      `The question paper (${q} questions) and your MVA answer sheet. Print the sheet at full size; its black corners must show.`,
+    questionPaper: 'Question paper (PDF)',
+    answerSheet: 'My answer sheet (PDF)',
+    step2: '2. Write the test',
+    step2Lead: (m: number) =>
+      `Keep to ${m} minutes with a clock. Fill one bubble fully with a dark pen. Write numerical answers on the paper.`,
+    step3: '3. Photograph the sheet',
+    step3Lead: 'Put the sheet flat in good light, with all four black corners in the photo.',
+    camera: 'Photograph my answer sheet',
+    library: 'Choose a photo instead',
+    checkTitle: 'Check before marking',
+    checkLead: (clear: number, n: number) => `${clear} answers read clearly. ${n} need you: choose what you meant, or leave it blank.`,
+    allClear: (n: number) => `All ${n} answers read clearly.`,
+    q: (n: number) => `Question ${n}`,
+    doubts: { two_marks: 'Two bubbles filled', faint: 'A faint mark', type_number: 'Numerical: type your answer' } as Record<
+      string,
+      string
+    >,
+    blank: 'Blank',
+    twoMarksNote:
+      'In the real exam, two bubbles for one question or a faint mark can cost you the mark. Your result counts these as slips to fix.',
+    retake: 'Take the photo again',
+    confirm: 'Confirm and mark my test',
+  },
   lab: {
     title: 'Lab test',
     lead: 'Type the code your lecturer shows on the board.',
@@ -465,6 +497,8 @@ export const en = {
     lost: (n: number) => `${n} marks lost to wrong answers`,
     lostLead: 'Leaving a question you are unsure of costs nothing. A wrong answer costs a mark.',
     guessing: 'Many wrong answers: guessing is costing you. Answer when you can rule out two options.',
+    slips: (two: number, faint: number) =>
+      `Bubbling slips on your sheet: ${two} with two bubbles, ${faint} faint. In the hall these can lose marks: fill one bubble, fully and darkly.`,
     subjects: 'By subject',
     toFix: 'Fix these next',
     toFixLead: 'Practice for these chapters is now in your plan.',

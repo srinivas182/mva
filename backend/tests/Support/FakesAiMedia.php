@@ -21,6 +21,9 @@ trait FakesAiMedia
 
     protected bool $readable = true;
 
+    /** Sprint 14B: what the fake OMR reader returns for the next photo. */
+    protected ?array $omrReply = null;
+
     /** Sprint 13: the contributor quality report says the question looks copied. */
     protected bool $assessCopied = false;
 
@@ -173,6 +176,8 @@ trait FakesAiMedia
                 ],
                 'answers_found' => 1, 'needs_review' => 1,
             ]),
+            "{$base}/v1/omr/sheets" => fn () => Http::response('%PDF-1.4 fake sheets', 200, ['Content-Type' => 'application/pdf']),
+            "{$base}/v1/omr/read" => fn () => Http::response($this->omrReply ?? ['ok' => false, 'problem' => 'Could not find the four black corner squares.', 'marks' => []]),
             "{$base}/v1/contrib/parse" => fn (Request $r) => Http::response(preg_match('/name="kind".*?\r\n\r\nnotes/s', $r->body())
                 ? ['questions' => [], 'traps' => [['trap' => 'Sign of u', 'why_students_fall' => 'Measure from the object', 'how_to_avoid' => 'Measure from the lens']],
                     'flashcards' => [['front' => 'Unit of power?', 'back' => 'Dioptre']], 'notes_markdown' => 'Lens notes from class.', 'source_text_chars' => 40]

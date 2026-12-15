@@ -9,11 +9,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Sprint 10B: a test a lecturer sets for a batch, open in a time window. */
 class BatchTest extends Model
 {
-    protected $fillable = ['batch_id', 'kind', 'mode', 'lab_code', 'exam_id', 'unit_id', 'title', 'opens_at', 'closes_at', 'started_at', 'minutes', 'created_by'];
+    protected $fillable = ['batch_id', 'kind', 'mode', 'lab_code', 'exam_id', 'unit_id', 'title', 'opens_at', 'closes_at', 'started_at', 'minutes', 'paper', 'created_by'];
 
     protected function casts(): array
     {
-        return ['opens_at' => 'datetime', 'closes_at' => 'datetime', 'started_at' => 'datetime'];
+        return ['opens_at' => 'datetime', 'closes_at' => 'datetime', 'started_at' => 'datetime', 'paper' => 'array'];
     }
 
     public function batch(): BelongsTo

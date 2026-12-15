@@ -167,6 +167,11 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:faculty'])->p
     Route::post('batches/{batch}/trap', 'trap')->name('trap');
     Route::post('batches/{batch}/tests', 'storeTest')->name('tests.store');
     Route::post('batches/{batch}/lab', 'storeLab')->name('lab.store');
+    Route::post('batches/{batch}/paper', 'storePaper')->name('paper.store');
+    Route::get('batches/{batch}/tests/{test}/paper.pdf', 'paperPdf')->name('paper.pdf');
+    Route::get('batches/{batch}/tests/{test}/sheets.pdf', 'sheetsPdf')->name('paper.sheets');
+    Route::post('batches/{batch}/tests/{test}/scan', 'scan')->middleware('throttle:30,10')->name('paper.scan');
+    Route::post('batches/{batch}/tests/{test}/sheets/{sheet}', 'confirmSheet')->name('paper.confirm');
     Route::post('batches/{batch}/tests/{test}/start', 'startLab')->name('lab.start');
     Route::get('batches/{batch}/tests/{test}', 'results')->name('tests.show');
     Route::post('batches/{batch}/students/{student}/refer', 'refer')->middleware('throttle:10,1')->name('refer');

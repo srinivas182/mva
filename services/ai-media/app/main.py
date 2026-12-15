@@ -16,6 +16,7 @@ from typing import Annotated
 
 import httpx
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import Response
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
@@ -79,6 +80,9 @@ from app.media_providers import (
     synthesise,
 )
 from app.models3d import Inspection, ModelError, inspect_glb, optimise, optimiser_available
+from app.omr import ReadResult, SheetsRequest
+from app.omr import read as omr_read
+from app.omr import sheets_pdf as omr_sheets_pdf
 from app.render3d import renderer_available, turntable
 from app.scenes import LookCheckRequest, LookCheckResult, SceneDocOut, SceneDraftRequest, ai_draft, look_check
 from app.syllabus import SyllabusTree, parse_pdf, pdf_to_pages
@@ -235,6 +239,30 @@ def ai_site_draft(req: SiteDraftRequest, llm: LLMDep) -> SiteDraftResponse:
 @app.post("/v1/ai/saathi")
 def ai_saathi(req: SaathiRequest, llm: LLMDep) -> SaathiResponse:
     return _run(lambda: service.saathi(llm, req))
+
+
+# ----------------------------------------------------------------- OMR sheets (Sprint 14B)
+
+
+@app.post("/v1/omr/sheets")
+def omr_sheets(req: SheetsRequest) -> Response:
+    """Printable MVA answer sheets (one A4 page each), with each sheet's code printed in its strip."""
+    return Response(omr_sheets_pdf(req), media_type="application/pdf")
+
+
+@app.post("/v1/omr/read")
+async def omr_read_photo(
+    file: Annotated[UploadFile, File()],
+    questions: Annotated[int, Form()] = 180,
+    multiple: Annotated[bool, Form()] = False,
+) -> ReadResult:
+    """Reads a phone photo of a filled sheet: its code and every bubble, with doubts never guessed."""
+    data = await file.read()
+    if len(data) > 15 * 1024 * 1024:
+        raise HTTPException(413, "Photo is larger than 15 MB")
+    if not 1 <= questions <= 180:
+        raise HTTPException(422, "questions must be 1-180")
+    return await run_in_threadpool(omr_read, data, questions, multiple)
 
 
 # ----------------------------------------------------------------- contributors (Sprint 13)

@@ -92,6 +92,7 @@ export default function Result() {
     >
       <Text style={styles.cheer}>{cheer}</Text>
       {a.late ? <Lead muted>{R.late}</Lead> : null}
+      {a.slips && a.slips.two_marks + a.slips.faint > 0 ? <Lead muted>{R.slips(a.slips.two_marks, a.slips.faint)}</Lead> : null}
 
       {a.marks_lost_to_wrong > 0 ? (
         <Card>

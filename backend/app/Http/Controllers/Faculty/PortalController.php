@@ -9,6 +9,7 @@ use App\Models\BatchTest;
 use App\Models\BatchTrap;
 use App\Models\CounsellorReferral;
 use App\Models\Exam;
+use App\Models\OmrSheet;
 use App\Models\Question;
 use App\Models\Student;
 use App\Models\Unit;
@@ -16,9 +17,11 @@ use App\Services\College\Batches;
 use App\Services\College\BatchTests;
 use App\Services\College\Faculty;
 use App\Services\College\Mentors;
+use App\Services\Exams\PaperTests;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -124,6 +127,59 @@ class PortalController extends Controller
         return to_route('faculty.tests.show', [$batch, $t])->with('success', "Students open Tests → Lab test and enter {$t->lab_code}. Press Start when everyone is in.");
     }
 
+    /** Sprint 14B: a printed paper test for the batch, one paper and a named answer sheet each. */
+    public function storePaper(Request $request, Batch $batch, PaperTests $papers): RedirectResponse
+    {
+        $this->teach($request, $batch);
+        $d = $request->validate([
+            'kind' => ['required', 'in:chapter,mini_mock,mock'], 'exam_id' => ['required', 'integer'], 'unit_id' => ['required_if:kind,chapter', 'nullable', 'integer'],
+            'title' => ['nullable', 'string', 'max:120'],
+        ]);
+        $t = $papers->createForBatch($request->user(), $batch, $d);
+
+        return to_route('faculty.tests.show', [$batch, $t])->with('success', 'Print the question paper and the answer sheets. After the test, photograph the sheets here.');
+    }
+
+    public function paperPdf(Request $request, Batch $batch, BatchTest $test, PaperTests $papers): HttpResponse
+    {
+        $this->paperTest($request, $batch, $test);
+
+        return response($papers->questionPaperPdf($test->title, $test->paper), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="question-paper.pdf"']);
+    }
+
+    public function sheetsPdf(Request $request, Batch $batch, BatchTest $test, PaperTests $papers): HttpResponse
+    {
+        $this->paperTest($request, $batch, $test);
+        $sheets = OmrSheet::query()->where('batch_test_id', $test->id)->where('status', '!=', 'done')->get();
+
+        return response($papers->sheetsPdf($sheets, $test->title), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="answer-sheets.pdf"']);
+    }
+
+    public function scan(Request $request, Batch $batch, BatchTest $test, PaperTests $papers): RedirectResponse
+    {
+        $this->paperTest($request, $batch, $test);
+        $request->validate(['photos' => ['required', 'array', 'max:80'], 'photos.*' => ['image', 'max:15360']]);
+        $out = $papers->scanForBatch($test, $request->file('photos'));
+        $read = collect($out)->where('ok', true)->count();
+
+        return back()->with('success', "Read {$read} of ".count($out).' sheets. Check each one below, then confirm.')->with('scan', $out);
+    }
+
+    public function confirmSheet(Request $request, Batch $batch, BatchTest $test, OmrSheet $sheet, PaperTests $papers): RedirectResponse
+    {
+        $this->paperTest($request, $batch, $test);
+        $d = $request->validate(['answers' => ['present', 'array']]);
+        $papers->confirmForBatch($test, $sheet, $d['answers']);
+
+        return back()->with('success', 'Marked. The student sees the result and what to fix next.');
+    }
+
+    private function paperTest(Request $request, Batch $batch, BatchTest $test): void
+    {
+        $this->teach($request, $batch);
+        abort_unless($test->batch_id === $batch->id && $test->mode === 'paper', 404);
+    }
+
     public function startLab(Request $request, Batch $batch, BatchTest $test): RedirectResponse
     {
         $this->teach($request, $batch);
@@ -142,6 +198,8 @@ class PortalController extends Controller
             'batch' => ['id' => $batch->id, 'name' => $batch->name],
             'results' => $this->tests->results($test),
             'test' => $this->tests->summary($test) + ['code' => $test->lab_code],
+            'sheets' => $test->mode === 'paper' ? app(PaperTests::class)->sheets($test) : null,
+            'scan' => session('scan'),
         ]);
     }
 

@@ -483,6 +483,9 @@ export interface TestAnalysis {
   change: number | null;
   guessing: boolean;
   late: boolean;
+  /** Sprint 14B: a paper (OMR) test, and the bubbling slips the student confirmed. */
+  mode?: 'screen' | 'omr';
+  slips?: { two_marks: number; faint: number } | null;
   /** Sprint 6C: chapters added to the plan from this test. */
   planned?: { unit_id: number; title: string; day: string }[];
 }
@@ -511,6 +514,27 @@ export interface TestHub {
   }[];
   in_progress: { id: number; kind: TestKind; title: string; seconds_left: number }[];
   history: { id: number; kind: TestKind; title: string; score: number; max: number; date: string | null; change: number | null }[];
+}
+
+/** Sprint 14B: a paper test with an MVA answer sheet read from a photo. */
+export interface PaperConfirmRow {
+  position: number;
+  answer_type: AnswerType;
+  read: string | string[] | null;
+  marked: string[];
+  doubt: 'two_marks' | 'faint' | 'type_number' | null;
+}
+export interface PaperStatus {
+  id: number;
+  title: string;
+  status: 'in_progress' | 'submitted';
+  minutes: number;
+  marking: { right: number; wrong: number; blank: number };
+  questions: number;
+  sheet: { code: number; status: 'printed' | 'read' | 'done' } | null;
+  paper_url: string;
+  sheet_url: string;
+  read: PaperConfirmRow[] | null;
 }
 
 /** Sprint 7A: a morning or night tip from Gargi, built from the student's own plan, traps and mistakes. */
@@ -1030,6 +1054,12 @@ export function createApiClient(
     readTip: (id: number) => call<{ ok: true }>('POST', `/tips/${id}/read`),
     pushToken: (token: string, platform: 'android' | 'ios') => call<{ ok: true }>('POST', '/push-token', { token, platform }),
     tests: () => call<TestHub>('GET', '/tests'),
+    startPaper: (b: { kind: TestKind; exam_id: number; unit_id?: number }) => call<{ paper: PaperStatus }>('POST', '/paper-tests', b),
+    paperTest: (id: number) => call<{ paper: PaperStatus }>('GET', `/paper-tests/${id}`),
+    /** FormData with a "photo" of the filled answer sheet. */
+    scanPaper: (id: number, form: FormData) => call<{ paper: PaperStatus }>('POST', `/paper-tests/${id}/scan`, form),
+    confirmPaper: (id: number, answers: Record<number, string | string[] | number | null>) =>
+      call<{ test_id: number; score: number; max_score: number }>('POST', `/paper-tests/${id}/confirm`, { answers }),
     /** Starts or resumes. A 409 ApiError: "not_enough_questions" (with coverage) or "weekly_not_ready". */
     startTest: (p: { kind: TestKind; exam_id?: number; unit_id?: number; plan_task_id?: number }) =>
       call<{ test: TestPaper }>('POST', '/tests', p),
