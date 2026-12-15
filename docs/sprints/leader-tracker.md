@@ -154,3 +154,11 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 | Allen and PW post paper tests home with OMR sheets the student marks by hand | Bubbling mistakes never caught | Printable MVA OMR sheet read from a phone photo; doubtful bubbles confirmed; bubbling mistakes in the analysis | Built |
 | Mocks end in an All India Rank | Pressure; the rank says nothing about what to fix | Mayura Exam Day once a month at the real exam time; personal readiness report; college totals; no rank | Built |
 | Exam-day rules as a PDF | Documents, travel, sleep and the last week left to chance | Exam-day checklist and last seven days with Gargi; HQ updates it from NTA's bulletin | Built |
+
+## Sprint 15
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| PW reports daily active learners and minutes; Allen and Aakash report per-test analysis and national comparison | Learning gains for the same students are not reported | HQ outcome dashboard built on time on task, mastery movement and readiness; pilot baseline and endline gains | Planned |
+| Dropouts found through refunds (PW dropouts up 58% in FY25) | Drifting students are noticed late | Early warning to mentors and lecturers after 4 quiet days or a halving of minutes, alongside Gargi | Planned |
+| Outcomes judged after the fact | No pre-registered pilot | Pilot kit with success criteria locked before start, feedback forms, optional comparison group, PDF report | Planned |
+| Network, low-end phone and offline failures are invisible | Rural failures go unmeasured | System health page, crash and slow-screen reports, backup drill, sync retries and conflict tests | Planned |
