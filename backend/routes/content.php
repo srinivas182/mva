@@ -8,6 +8,7 @@ use App\Http\Controllers\Hq\ContributionController;
 use App\Http\Controllers\Hq\CounsellorController;
 use App\Http\Controllers\Hq\CounsellorReferralController;
 use App\Http\Controllers\Hq\EconomicsController;
+use App\Http\Controllers\Hq\ExamChecklistController;
 use App\Http\Controllers\Hq\ExamController;
 use App\Http\Controllers\Hq\ExamDayController;
 use App\Http\Controllers\Hq\GenerationController;
@@ -328,4 +329,12 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('/', 'store')->name('store');
     Route::post('schedule', 'schedule')->name('schedule');
     Route::post('{day}/cancel', 'cancel')->name('cancel');
+});
+
+// Exam-day checklist and real exam dates (Sprint 14D): drafted from NTA's bulletin, approved by HQ each year.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq/exam-checklist')->name('hq.exam_checklist.')->controller(ExamChecklistController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::put('{code}', 'update')->name('update');
+    Route::post('{code}/approve', 'approve')->name('approve');
+    Route::post('{code}/reset', 'reset')->name('reset');
 });

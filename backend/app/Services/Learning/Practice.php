@@ -77,9 +77,9 @@ class Practice
     {
         $rules = $this->rules();
         if ($task) {
-            abort_unless($task->student_id === $student->id && in_array($task->kind, ['practice', 'revise'], true), 404);
+            abort_unless($task->student_id === $student->id && in_array($task->kind, ['practice', 'revise', 'recap'], true), 404);
             $unit ??= Unit::find($task->unit_id);
-            $kind = $task->kind;
+            $kind = $task->kind === 'recap' ? 'revise' : $task->kind; // final-week recap is a revision sitting
         }
         if ($kind !== 'mistakes' && ! $unit) {
             throw ValidationException::withMessages(['unit_id' => 'Choose a chapter to practise.']);
