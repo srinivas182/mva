@@ -1,6 +1,6 @@
 # Sprint 15 — Pilot hardening, outcome dashboards, pilot analysis, Gate 3
 
-Status: **approved 15 Dec 2026** ("yes proceed and complete it"): Gate 3 is rehearsed on a demo pilot now and passed on the first real pilot after deployment; the proposed success criteria stand (HQ can edit them until a pilot starts); the comparison group is optional, from the same colleges. Question 4: Sentry, which has a free Developer plan (5,000 errors a month, one user). Error reports are kept in MVA as well, so HQ always sees them, and are also sent to Sentry once its DSN is entered in HQ → Integrations. "Watchover" could not be found as an error-tracking service; Watchtower is a WordPress uptime plugin, so it does not fit a Laravel and Expo stack.
+Status: **complete 15 Dec 2026** (15A–15D merged; end review below). Start review **approved 15 Dec 2026** ("yes proceed and complete it"): Gate 3 is rehearsed on a demo pilot now and passed on the first real pilot after deployment; the proposed success criteria stand (HQ can edit them until a pilot starts); the comparison group is optional, from the same colleges. Question 4: Sentry, which has a free Developer plan (5,000 errors a month, one user). Error reports are kept in MVA as well, so HQ always sees them, and are also sent to Sentry once its DSN is entered in HQ → Integrations. "Watchover" could not be found as an error-tracking service; Watchtower is a WordPress uptime plugin, so it does not fit a Laravel and Expo stack.
 
 ## Start-of-sprint review
 
@@ -177,3 +177,41 @@ These are sample data, used to check that the report and the gate work end to en
 - No: Gate 1 not yet decided; not all criteria met; system checks need action (no scheduler or backups in this sandbox); no restore drill yet.
 
 **Result: not passed.** That is the expected result before deployment. The real Gate 3 is held on the first real pilot.
+
+## End-of-sprint review (15 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| Pilot hardening: system health, crash and slow-screen reports, backups and restore drill, offline sync retries, rate limits | Built (15A). Every migration also rolls back now; three broken ones were fixed |
+| Crash reports in MVA, plus Sentry (decision 4; free Developer plan) | Built (15A). Sentry is optional: enter its DSN in HQ → Integrations after deployment. Each problem is sent at most once an hour to stay within the free quota |
+| Outcome dashboard (HQ), with filters, groups only | Built (15B). Chapters reaching strong are worked out for up to 300 students and labelled as a sample above that |
+| Early warning to mentors and lecturers | Built (15B). Email needs the mail service set up at deployment; the check-in list on their pages works without it |
+| Pilot kit: pilots, locked criteria (decision 2), fixed baseline and endline checks, optional comparison group (decision 3), feedback from students, parents and lecturers | Built (15C). Comparison students are not blocked from MVA. The report counts those who used it anyway, so HQ should give comparison batches access only after the endline |
+| Pilot analysis report with PDF | Built (15D) |
+| Gate 3 (decision 1: rehearse now, pass on the first real pilot) | Rehearsed on the demo pilot (15D): **not passed**, as expected before deployment. Waiting for the real pilot |
+| Time on task per day | Built (15B). Practice answers synced from offline count on the day they reach the server, not the day they were answered |
+
+### Where MVA stands against the leaders
+| Leaders | MVA after Sprint 15 |
+| --- | --- |
+| PW reports daily learners and minutes; Allen and Aakash give per-test analysis and national comparison | HQ sees time on task, mastery movement, ladder health, readiness and comeback for any college, sponsor or month joined, and whether learning followed time |
+| Dropouts found through refunds (PW's rose 58% in FY25) | Mentors and lecturers hear on the same day that a student has gone quiet or slowed down, alongside Gargi's own kind messages |
+| Outcomes judged after the fact | Criteria locked before the start, the same two checks for everyone, a comparison group, and a report that marks each criterion met, not met or not measured |
+| Rural network and phone failures unseen | Crashes, slow screens and refused offline items reach HQ with personal details removed; nightly backups are proven by a weekly restore drill |
+
+### Learning lens
+- **Learning is now measured, not assumed:** the baseline and endline checks follow the real exam's blueprint, so the gain covers every question type in the paper at a balanced mix of levels.
+- **Time on task first:** the dashboard and the report check whether more time went with more learning, as the Mindspark evaluations found.
+- **Drifting students reach a human early,** before they are lost.
+- **Still open:** item calibration and predicted scores (Sprint 17); explain-it-back and 3D problem scenes (Sprint 18); JEE Advanced formats (Sprint 21).
+
+### Learner promises
+- **Adaptive toughness:** ladder health shows accuracy at each level, flagging levels that are too easy or too hard, so HQ can see the promise holding.
+- **Cheering:** a quiet or slower week now adds a human check-in to Gargi's message. The student never sees an alert or a comparison, and the alert closes on its own when they come back.
+- **Tips:** the dashboard compares how many days a week students who read their tips study with those who don't, so tips can be tuned with evidence.
+
+### Still open (not blocking)
+- At deployment: set up the mail service (for early-warning emails); set `BACKUP_DISK` to the S3 bucket in an Indian region; optionally add the Sentry DSN.
+- A full manual restore into a scratch database before the pilot (`docs/setup/backup-and-restore.md`).
+- The real Gate 3: on the first real pilot, after Gate 1 and deployment.
