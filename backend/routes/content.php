@@ -357,7 +357,10 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq/pilots')->name('hq.pilots.')->controller(PilotController::class)->group(function () {
     Route::get('/', 'index')->name('index');
     Route::post('/', 'store')->name('store');
+    Route::post('demo', 'demo')->name('demo');
     Route::get('{pilot}', 'show')->name('show');
+    Route::get('{pilot}/report', 'report')->name('report');
+    Route::get('{pilot}/report.pdf', 'pdf')->name('pdf');
     Route::put('{pilot}', 'update')->name('update');
     Route::post('{pilot}/start', 'start')->name('start');
     Route::post('{pilot}/end', 'end')->name('end');

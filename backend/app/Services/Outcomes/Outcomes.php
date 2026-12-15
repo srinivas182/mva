@@ -3,6 +3,8 @@
 namespace App\Services\Outcomes;
 
 use App\Models\BatchStudent;
+use App\Models\Pilot;
+use App\Models\PilotStudent;
 use App\Models\PracticeAttempt;
 use App\Models\Student;
 use App\Models\StudentProfile;
@@ -53,6 +55,8 @@ class Outcomes
         }
         if (isset($f['ids'])) {
             $q->whereIn('student_id', $f['ids'] ?: [0]);
+        } else { // Sprint 15D: demo pilot students never count in real outcomes
+            $q->whereNotIn('student_id', PilotStudent::query()->whereIn('pilot_id', Pilot::query()->where('demo', true)->select('id'))->select('student_id'));
         }
 
         return $q->pluck('student_id');

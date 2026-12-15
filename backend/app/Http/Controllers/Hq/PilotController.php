@@ -3,14 +3,20 @@
 namespace App\Http\Controllers\Hq;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Exam;
 use App\Models\Pilot;
+use App\Services\Pilots\DemoPilot;
+use App\Services\Pilots\GateThree;
+use App\Services\Pilots\PilotReport;
 use App\Services\Pilots\Pilots;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /** Sprint 15C: HQ → Pilots. Set up, lock and run a pilot. */
 class PilotController extends Controller
@@ -23,6 +29,7 @@ class PilotController extends Controller
                 'starts_on' => $p->starts_on?->toDateString(), 'students' => $p->students_count,
             ]),
             'exams' => Exam::query()->where('is_active', true)->orderBy('id')->get(['id', 'name']),
+            'demo' => app(DemoPilot::class)->exists(),
         ]);
     }
 
@@ -67,6 +74,39 @@ class PilotController extends Controller
         $pilots->start($pilot, $request->user());
 
         return back()->with('success', 'Started. The criteria are locked and the starting check is open for '.$pilot->window_days.' days.');
+    }
+
+    /** Sprint 15D: the pilot analysis and the Gate 3 checklist. */
+    public function report(Pilot $pilot, PilotReport $reports, GateThree $gate): Response
+    {
+        abort_if($pilot->status === 'draft', 404);
+        $report = $reports->build($pilot);
+
+        return Inertia::render('hq/pilots/report', ['id' => $pilot->id, 'report' => $report, 'gate' => $gate->check($pilot, $report)]);
+    }
+
+    public function pdf(Pilot $pilot, PilotReport $reports, GateThree $gate): HttpResponse
+    {
+        abort_if($pilot->status === 'draft', 404);
+        $report = $reports->build($pilot);
+        $name = 'pilot-report-'.$pilot->id.($pilot->demo ? '-demo' : '').'.pdf';
+
+        return Pdf::loadView('pilots.report', ['r' => $report, 'gate' => $gate->check($pilot, $report)])->setPaper('a4')->download($name);
+    }
+
+    /** Sprint 15D: a clearly marked demo pilot to rehearse the flow and Gate 3, or remove it. */
+    public function demo(Request $request, DemoPilot $demo): RedirectResponse
+    {
+        if ($request->boolean('remove')) {
+            $demo->remove();
+            AuditLog::record('pilot.demo_removed', null, []);
+
+            return redirect('/hq/pilots')->with('success', 'Demo pilot and its sample students removed.');
+        }
+        $pilot = $demo->create($request->user());
+        AuditLog::record('pilot.demo_created', $pilot, []);
+
+        return redirect("/hq/pilots/{$pilot->id}/report")->with('success', 'Demo pilot created with sample data. It is kept out of HQ → Outcomes.');
     }
 
     public function end(Pilot $pilot, Pilots $pilots): RedirectResponse
