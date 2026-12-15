@@ -6,7 +6,11 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors } from '@mva/shared';
 import { useEffect } from 'react';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { registerOvernight } from '@/lib/background';
+import { deviceTier } from '@/lib/device';
+import { saveCrash, takeCrashes } from '@/lib/offline';
+import { setDeviceTier, startReporting } from '@/lib/reporting';
 import { listenForTipTaps } from '@/lib/notifications';
 import { SessionProvider } from '@/lib/session';
 
@@ -14,6 +18,9 @@ export default function RootLayout() {
   // If the font cannot load (offline first run), the app carries on with the system font.
   useEffect(() => {
     registerOvernight();
+    // Sprint 15A: crash and error reports; crashes saved before the last close go first.
+    startReporting(takeCrashes(), saveCrash);
+    deviceTier().then(setDeviceTier, () => undefined);
     return listenForTipTaps();
   }, []);
   const [loaded, error] = useFonts({
@@ -29,13 +36,15 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <SessionProvider>
         <StatusBar style="light" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-            animation: 'fade',
-          }}
-        />
+        <ErrorBoundary>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
+              animation: 'fade',
+            }}
+          />
+        </ErrorBoundary>
       </SessionProvider>
     </SafeAreaProvider>
   );

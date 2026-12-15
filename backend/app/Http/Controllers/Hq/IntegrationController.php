@@ -12,6 +12,7 @@ use App\Services\Costs\VideoCosts;
 use App\Services\Identity\Phone;
 use App\Services\Integrations\Catalogue;
 use App\Services\Messaging\Messenger;
+use App\Services\Ops\Sentry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -140,6 +141,7 @@ class IntegrationController extends Controller
                 Integration::KIND_SMS => $this->sendTestCode($i, $phone, 'sms'),
                 Integration::KIND_PAYMENTS => app(Razorpay::class)->test($i),
                 Integration::KIND_PAYOUTS => app(RazorpayX::class)->test($i),
+                Integration::KIND_MONITORING => app(Sentry::class)->test($i),
                 default => ['ok' => null, 'message' => 'Test it on its own page.'],
             };
         } catch (Throwable $e) {

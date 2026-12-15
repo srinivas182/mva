@@ -53,6 +53,11 @@ export async function downloadAhead(_: ApiClient) {
   return 0;
 }
 export function queue(_: unknown) {}
+// Sprint 15A: on the web a crash is reported straight away (the page stays open), so nothing is kept.
+export function saveCrash(_: unknown): void {}
+export function takeCrashes(): [] {
+  return [];
+}
 export async function flush(_: ApiClient) {
   return 0;
 }

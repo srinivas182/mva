@@ -1,6 +1,7 @@
 import type { Lesson, ReportView } from '@mva/shared';
 import { colors, radius, spacing } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
+import { reportSlow } from '@/lib/reporting';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { RayDiagram2D } from '@/components/lesson/RayDiagram2D';
@@ -50,15 +51,20 @@ export default function LessonScreen() {
 
   useEffect(() => {
     stats.current.since = Date.now();
+    const started = Date.now();
     // A downloaded copy opens instantly and uses no data; otherwise stream it.
     loadDownloaded(Number(id)).then((saved) => {
       if (saved) {
         setOfflineModels(saved.models);
         setLesson(saved.lesson);
+        reportSlow('lesson-offline', Date.now() - started);
         return;
       }
       api.lesson(Number(id)).then(
-        (r) => setLesson(r.lesson),
+        (r) => {
+          setLesson(r.lesson);
+          reportSlow('lesson', Date.now() - started); // Sprint 15A: slow lesson opens are reported
+        },
         () => setError(t.common.somethingWrong),
       );
     });
@@ -128,6 +134,7 @@ export default function LessonScreen() {
         try_wrong: stats.current.wrong,
         completed,
         offline: !!offlineModels,
+        client_id: `p-${lesson.id}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, // Sprint 15A: a replay counts once
       };
       api.lessonProgress(lesson.id, body).then(
         () => {

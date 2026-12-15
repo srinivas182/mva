@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BillingController;
+use App\Http\Controllers\Api\V1\ClientReportController;
 use App\Http\Controllers\Api\V1\CollegeController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DoubtController;
@@ -40,21 +41,21 @@ Route::prefix('auth')->name('api.auth.')->middleware('throttle:auth')->group(fun
 
 Route::middleware(['auth:sanctum', 'student'])->name('api.')->group(function () {
     Route::get('me', [AuthController::class, 'me'])->name('me');
-    Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+    Route::post('auth/logout', [AuthController::class, 'logout'])->middleware('throttle:auth')->name('auth.logout');
 
     Route::get('consent/notice', [ConsentController::class, 'notice'])->name('consent.notice');
     Route::get('consent', [ConsentController::class, 'status'])->name('consent.status');
-    Route::post('consent', [ConsentController::class, 'store'])->name('consent.store');
+    Route::post('consent', [ConsentController::class, 'store'])->middleware('throttle:parent-consent')->name('consent.store');
     Route::post('consent/parent', [ConsentController::class, 'requestParent'])->middleware('throttle:parent-consent')->name('consent.parent');
-    Route::post('consent/withdraw', [ConsentController::class, 'withdraw'])->name('consent.withdraw');
+    Route::post('consent/withdraw', [ConsentController::class, 'withdraw'])->middleware('throttle:parent-consent')->name('consent.withdraw');
     Route::post('account/delete', [ConsentController::class, 'destroy'])->middleware('throttle:parent-consent')->name('account.delete');
 });
 
 // Onboarding and the starting check: only after consent is complete.
 Route::middleware(['auth:sanctum', 'student:consented'])->name('api.')->group(function () {
     Route::get('onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
-    Route::post('onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
-    Route::post('diagnostics', [OnboardingController::class, 'startDiagnostic'])->name('diagnostics.start');
+    Route::post('onboarding', [OnboardingController::class, 'store'])->middleware('throttle:task-done')->name('onboarding.store');
+    Route::post('diagnostics', [OnboardingController::class, 'startDiagnostic'])->middleware('throttle:test-start')->name('diagnostics.start');
     Route::get('diagnostics/{diagnostic}/next', [OnboardingController::class, 'next'])->name('diagnostics.next');
     Route::post('diagnostics/{diagnostic}/answers', [OnboardingController::class, 'answer'])->middleware('throttle:check-answer')->name('diagnostics.answer');
     Route::get('diagnostics/{diagnostic}/map', [OnboardingController::class, 'map'])->name('diagnostics.map');
@@ -83,7 +84,7 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.le
 // Practice (Sprint 5): the ladder, mistake notebook, flashcards and examiner card.
 Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.practice.')->group(function () {
     Route::get('practice', [PracticeController::class, 'overview'])->name('overview');
-    Route::post('practice/sessions', [PracticeController::class, 'start'])->name('start');
+    Route::post('practice/sessions', [PracticeController::class, 'start'])->middleware('throttle:test-start')->name('start');
     Route::get('practice/sessions/{session}', [PracticeController::class, 'show'])->name('show');
     Route::post('practice/sessions/{session}/hint', [PracticeController::class, 'hint'])->middleware('throttle:practice-hint')->name('hint');
     Route::post('practice/sessions/{session}/answers', [PracticeController::class, 'answer'])->middleware('throttle:practice-answer')->name('answer');
@@ -215,3 +216,6 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('wellbeing')->n
     Route::get('counselling/{session}/chat', 'chat')->name('chat');
     Route::post('counselling/{session}/chat', 'chatSay')->middleware('throttle:30,1')->name('chat.say');
 });
+
+// Sprint 15A: crash, error, slow-screen and failed-sync reports from the app (also before sign-in).
+Route::post('client-reports', [ClientReportController::class, 'store'])->middleware('throttle:client-report')->name('api.client_reports');

@@ -7,6 +7,7 @@ use App\Enums\ReviewStatus;
 use App\Models\AppSetting;
 use App\Models\ContentItem;
 use App\Models\Exam;
+use App\Models\LessonProgress;
 use App\Models\LessonScene;
 use App\Models\ModelAsset;
 use App\Models\PlanTask;
@@ -130,6 +131,12 @@ class LessonApiTest extends TestCase
         $this->postJson($url, ['scene_index' => 2, 'seconds' => 30, 'completed' => true, 'offline' => true])->assertJson(['progress' => ['completed' => true, 'percent' => 100]]);
         $this->assertSame('done', PlanTask::where('kind', 'lesson')->value('status'));
         $this->postJson($url, ['scene_index' => 999])->assertJsonValidationErrors('scene_index');
+
+        // Sprint 15A: an offline update the phone sends twice (the answer was lost on a bad network) counts once.
+        $this->postJson($url, ['scene_index' => 2, 'seconds' => 25, 'try_right' => 1, 'client_id' => 'p-abc-1'])->assertOk();
+        $this->postJson($url, ['scene_index' => 2, 'seconds' => 25, 'try_right' => 1, 'client_id' => 'p-abc-1'])->assertOk();
+        $p = LessonProgress::query()->where('student_id', $this->student->id)->sole();
+        $this->assertSame([105, 3], [$p->seconds, $p->try_right]);
     }
 
     public function test_lessons_need_consent(): void

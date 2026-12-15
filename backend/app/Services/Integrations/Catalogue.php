@@ -75,6 +75,14 @@ class Catalogue
                 ['name' => 'caller_id', 'label' => 'ExoPhone (caller ID)', 'pattern' => '^0?[0-9]{10,12}$'],
             ],
         ],
+        'monitoring:sentry' => [
+            'kind' => Integration::KIND_MONITORING, 'provider' => 'sentry', 'title' => 'Error tracking (Sentry)',
+            'about' => 'Optional. Server errors, app crashes and failed offline syncs are always listed on HQ → System health; with Sentry connected they also go to your Sentry project, with alerts by email. The free Developer plan covers one user and a monthly error quota, so each problem is sent when first seen and then at most once an hour. Personal details are removed before sending. In Sentry: Project → Settings → Client Keys (DSN).',
+            'fields' => [
+                ['name' => 'api_key', 'label' => 'DSN', 'secret' => true],
+                ['name' => 'environment', 'label' => 'Environment name', 'placeholder' => 'production'],
+            ],
+        ],
         'video_account:bunny' => [
             'kind' => Integration::KIND_VIDEO_ACCOUNT, 'provider' => 'bunny', 'title' => 'Bunny account (billing)',
             'about' => 'Account API key, used only to read this month\'s charges, balance and data delivered for the cost card.',

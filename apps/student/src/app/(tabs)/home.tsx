@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { LogoMark } from '@/components/brand';
 import { CountdownCard } from '@/components/CountdownCard';
+import { reportSlow } from '@/lib/reporting';
 import { ExamDayCard } from '@/components/ExamDayCard';
 import { ErrorText, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
@@ -79,6 +80,7 @@ export default function Home() {
     useCallback(() => {
       let active = true;
       (async () => {
+        const started = Date.now();
         await flush(api); // progress made offline goes first
         try {
           const today = await api.planToday();
@@ -86,6 +88,7 @@ export default function Home() {
           if (active) {
             setDay(today);
             setOffline(false);
+            reportSlow('home', Date.now() - started); // Sprint 15A: slow first paint on Today is reported
           }
           api.planChapters().then(
             (r) => {

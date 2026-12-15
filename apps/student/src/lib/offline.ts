@@ -1,10 +1,11 @@
 import type { LiteSetting } from './deviceTier';
-import type { ApiClient, Lesson, OfflineSitting, PlanDay, PracticePack } from '@mva/shared';
+import type { ApiClient, ClientReport, Lesson, OfflineSitting, PlanDay, PracticePack } from '@mva/shared';
 import { getRandomBytes } from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Network from 'expo-network';
 import { applyPackChanges } from './offlinePractice';
-import { expiresAt, isExpired, lessonsAhead, mayDownload, practiceAhead } from './offlineRules';
+import { expiresAt, isExpired, lessonsAhead, mayDownload, outboxDecision, practiceAhead } from './offlineRules';
+import { report } from './reporting';
 import { storage } from './storage';
 import { fromBase64, fromUtf8, open, seal, toBase64, utf8 } from './vault';
 
@@ -253,10 +254,11 @@ export async function downloadAhead(api: ApiClient): Promise<number> {
 
 // ---- Outbox: progress and "done" taps made offline, sent when back online ----
 
-type OutItem =
+type OutItem = (
   | { kind: 'progress'; lesson: number; body: Parameters<ApiClient['lessonProgress']>[1] }
   | { kind: 'done'; task: number }
-  | { kind: 'practice'; sitting: OfflineSitting };
+  | { kind: 'practice'; sitting: OfflineSitting }
+) & { tries?: number };
 
 function readOutbox(): OutItem[] {
   const f = json('outbox.json');
@@ -287,11 +289,42 @@ export async function flush(api: ApiClient): Promise<number> {
       else if (item.kind === 'practice') await api.practiceSync([item.sitting]);
       else await api.completeTask(item.task);
     } catch (e) {
-      if ((e as { status?: number }).status === undefined) left.push(item); // still offline: keep it
+      const status = (e as { status?: number }).status;
+      const tries = (item.tries ?? 0) + (status === undefined ? 0 : 1);
+      // Sprint 15A: server trouble is retried; a refusal is reported and dropped so it never blocks the rest.
+      if (outboxDecision(status, tries) === 'keep') left.push({ ...item, tries });
+      else report({ kind: 'sync', message: `${item.kind} (${status})`, screen: 'outbox' });
     }
   }
   writeOutbox(left);
   return items.length - left.length;
+}
+
+// ---- Sprint 15A: crash reports survive the crash: written here, sent on the next start ----
+
+export function saveCrash(r: ClientReport): void {
+  const f = json('crashes.json');
+  let list: ClientReport[] = [];
+  try {
+    list = f.exists ? (JSON.parse(f.textSync()) as ClientReport[]) : [];
+  } catch {
+    list = [];
+  }
+  if (f.exists) f.delete();
+  f.create();
+  f.write(JSON.stringify([...list, r].slice(-10)));
+}
+
+export function takeCrashes(): ClientReport[] {
+  const f = json('crashes.json');
+  if (!f.exists) return [];
+  try {
+    return JSON.parse(f.textSync()) as ClientReport[];
+  } catch {
+    return [];
+  } finally {
+    f.delete();
+  }
 }
 
 // ---- Tests in progress (Sprint 6): answers kept on the phone so nothing is lost offline ----

@@ -1,6 +1,6 @@
 # Sprint 15 — Pilot hardening, outcome dashboards, pilot analysis, Gate 3
 
-Status: **start review posted 15 Dec 2026, waiting for Srini's approval.**
+Status: **approved 15 Dec 2026** ("yes proceed and complete it"): Gate 3 is rehearsed on a demo pilot now and passed on the first real pilot after deployment; the proposed success criteria stand (HQ can edit them until a pilot starts); the comparison group is optional, from the same colleges. Question 4: Sentry, which has a free Developer plan (5,000 errors a month, one user). Error reports are kept in MVA as well, so HQ always sees them, and are also sent to Sentry once its DSN is entered in HQ → Integrations. "Watchover" could not be found as an error-tracking service; Watchtower is a WordPress uptime plugin, so it does not fit a Laravel and Expo stack.
 
 ## Start-of-sprint review
 
@@ -96,3 +96,18 @@ Context that changes how this sprint can work:
 - J-PAL, Mindspark scale-up in Rajasthan: https://www.povertyactionlab.org/print/pdf/node/8138364?lang=en
 - J-PAL, Mindspark Delhi trial: https://www.povertyactionlab.org/id/print/pdf/node/2242?lang=en
 - Muralidharan and Singh, Mindspark Rajasthan (Oct 2025): https://cdep.sipa.columbia.edu/sites/cdep.sipa.columbia.edu/files/content/Mindspark_Rajasthan%20(7%20October%202025).pdf
+
+## Progress — Sprint 15A (15 Dec 2026)
+
+| Item | Where | Verified by |
+| --- | --- | --- |
+| Server errors are grouped by problem (not by person) with phone numbers, emails and tokens removed. Each shows a count and where it happened, and reopens if it comes back after being marked fixed | `Issues`, exception handler in `bootstrap/app.php` | `IssuesTest` |
+| App crashes (saved on the phone and sent on the next start), errors, slow screens (Today and lessons over 3 s, with median timings) and offline items the server refused. Works before sign-in; scrubbed on the phone and again on the server | API `/client-reports`; app `lib/reporting.ts`, `ErrorBoundary` | `IssuesTest`; app tsc |
+| Sentry (decision 4): optional, with a DSN in HQ → Integrations and a test event. Each problem is sent when first seen and then at most once an hour, to stay within the free plan; slow screens stay in MVA only | `Sentry`, `ForwardIssue` | `IssuesTest` |
+| HQ → System health: the scheduler (heartbeat every minute), background jobs, the AI service, disk, backups and the restore drill, plus open problems | `Health`, `hq/system` | `IssuesTest`, `BackupsTest` |
+| Nightly database backup (2:10 am), weekly restore drill (Sunday), keeping the newest 14 plus one a week for 8 weeks; "Back up now" and "Run restore drill" on the health page; step-by-step restore guide | `Backups`, `mva:backup`, `mva:backup-verify`, `docs/setup/backup-and-restore.md` | `BackupsTest` (a tampered file fails the drill) |
+| Offline sync: server trouble is retried up to 8 times, a refusal is dropped and reported instead of blocking the rest, and lesson progress sent twice counts once | app `outboxDecision`, `offline.ts`; `LessonCatalog::record` | app test "offline items …"; `LessonApiTest` |
+| Rate limits: a baseline limit on every API write (120 a minute), tighter limits on sign-in, consent, onboarding, starting tests and practice, and reports | `ThrottleApiWrites`, `routes/api.php` | `HardeningTest` |
+| Every migration rolls back and forward again. Three broken rollbacks were found and fixed (an index left on a dropped column) | migrations | `MigrationsTest` |
+
+Tests: backend 301 passed; app 32 passed.

@@ -448,6 +448,11 @@ export const en = {
       tourBanner: 'Practice round: nothing here is saved or marked.',
     },
   },
+  oops: {
+    title: 'Something went wrong on this screen',
+    body: 'Your work is saved. We have been told about it, without any of your details. Try again, or go back.',
+    retry: 'Try again',
+  },
   countdown: {
     days: (n: number, exam: string) => (n === 0 ? `${exam} is today` : n === 1 ? `${exam} is tomorrow` : `${n} days to ${exam}`),
     finalWeek: 'Final week: revision only. No new chapters, just sharper recall of the ones you know.',

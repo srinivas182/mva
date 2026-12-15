@@ -61,3 +61,20 @@ export function practiceAhead(
   }
   return ids;
 }
+
+/**
+ * Sprint 15A: what to do with an offline item that failed to send. No status means no
+ * connection: keep it. Server trouble (5xx), "too many requests" and timeouts: keep and try
+ * again later, up to MAX_TRIES. Any other answer (the server said no, or already has it) will
+ * never succeed, so drop it and report it, rather than blocking the rest of the outbox.
+ */
+export const MAX_TRIES = 8;
+
+export function outboxDecision(status: number | undefined, tries: number): 'keep' | 'drop' {
+  if (status === undefined) return 'keep';
+  const retryable = status >= 500 || status === 429 || status === 408;
+  return retryable && tries < MAX_TRIES ? 'keep' : 'drop';
+}
+
+/** Screens slower than this to show their first content are reported (budget for low-end phones). */
+export const SLOW_SCREEN_MS = 3000;

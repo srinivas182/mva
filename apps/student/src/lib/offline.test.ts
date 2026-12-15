@@ -1,7 +1,17 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { expiresAt, friendlySize, isExpired, isNight, lessonsAhead, mayDownload, practiceAhead } from './offlineRules.ts';
+import {
+  expiresAt,
+  friendlySize,
+  isExpired,
+  isNight,
+  lessonsAhead,
+  MAX_TRIES,
+  mayDownload,
+  outboxDecision,
+  practiceAhead,
+} from './offlineRules.ts';
 import { fromBase64, fromUtf8, open, seal, toBase64, utf8 } from './vault.ts';
 
 test('downloads use Wi-Fi by default, mobile data only when switched on, never with no connection', () => {
@@ -84,4 +94,13 @@ test('practice packs: practice and revision in the next three days, once per cha
     { date: 'd4', tasks: [{ kind: 'practice', status: 'planned', unit_id: 9 }] },
   ];
   assert.deepEqual(practiceAhead(days), [4, 8]);
+});
+
+test('offline items: kept when there is no signal or the server is struggling, dropped when the server says no', () => {
+  assert.equal(outboxDecision(undefined, 50), 'keep'); // no connection: keep however long it takes
+  assert.equal(outboxDecision(503, 1), 'keep');
+  assert.equal(outboxDecision(429, 3), 'keep');
+  assert.equal(outboxDecision(500, MAX_TRIES), 'drop'); // tried enough
+  assert.equal(outboxDecision(422, 1), 'drop'); // will never succeed; reported instead of blocking the outbox
+  assert.equal(outboxDecision(404, 1), 'drop');
 });
