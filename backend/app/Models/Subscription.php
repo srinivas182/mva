@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A period of access: the free trial, a paid plan, or a code from a school or partner. */
 class Subscription extends Model
 {
-    protected $fillable = ['student_id', 'package_id', 'source', 'status', 'starts_at', 'ends_at', 'renews', 'razorpay_subscription_id', 'cancelled_at'];
+    protected $fillable = ['student_id', 'package_id', 'sponsorship_id', 'source', 'status', 'starts_at', 'ends_at', 'renews', 'razorpay_subscription_id', 'cancelled_at'];
 
     protected function casts(): array
     {

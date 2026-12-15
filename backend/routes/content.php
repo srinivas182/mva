@@ -20,6 +20,7 @@ use App\Http\Controllers\Hq\PlannerController;
 use App\Http\Controllers\Hq\ReferralController as HqReferralController;
 use App\Http\Controllers\Hq\ReportController;
 use App\Http\Controllers\Hq\SiteBuilderController;
+use App\Http\Controllers\Hq\SponsorController;
 use App\Http\Controllers\Hq\StudentController;
 use App\Http\Controllers\Hq\SyllabusImportController;
 use App\Http\Controllers\Hq\TeacherController;
@@ -233,6 +234,11 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('referrals/partners/{partner}/payout', [HqReferralController::class, 'payout'])->name('referrals.partners.payout');
     Route::post('referrals/applications/{application}/approve', [HqReferralController::class, 'approve'])->name('referrals.applications.approve');
     Route::post('referrals/applications/{application}/decline', [HqReferralController::class, 'decline'])->name('referrals.applications.decline');
+    // Sprint 11: sponsors and sponsored colleges.
+    Route::get('sponsors', [SponsorController::class, 'index'])->name('sponsors.index');
+    Route::put('sponsors/colleges/{partner}', [SponsorController::class, 'college'])->name('sponsors.college');
+    Route::post('sponsors/{sponsorship}/link', [SponsorController::class, 'link'])->name('sponsors.link');
+    Route::post('sponsors/{sponsorship}/cancel', [SponsorController::class, 'cancel'])->name('sponsors.cancel');
     // Sprint 10F: the four college rules as settings; MVA mentors.
     Route::get('college-settings', [CollegeSettingsController::class, 'index'])->name('college-settings.index');
     Route::post('college-settings', [CollegeSettingsController::class, 'save'])->name('college-settings.save');

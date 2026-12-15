@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /** Sprint 9C: seats a partner buys in bulk for its students. */
 class SeatOrder extends Model
 {
-    protected $fillable = ['partner_id', 'package_id', 'seats', 'list_price_inr', 'discount_pct', 'amount_paise', 'status', 'method', 'buyer',
+    protected $fillable = ['partner_id', 'sponsorship_id', 'package_id', 'seats', 'list_price_inr', 'discount_pct', 'amount_paise', 'status', 'method', 'buyer',
         'razorpay_link_id', 'razorpay_link_url', 'razorpay_payment_id', 'utr', 'paid_at', 'expires_at', 'created_by', 'confirmed_by'];
 
     protected function casts(): array

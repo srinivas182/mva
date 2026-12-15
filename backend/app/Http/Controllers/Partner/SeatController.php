@@ -32,13 +32,13 @@ class SeatController extends Controller
 
         return Inertia::render('partner/seats', [
             'counts' => $this->seats->counts($p),
-            'seats' => Seat::query()->where('partner_id', $p->id)->whereIn('status', ['assigned', 'used'])->with('student:id,name')->orderByDesc('assigned_at')->limit(500)->get()
+            'seats' => Seat::query()->where('partner_id', $p->id)->whereNull('sponsorship_id')->whereIn('status', ['assigned', 'used'])->with('student:id,name')->orderByDesc('assigned_at')->limit(500)->get()
                 ->map(fn (Seat $x) => [
                     'id' => $x->id, 'code' => $x->code, 'status' => $x->status, 'phone' => $x->phone ? '••••'.substr($x->phone, -4) : null, 'label' => $x->label,
                     'given' => $x->assigned_at?->timezone('Asia/Kolkata')->format('d M Y'), 'used' => $x->used_at?->timezone('Asia/Kolkata')->format('d M Y'),
                     'student' => $x->student?->name, 'can_take_back' => $x->status === 'assigned' && ($x->assigned_at?->diffInHours(now()) <= 24 || $x->assigned_at?->diffInDays(now()) >= $s['takeback_days']),
                 ]),
-            'orders' => $money ? SeatOrder::query()->where('partner_id', $p->id)->with('package:id,name', 'invoice:id,seat_order_id,number')->latest('id')->get()->map(fn (SeatOrder $o) => [
+            'orders' => $money ? SeatOrder::query()->where('partner_id', $p->id)->whereNull('sponsorship_id')->with('package:id,name', 'invoice:id,seat_order_id,number')->latest('id')->get()->map(fn (SeatOrder $o) => [
                 'id' => $o->id, 'package' => $o->package->name, 'seats' => $o->seats, 'discount_pct' => $o->discount_pct, 'amount' => $o->amount_paise / 100,
                 'status' => $o->status, 'method' => $o->method, 'pay_url' => $o->status === 'awaiting_payment' ? $o->razorpay_link_url : null,
                 'at' => $o->created_at->timezone('Asia/Kolkata')->format('d M Y'), 'expires' => $o->expires_at?->timezone('Asia/Kolkata')->format('d M Y'),

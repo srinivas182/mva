@@ -133,9 +133,12 @@ class Seats
                 'expires_at' => now()->addMonthsNoOverflow((int) self::settings()['expiry_months']), 'confirmed_by' => $by?->id,
             ]);
             for ($i = 0; $i < $order->seats; $i++) {
-                Seat::query()->create(['seat_order_id' => $order->id, 'partner_id' => $order->partner_id, 'code' => $this->newCode(), 'status' => 'available']);
+                Seat::query()->create(['seat_order_id' => $order->id, 'sponsorship_id' => $order->sponsorship_id, 'partner_id' => $order->partner_id, 'code' => $this->newCode(), 'status' => 'available']);
             }
             $this->invoices->issueForSeats($order);
+            if ($order->sponsorship_id) { // Sprint 11: the college's confirmed students start
+                app(Sponsorships::class)->paid($order);
+            }
             AuditLog::record('seats.paid', $order, ['utr' => $utr, 'razorpay' => $razorpayPaymentId], $by ? 'user' : 'system', $by?->id);
 
             return $order->fresh();
@@ -229,7 +232,7 @@ class Seats
 
         return DB::transaction(function () use ($student, $code, $fail) {
             $seat = Seat::query()->with('order.package', 'partner')->where('code', $code)->lockForUpdate()->first();
-            if (! $seat) {
+            if (! $seat || $seat->sponsorship_id) { // sponsored seats go only through the college's confirmation
                 $fail('That code is not right. Check the letters and try again.');
             }
             if ($seat->student_id === $student->id) {
@@ -268,15 +271,15 @@ class Seats
 
     public function counts(Partner $partner): array
     {
-        $by = Seat::query()->where('partner_id', $partner->id)->selectRaw('status, count(*) n')->groupBy('status')->pluck('n', 'status');
-        $printed = Seat::query()->where('partner_id', $partner->id)->where('status', 'available')->whereNotNull('printed_at')->count();
+        $by = Seat::query()->where('partner_id', $partner->id)->whereNull('sponsorship_id')->selectRaw('status, count(*) n')->groupBy('status')->pluck('n', 'status');
+        $printed = Seat::query()->where('partner_id', $partner->id)->whereNull('sponsorship_id')->where('status', 'available')->whereNotNull('printed_at')->count();
 
         return ['available' => (int) ($by['available'] ?? 0) - $printed, 'printed' => $printed, 'assigned' => (int) ($by['assigned'] ?? 0), 'used' => (int) ($by['used'] ?? 0), 'expired' => (int) ($by['expired'] ?? 0)];
     }
 
     private function available(Partner $partner)
     {
-        return Seat::query()->where('partner_id', $partner->id)->where('status', 'available')
+        return Seat::query()->where('partner_id', $partner->id)->whereNull('sponsorship_id')->where('status', 'available')
             ->whereHas('order', fn ($q) => $q->where('status', 'paid')->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now())))->orderBy('id');
     }
 

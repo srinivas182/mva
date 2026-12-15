@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Partner\BatchController;
+use App\Http\Controllers\Partner\CollegeStudentController;
 use App\Http\Controllers\Partner\MentorController;
 use App\Http\Controllers\Partner\PayoutController;
 use App\Http\Controllers\Partner\PortalController;
 use App\Http\Controllers\Partner\SeatController;
+use App\Http\Controllers\Partner\SponsorController;
 use App\Http\Controllers\PartnerPublicController;
 use App\Http\Controllers\PayController;
 use App\Http\Controllers\PayPlansController;
@@ -87,6 +89,22 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefi
 });
 Route::get('batch-consent/{member}', [PartnerPublicController::class, 'batchConsent'])->middleware('signed')->name('batch-consent.show');
 Route::post('batch-consent/{member}', [PartnerPublicController::class, 'batchAnswer'])->middleware(['signed', 'throttle:10,1'])->name('batch-consent.answer');
+
+// Sprint 11: sponsors (organisations and CSR) and the college confirming its students.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefix('partner/sponsor')->name('partner.sponsor')->controller(SponsorController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::post('/', 'store')->name('.store');
+    Route::post('{sponsorship}/top-up', 'topUp')->name('.top-up');
+    Route::get('{sponsorship}/report', 'report')->name('.report');
+    Route::get('{sponsorship}/certificate', 'certificate')->name('.certificate');
+    Route::get('{sponsorship}/report.csv', 'csv')->name('.csv');
+});
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefix('partner/college-students')->name('partner.college-students')->controller(CollegeStudentController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::post('/', 'upload')->middleware('throttle:20,1')->name('.upload');
+    Route::post('{student}/confirm', 'confirm')->name('.confirm');
+    Route::post('{student}/remove', 'remove')->name('.remove');
+});
 
 // Sprint 10C: the college gives mentors their caseloads; the mentor dashboard.
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefix('partner/mentors')->name('partner.mentors.')->controller(MentorController::class)->group(function () {

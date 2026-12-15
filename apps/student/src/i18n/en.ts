@@ -752,6 +752,12 @@ export const en = {
     code: 'Have a code from a friend, your school or a partner?',
     codePlaceholder: 'Enter the code',
     invited: (days: number, from: string) => `Welcome! ${days} extra free days, thanks to ${from}.`,
+    collegeJoined: (college: string, status: string, covered: boolean) =>
+      covered
+        ? `Welcome! ${college} has you covered: your full plan is ready for the year.`
+        : status === 'confirmed'
+          ? `${college} has confirmed you. Your plan starts as soon as your college's sponsorship begins.`
+          : `Thanks! ${college} will confirm you soon. Keep learning meanwhile.`,
     groupJoined: (name: string) => `You joined ${name}. Find it under Me → Study groups.`,
     classFound: (batch: string, college: string) => `Found ${batch} at ${college}. Open Me to see what your lecturers will see, and join.`,
     redeem: 'Use code',

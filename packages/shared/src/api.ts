@@ -508,7 +508,7 @@ export interface Access {
   state: 'open' | 'trial' | 'active' | 'past_due' | 'ended';
   until: string | null;
   days_left: number;
-  source: 'trial' | 'payment' | 'code' | null;
+  source: 'trial' | 'payment' | 'code' | 'seat' | 'referral' | 'sponsor' | null;
   package: string | null;
   renews: boolean;
   payments_open: boolean;
@@ -808,6 +808,7 @@ export function createApiClient(
         invited?: { days: number; from: string; until: string | null };
         batch?: CollegeClass;
         group?: { id: number; name: string };
+        college?: { college: string; status: 'pending' | 'confirmed' | 'removed'; covered: boolean };
         access: Access;
       }>('POST', '/billing/redeem', { code }),
     /** Sprint 8A: the student's invite code and what it has earned. */

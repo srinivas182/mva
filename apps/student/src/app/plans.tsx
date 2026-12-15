@@ -100,15 +100,17 @@ export default function Plans() {
       const r = await api.redeem(code);
       setAccess(r.access);
       setMessage(
-        r.group
-          ? T.groupJoined(r.group.name)
-          : r.batch
-            ? T.classFound(r.batch.batch, r.batch.college)
-            : r.invited
-              ? T.invited(r.invited.days, r.invited.from)
-              : r.redeemed
-                ? T.redeemed(r.redeemed.days, day(r.redeemed.until))
-                : null,
+        r.college
+          ? T.collegeJoined(r.college.college, r.college.status, r.college.covered)
+          : r.group
+            ? T.groupJoined(r.group.name)
+            : r.batch
+              ? T.classFound(r.batch.batch, r.batch.college)
+              : r.invited
+                ? T.invited(r.invited.days, r.invited.from)
+                : r.redeemed
+                  ? T.redeemed(r.redeemed.days, day(r.redeemed.until))
+                  : null,
       );
       setCode('');
     } catch (e) {

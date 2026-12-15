@@ -1,0 +1,63 @@
+{
+    "slug": "sponsor-terms",
+    "title": "Sponsor terms · Mayura Virtual Academy",
+    "description": "The terms for companies, foundations, trusts and donors who sponsor students and colleges on Mayura Virtual Academy.",
+    "blocks": [
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Sponsor terms",
+                "body": "Version 2026-12-v1, 15 December 2026. These terms are between MCSpoorthi IT Solutions Private Limited, trading as Mayura Consultancy Services (\"MVA\", \"we\"), and the sponsor named in the sponsor portal (\"you\"): a company acting through its CSR committee, a foundation, a trust or a person. The sponsor's owner accepts them in the portal. This draft is to be reviewed by our lawyer before launch."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "1. What you sponsor",
+                "body": "You pay for students to use Mayura Virtual Academy's NEET and/or JEE preparation for an academic year. You may buy places in bulk, or sponsor a whole college: every student the college confirms gets the same plan as any other student, with no selection test and nothing in the app that marks them out."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "2. Who is a student of the college",
+                "body": "Only the college confirms its students, by uploading its list or approving students who join with the college code. We do not let a sponsor add or remove students. If the college removes a student within 30 days of their place starting, the place goes back to you for another confirmed student."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "3. Price and payment",
+                "body": "You pay for each confirmed student at the bulk price shown in the portal (the yearly course price less the bulk discount for the number of places). We send a proforma invoice for the college's estimated strength; students start when the payment arrives, and the GST invoice follows. If more students are confirmed than you paid for, they wait until you pay for them; you are never charged without a new proforma that you accept. Places not used by the end of the academic year lapse. Sponsorships are not refundable once students have started, except for places never used, which we refund on request within 30 days of payment."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "4. What you see",
+                "body": "You see totals for each college: how many students are learning, study days, hours, questions answered, tests taken and how scores moved. You never see student names, phone numbers, ranks, or anything about wellbeing or counselling. Learning figures are shown only when at least 10 sponsored students have started, so that no student can be identified."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "5. Reports and CSR",
+                "body": "We give you invoices, an impact report and a utilisation certificate for each sponsorship. Whether your spending counts as CSR under Section 135 of the Companies Act, 2013 and Schedule VII is for your board and auditors to decide; we are not an implementing agency registered in Form CSR-1. If you need one, we can work with a registered NGO you choose. We do not give legal or tax advice."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "6. Your name and conduct",
+                "body": "You may say that you sponsor the college and show the impact figures we give you. You may not contact students through MVA, collect their personal data, advertise to them in the app, or ask for anything in return from students or the college. A student may send you an optional thank-you card; it is never required."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "7. Ending",
+                "body": "Either side may end these terms with 30 days' notice. Students already sponsored keep their plan until the end of the academic year they were sponsored for. These terms follow Indian law; disputes go to the courts of Bengaluru, Karnataka."
+            }
+        }
+    ]
+}
