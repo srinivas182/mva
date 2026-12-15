@@ -4,25 +4,39 @@ namespace App\Http\Controllers\Hq;
 
 use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
+use App\Models\ContentReport;
 use App\Services\Content\Publishing;
 use App\Services\Content\Reports;
+use App\Services\Contributions\AnswerSignals;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** HQ → Reports: what students reported, fixing or dismissing it, and the publishing switch. */
 class ReportController extends Controller
 {
-    public function index(Request $request, Reports $reports): Response
+    public function index(Request $request, Reports $reports, AnswerSignals $signals): Response
     {
         return Inertia::render('hq/reports/index', [
             'items' => $reports->queue(),
+            'signals' => $signals->listed(), // Sprint 13D
             'rules' => Publishing::rules(),
             'canManage' => Gate::allows('manage-content'),
         ]);
+    }
+
+    /** Sprint 13D: the picture of what a student saw when reporting a 3D scene or model. */
+    public function snapshot(ContentReport $report): StreamedResponse
+    {
+        $path = $report->detail['snapshot'] ?? null;
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path);
     }
 
     public function resolve(Request $request, Reports $reports, string $type, int $id): RedirectResponse

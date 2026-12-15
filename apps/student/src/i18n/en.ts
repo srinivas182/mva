@@ -457,6 +457,8 @@ export const en = {
     open: 'Report a problem',
     title: 'What is wrong?',
     lead: 'Our team checks every report and fixes it. Thank you for helping every student.',
+    viewNote: 'If the 3D looks wrong or unclear, we also send a small picture of what you see now, so the expert sees it too.',
+    reached: (n: number) => (n === 1 ? 'Your fix has already helped 1 student.' : `Your fix has already helped ${n} students.`),
     reasons: {
       wrong_answer: 'The answer is wrong',
       unclear: 'It is not clear',

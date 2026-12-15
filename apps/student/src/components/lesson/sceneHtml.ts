@@ -13,7 +13,8 @@ export type PlayerEvent =
   | { type: 'end' }
   | { type: 'nogl' }
   | { type: 'error'; message: string }
-  | { type: 'quality'; value: 'low' };
+  | { type: 'quality'; value: 'low' }
+  | { type: 'view'; camera: number[] | null; target: number[] | null; t: number; image: string | null };
 
 export type PlayerCommand =
   | { type: 'load'; doc: unknown; models: Record<string, string>; autoplay?: boolean; quality?: 'low' | 'normal' }
@@ -21,7 +22,8 @@ export type PlayerCommand =
   | { type: 'pause' }
   | { type: 'seek'; t: number }
   | { type: 'rays'; id: string; objectDistance: number }
-  | { type: 'camera' };
+  | { type: 'camera' }
+  | { type: 'view' };
 
 export interface ScenePlayerHandle {
   send: (cmd: PlayerCommand) => void;

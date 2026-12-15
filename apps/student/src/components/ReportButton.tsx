@@ -1,4 +1,4 @@
-import { ApiError, colors, radius, type ReportKind, type ReportReason } from '@mva/shared';
+import { ApiError, colors, radius, type ReportKind, type ReportReason, type ReportView } from '@mva/shared';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { t } from '@/i18n/en';
@@ -20,7 +20,20 @@ const REASONS: Record<ReportKind, ReportReason[]> = {
  * Content goes live once it passes the automatic checks, so students and experts using the app
  * are the safety net; enough reports hide an item until HQ fixes it.
  */
-export function ReportButton({ kind, id, sceneIndex, card }: { kind: ReportKind; id: number; sceneIndex?: number; card?: number }) {
+export function ReportButton({
+  kind,
+  id,
+  sceneIndex,
+  card,
+  captureView,
+}: {
+  kind: ReportKind;
+  id: number;
+  sceneIndex?: number;
+  card?: number;
+  /** Sprint 13D: a 3D scene sends what the student was looking at (camera, moment and a small picture). */
+  captureView?: () => Promise<{ view: ReportView; image: string | null } | null>;
+}) {
   const { api } = useSession();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason | null>(null);
@@ -34,7 +47,17 @@ export function ReportButton({ kind, id, sceneIndex, card }: { kind: ReportKind;
     setBusy(true);
     setError(null);
     try {
-      await api.report({ kind, id, reason, note: note.trim() || undefined, scene_index: sceneIndex, card });
+      const seen = captureView && (reason === 'model_wrong' || reason === 'unclear') ? await captureView().catch(() => null) : null;
+      await api.report({
+        kind,
+        id,
+        reason,
+        note: note.trim() || undefined,
+        scene_index: sceneIndex,
+        card,
+        view: seen?.view,
+        snapshot: seen?.image ?? undefined,
+      });
       setDone(true);
       setOpen(false);
     } catch (e) {
@@ -58,6 +81,7 @@ export function ReportButton({ kind, id, sceneIndex, card }: { kind: ReportKind;
               {R.title}
             </Text>
             <Text style={styles.lead}>{R.lead}</Text>
+            {captureView ? <Text style={styles.lead}>{R.viewNote}</Text> : null}
             <View style={styles.reasons} accessibilityRole="radiogroup">
               {REASONS[kind].map((r) => (
                 <Pressable

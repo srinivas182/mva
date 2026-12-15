@@ -305,6 +305,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-content'])->prefix('hq/reports')->name('hq.reports.')->group(function () {
     Route::get('/', [ReportController::class, 'index'])->name('index');
     Route::post('settings', [ReportController::class, 'settings'])->name('settings');
+    Route::get('snapshots/{report}', [ReportController::class, 'snapshot'])->name('snapshot');
     Route::post('{type}/{id}', [ReportController::class, 'resolve'])->whereIn('type', ['question', 'scene', 'model', 'item'])->whereNumber('id')->name('resolve');
 });
 

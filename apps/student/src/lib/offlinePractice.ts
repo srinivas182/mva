@@ -1,5 +1,6 @@
 import type {
   Confidence,
+  PackChanges,
   MistakeCause,
   OfflineAnswer,
   OfflineSitting,
@@ -177,6 +178,19 @@ export class OfflineRun {
   toSitting(planTaskId: number | null, finished: boolean): OfflineSitting {
     return { unit_id: this.pack.unit_id, plan_task_id: planTaskId, finished, answers: this.answers };
   }
+}
+
+/**
+ * Sprint 13D: brings a pack on the phone up to date without downloading it again: fixed
+ * questions are replaced, hidden or removed ones go, new live ones are added. Order is kept, so
+ * a sitting in progress is not disturbed.
+ */
+export function applyPackChanges(pack: PracticePack, changes: PackChanges): PracticePack {
+  const gone = new Set(changes.remove);
+  const fixed = new Map(changes.replace.map((q) => [q.id, q]));
+  const kept = pack.questions.filter((q) => !gone.has(q.id)).map((q) => fixed.get(q.id) ?? q);
+  const have = new Set(kept.map((q) => q.id));
+  return { ...pack, version: changes.version, questions: [...kept, ...changes.add.filter((q) => !have.has(q.id))] };
 }
 
 function tomorrow(now = new Date()): string {

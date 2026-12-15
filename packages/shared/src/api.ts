@@ -415,6 +415,20 @@ export interface MyReport {
   resolved_at: string | null;
   /** Fixed since the student last looked: show the thank-you. */
   new: boolean;
+  /** Sprint 13D: students who have answered the fixed question since the fix. */
+  reached?: number | null;
+}
+/** Sprint 13D: what the student saw when reporting a 3D scene or model. */
+export interface ReportView {
+  camera: number[];
+  target: number[];
+  t: number;
+}
+export interface PackChanges {
+  version: string;
+  replace: PackQuestion[];
+  remove: number[];
+  add: PackQuestion[];
 }
 
 /** Sprint 6: tests and mocks in the real exam pattern. Answers never arrive before submitting. */
@@ -1019,10 +1033,20 @@ export function createApiClient(
     submitTest: (id: number, responses: TestResponseState[]) =>
       call<{ score: number; max_score: number; analysis: TestAnalysis; title: string }>('POST', `/tests/${id}/submit`, { responses }),
     testReview: (id: number) => call<{ questions: TestReviewItem[] }>('GET', `/tests/${id}/review`),
-    report: (r: { kind: ReportKind; id: number; reason: ReportReason; note?: string; scene_index?: number; card?: number }) =>
-      call<{ id: number; message: string }>('POST', '/reports', r),
+    report: (r: {
+      kind: ReportKind;
+      id: number;
+      reason: ReportReason;
+      note?: string;
+      scene_index?: number;
+      card?: number;
+      view?: ReportView;
+      snapshot?: string;
+    }) => call<{ id: number; message: string }>('POST', '/reports', r),
     myReports: () => call<{ reports: MyReport[] }>('GET', '/reports'),
     practicePack: (unitId: number) => call<PracticePack>('GET', `/units/${unitId}/practice-pack`),
+    packChanges: (unitId: number, ids: number[], since: string) =>
+      call<PackChanges>('POST', `/units/${unitId}/practice-pack/changes`, { ids, since }),
     practiceSync: (sittings: OfflineSitting[]) => call<{ saved: number; repeats: number }>('POST', '/practice/sync', { sittings }),
     examiner: (unitId: number) => call<ExaminerCard>('GET', `/units/${unitId}/examiner`),
     flashcards: () => call<{ cards: Flashcard[]; total: number; mastered: number }>('GET', '/flashcards'),
