@@ -20,4 +20,7 @@ return [
     'tomorrow_mistake' => 'Tomorrow this comes back from your notebook: ":stem". Think about why it went wrong before you sleep.',
     'batch_trap' => 'Your lecturer\'s trap of the week: ":stem". Many in your class fell for the same option. Look at it once more before you sleep.',
     'tomorrow_first' => 'Tomorrow starts with: :title.',
+    // Sprint 12A
+    'kind_start' => 'Start small today: one 10-minute session is a good day.',
+    'wind_down' => 'Wind down tonight: screens away 30 minutes before sleep, and a few slow breaths. Sleep helps memory more than one more hour of study.',
 ];

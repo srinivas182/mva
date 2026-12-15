@@ -275,3 +275,30 @@ class SiteDraftResponse(BaseModel):
     theme: str | None = None
     svg: str | None = None
     note: str = Field(default="", description="One line on the choices made")
+
+
+class SaathiTurn(BaseModel):
+    role: str = Field(pattern=r"^(student|saathi)$")
+    text: str = Field(max_length=1200)
+
+
+class SaathiRequest(BaseModel):
+    """Saathi (Sprint 12B): an AI companion for feelings. Not a therapist; never diagnoses."""
+
+    name: str = Field(default="", max_length=40, description="The student's first name, if any")
+    messages: list[SaathiTurn] = Field(
+        min_length=1, max_length=20, description="The conversation so far, last message from the student"
+    )
+
+
+class SaathiResponse(BaseModel):
+    reply: str = Field(
+        description="Warm, short (at most about 90 words), plain English; reflects feelings back; "
+        "no diagnosis or medicine advice"
+    )
+    risk: str = Field(
+        description="none, concern (distress worth a human) or crisis (any sign of self-harm, suicide or danger)"
+    )
+    tool: str | None = Field(
+        default=None, description="breathing, grounding, worry_box, wind_down or exam_calm, when one would help"
+    )

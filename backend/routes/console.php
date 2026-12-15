@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\StudentProfile;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
 use App\Services\Costs\VideoCosts;
@@ -8,6 +9,9 @@ use App\Services\Messaging\ParentBot;
 use App\Services\Partners\Misuse;
 use App\Services\Partners\Payouts;
 use App\Services\Partners\Seats;
+use App\Services\Wellbeing\Saathi;
+use App\Services\Wellbeing\Sessions;
+use App\Services\Wellbeing\Wellbeing;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -69,3 +73,29 @@ Artisan::command('mva:misuse-check', function (Misuse $misuse) {
     $this->info('New alerts: '.$misuse->check());
 })->purpose('Check partners and codes for misuse');
 Schedule::command('mva:misuse-check')->dailyAt('02:20')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 12A: a warm word from Gargi when a day or week went down (once each), sent in the evening.
+Artisan::command('mva:encourage', function (Wellbeing $wellbeing) {
+    $n = 0;
+    StudentProfile::query()->whereNotNull('onboarded_at')->with('student')->chunkById(500, function ($profiles) use ($wellbeing, &$n) {
+        foreach ($profiles as $p) {
+            if ($p->student && $p->student->status !== 'blocked' && $wellbeing->evaluate($p->student)) {
+                $n++;
+            }
+        }
+    });
+    $this->info("Encouragements: {$n}");
+})->purpose('Send encouragement when a day or week went down');
+Schedule::command('mva:encourage')->dailyAt('17:40')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 12B: Saathi conversations are deleted after 30 days; flagged words after 90 days.
+Artisan::command('mva:saathi-prune', function () {
+    $this->info('Deleted: '.Saathi::prune());
+})->purpose('Delete old Saathi messages');
+Schedule::command('mva:saathi-prune')->dailyAt('03:15')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 12D: a reminder about an hour before each counselling session.
+Artisan::command('mva:session-reminders', function (Sessions $sessions) {
+    $this->info('Reminders: '.$sessions->remind());
+})->purpose('Remind students of counselling sessions');
+Schedule::command('mva:session-reminders')->everyFiveMinutes()->withoutOverlapping();

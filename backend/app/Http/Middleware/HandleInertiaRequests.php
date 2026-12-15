@@ -50,6 +50,7 @@ class HandleInertiaRequests extends Middleware
                 'partnerMoney' => fn () => (bool) $request->user()?->can('partner-money'),
                 'faculty' => fn () => (bool) $request->user()?->can('faculty'),
                 'mentor' => fn () => (bool) $request->user()?->can('mentor'),
+                'counsellor' => fn () => (bool) $request->user()?->can('counsellor'), // Sprint 12C
                 'sponsor' => fn () => (bool) ($request->user()?->can('partner') && $request->user()->partner?->isSponsor()), // Sprint 11
             ],
             'auth' => [

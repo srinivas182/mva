@@ -64,6 +64,17 @@ class Catalogue
                 ['name' => 'webhook_secret', 'label' => 'Webhook secret', 'secret' => true],
             ],
         ],
+        'calls:exotel' => [
+            'kind' => Integration::KIND_CALLS, 'provider' => 'exotel', 'title' => 'Counsellor calls (Exotel)',
+            'about' => 'Optional. Connects a counsellor and a student through an ExoPhone so neither sees the other\'s number; works on any phone. In Exotel: Settings → API (API key, API token, account SID, subdomain) and an ExoPhone number. Without it, counsellors see the student\'s number when they choose to call, and every view is logged.',
+            'fields' => [
+                ['name' => 'account_sid', 'label' => 'Account SID'],
+                ['name' => 'api_key', 'label' => 'API key', 'secret' => true],
+                ['name' => 'api_token', 'label' => 'API token', 'secret' => true],
+                ['name' => 'subdomain', 'label' => 'Subdomain', 'placeholder' => 'api.exotel.com'],
+                ['name' => 'caller_id', 'label' => 'ExoPhone (caller ID)', 'pattern' => '^0?[0-9]{10,12}$'],
+            ],
+        ],
         'video_account:bunny' => [
             'kind' => Integration::KIND_VIDEO_ACCOUNT, 'provider' => 'bunny', 'title' => 'Bunny account (billing)',
             'about' => 'Account API key, used only to read this month\'s charges, balance and data delivered for the cost card.',

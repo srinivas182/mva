@@ -1,0 +1,63 @@
+{
+    "slug": "wellbeing-policy",
+    "title": "Mental-health and wellbeing policy · Mayura Virtual Academy",
+    "description": "How Mayura Virtual Academy supports students' wellbeing: help now, counsellors, privacy, and when parents are told.",
+    "blocks": [
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Our mental-health and wellbeing policy",
+                "body": "Version 2026-12-v1, 15 December 2026. Mayura Virtual Academy (MCSpoorthi IT Solutions Private Limited, trading as Mayura Consultancy Services) follows the Supreme Court's guidelines of July 2025 on students' mental health, drawing on UMMEED, Manodarpan and the National Suicide Prevention Strategy. No exam is more important than a student's life. This draft is to be reviewed by our lawyer before launch."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "If you need help right now",
+                "body": "Call Tele-MANAS on 14416 or 1800-891-4416: free, confidential, 24 hours a day, in your language (Government of India). If you or someone else is in danger, call 112. In the app, tap \"Ask a counsellor to call me\"."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "What we offer",
+                "body": "A private daily check-in; encouragement when a day or week goes down, and lighter days when you need them; breathing, grounding, worry-box, wind-down and exam-day tools that work offline; Saathi, an AI companion for feelings (always labelled AI; it never diagnoses or advises on medicines); and qualified counsellors. Crisis support is always free. Two booked sessions a month are included with every plan, by phone, video or chat."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Our counsellors",
+                "body": "Counsellors are empanelled by MVA and their qualifications are checked by us before they can help anyone (for example RCI registration, or a master's degree in psychology with supervised practice). Counsellors on duty answer call-back requests from 8 am to 10 pm; a crisis is answered within 15 minutes in those hours."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "What stays private",
+                "body": "Your check-ins, Saathi conversations, call-backs and counselling are private. They are never shown to your parents, lecturers, mentors, college, partners or sponsors. You can choose to share your check-ins with your counsellor, and turn that off at any time. Saathi conversations are deleted after 30 days; if a message showed you might be at risk, only those words are kept for 90 days so a counsellor can follow up. You can delete your Saathi conversation at any time."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "When we contact a parent or guardian",
+                "body": "Only in a safety emergency, when we believe you may be at immediate risk. For students under 18, the counsellor contacts a parent or guardian; for adults, only if the risk is imminent. Every such contact is recorded with its reason. We may also call 112 when someone is in danger."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "How we keep pressure low",
+                "body": "No rank lists anywhere, no public comparison and no pressure messages. Lecturers see learning only for students who agreed; mentors and lecturers can refer a student to a counsellor with a reason category only, never with details."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Questions or concerns",
+                "body": "Write to us from the contact page. We review this policy every year and after any serious incident."
+            }
+        }
+    ]
+}

@@ -132,6 +132,14 @@ class Planner
         if ($missed->isEmpty()) {
             return 0;
         }
+        $this->place($student, $missed, $today);
+
+        return $missed->count();
+    }
+
+    /** Puts tasks on the lightest days from $from on, within the overload cap (shared by replanning and lighter days). */
+    private function place(Student $student, $missed, CarbonImmutable $today): void
+    {
         $rules = $this->rules();
         $cap = $this->capacity($student) * $rules['max_overload_pct'] / 100;
         $load = fn (string $d) => (int) PlanTask::query()->where('student_id', $student->id)->whereDate('day', $d)->sum('minutes');
@@ -151,8 +159,25 @@ class Planner
                 $task->update(['day' => $target, 'position' => $position, 'moved_from' => $task->moved_from ?? $task->day]);
             }
         });
+    }
 
-        return $missed->count();
+    /**
+     * Sprint 12A, a lighter day: keep today's first planned task (up to about $minutes) and move the
+     * rest to the next days, so the student still does something and the streak of effort holds.
+     */
+    public function lighten(Student $student, CarbonImmutable $today, int $minutes = 15): int
+    {
+        $planned = PlanTask::query()->where('student_id', $student->id)->where('status', 'planned')->whereDate('day', $today->toDateString())->orderBy('position')->get();
+        $keep = $planned->first();
+        $move = $planned->slice(1)->values();
+        if ($keep && $keep->minutes > $minutes) {
+            $keep->update(['minutes' => $minutes]);
+        }
+        if ($move->isNotEmpty()) {
+            $this->place($student, $move, $today->addDay());
+        }
+
+        return $move->count();
     }
 
     /**

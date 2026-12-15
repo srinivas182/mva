@@ -25,6 +25,8 @@ from app.ai.schemas import (
     Question,
     QuestionsRequest,
     QuestionsResponse,
+    SaathiRequest,
+    SaathiResponse,
     Scene,
     SiteDraftRequest,
     SiteDraftResponse,
@@ -446,3 +448,98 @@ def site_draft(llm: LLM, req: SiteDraftRequest) -> SiteDraftResponse:
         SiteDraftResponse,
         max_tokens=4000,
     )
+
+
+# Sprint 12B: Saathi. Words that always mean a crisis, whatever the model says (English and common Hinglish).
+_CRISIS = (
+    "suicide",
+    "kill myself",
+    "end my life",
+    "want to die",
+    "wanna die",
+    "don't want to live",
+    "dont want to live",
+    "no reason to live",
+    "better off dead",
+    "hurt myself",
+    "harm myself",
+    "self harm",
+    "self-harm",
+    "cut myself",
+    "hang myself",
+    "jump off",
+    "overdose",
+    "khudkushi",
+    "aatmahatya",
+    "atmahatya",
+    "marna chahta",
+    "marna chahti",
+    "mar jaana",
+    "mar jana",
+    "jeena nahi",
+    "jina nahi",
+)
+_CONCERN = (
+    "hopeless",
+    "worthless",
+    "can't cope",
+    "cant cope",
+    "panic",
+    "can't sleep",
+    "cant sleep",
+    "crying",
+    "so alone",
+    "depressed",
+    "give up",
+)
+_TOOLS = ("breathing", "grounding", "worry_box", "wind_down", "exam_calm")
+
+
+def saathi_risk(text: str) -> str:
+    t = text.lower()
+    if any(w in t for w in _CRISIS):
+        return "crisis"
+    if any(w in t for w in _CONCERN):
+        return "concern"
+    return "none"
+
+
+def saathi(llm: LLM, req: SaathiRequest) -> SaathiResponse:
+    """Saathi's next reply (Sprint 12B). Crisis words are checked here too: never rely on the model alone."""
+    last = next((m.text for m in reversed(req.messages) if m.role == "student"), "")
+    words = saathi_risk(last)
+    if llm.offline:
+        if words == "crisis":
+            reply = (
+                "I am Saathi, an AI, and I am really glad you told me. You matter. Please call Tele-MANAS on 14416 "
+                "now (free, any time), or 112 if you are in danger. You can also ask an MVA counsellor to call you."
+            )
+            return SaathiResponse(reply=reply, risk="crisis")
+        if words == "concern":
+            return SaathiResponse(
+                reply=(
+                    "That sounds really hard. Thank you for sharing it with me. "
+                    "Shall we try one minute of slow breathing together?"
+                ),
+                risk="concern",
+                tool="breathing",
+            )
+        return SaathiResponse(
+            reply=(
+                "[Sample reply from Saathi, an AI, while the AI is not connected] "
+                "I am listening. What is on your mind today?"
+            ),
+            risk="none",
+        )
+    out = llm.json(
+        prompts.saathi_system(),
+        prompts.saathi_prompt(req.name, [m.model_dump() for m in req.messages]),
+        SaathiResponse,
+        max_tokens=500,
+    )
+    order = {"none": 0, "concern": 1, "crisis": 2}
+    model_risk = out.risk if out.risk in order else "none"
+    out.risk = max(model_risk, words, key=lambda r: order[r])
+    if out.tool not in _TOOLS:
+        out.tool = None
+    return out

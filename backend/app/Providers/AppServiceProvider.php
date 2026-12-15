@@ -40,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('partner', fn (User $user) => $user->isPartner() && $user->partner?->active);
         Gate::define('partner-money', fn (User $user) => $user->isPartnerOwner() && $user->partner?->active);
         Gate::define('faculty', fn (User $user) => $user->isFaculty() && $user->partner?->active);
+        Gate::define('counsellor', fn (User $user) => $user->isCounsellor()); // Sprint 12C
         Gate::define('mentor', fn (User $user) => $user->isMentor() && ($user->partner_id === null || $user->partner?->active));
         Gate::define('review-content', fn (User $user) => $user->isHqAdmin() || $user->isSubjectExpert());
     }

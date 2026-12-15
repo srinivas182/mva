@@ -90,6 +90,24 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefi
 Route::get('batch-consent/{member}', [PartnerPublicController::class, 'batchConsent'])->middleware('signed')->name('batch-consent.show');
 Route::post('batch-consent/{member}', [PartnerPublicController::class, 'batchAnswer'])->middleware(['signed', 'throttle:10,1'])->name('batch-consent.answer');
 
+// Sprint 12C/D: the counsellor portal.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:counsellor'])->prefix('counsellor')->name('counsellor.')->controller(App\Http\Controllers\Counsellor\PortalController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('duty', 'duty')->name('duty');
+    Route::post('flags/{flag}/acknowledge', 'acknowledge')->name('acknowledge');
+    Route::post('flags/{flag}/close', 'close')->name('close');
+    Route::post('flags/{flag}/parent', 'parent')->middleware('throttle:10,1')->name('parent');
+    Route::get('students/{student}', 'student')->name('student');
+    Route::post('students/{student}/call', 'call')->middleware('throttle:10,1')->name('call');
+    Route::post('students/{student}/notes', 'note')->name('note');
+    Route::post('referrals/{referral}', 'referral')->name('referral');
+    Route::get('availability', 'availability')->name('availability');
+    Route::post('availability', 'saveAvailability')->name('availability.save');
+    Route::get('sessions/{session}', 'session')->name('session');
+    Route::post('sessions/{session}', 'sessionAction')->name('session.action');
+    Route::post('sessions/{session}/chat', 'chatSay')->middleware('throttle:30,1')->name('session.chat');
+});
+
 // Sprint 11: sponsors (organisations and CSR) and the college confirming its students.
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefix('partner/sponsor')->name('partner.sponsor')->controller(SponsorController::class)->group(function () {
     Route::get('/', 'index');

@@ -4,6 +4,7 @@ namespace App\Services\Learning;
 
 use App\Enums\ContentType;
 use App\Models\AppSetting;
+use App\Models\Encouragement;
 use App\Models\Mistake;
 use App\Models\PlanTask;
 use App\Models\PracticeAttempt;
@@ -11,6 +12,7 @@ use App\Models\PushToken;
 use App\Models\Student;
 use App\Models\StudentProfile;
 use App\Models\Tip;
+use App\Models\WellbeingCheckin;
 use App\Services\College\Faculty;
 use App\Services\Messaging\Messenger;
 use Carbon\CarbonImmutable;
@@ -71,6 +73,12 @@ class Tips
         if ($due > 0) {
             $lines[] = trans_choice('tips.mistakes_due', $due, ['count' => $due]);
         }
+        // Sprint 12A: after a low check-in or a day that went down, the morning opens kindly.
+        $low = WellbeingCheckin::query()->where('student_id', $student->id)->whereDate('day', $day->subDay()->toDateString())->where('mood', '<=', 2)->exists()
+            || Encouragement::query()->where('student_id', $student->id)->whereIn('kind', ['day_down', 'week_down'])->where('created_at', '>=', $day->subDay())->exists();
+        if ($low) {
+            array_unshift($lines, __('tips.kind_start'));
+        }
         $name = $this->firstName($student);
 
         return [$name ? __('tips.morning_title', ['name' => $name]) : __('tips.morning_title_plain'), $lines, ['task_id' => $first['id'] ?? null, 'unit_id' => $first['unit_id'] ?? null]];
@@ -130,6 +138,14 @@ class Tips
         } elseif ($next) {
             $lines[] = __('tips.tomorrow_first', ['title' => $next->title]);
             $data['task_id'] = $next->id;
+        }
+        // Sprint 12A: a wind-down line every third night, and every night before a test (just before "tomorrow").
+        if ($test || $day->dayOfYear % 3 === 0) {
+            $tomorrowLine = ($test || $mistake || $next) ? array_pop($lines) : null;
+            $lines[] = __('tips.wind_down');
+            if ($tomorrowLine !== null) {
+                $lines[] = $tomorrowLine;
+            }
         }
         $name = $this->firstName($student);
 

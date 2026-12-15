@@ -7,6 +7,7 @@ use App\Enums\PortalRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -107,5 +108,16 @@ class User extends Authenticatable
 
         return $this->isSubjectExpert()
             && in_array(mb_strtolower($subject), array_map('mb_strtolower', $this->expert_subjects ?? []), true);
+    }
+
+    /** Sprint 12C: a counsellor HQ has checked. */
+    public function isCounsellor(): bool
+    {
+        return $this->role === PortalRole::Counsellor && (bool) $this->counsellorProfile?->verified_at;
+    }
+
+    public function counsellorProfile(): HasOne
+    {
+        return $this->hasOne(CounsellorProfile::class);
     }
 }

@@ -30,6 +30,8 @@ from app.ai.schemas import (
     PatternsResponse,
     QuestionsRequest,
     QuestionsResponse,
+    SaathiRequest,
+    SaathiResponse,
     SiteDraftRequest,
     SiteDraftResponse,
     SolveRequest,
@@ -223,6 +225,11 @@ def ai_ask(req: AskRequest, llm: LLMDep) -> AskResponse:
 @app.post("/v1/ai/site-draft")
 def ai_site_draft(req: SiteDraftRequest, llm: LLMDep) -> SiteDraftResponse:
     return _run(lambda: service.site_draft(llm, req))
+
+
+@app.post("/v1/ai/saathi")
+def ai_saathi(req: SaathiRequest, llm: LLMDep) -> SaathiResponse:
+    return _run(lambda: service.saathi(llm, req))
 
 
 @app.post("/v1/ai/mayura")

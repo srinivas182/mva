@@ -187,6 +187,52 @@ export default function Home() {
         </View>
       ) : null}
 
+      {day?.encouragement ? (
+        <View style={styles.tip}>
+          <View style={styles.tipIcon}>
+            <Sun />
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.tipLabel}>{t.wellbeing.fromGargi}</Text>
+            <Text style={styles.tipText}>{day.encouragement.text}</Text>
+            {day.encouragement.offer_light ? (
+              <Text
+                style={styles.tipMore}
+                accessibilityRole="button"
+                onPress={() =>
+                  api.lighten().then(
+                    (d) => setDay((x) => (x ? { ...d, encouragement: null, light: true } : d)),
+                    () => undefined,
+                  )
+                }
+              >
+                {t.wellbeing.lighter}
+              </Text>
+            ) : null}
+            <Text
+              style={styles.tipMore}
+              accessibilityRole="button"
+              onPress={() => {
+                const id = day.encouragement?.id;
+                setDay((x) => (x ? { ...x, encouragement: null } : x));
+                if (id) api.encouragementSeen(id).catch(() => undefined);
+              }}
+            >
+              {t.common.continue}
+            </Text>
+          </View>
+        </View>
+      ) : null}
+      {day && !day.checked_in ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/wellbeing')} style={styles.tip}>
+          <View style={styles.flex}>
+            <Text style={styles.tipLabel}>{t.wellbeing.open}</Text>
+            <Text style={styles.tipText}>{t.wellbeing.faces.join('  ')}</Text>
+          </View>
+        </Pressable>
+      ) : null}
+      {day?.light ? <Text style={styles.meta}>{t.wellbeing.lighterDone}</Text> : null}
+
       {day ? (
         <>
           <View style={styles.planHead}>

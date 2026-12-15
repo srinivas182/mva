@@ -24,7 +24,16 @@ export interface NavItem {
 export interface SharedData {
     name: string;
     flash: { success?: string | null; error?: string | null };
-    can: { manage: boolean; review: boolean; partner: boolean; partnerMoney: boolean; faculty: boolean; mentor: boolean; sponsor: boolean };
+    can: {
+        manage: boolean;
+        review: boolean;
+        partner: boolean;
+        partnerMoney: boolean;
+        faculty: boolean;
+        mentor: boolean;
+        sponsor: boolean;
+        counsellor: boolean;
+    };
     quote: { message: string; author: string };
     auth: Auth;
     [key: string]: unknown;

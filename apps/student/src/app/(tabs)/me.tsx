@@ -129,6 +129,11 @@ export default function Me() {
           <Text style={styles.small}>{t.invite.how(invite.hold_days)}</Text>
         </Card>
       ) : null}
+      <Card>
+        <Label>{t.wellbeing.title}</Label>
+        <Lead muted>{t.wellbeing.lead}</Lead>
+        <Button title={t.wellbeing.open} kind="secondary" onPress={() => router.push('/wellbeing')} />
+      </Card>
       <MentorCard />
       <SponsorThanksCard />
       <CollegeCard />
