@@ -137,3 +137,12 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 | Helplines closed at night; mixed qualifications | No clear path from "I'm stressed" to a qualified person or an emergency | Saathi with crisis protocol (Tele-MANAS 14416, 112), counsellor alert without student details | Built — waiting for the AI key |
 | Rank lists and marks-based batches (Supreme Court, July 2025, told institutions to stop) | Pressure built into the product | Kind start and wind-down tips; no ranks, no pressure words | Built |
 | Counsellors on campus (Allen, Kota) | Rural students far from any campus | Counsellor portal, booking, video or call, chat 5 minutes before | Built — waiting for Exotel |
+
+## Sprint 13
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Unacademy: educators apply with documents and a demo class | Contribution is a hiring funnel; a good rural lecturer has no way in | Contributor portal with bulk uploads and a "wanted" board built from coverage gaps | Planned |
+| PW Pi "AI Quiz" generates questions from any lecture | No visible check of the answer, syllabus fit or copying | AI quality report per item; HQ approval; automatic production of hints, solutions and "why not B?" | Planned |
+| Exam keys challenged every year (17 errors flagged in JEE Main 2026 session 1) | Reports go nowhere visible; contributors never learn what confused students | Feedback loops to the item's contributor and experts; fix count shown to reporters | Planned |
+| 3D and visuals judged from a still | "Looks wrong" without the angle or moment | 3D reports carry the camera view, moment and snapshot | Planned |
+| Offline downloads | Fixed or withdrawn items stay on the phone | Sync swaps changed items in offline packs on every connection | Planned |
