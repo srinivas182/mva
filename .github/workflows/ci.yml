@@ -26,6 +26,7 @@ jobs:
       student: ${{ steps.f.outputs.student }}
       shared: ${{ steps.f.outputs.shared }}
       aimedia: ${{ steps.f.outputs.aimedia }}
+      sprintdocs: ${{ steps.f.outputs.sprintdocs }}
     steps:
       - uses: actions/checkout@v4
       - id: f
@@ -58,6 +59,9 @@ jobs:
             aimedia:
               - 'services/ai-media/**'
               - 'packages/scene-engine/**'
+            sprintdocs:
+              - 'docs/sprints/**'
+              - 'scripts/check_sprint_reviews.py'
 
   backend-quick:
     needs: changes
@@ -189,6 +193,17 @@ jobs:
         run: pytest -q
 
   # Sprint 8C: known security holes in dependencies fail the build (high or critical).
+  # Every sprint doc must carry the agreed start and end reviews (leaders, gaps,
+  # recommendations, learning lens, learner promises; requirements status) and a tracker row.
+  sprint-reviews:
+    needs: changes
+    if: needs.changes.outputs.sprintdocs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_sprint_reviews.py
+
   dependencies:
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest

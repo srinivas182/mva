@@ -9,6 +9,23 @@ Approved by Srini on 13 Dec 2026, with one change: student invites can reward ca
 - **Unacademy:** gives the friend 5% off, and forbids posting codes publicly or in paid ads. Source: Unacademy help centre.
 - **Their gap:** cash prizes aimed at 16–17-year-olds turn students into sellers. MVA keeps invites pressure-free: no leaderboard, no countdowns, a monthly cap, and no bank details asked of students.
 
+### Their gaps
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Cash prizes aimed at 16–17-year-olds turn students into sellers (PW pays up to ₹10,000 per referral).
+- Marketing pages that need developers to change.
+- Apps tuned for city phones, while budget phones are heading back to 4 GB of RAM.
+
+### Our recommendations
+The seven decisions below, approved by Srini on 13 Dec 2026.
+
+### Learning lens
+- Invites bring a friend into the same adaptive journey (extra free days, no leaderboard), so studying with a friend becomes possible without pressure.
+- 4 GB phone budgets keep 3D scenes and practice smooth on the phones our students have; a slow screen breaks concentration.
+- Gate 2 walks the full student journey with demo content to check every learning step end to end.
+
+### Learner promises
+- **Adaptive toughness, cheering, tips:** unchanged and checked end to end at Gate 2; no invite message carries pressure or countdowns.
+
 ### Rules and facts
 - **Google Play closed test:** new *personal* developer accounts must run a 12-tester, 14-day closed test. Organisation accounts are exempt. Sources: Play Console Help; extendsclass.
 - **Target Android version:** new apps must target Android 16 (API 36) from 31 Aug 2026. Expo SDK 58 already targets 36 (`react-native/gradle/libs.versions.toml`).
@@ -286,3 +303,8 @@ Both come with the syllabus import from the NTA papers and the first question pr
 3. D-U-N-S number and the Play Console organisation account.
 
 Backend: 208 passed. App: 28 passed. AI service: 56 passed. Scene engine: 15 passed.
+
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Built: pressure-free invites; 4 GB budgets; Gate 2 journey with demo content.
+- Open: Gate 2 needs real content and the Play Store internal track.

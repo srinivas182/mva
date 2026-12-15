@@ -28,6 +28,13 @@ Long lectures to watch, nothing to handle; heavy video on weak signal and small 
 | HQ | Planner rules (spread days, daily cap), teacher voice and avatar per subject, download and data use per student (feeds cost per student) |
 | Everyone | Public website (locked v4) on the main domain, built from blocks the Sprint 8 page builder will edit |
 
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Lessons stop being something to watch: each ends in a "now you try" 3D moment the student controls, and toughness rises inside the lesson after right answers.
+- Asking the subject teacher at the exact moment in a lesson replays the scene with the student's own numbers, so doubts are answered where they arise.
+- The planner keeps a student moving through every chapter even after missed days, so no chapter's question types are skipped.
+- Not covered here: practice across every question type (Sprint 5).
+
 ### Learner promises
 Adaptive toughness inside every lesson; Gargi's kind replan message when a day is missed; morning and night tip slots filled from the plan (sending starts in Sprint 7).
 
@@ -122,3 +129,8 @@ Adaptive toughness inside every lesson; Gargi's kind replan message when a day i
 | Public website (v4) on the main domain, from blocks | Done (4D) |
 | Page builder (AI drafts, approval, versions) | Planned, Sprint 8 |
 | Price | Decision pending (placeholder hidden on the website) |
+
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Built: interactive lens lesson with "now you try" steps, Ask Kanad at the lesson moment, forgiving planner.
+- Open: interactive lessons for more chapters come with content production; the AI teachers need the AI key.

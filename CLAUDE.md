@@ -13,6 +13,7 @@ Exam-mastery platform for NEET UG, JEE Main and JEE Advanced (students choose NE
 - Start of every sprint: requirement, what market leaders (Allen, Aakash, Physics Wallah, Unacademy …) do, their gaps, and the best recommendations to make learning engaging and interactive so students grasp concepts best and get trained for every scenario/question type. Get approval before building.
 - Every sprint keeps these learner promises in view: adaptive exposure to every kind of complex question (toughness rises when answers are correct), cheering and motivation when a day or week goes down, and morning and night tips on what to follow and where students make mistakes or fall into traps.
 - End of every sprint: same review plus status of every requirement and agreed addition.
+- Reviews follow `docs/sprints/review-template.md`: leaders, their gaps, our recommendations, **learning lens** (engagement and every question type/scenario), learner promises; at the end also requirements status and where MVA stands. Post the start review in chat and wait for Srini's approval before building; post the end review in chat after the last merge. Update `docs/sprints/leader-tracker.md` both times. CI job `sprint-reviews` checks the sections (agreed 15 Dec 2026).
 - Every sprint must pass CI and be merged before the next starts.
 
 ## CI rules

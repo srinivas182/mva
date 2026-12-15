@@ -42,6 +42,18 @@ The syllabus importer will load all three — NEET 2026, JEE Main 2027 Paper 1 a
 - **Syllabus change = regenerate the affected topics only**, with expert review.
 - **Two independent solves plus an expert** before any question is live.
 
+## Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Every question type the examiner uses is listed per topic as a pattern (single answer, assertion–reason and statement types, numerical, more than one correct), and generation fills each pattern at all five levels, so students meet every kind of question, not only the common ones.
+- Every wrong option carries the misconception behind it, so a mistake teaches something.
+- The examiner card per topic (what gets asked, traps, time savers) lets students think like the paper setter.
+- Not yet: nothing for students to touch; the content waits for Sprint 5's practice screens.
+
+## Learner promises in this sprint
+- **Adaptive toughness:** five levels per pattern make the ladder in Sprint 5 possible.
+- **Cheering:** none for students yet.
+- **Tips:** traps and time savers on the examiner card feed the morning and night tips (Sprint 7).
+
 ## Deliverables and done-criteria
 | Item | Done when |
 | --- | --- |
@@ -65,6 +77,8 @@ Videos, 3D scenes and HeyGen clips (Sprint 2); student app content screens (Spri
 ---
 
 # End of sprint
+
+## End-of-sprint review — Sprint 1
 
 ## What was built
 | Requirement | Status | Where |
@@ -97,3 +111,11 @@ Tests: 57 backend tests (301 assertions), 24 AI-service tests including the thre
 1. **Connect the AI provider** (Anthropic key in the AI service) and run the two pilot chapters; measure expert review minutes per question and cost per chapter.
 2. **Upload past papers** so pattern frequencies come from evidence; tune the splitter on real NTA and JEE Advanced layouts (diagram questions will need HQ completion).
 3. Sprint 2 (media pipeline, 3D library, scene builder, video provider choice) uses the approved lesson scripts' scene plans and 3D model lists.
+
+### Learning lens (end)
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Built: pattern catalogue, five levels per pattern, misconception per wrong option, examiner card, duplicate check against past papers.
+- Open: real questions need the AI key; pattern frequencies need past papers uploaded; diagram questions from past papers need HQ completion.
+
+### Learner promises (end)
+Content is tagged so toughness can rise level by level (live in Sprint 5) and traps can feed tips (live in Sprint 7).

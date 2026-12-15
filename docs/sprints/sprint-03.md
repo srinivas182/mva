@@ -81,6 +81,12 @@ Student-facing app screens wait for the Gate 1 result. The server side, HQ pages
 - In Sprint 7 the package editor shows this breakdown live as the price changes. In Sprint 8 the per-partner commission setting warns when a partner's rate would push margin below the floor.
 - Commission is calculated on net revenue (after GST and refunds), not on the price the student paid.
 
+## Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- The starting check is the first learning moment: questions get harder with each right answer and easier after a wrong one, with no score shown, so even a weak student finishes feeling capable.
+- It samples every subject and several question types, so the starting map shows what the student already knows before the plan begins.
+- Not covered here: teaching and practice (Sprints 4–5).
+
 ## Learner promises in this sprint
 - **Toughness rises with correct answers**: the diagnostic uses the same ladder as practice, so the first experience already adapts.
 - **Cheering when a day or week goes down**: the diagnostic never ends on a low note. Every result opens with what the student already knows.
@@ -181,3 +187,5 @@ Note: the VdoCipher usage file format and the Bunny statistics fields will be co
 | Landing page | Design locked; build in Sprint 4 |
 | Per-subject AI teachers | Planned, Sprint 4 |
 | Page builder with AI, approval and versions | Planned, Sprint 8 |
+
+**Learning lens.** _Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._ The starting check draws questions of every answer format in the bank from every unit and adapts after each answer; the map opens with strengths. Not covered here: practice across all question types (Sprint 5) and exam-screen practice (Sprint 6).

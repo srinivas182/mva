@@ -67,6 +67,12 @@ Sprint 10 already sends "Talk to the counsellor" referrals from mentors and lect
   - free sessions are included, so money never stands between a student and help.
 - **An MVA mental-health policy page,** in line with the Supreme Court guidelines: who to contact, the hours, what stays private, and when parents are told.
 
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Learning only sticks when the student is in a state to learn: on a light day the plan keeps one 15-minute task and the practice level is held, not raised, so a bad day does not become a run of failures.
+- Wind-down tips before tests and kind start lines keep study steady rather than anxious.
+- Not covered here: new question types.
+
 ### Learner promises in this sprint
 - **Toughness rises with correct answers.** On a low day the plan gets lighter, but the ladder keeps its level. Questions get harder again when answers come right, never as a penalty.
 - **Cheering when a day or week goes down.** This sprint delivers this promise in full: automatic, warm, with one small next step, and never "you fell behind".
@@ -199,3 +205,7 @@ The status of every requirement and the agreed changes, plus the leaders review.
 - App tests: 28 pass.
 - CI green.
 
+### Learning lens
+_Added 15 Dec 2026 in the review catch-up (see `leader-tracker.md`)._
+- Built: light days that hold the level, encouragement when a day or week goes down, wind-down tips, Saathi, counsellors.
+- No new question types in this sprint.
