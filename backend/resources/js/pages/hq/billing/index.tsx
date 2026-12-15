@@ -27,6 +27,7 @@ type Settings = {
     trial_days: number;
     enforce: boolean;
     autopay: boolean;
+    yearly_only: boolean;
     bank: string;
     invoice_prefix: string;
     seller: { legal_name: string; trade_name: string; address: string; gstin: string; state: string; email: string };
@@ -264,6 +265,16 @@ function SettingsForm({ settings, states, sac }: { settings: Settings; states: s
                         onChange={(e) => form.setData('bank', e.target.value)}
                     />
                 </div>
+                <label className="flex items-start gap-2 text-sm">
+                    <input className="mt-1" type="checkbox" checked={d.yearly_only} onChange={(e) => form.setData('yearly_only', e.target.checked)} />
+                    <span>
+                        Yearly plans only
+                        <span className="text-muted-foreground block text-xs">
+                            One yearly fee per course (NEET or JEE), plus the NEET + JEE bundle at a discount. Untick to offer the shorter one-time
+                            plans you have switched on above.
+                        </span>
+                    </span>
+                </label>
                 <label className="flex items-start gap-2 text-sm">
                     <input className="mt-1" type="checkbox" checked={d.autopay} onChange={(e) => form.setData('autopay', e.target.checked)} />
                     <span>

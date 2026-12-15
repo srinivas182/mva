@@ -9,7 +9,7 @@
    <label>Organisation or your name<input name="organisation" required maxlength="160" value="{{ old('organisation') }}" autocomplete="organization"></label>
    <label>You are a
     <select name="kind" required>
-     @foreach (\App\Models\Partner::KINDS as $k => $label)<option value="{{ $k }}" @selected(old('kind') === $k)>{{ $label }}</option>@endforeach
+     @foreach (\App\Models\Partner::KINDS as $k => $label)<option value="{{ $k }}" @selected(old('kind', ($b['kind'] ?? 'any') === 'sponsor' ? 'sponsor' : null) === $k)>{{ $label }}</option>@endforeach
     </select>
    </label>
    <label>Contact person<input name="contact_name" required maxlength="120" value="{{ old('contact_name') }}" autocomplete="name"></label>
@@ -22,7 +22,7 @@
     </select>
    </label>
    <label>Town or city<input name="city" required maxlength="80" value="{{ old('city') }}"></label>
-   <label>Students you reach (roughly)<input name="students" type="number" min="1" inputmode="numeric" value="{{ old('students') }}"></label>
+   <label>{{ ($b['kind'] ?? 'any') === 'sponsor' ? 'Students you would like to sponsor (roughly)' : 'Students you reach (roughly)' }}<input name="students" type="number" min="1" inputmode="numeric" value="{{ old('students') }}"></label>
    <label class="full">Anything we should know (optional)<textarea name="message" rows="3" maxlength="1000">{{ old('message') }}</textarea></label>
    <label class="hp" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
    <label class="check full"><input type="checkbox" name="adult" value="1" @checked(old('adult'))>I am 18 or older, or I apply for an organisation.</label>

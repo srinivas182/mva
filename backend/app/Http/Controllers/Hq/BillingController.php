@@ -94,6 +94,7 @@ class BillingController extends Controller
             'trial_days' => ['required', 'integer', 'between:0,60'],
             'enforce' => ['required', 'boolean'],
             'autopay' => ['required', 'boolean'],
+            'yearly_only' => ['sometimes', 'boolean'],
             'bank' => ['nullable', 'string', 'max:600'],
             'invoice_prefix' => ['required', 'string', 'regex:/^[A-Z0-9]{2,8}$/'],
             'seller.legal_name' => ['required', 'string', 'max:160'],

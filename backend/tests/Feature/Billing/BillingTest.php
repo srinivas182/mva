@@ -37,6 +37,7 @@ class BillingTest extends TestCase
     {
         parent::setUp();
         Http::preventStrayRequests();
+        Billing::save(['yearly_only' => false]); // these tests cover the shorter plans HQ can switch back on (Sprint 11D)
         Http::fake([
             'api.razorpay.com/v1/orders' => function (Request $r) {
                 $this->orders++;

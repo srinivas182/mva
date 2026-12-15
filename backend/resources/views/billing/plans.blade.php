@@ -38,6 +38,7 @@
                         <span class="plan-body">
                             <b>{{ $p['name'] }}</b>
                             <span class="muted">{{ $p['billing'] === 'monthly' ? 'Renews every month' : 'Paid once, '.$p['months'].' '.($p['months'] === 1 ? 'month' : 'months').', no auto-renew' }}</span>
+                            @if (! empty($p['saves']))<span class="muted">NEET + JEE together: you save ₹{{ number_format($p['saves']) }}</span>@endif
                             @if ($p['summary'])<span class="muted">{{ $p['summary'] }}</span>@endif
                         </span>
                         <span class="price">

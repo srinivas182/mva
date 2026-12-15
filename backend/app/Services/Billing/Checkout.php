@@ -28,10 +28,12 @@ class Checkout
     {
         $tracks = collect($student->profile?->tracks() ?? ['neet'])->sort()->values()->all();
         $autopay = Billing::settings()['autopay'];
+        $yearly = Billing::settings()['yearly_only'];
 
         return Package::query()->where('active', true)->orderBy('sort')->orderBy('id')->get()
             ->filter(fn (Package $p) => collect($p->exams)->sort()->values()->all() === $tracks)
             ->filter(fn (Package $p) => $autopay || $p->billing !== 'monthly')
+            ->filter(fn (Package $p) => ! $yearly || ($p->billing === 'one_time' && $p->months === 12))
             ->sortBy(fn (Package $p) => $p->billing === 'monthly' ? 1 : 0)->values();
     }
 
