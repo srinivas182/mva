@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Backup;
 use App\Models\StudentProfile;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
@@ -8,6 +9,8 @@ use App\Services\Costs\VideoCosts;
 use App\Services\Exams\ExamDays;
 use App\Services\Learning\Tips;
 use App\Services\Messaging\ParentBot;
+use App\Services\Ops\Backups;
+use App\Services\Ops\Health;
 use App\Services\Partners\Misuse;
 use App\Services\Partners\Payouts;
 use App\Services\Partners\Seats;
@@ -17,6 +20,7 @@ use App\Services\Wellbeing\Wellbeing;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -113,3 +117,33 @@ Artisan::command('mva:exam-days', function (ExamDays $days) {
     $this->info('Exam Days added: '.$days->schedule());
 })->purpose('Schedule Mayura Exam Day for the next three months');
 Schedule::command('mva:exam-days')->dailyAt('03:30')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 15A: a heartbeat so HQ → System health can tell the scheduler is running.
+Artisan::command('mva:heartbeat', function () {
+    Cache::put(Health::HEARTBEAT, now(), now()->addDay());
+})->purpose('Record that the scheduler is running');
+Schedule::command('mva:heartbeat')->everyMinute();
+
+// Sprint 15A: a database backup every night, the restore drill every Sunday, old backups pruned.
+Artisan::command('mva:backup', function (Backups $backups) {
+    $b = $backups->run();
+    $this->info("Backup {$b->status}: {$b->path}".($b->note ? " ({$b->note})" : ''));
+    $this->info('Pruned: '.$backups->prune());
+
+    return $b->status === 'ok' ? 0 : 1;
+})->purpose('Back up the database');
+Schedule::command('mva:backup')->dailyAt('02:10')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+Artisan::command('mva:backup-verify', function (Backups $backups) {
+    $b = Backup::query()->where('status', 'ok')->latest('id')->first();
+    if (! $b) {
+        $this->error('No backup to check.');
+
+        return 1;
+    }
+    $b = $backups->verify($b);
+    $this->info(($b->verify_ok ? 'Passed: ' : 'Failed: ').$b->verify_note);
+
+    return $b->verify_ok ? 0 : 1;
+})->purpose('Restore drill: read back the latest backup');
+Schedule::command('mva:backup-verify')->weeklyOn(0, '04:20')->timezone('Asia/Kolkata')->withoutOverlapping();

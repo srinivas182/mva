@@ -4,6 +4,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Activity,
     BadgeCheck,
     Banknote,
     Box,
@@ -68,6 +69,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Exams & content', url: '/hq/exams', icon: GraduationCap });
     if (can?.manage) items.push({ title: 'Exam Day', url: '/hq/exam-days', icon: CalendarDays });
     if (can?.manage) items.push({ title: 'Exam checklist', url: '/hq/exam-checklist', icon: ListChecks });
+    if (can?.manage) items.push({ title: 'System health', url: '/hq/system', icon: Activity });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });
     if (can?.review) items.push({ title: 'Doubts to check', url: '/review/doubts', icon: MessageCircleQuestion });
     if (can?.review) items.push({ title: 'Student reports', url: '/hq/reports', icon: FlagTriangleRight });

@@ -68,6 +68,7 @@ return new class extends Migration
         Schema::table('seats', fn (Blueprint $t) => $t->dropConstrainedForeignId('sponsorship_id'));
         Schema::table('seat_orders', fn (Blueprint $t) => $t->dropConstrainedForeignId('sponsorship_id'));
         Schema::dropIfExists('sponsorships');
+        Schema::table('partners', fn (Blueprint $t) => $t->dropUnique(['college_code']));
         Schema::table('partners', fn (Blueprint $t) => $t->dropColumn(['is_government', 'seeking_sponsor', 'college_code', 'strength', 'district']));
     }
 };

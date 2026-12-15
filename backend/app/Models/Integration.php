@@ -35,6 +35,9 @@ class Integration extends Model
     /** Sprint 12C/D: masked phone calls between counsellors and students (Exotel). */
     public const KIND_CALLS = 'calls';
 
+    /** Sprint 15A: error reports also sent to Sentry (optional; free Developer plan). */
+    public const KIND_MONITORING = 'monitoring';
+
     protected $fillable = [
         'kind', 'provider', 'credentials', 'settings', 'is_active', 'last_checked_at', 'last_check_ok',
         'last_check_message', 'updated_by',

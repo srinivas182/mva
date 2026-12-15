@@ -41,7 +41,10 @@ return new class extends Migration
     {
         Schema::dropIfExists('content_reports');
         foreach ($this->tables as $t) {
-            Schema::table($t, fn (Blueprint $table) => $table->dropColumn('paused'));
+            Schema::table($t, function (Blueprint $table) {
+                $table->dropIndex(['paused']);
+                $table->dropColumn('paused');
+            });
         }
     }
 };

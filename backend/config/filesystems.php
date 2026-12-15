@@ -15,6 +15,9 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Sprint 15A: where MVA's own database backups go (in production an S3 disk in an Indian region).
+    'backup_disk' => env('BACKUP_DISK', 'local'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

@@ -521,6 +521,15 @@ export interface TestHub {
 }
 
 /** Sprint 14C: Mayura Exam Day. */
+/** Sprint 15A: one problem report from the app; never holds names, numbers or answers. */
+export interface ClientReport {
+  kind: 'error' | 'crash' | 'slow' | 'sync';
+  message?: string;
+  stack?: string;
+  screen?: string;
+  ms?: number;
+}
+
 /** Sprint 14D: countdown to the real exam and the HQ-approved exam-day checklist. */
 export interface ExamChecklistItem {
   id: string;
@@ -1065,8 +1074,13 @@ export function createApiClient(
         try_wrong?: number;
         completed?: boolean;
         offline?: boolean;
+        /** Sprint 15A: the same update sent twice (lost answer, offline replay) counts once. */
+        client_id?: string;
       },
     ) => call<{ progress: LessonProgress }>('POST', `/lessons/${id}/progress`, p),
+    /** Sprint 15A: crash, error, slow-screen and failed-sync reports (works before sign-in). */
+    clientReports: (b: { platform: 'android' | 'ios' | 'web'; app_version?: string; device?: string; reports: ClientReport[] }) =>
+      call<{ received: number }>('POST', '/client-reports', b),
     practice: () => call<PracticeOverview>('GET', '/practice'),
     /** Starts or resumes a sitting. A 409 ApiError: "practice_not_ready" or "nothing_due". */
     startPractice: (p: { kind: PracticeKind; unit_id?: number; plan_task_id?: number }) =>

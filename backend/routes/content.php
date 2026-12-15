@@ -27,6 +27,7 @@ use App\Http\Controllers\Hq\SiteBuilderController;
 use App\Http\Controllers\Hq\SponsorController;
 use App\Http\Controllers\Hq\StudentController;
 use App\Http\Controllers\Hq\SyllabusImportController;
+use App\Http\Controllers\Hq\SystemController;
 use App\Http\Controllers\Hq\TeacherController;
 use App\Http\Controllers\Hq\TeamController;
 use App\Http\Controllers\Hq\TestSettingsController;
@@ -337,4 +338,12 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::put('{code}', 'update')->name('update');
     Route::post('{code}/approve', 'approve')->name('approve');
     Route::post('{code}/reset', 'reset')->name('reset');
+});
+
+// System health (Sprint 15A): checks, issues, backups and the restore drill.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq/system')->name('hq.system.')->controller(SystemController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('issues/{issue}/resolve', 'resolve')->name('resolve');
+    Route::post('backups', 'backup')->name('backup');
+    Route::post('backups/{backup}/verify', 'verify')->name('verify');
 });

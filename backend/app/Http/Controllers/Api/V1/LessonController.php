@@ -43,6 +43,7 @@ class LessonController extends Controller
             'try_wrong' => ['nullable', 'integer', 'min:0', 'max:500'],
             'completed' => ['nullable', 'boolean'],
             'offline' => ['nullable', 'boolean'],
+            'client_id' => ['nullable', 'string', 'max:40'], // Sprint 15A: an offline update sent twice counts once
         ]);
 
         return response()->json(['progress' => $catalog->record($lesson, $request->user(), $data)]);

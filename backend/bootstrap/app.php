@@ -9,6 +9,8 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequireFeature;
 use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ThrottleApiWrites;
+use App\Services\Ops\Issues;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->api(append: [ApiHeaders::class]);
+        $middleware->api(append: [ApiHeaders::class, ThrottleApiWrites::class]);
         $middleware->alias(['student' => EnsureStudent::class, 'feature' => RequireFeature::class, 'access' => EnsureAccess::class, 'two-factor' => RequireTwoFactor::class, 'audit' => AuditStaffChanges::class, 'partner' => EnsurePartner::class]);
         $middleware->web(append: [
             SecurityHeaders::class,
@@ -32,5 +34,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Sprint 15A: every reported server error becomes an issue on HQ → System health (and Sentry, if connected).
+        $exceptions->report(function (Throwable $e) {
+            app(Issues::class)->fromException($e);
+        });
     })->create();

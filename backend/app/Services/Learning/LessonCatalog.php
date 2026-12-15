@@ -147,6 +147,13 @@ class LessonCatalog
     {
         $payload = $this->payload($item);
         $p = LessonProgress::query()->firstOrNew(['student_id' => $student->id, 'content_item_id' => $item->id]);
+        $clientId = $data['client_id'] ?? null;
+        if ($clientId !== null && in_array($clientId, $p->client_ids ?? [], true)) {
+            return $this->progressOf($p, count($payload['scenes'])); // already applied (the phone sent it again)
+        }
+        if ($clientId !== null) {
+            $p->client_ids = array_slice([...($p->client_ids ?? []), $clientId], -50);
+        }
         $p->fill([
             'scene_index' => max((int) $p->scene_index, min((int) $data['scene_index'], max(0, count($payload['scenes']) - 1))),
             'seconds' => (int) $p->seconds + (int) ($data['seconds'] ?? 0),
