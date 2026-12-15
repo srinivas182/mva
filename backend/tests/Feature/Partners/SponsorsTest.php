@@ -209,4 +209,25 @@ class SponsorsTest extends TestCase
         app(Partners::class)->acceptTerms($other, $u, '127.0.0.1');
         $this->actingAs($u)->get("/partner/sponsor/{$s->id}/report")->assertNotFound();
     }
+
+    public function test_a_sponsored_student_may_send_an_anonymous_thank_you_card(): void
+    {
+        $asha = $this->student('+919811111111', 'Asha Kumari');
+        $this->actingAs($this->owner)->post('/partner/college-students', ['lines' => 'Asha Kumari, 12, 9811111111']);
+        Sanctum::actingAs($asha, ['study']);
+        $this->getJson('/api/v1/college/sponsor')->assertJsonPath('sponsor', null);
+        $this->postJson('/api/v1/college/sponsor/thanks', ['card' => 'grateful'])->assertNotFound(); // not sponsored yet
+
+        $s = $this->sponsorCollege(10);
+        $this->pay(SeatOrder::query()->where('sponsorship_id', $s->id)->sole());
+        Sanctum::actingAs($asha, ['study']);
+        $this->getJson('/api/v1/college/sponsor')->assertJsonPath('sponsor.name', 'Kaveri Steel CSR Foundation')->assertJsonPath('sponsor.sent', null);
+        $this->postJson('/api/v1/college/sponsor/thanks', ['card' => 'made up'])->assertNotFound();
+        $this->postJson('/api/v1/college/sponsor/thanks', ['card' => 'studying'])->assertOk()->assertJsonPath('sponsor.sent', 'studying');
+        $this->postJson('/api/v1/college/sponsor/thanks', ['card' => 'grateful'])->assertOk(); // changing it keeps one card
+
+        $page = $this->actingAs($this->sponsorOwner)->get('/partner/sponsor');
+        $page->assertInertia(fn ($p) => $p->where('thanks.count', 1)->where('thanks.cards.0.text', 'Thank you for believing in students like me.')->etc());
+        $this->assertStringNotContainsString('Asha', json_encode($page->viewData('page')['props']));
+    }
 }

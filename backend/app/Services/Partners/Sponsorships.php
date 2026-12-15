@@ -330,4 +330,37 @@ class Sponsorships
 
         return ['college' => $college->name, 'status' => $cs->status, 'covered' => (bool) $cs->seat_id];
     }
+
+    // ---- Sprint 11E: an optional thank-you card ----
+
+    public const THANKS = [
+        'grateful' => 'Thank you for believing in students like me.',
+        'studying' => 'I study every day with the app you gave us. Thank you!',
+        'dream' => 'You are helping me chase my dream of becoming a doctor or engineer. Thank you.',
+        'family' => 'My family and I are grateful for your support.',
+    ];
+
+    /** The sponsorship covering this student today, if any (for the thank-you card). */
+    public static function coveringFor(Student $student): ?Sponsorship
+    {
+        $sub = Subscription::query()->where('student_id', $student->id)->where('source', 'sponsor')->where('status', 'active')->where('ends_at', '>', now())->latest('id')->first();
+
+        return $sub ? Sponsorship::query()->with('sponsor')->find($sub->sponsorship_id) : null;
+    }
+
+    public function thank(Student $student, string $card): void
+    {
+        $s = self::coveringFor($student);
+        abort_unless($s && isset(self::THANKS[$card]), 404);
+        DB::table('sponsor_thanks')->updateOrInsert(['sponsorship_id' => $s->id, 'student_id' => $student->id], ['card' => $card, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    /** What the sponsor sees: how many cards and the lines chosen, never who sent them. */
+    public static function thanksFor(Partner $sponsor): array
+    {
+        $rows = DB::table('sponsor_thanks')->join('sponsorships', 'sponsorships.id', '=', 'sponsor_thanks.sponsorship_id')
+            ->where('sponsorships.sponsor_id', $sponsor->id)->select('sponsor_thanks.card')->get();
+
+        return ['count' => $rows->count(), 'cards' => $rows->countBy('card')->map(fn ($n, $k) => ['text' => self::THANKS[$k] ?? '', 'count' => $n])->values()->all()];
+    }
 }

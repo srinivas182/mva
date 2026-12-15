@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { CollegeCard } from '@/components/CollegeCard';
 import { MentorCard } from '@/components/MentorCard';
+import { SponsorThanksCard } from '@/components/SponsorThanksCard';
 import { Button, Card, Chip, Chips, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
 import type { LiteSetting } from '@/lib/deviceTier';
 import { t } from '@/i18n/en';
@@ -129,6 +130,7 @@ export default function Me() {
         </Card>
       ) : null}
       <MentorCard />
+      <SponsorThanksCard />
       <CollegeCard />
       <Card>
         <Label>{t.groups.title}</Label>

@@ -38,6 +38,7 @@ type Sp = {
 };
 type Props = {
     sponsor: { name: string };
+    thanks: { count: number; cards: { text: string; count: number }[] };
     impact: { min_group: number; total: Figures; colleges: (Figures & { college: string | null; year: string })[] };
     sponsorships: Sp[];
     money: boolean;
@@ -123,6 +124,18 @@ export default function SponsorHome(p: Props) {
             <Section title="Your impact (last 4 weeks)">
                 <Numbers f={p.impact.total} min={p.impact.min_group} />
             </Section>
+            {p.thanks.count ? (
+                <Section
+                    title={`Thank-you cards from students (${p.thanks.count})`}
+                    description="Optional and anonymous: students choose a line if they want to."
+                >
+                    {p.thanks.cards.map((c) => (
+                        <p key={c.text} className="text-sm">
+                            “{c.text}” <span className="text-muted-foreground">× {c.count}</span>
+                        </p>
+                    ))}
+                </Section>
+            ) : null}
             <Section title="Colleges you sponsor">
                 {p.sponsorships.length === 0 ? (
                     <Empty>No sponsorships yet. Start one below.</Empty>
