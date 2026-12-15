@@ -13,6 +13,7 @@ use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Unit;
 use App\Services\Content\Publishing;
+use App\Services\Exams\ExamChecklist;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -62,8 +63,13 @@ class Planner
     {
         $today ??= self::today();
         $moved = $this->replan($student, $today);
-        $this->extend($student, $today);
-        $this->weeklyTest($student, $today);
+        $final = app(ExamChecklist::class)->inFinalWeek($student, $today);
+        if ($final) {
+            $this->finalWeek($student, $today, $final);
+        } else {
+            $this->extend($student, $today);
+            $this->weeklyTest($student, $today);
+        }
 
         $tasks = PlanTask::query()->where('student_id', $student->id)->whereDate('day', $today->toDateString())->orderBy('position')->get();
         $week = PlanTask::query()->where('student_id', $student->id)
@@ -72,6 +78,7 @@ class Planner
 
         $first = $tasks->firstWhere('status', 'planned');
         $note = match (true) {
+            (bool) $final => __('final_week.note', ['days' => $final['days_left'], 'exam' => $final['exam']->name]),
             $moved === 1 => __('planner.moved_one'),
             $moved > 1 => __('planner.moved_many', ['count' => $moved]),
             $tasks->isNotEmpty() && ! $first => __('planner.all_done'),
@@ -200,6 +207,64 @@ class Planner
             'subject' => 'All subjects', 'title' => __('planner.weekly_test'), 'tracks' => $student->profile?->tracks() ?? [],
             'minutes' => (int) ($plan['weekly']['minutes'] ?? 45), 'status' => 'planned',
         ]);
+    }
+
+    /**
+     * Sprint 14D: the last seven days before the real exam. No new chapters: planned lessons and
+     * practice of chapters never started are taken off. Each day gets short recaps of chapters the
+     * student has learnt (the ones still building first), two practice papers at the real exam time,
+     * a light day before with the checklist, and nothing on the exam day itself.
+     *
+     * @param  array{exam: Exam, starts: CarbonImmutable, days_left: int}  $final
+     */
+    public function finalWeek(Student $student, CarbonImmutable $today, array $final): void
+    {
+        $examDay = $final['starts']->startOfDay();
+        $queue = $this->queue($student)->keyBy('unit_id');
+        $untouched = $queue->filter(fn ($u) => in_array($u['state'], ['new', 'not_checked'], true))->keys();
+        $learnt = PlanTask::query()->where('student_id', $student->id)->where('status', 'done')->whereIn('kind', ['practice', 'lesson'])->pluck('unit_id')->unique();
+
+        PlanTask::query()->where('student_id', $student->id)->where('status', 'planned')->where('day', '>=', $today->toDateString())
+            ->where(fn ($q) => $q->where('kind', 'lesson')
+                ->orWhere(fn ($q) => $q->whereIn('kind', ['practice', 'revise'])->whereIn('unit_id', $untouched)->whereNotIn('unit_id', $learnt))
+                ->orWhere('day', '>=', $examDay->toDateString()))
+            ->delete();
+
+        $cap = $this->capacity($student);
+        $minutes = 15;
+        $chapters = $queue->filter(fn ($u) => $learnt->contains($u['unit_id']) || in_array($u['state'], ['building', 'strong'], true))
+            ->sortBy(fn ($u) => self::ORDER[$u['state']])->values();
+        $recapped = PlanTask::query()->where('student_id', $student->id)->where('kind', 'recap')->pluck('unit_id')->flip();
+        $chapters = $chapters->reject(fn ($u) => $recapped->has($u['unit_id']))->values();
+        $tracks = $student->profile?->tracks() ?? [];
+
+        $paperMinutes = (int) (app(Tests::class)->plan()['weekly']['minutes'] ?? 45);
+
+        DB::transaction(function () use ($student, $today, $examDay, $cap, $minutes, $chapters, $tracks, $final, $paperMinutes) {
+            $next = 0;
+            for ($d = $today; $d->lt($examDay); $d = $d->addDay()) {
+                $key = $d->toDateString();
+                $left = (int) $d->diffInDays($examDay);
+                $rows = PlanTask::query()->where('student_id', $student->id)->whereDate('day', $key)->get();
+                $position = (int) $rows->max('position');
+                $add = function (array $row) use ($student, $key, &$position) {
+                    PlanTask::create($row + ['student_id' => $student->id, 'day' => $key, 'position' => ++$position, 'status' => 'planned']);
+                };
+                if (in_array($left, [5, 3], true) && ! $rows->where('kind', 'test')->count()) {
+                    $add(['kind' => 'test', 'unit_id' => null, 'subject' => 'All subjects', 'title' => __('final_week.paper'),
+                        'tracks' => $tracks, 'minutes' => $paperMinutes, 'reason' => __('final_week.paper_reason', ['time' => $final['starts']->format('g:i a')])]);
+                }
+                if ($left === 1 && ! $rows->where('kind', 'checklist')->count()) {
+                    $add(['kind' => 'checklist', 'unit_id' => null, 'subject' => 'Exam day', 'title' => __('final_week.checklist_task'),
+                        'tracks' => $tracks, 'minutes' => 10, 'reason' => __('final_week.reason')]);
+                }
+                $room = $left === 1 ? 2 : intdiv(max(0, $cap - (int) $rows->where('status', 'planned')->sum('minutes')), $minutes);
+                for ($i = 0; $i < $room && $next < $chapters->count(); $i++, $next++) {
+                    $u = $chapters[$next];
+                    $add(['kind' => 'recap', 'minutes' => $minutes, 'level' => null, 'reason' => __('final_week.reason')] + $this->base($u));
+                }
+            }
+        });
     }
 
     /**

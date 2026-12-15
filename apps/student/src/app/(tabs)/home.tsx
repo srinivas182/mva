@@ -1,10 +1,11 @@
-import type { ChapterRow, ExamDay, PlanDay, PlanTask, Tip } from '@mva/shared';
+import type { ChapterRow, ExamChecklist, ExamDay, PlanDay, PlanTask, Tip } from '@mva/shared';
 import { colors } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { LogoMark } from '@/components/brand';
+import { CountdownCard } from '@/components/CountdownCard';
 import { ExamDayCard } from '@/components/ExamDayCard';
 import { ErrorText, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
@@ -72,6 +73,7 @@ export default function Home() {
   const [saved, setSaved] = useState<number[]>([]);
   const [tip, setTip] = useState<Tip | null>(null);
   const [examDays, setExamDays] = useState<ExamDay[]>([]);
+  const [countdown, setCountdown] = useState<ExamChecklist | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -111,6 +113,11 @@ export default function Home() {
               setExamDays(r.exam_days.filter((d) => Date.parse(d.starts_at) - Date.now() < 3 * 86400000 && d.state !== 'cancelled')),
             () => undefined,
           );
+          // Sprint 14D: countdown to the real exam once HQ has approved the date.
+          api.examChecklist().then(
+            (r) => active && setCountdown(r),
+            () => undefined,
+          );
           await downloadAhead(api); // on Wi-Fi (or allowed mobile data) the next days' lessons are saved now
         } catch (e) {
           const cached = cachedPlan();
@@ -138,6 +145,9 @@ export default function Home() {
       if (task.lesson_id && (!offline || saved.includes(task.lesson_id)))
         router.push({ pathname: '/lesson/[id]', params: { id: String(task.lesson_id) } });
     } else if (task.kind === 'test') router.push({ pathname: '/exam', params: { kind: 'weekly', task: String(task.id) } });
+    else if (task.kind === 'checklist') router.push({ pathname: '/checklist', params: { task: String(task.id) } });
+    else if (task.kind === 'recap' && task.unit_id)
+      router.push({ pathname: '/practice', params: { kind: 'revise', task: String(task.id), unit: String(task.unit_id) } });
     else if (task.unit_id)
       router.push({ pathname: '/practice', params: { kind: task.kind, task: String(task.id), unit: String(task.unit_id) } });
     else router.push('/practise');
@@ -151,8 +161,10 @@ export default function Home() {
       : task.kind === 'practice'
         ? (task.reason ?? t.home.sub.practice(task.minutes))
         : task.kind === 'test'
-          ? t.home.sub.test(task.minutes)
-          : t.home.sub.revise(task.subject, task.minutes);
+          ? (task.reason ?? t.home.sub.test(task.minutes))
+          : task.kind === 'checklist'
+            ? t.home.sub.checklist
+            : t.home.sub.revise(task.subject, task.minutes);
 
   return (
     <Page tabbed>
@@ -196,6 +208,7 @@ export default function Home() {
         </View>
       ) : null}
 
+      {countdown?.exam && countdown.date ? <CountdownCard data={countdown} /> : null}
       {examDays.map((d) => (
         <ExamDayCard key={d.id} day={d} />
       ))}

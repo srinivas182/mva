@@ -14,6 +14,7 @@ use App\Models\StudentProfile;
 use App\Models\Tip;
 use App\Models\WellbeingCheckin;
 use App\Services\College\Faculty;
+use App\Services\Exams\ExamChecklist;
 use App\Services\Exams\ExamDays;
 use App\Services\Messaging\Messenger;
 use Carbon\CarbonImmutable;
@@ -84,6 +85,10 @@ class Tips
         if ($line = app(ExamDays::class)->tipLine($student, $day, 'morning')) {
             array_unshift($lines, $line);
         }
+        // Sprint 14D: the final week before the real exam, and the exam morning, come first of all.
+        if ($line = app(ExamChecklist::class)->tipLine($student, $day, 'morning')) {
+            array_unshift($lines, $line);
+        }
         $name = $this->firstName($student);
 
         return [$name ? __('tips.morning_title', ['name' => $name]) : __('tips.morning_title_plain'), $lines, ['task_id' => $first['id'] ?? null, 'unit_id' => $first['unit_id'] ?? null]];
@@ -148,6 +153,10 @@ class Tips
         $examDayLine = app(ExamDays::class)->tipLine($student, $day, 'night');
         if ($examDayLine) {
             $lines[] = $examDayLine;
+        }
+        // Sprint 14D: final week, the eve of the real exam and the night after it.
+        if ($finalLine = app(ExamChecklist::class)->tipLine($student, $day, 'night')) {
+            $lines[] = $finalLine;
         }
         // Sprint 12A: a wind-down line every third night, and every night before a test (just before "tomorrow").
         if ($test || $day->dayOfYear % 3 === 0) {

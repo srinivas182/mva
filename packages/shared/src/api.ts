@@ -137,7 +137,8 @@ export class ApiError extends Error {
 }
 
 /** Sprint 4A: the daily plan. Missed tasks are moved forward (moved_from), never marked failed. */
-export type PlanTaskKind = 'lesson' | 'practice' | 'revise' | 'test';
+/** recap and checklist only appear in the final seven days before the real exam (Sprint 14D). */
+export type PlanTaskKind = 'lesson' | 'practice' | 'revise' | 'test' | 'recap' | 'checklist';
 export interface PlanTask {
   id: number;
   kind: PlanTaskKind;
@@ -520,6 +521,24 @@ export interface TestHub {
 }
 
 /** Sprint 14C: Mayura Exam Day. */
+/** Sprint 14D: countdown to the real exam and the HQ-approved exam-day checklist. */
+export interface ExamChecklistItem {
+  id: string;
+  text: string;
+  ticked: boolean;
+}
+export interface ExamChecklist {
+  exam: { code: string; name: string } | null;
+  /** Null until HQ approves this year's date. */
+  date?: string | null;
+  days_left?: number | null;
+  final_week?: boolean;
+  reporting?: string | null;
+  source?: string | null;
+  approved_at?: string | null;
+  groups?: { group: 'before' | 'documents' | 'wear' | 'carry' | 'leave' | 'timing'; items: ExamChecklistItem[] }[];
+}
+
 export interface ExamDay {
   id: number;
   title: string;
@@ -1080,6 +1099,9 @@ export function createApiClient(
     pushToken: (token: string, platform: 'android' | 'ios') => call<{ ok: true }>('POST', '/push-token', { token, platform }),
     tests: () => call<TestHub>('GET', '/tests'),
     examDays: () => call<{ exam_days: ExamDay[] }>('GET', '/exam-days'),
+    examChecklist: () => call<ExamChecklist>('GET', '/exam-checklist'),
+    tickChecklist: (exam: string, item: string, ticked: boolean) =>
+      call<ExamChecklist>('POST', '/exam-checklist/tick', { exam, item, ticked }),
     startExamDay: (id: number, mode: 'screen' | 'paper' = 'screen') =>
       call<{ mode: 'screen'; test: TestPaper } | { mode: 'paper'; paper: PaperStatus }>('POST', `/exam-days/${id}/start`, { mode }),
     startPaper: (b: { kind: TestKind; exam_id: number; unit_id?: number }) => call<{ paper: PaperStatus }>('POST', '/paper-tests', b),

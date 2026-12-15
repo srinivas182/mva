@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\CollegeController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DoubtController;
+use App\Http\Controllers\Api\V1\ExamChecklistController;
 use App\Http\Controllers\Api\V1\ExamDayController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\LessonController;
@@ -112,6 +113,9 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.te
     // Sprint 14C: Mayura Exam Day.
     Route::get('exam-days', [ExamDayController::class, 'index'])->name('exam_days');
     Route::post('exam-days/{day}/start', [ExamDayController::class, 'start'])->middleware('throttle:test-start')->name('exam_days.start');
+    // Sprint 14D: countdown to the real exam and the exam-day checklist.
+    Route::get('exam-checklist', [ExamChecklistController::class, 'show'])->name('exam_checklist');
+    Route::post('exam-checklist/tick', [ExamChecklistController::class, 'tick'])->middleware('throttle:test-save')->name('exam_checklist.tick');
     // Sprint 14B: paper tests with an MVA answer sheet read from a photo.
     Route::post('paper-tests', [PaperTestController::class, 'start'])->middleware('throttle:test-start')->name('paper.start');
     Route::get('paper-tests/{test}', [PaperTestController::class, 'show'])->name('paper.show');

@@ -115,3 +115,16 @@ Tests: backend 289 passed; AI service 69 passed, 1 skipped; app 31 passed.
 | Colleges see their batch's totals for the latest Exam Day (how many sat it, score bands, the most common fixes), never names | faculty batch page | `ExamDaysTest` |
 
 Tests: backend 291 passed; app 31 passed.
+
+## Progress — Sprint 14D (15 Dec 2026)
+
+| Item | Where | Verified by |
+| --- | --- | --- |
+| Real exam date and exam-day checklist per exam. The first draft is a summary of NTA's 2026 bulletins and admit-card instructions (NEET UG, JEE Main): documents, what to wear, what to carry, what to leave at home, reporting and timing, the days before. HQ checks each line against the new bulletin and approves it every year; students see nothing until then. Saving edits only changes the draft; approval and edits are audited | `config/exam_checklist.php`, `ExamChecklist`, HQ → Exam checklist | `ExamChecklistTest` |
+| Countdown on Today once the date is approved; checklist screen with ticks that are saved. A changed instruction comes back unticked so it is read again | app `CountdownCard`, `/checklist`; API `/exam-checklist` | `ExamChecklistTest` |
+| Final seven days, revision only. Planned lessons and chapters never started are removed. Each day gets 15-minute recaps of chapters already learnt (weakest first), two practice papers (5 and 3 days before) to sit at the real exam time, a light day before with the "Get ready" checklist task, and nothing on the exam day | `Planner::finalWeek` | `ExamChecklistTest` |
+| Gargi in the final week: a morning line every day; the eve (lay out admit card, ID, photo; sleep early); the exam morning (eat light, reach before the reporting time, skip and come back); the night after (rest) | `Tips`, `lang/en/final_week.php` | `ExamChecklistTest` |
+
+Sources for the draft: NTA's NEET (UG) 2026 and JEE (Main) 2026 bulletins, as summarised by Careers360, Physics Wallah and Collegedunia (May and March 2026). HQ must confirm them against the official PDFs each year before approving.
+
+Tests: backend 293 passed; app 31 passed.
