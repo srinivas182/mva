@@ -146,3 +146,11 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 | Exam keys challenged every year (17 errors flagged in JEE Main 2026 session 1) | Reports go nowhere visible; contributors never learn what confused students | Feedback loops to the item's contributor and experts; fix count shown to reporters | Built |
 | 3D and visuals judged from a still | "Looks wrong" without the angle or moment | 3D reports carry the camera view, moment and snapshot | Built (opening the builder at that view: Partly) |
 | Offline downloads | Fixed or withdrawn items stay on the phone | Sync swaps changed items in offline packs on every connection | Built |
+
+## Sprint 14
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| PW, Unacademy, Aakash: offline CBT mocks at city centres | Rural students far from a centre practise on a phone (touch, not mouse) | The NTA screen faithful on a computer (keypad, mouse, instructions screens, first-time practice round); lab mode for college computer labs | Planned |
+| Allen and PW post paper tests home with OMR sheets the student marks by hand | Bubbling mistakes never caught | Printable MVA OMR sheet read from a phone photo; doubtful bubbles confirmed; bubbling mistakes in the analysis | Planned |
+| Mocks end in an All India Rank | Pressure; the rank says nothing about what to fix | Mayura Exam Day once a month at the real exam time; personal readiness report; college totals; no rank | Planned |
+| Exam-day rules as a PDF | Documents, travel, sleep and the last week left to chance | Exam-day checklist and last seven days with Gargi; HQ updates it from NTA's bulletin | Planned |

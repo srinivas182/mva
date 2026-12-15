@@ -1,0 +1,82 @@
+# Sprint 14 — OMR mode, laptop and web mocks, Mayura Exam Day, exam-day checklist
+
+Status: **start review, waiting for Srini's approval (15 Dec 2026).** Nothing is built until it is approved.
+
+## Start-of-sprint review
+
+### Requirement
+From the sprint plan (S14, Pilot):
+1. OMR mode with camera scoring.
+2. Laptop and web mocks.
+3. Mayura Exam Day.
+4. Exam-day checklist.
+
+Already in place: the NTA computer-based screen on phone and web with all five palette states, timer and exact marking (Sprint 6); chapter, weekly, mini and full mocks from one blueprint, with instant analysis (Sprint 6); batch tests in a time window set by lecturers (Sprint 10); morning and night tips (Sprint 7); light days and wind-down tips before tests (Sprint 12).
+
+### The exams now (checked 15 Dec 2026)
+- **NEET UG 2027 is expected to be computer-based.** The Education Minister announced it on 15 May 2026 and NTA told the Supreme Court on 29 May 2026; reports say it may run over at least six days at 1,000+ centres. But as of 28 Oct 2026 NTA had not notified the mode in an information bulletin. Sources: Unacademy, Dinamalar, Daily Pioneer, Collegedunia.
+- **JEE Main** numerical answers are entered with the mouse on an on-screen numeric keypad; the physical keyboard is not used. NTA clarified that no calculator, virtual or physical, is allowed in JEE Main 2026. Sources: NTA instructions (via Careers360), CollegeDekho.
+- **NTA's free practice:** the NTA Abhyas / ExamPrepKaro app offers CBT-style mocks. Source: PW, Medical Dialogues.
+
+### What the leaders do
+- **Allen:** posts pen-and-paper test papers home with practice OMR sheets that the student marks themself; embeds computer-based tests with pen-and-paper tests for JEE. Source: Allen DLP pages.
+- **PW:** runs offline CBT "Real Test" series at centres and posts 10–15 papers with OMR sheets home (Rankers Kit); centre tests are read with OMR software; sends NEET 2027 students to Vidyapeeth centres for CBT-style mocks. Sources: pw.live, PW process documents.
+- **Aakash:** AIATS NEET 2027 series with "real CBT exam practice"; ANTHE offered offline with OMR. Source: aakash.ac.in.
+- **Unacademy:** NEET UG 2027 offline CBT series (11 offline tests at centres plus 13 online proctored). Source: unacademy.com.
+- **Everyone** publishes advice that rural students with little computer exposure need CBT practice early; PW lists reading long Biology passages on screen and staying calm during technical delays as the hard parts. Sources: Allen, PW.
+
+### Their gaps
+- **Real exam practice happens at city centres.** A rural student without a nearby centre gets either a phone mock (touch, not mouse) or home OMR sheets they mark by hand.
+- **Home OMR sheets are marked by hand,** so bubbling mistakes (wrong row, two marks, faint marks) are never caught.
+- **Phone mocks are not the real screen:** typing numbers on a phone keyboard is not the NTA mouse-and-keypad routine, and a phone shows less of a long passage than a monitor.
+- **Exam day itself is left to a PDF of rules:** documents, reporting time, dress code, travel and the last week's routine are not part of the preparation.
+- **Mocks end in a rank,** which our guardrails rule out.
+
+### Our recommendations
+| For | What we build |
+| --- | --- |
+| Students on a laptop or college computer | **The NTA screen, faithful on a computer:** the instructions screen and candidate-details screen before the start, mouse and keyboard navigation, the on-screen numeric keypad for numerical answers (typing turned off, as in the hall), the timer where NTA puts it, Save & Next and Mark for Review exactly as NTA defines them, and a short "first time on a computer?" practice round (mouse, scrolling a long passage, the keypad) |
+| Colleges with a computer lab | **Lab mode:** a lecturer starts a mock for the whole batch in the lab with one code; everyone starts together; results go into each student's analysis and the faculty portal |
+| Students and colleges with paper tests | **OMR mode:** a printable MVA answer sheet (NEET 180, JEE Main 75, and chapter tests) with corner marks and a QR code; the student, or the lecturer for a whole class, photographs it with the phone; the AI service reads the bubbles; doubtful bubbles (two marks, faint marks, stray marks) are shown for a yes/no; the result joins the same analysis as an online test, plus "bubbling mistakes" |
+| Every student | **Mayura Exam Day:** a full mock once a month at the real exam's time (NEET 2:00–5:00 pm IST; JEE Main by shift), on phone, computer or paper, with the real paper's balance of levels. No rank: a personal readiness report (marks, time by section, questions left, accuracy late in the paper, palette or bubbling mistakes) and, for colleges, group totals |
+| Every student | **Exam-day checklist and the last seven days:** documents, reporting time, dress code, what to carry, travel to the centre, sleep and food; Gargi's last-week plan (revision only, no new chapters) with reminders; HQ edits the checklist from NTA's bulletin each year |
+
+### Learning lens
+- **The exam itself is a skill to train:** time per section, when to leave a question, using Mark for Review well (PW notes that marking too many is a common mistake), typing a numerical answer on the keypad, reading long Biology passages on screen, and bubbling cleanly on paper.
+- **Every question type in the exam's own setting:** mocks carry every format the paper has (single answer, numerical, and the NEET statement and assertion types), at the real paper's mix of levels.
+- **Mistakes that are not about knowledge get caught:** wrong-row bubbling, double marks, unsaved answers and running out of time show up in the readiness report as their own kind of lost marks, with one fix each.
+- **Not covered here:** JEE Advanced paper layouts and partial marking (Sprint 21); predicted score and readiness from item calibration (Sprint 17).
+
+### Learner promises
+- **Adaptive toughness:** chapter-level OMR and lab tests use the student's ladder level; Exam Day uses the real paper's mix, so the student sees where they stand without the paper bending to them.
+- **Cheering:** after a hard Exam Day, Gargi says it is a practice day, not a verdict, and names one thing that went well; a missed Exam Day gets a kind reminder of the next one, never a warning.
+- **Tips:** the week before an Exam Day and the real exam, night tips cover exam technique: the palette, bubbling, time checkpoints and the traps of that student's weakest chapters.
+
+### Proposed sub-sprints
+- **14A** The NTA screen on a computer (instructions and candidate screens, keypad, keyboard and mouse, first-time practice round); lab mode.
+- **14B** OMR mode: printable sheets, camera scoring in the AI service, doubtful bubbles, bulk scanning for lecturers, analysis with bubbling mistakes.
+- **14C** Mayura Exam Day: monthly schedule at real exam times, start window, readiness report, college totals.
+- **14D** Exam-day checklist and the last seven days with Gargi; HQ-editable from NTA's bulletin.
+- **14E** End review.
+
+### Questions for Srini
+1. **Weight between CBT and OMR:** NEET 2027 is expected to be computer-based but not yet notified. Make the computer screen and lab mode the main work, and keep OMR for college paper tests and in case NTA stays on paper (recommended)?
+2. **OMR scoring:** our own printable sheet, read on the server from a phone photo (works for a student alone and a lecturer scanning a class; needs a connection, and photos wait on the phone until there is one) (recommended), or reading on the phone itself (works offline, much heavier app)?
+3. **Mayura Exam Day:** once a month at the real exam time, no rank, readiness report and college totals (recommended), or every fortnight?
+4. **Checklist content:** we draft it from the current NTA bulletins and HQ approves it each year (recommended)?
+
+## Sources
+- Unacademy, NEET 2027 CBT mode: https://unacademy.com/content/neet-ug/neet-2027-cbt-mode-exam-pattern/
+- Dinamalar, NTA tells Supreme Court: https://www.dinamalar.com/news/kalvimalar-news-en/neet-ug-to-shift-to-computer-based-format-from-2027-nta-tells-sc/60038
+- Daily Pioneer, six days, 1,000+ centres: https://dailypioneer.com/news/neet-ug-2027-to-be-held-as-computer-based-test-over-6-days-across-1000-centres
+- Collegedunia, not notified as of 28 Oct 2026: https://collegedunia.com/articles/e-457-neet-2027-cbt-decision-expected-soon
+- Careers360, JEE Main numeric keypad instruction: https://news.careers360.com/jee-main-question-paper-2025-nta-solution-pcm-pyq-instructions-attempt-physics-chemistry-maths-btech-shift-1-2-january-exams
+- CollegeDekho, no calculator in JEE Main 2026: https://www.collegedekho.com/amp/news/jee-main-2026-virtual-calculator-nta-issues-clarification-73438/
+- PW, NTA ExamPrepKaro: https://www.pw.live/neet/exams/nta-neet-mock-test-2027
+- Allen DLP test series: https://dlp.allen.ac.in/common/about-test-series.asp
+- PW test series: https://pw.live/neet/test-series
+- PW, NEET CBT mode: https://www.pw.live/vp-blogs/exams/neet-cbt-mode
+- PW, JEE Main online exam tips: https://www.pw.live/iit-jee/exams/jee-main-2026-online-exam-tips
+- Aakash, CBT test series: https://www.aakash.ac.in/blog/neet-test-series-with-real-cbt-exam-experience/
+- Unacademy offline CBT series: https://unacademy.com/store/test-series/neet-ug-2027-offline-cbt-11-offline-tests-13-online-proctored-tests/RXHHKRAX
+- Allen, CBT mode advice: https://allen.in/neet/exam-pattern-revised-to-cbt-mode
