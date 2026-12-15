@@ -1,5 +1,5 @@
 import { ApiError, type ClassTest, colors, radius, spacing, type TestHub } from '@mva/shared';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, ErrorText, HeroLead, HeroTitle, Label, Lead, Screen } from '@/components/ui';
@@ -15,6 +15,7 @@ export default function Tests() {
   const { api } = useSession();
   const [hub, setHub] = useState<TestHub | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const tourDone = useLocalSearchParams<{ tour?: string }>().tour === 'done';
   const [classTests, setClassTests] = useState<ClassTest[]>([]);
 
   useFocusEffect(
@@ -44,6 +45,11 @@ export default function Tests() {
       }
     >
       {error ? <ErrorText>{error}</ErrorText> : null}
+      {tourDone ? (
+        <Card>
+          <Lead>{T.tourDone}</Lead>
+        </Card>
+      ) : null}
       {classTests.length ? <Label>{T.classTests}</Label> : null}
       {classTests.map((c) => {
         const go = c.done
@@ -67,6 +73,20 @@ export default function Tests() {
           </Pressable>
         );
       })}
+      <Pressable accessibilityRole="button" onPress={() => router.push('/lab')} style={styles.kind}>
+        <View style={styles.flex}>
+          <Text style={styles.title}>{T.lab}</Text>
+          <Text style={styles.small}>{T.labLead}</Text>
+        </View>
+        <Text style={styles.go}>{T.startNow}</Text>
+      </Pressable>
+      <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/exam', params: { tour: '1' } })} style={styles.kind}>
+        <View style={styles.flex}>
+          <Text style={styles.title}>{T.tour}</Text>
+          <Text style={styles.small}>{T.tourLead}</Text>
+        </View>
+        <Text style={styles.go}>{T.startNow}</Text>
+      </Pressable>
       {hub?.in_progress.map((p) => (
         <Pressable
           key={p.id}

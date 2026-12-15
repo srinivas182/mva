@@ -59,7 +59,7 @@ class PortalController extends Controller
             'exams' => Exam::query()->whereIn('id', $this->faculty->units($request->user(), $batch)->pluck('subject.exam_id')->unique())->get(['id', 'name']),
             'focus' => ($f = BatchFocus::query()->with('unit:id,title')->where('batch_id', $batch->id)->where('week_of', $week)->latest('id')->first()) ? ['title' => $f->unit?->title, 'students' => $f->students] : null,
             'trap' => BatchTrap::query()->with('question:id,stem')->where('batch_id', $batch->id)->where('week_of', $week)->first()?->question?->stem,
-            'tests' => BatchTest::query()->where('batch_id', $batch->id)->latest('opens_at')->limit(10)->get()->map(fn (BatchTest $t) => ['id' => $t->id, 'title' => $t->title,
+            'tests' => BatchTest::query()->where('batch_id', $batch->id)->latest('id')->limit(10)->get()->map(fn (BatchTest $t) => ['id' => $t->id, 'title' => $t->title, 'mode' => $t->mode,
                 'state' => $t->state(), 'opens_at' => $t->opens_at->timezone('Asia/Kolkata')->format('D d M, g:i a'), 'closes_at' => $t->closes_at->timezone('Asia/Kolkata')->format('g:i a'),
                 'taken' => $t->attempts()->where('status', 'submitted')->count()]),
             'sees' => array_values(Batches::sees()),
@@ -111,12 +111,38 @@ class PortalController extends Controller
         return back()->with('success', "\"{$t->title}\" set. Students see it under Tests from now and can take it in the window.");
     }
 
+    /** Sprint 14A: a mock in the college computer lab (students join with a code; the lecturer starts it). */
+    public function storeLab(Request $request, Batch $batch): RedirectResponse
+    {
+        $this->teach($request, $batch);
+        $d = $request->validate([
+            'kind' => ['required', 'in:chapter,mini_mock,mock'], 'exam_id' => ['required', 'integer'], 'unit_id' => ['required_if:kind,chapter', 'nullable', 'integer'],
+            'title' => ['nullable', 'string', 'max:120'],
+        ]);
+        $t = $this->tests->createLab($request->user(), $batch, $d);
+
+        return to_route('faculty.tests.show', [$batch, $t])->with('success', "Students open Tests → Lab test and enter {$t->lab_code}. Press Start when everyone is in.");
+    }
+
+    public function startLab(Request $request, Batch $batch, BatchTest $test): RedirectResponse
+    {
+        $this->teach($request, $batch);
+        abort_unless($test->batch_id === $batch->id, 404);
+        $this->tests->startLab($request->user(), $test);
+
+        return back()->with('success', 'Started. Everyone finishes at the same time.');
+    }
+
     public function results(Request $request, Batch $batch, BatchTest $test): Response
     {
         $this->teach($request, $batch);
         abort_unless($test->batch_id === $batch->id, 404);
 
-        return Inertia::render('faculty/test', ['batch' => ['id' => $batch->id, 'name' => $batch->name], 'results' => $this->tests->results($test)]);
+        return Inertia::render('faculty/test', [
+            'batch' => ['id' => $batch->id, 'name' => $batch->name],
+            'results' => $this->tests->results($test),
+            'test' => $this->tests->summary($test) + ['code' => $test->lab_code],
+        ]);
     }
 
     /** Sprint 10C: "Talk to the counsellor" from a lecturer (a reason category only). */

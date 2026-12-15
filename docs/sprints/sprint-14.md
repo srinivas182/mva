@@ -1,6 +1,6 @@
 # Sprint 14 — OMR mode, laptop and web mocks, Mayura Exam Day, exam-day checklist
 
-Status: **start review, waiting for Srini's approval (15 Dec 2026).** Nothing is built until it is approved.
+Status: **approved 15 Dec 2026** ("proceed with ur recommendations"): the computer screen and lab mode are the main work and OMR stays for college paper tests and in case NTA stays on paper; OMR sheets are read on the server from a phone photo; Mayura Exam Day once a month at the real exam time, no rank; the checklist is drafted from NTA bulletins and approved by HQ each year.
 
 ## Start-of-sprint review
 
@@ -80,3 +80,15 @@ Already in place: the NTA computer-based screen on phone and web with all five p
 - Aakash, CBT test series: https://www.aakash.ac.in/blog/neet-test-series-with-real-cbt-exam-experience/
 - Unacademy offline CBT series: https://unacademy.com/store/test-series/neet-ug-2027-offline-cbt-11-offline-tests-13-online-proctored-tests/RXHHKRAX
 - Allen, CBT mode advice: https://allen.in/neet/exam-pattern-revised-to-cbt-mode
+
+## Progress — Sprint 14A (15 Dec 2026)
+
+| Item | Where | Verified by |
+| --- | --- | --- |
+| Instructions screen before a full or mini mock, as in the hall: the clock starts only after "I am ready to begin" | app `exam.tsx` | `npx tsc`; web build check |
+| On-screen numeric keypad for numerical answers (typing off), as in JEE Main | `NumericKeypad`, `lib/keypad.ts` | app test "the on-screen keypad builds numbers like the NTA keypad" |
+| On a computer (wide screen) the palette stays on the right, like NTA; on a phone it opens with the grid button | `exam.tsx` | web build check |
+| "First time on a computer?": a 10-minute practice round on the real screen (mouse, long passage, palette, Mark for Review, keypad); never saved | `examState.tourPaper`, Tests screen | app test "the practice round …" |
+| Lab mode: the lecturer runs a chapter test, mini mock or full mock in the college lab; students join with a 6-letter code, wait, start when the lecturer presses Start and finish together; outsiders cannot join | faculty batch and test pages; app `lab.tsx`; `BatchTests::createLab/startLab/joinLab` | `LabModeTest` (2 tests) |
+
+Tests: backend 287 passed; app 31 passed.

@@ -709,7 +709,11 @@ export interface ClassTest {
   id: number;
   title: string;
   batch: string;
-  state: 'upcoming' | 'open' | 'closed';
+  /** Sprint 14A: lab tests wait for the lecturer's Start. */
+  state: 'upcoming' | 'open' | 'closed' | 'waiting';
+  mode?: 'window' | 'lab' | 'paper';
+  minutes?: number | null;
+  joined?: number | null;
   opens_at: string;
   closes_at: string;
   attempt_id: number | null;
@@ -964,6 +968,8 @@ export function createApiClient(
     answerGoal: (id: number, answer: 'accept' | 'change', target?: number) =>
       call<MentorInbox>('POST', `/college/mentor/goals/${id}`, { answer, target }),
     startClassTest: (id: number) => call<{ test: TestPaper }>('POST', `/college/tests/${id}/start`),
+    joinLab: (code: string) => call<{ test: ClassTest }>('POST', '/college/lab', { code }),
+    classTest: (id: number) => call<{ test: ClassTest }>('GET', `/college/tests/${id}`),
     classAction: (id: number, action: 'agree' | 'decline' | 'leave') =>
       call<{ classes: CollegeClass[] }>('POST', `/college/${id}`, { action }),
     setPartnerShare: (on: boolean) => call<{ share: PartnerShare | null }>('POST', '/partner-share', { on }),
