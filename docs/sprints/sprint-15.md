@@ -133,3 +133,47 @@ Tests: backend 303 passed.
 | Progress for HQ: students, starting and 8-week checks taken (pilot and comparison), feedback counts | `hq/pilots/show` | `PilotsTest` |
 
 Tests: backend 305 passed; app 32 passed.
+
+## Progress — Sprint 15D (15 Dec 2026)
+
+| Item | Where | Verified by |
+| --- | --- | --- |
+| Pilot report on screen and as a PDF:<br>• Did students learn? Starting and 8-week medians, and the median gain for pilot and comparison groups, with the difference and how many comparison students used MVA anyway.<br>• Did more time go with more learning? Gains by thirds of time on task.<br>• Every locked criterion with its result: met, not met, or not measured.<br>• Who stopped, and in which week.<br>• Feedback averages by role, plus comments.<br>• Technical problems in the period.<br>No student is named | `PilotReport`, `hq/pilots/report`, `pilots/report.blade.php` | `PilotReportTest`, `PilotsTest` |
+| Demo pilot: a demo college with 60 sample students (40 pilot, 20 comparison), nine weeks of study, both checks and feedback, all from a fixed seed. Kept out of HQ → Outcomes; created or removed from HQ → Pilots or with `mva:demo-pilot [--remove]` | `DemoPilot` | `PilotReportTest` |
+| Gate 3 checklist (8 items): Gate 1 passed; criteria locked before the start; 80%+ of students took both checks; all criteria met; gains follow time on task; all three roles gave feedback; no system check needs action; restore drill passed in the last 8 days | `GateThree`, on the report and in the PDF | `PilotReportTest` |
+
+Tests: backend 306 passed.
+
+### Gate 3 rehearsal on the demo pilot (15 Dec 2026)
+These are sample data, used to check that the report and the gate work end to end. They say nothing about real students.
+
+**Learning**
+- Pilot students: median gain of 12.5 points from the starting check to the 8-week check.
+- Comparison group: median gain of 5 points, so pilot students gained 7.5 points more (median).
+- 4 comparison students used MVA anyway, which narrows the difference.
+- More time went with more learning:
+
+  | Third (by time on MVA) | Hours a week | Median gain |
+  | --- | --- | --- |
+  | Least time | 2.2 | 6.7 points |
+  | Middle | 3.5 | 14.5 points |
+  | Most time | 5.3 | 23.4 points |
+
+**Criteria**
+
+| Criterion | Target | Result | Met? |
+| --- | --- | --- | --- |
+| Studying on 4+ days a week | 60% | 65% | Met |
+| Median study time a week | 3.5 h | 3.4 h | Not met |
+| Median gain | 10 points | 12.5 points | Met |
+| Feedback | 4.0 | 3.94 | Not met |
+| Chapters reaching strong | 30% | none | Not measured: the sample data has no practice answers |
+
+**Who stopped**
+7 of 40 pilot students stopped, spread over weeks 2–6.
+
+**Gate 3 items**
+- Yes: criteria locked before the start; most students took both checks; gains follow time on task; all three roles gave feedback.
+- No: Gate 1 not yet decided; not all criteria met; system checks need action (no scheduler or backups in this sandbox); no restore drill yet.
+
+**Result: not passed.** That is the expected result before deployment. The real Gate 3 is held on the first real pilot.

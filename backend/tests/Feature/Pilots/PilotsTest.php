@@ -100,6 +100,7 @@ class PilotsTest extends TestCase
         $this->assertEqualsCanonicalizing(['student', 'parent', 'lecturer'], PilotFeedback::query()->pluck('role')->all());
 
         $this->actingAs($hq)->get("/hq/pilots/{$pilot->id}")->assertOk()->assertInertia(fn ($p) => $p->component('hq/pilots/show')->where('progress.feedback.parent', 1));
+        $this->get("/hq/pilots/{$pilot->id}/report")->assertOk()->assertInertia(fn ($p) => $p->where('report.learning.pilot.baseline', 1)->where('report.learning.comparison.students', 1));
         $this->post("/hq/pilots/{$pilot->id}/end")->assertSessionHas('success');
         Sanctum::actingAs($asha, ['study']);
         $this->getJson('/api/v1/pilot')->assertJsonPath('pilot', null);

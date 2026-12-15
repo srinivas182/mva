@@ -3,13 +3,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Link, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 
 type Row = { id: number; name: string; exam: string; status: string; demo: boolean; starts_on: string | null; students: number };
 const STATUS: Record<string, string> = { draft: 'Being set up', running: 'Running', ended: 'Ended' };
 
 /** Sprint 15C: HQ → Pilots. */
-export default function Pilots({ pilots, exams }: { pilots: Row[]; exams: { id: number; name: string }[] }) {
+export default function Pilots({ pilots, exams, demo }: { pilots: Row[]; exams: { id: number; name: string }[]; demo: boolean }) {
     const form = useForm({ name: '', exam_id: exams[0]?.id ?? 0, weeks: 8 });
     return (
         <Page
@@ -100,6 +100,21 @@ export default function Pilots({ pilots, exams }: { pilots: Row[]; exams: { id: 
                         </Button>
                     </div>
                 </form>
+            </Section>
+            <Section
+                title="Rehearse with a demo pilot"
+                description="Creates a demo college with 60 sample students (40 pilot, 20 comparison), nine weeks of study, both checks and feedback, so you can see the report and the Gate 3 checklist before a real pilot. Sample students are kept out of Outcomes and can be removed at any time."
+            >
+                <div className="flex gap-2">
+                    <Button variant="outline" onClick={() => router.post('/hq/pilots/demo')}>
+                        {demo ? 'Make the demo pilot again' : 'Create the demo pilot'}
+                    </Button>
+                    {demo ? (
+                        <Button variant="outline" onClick={() => router.post('/hq/pilots/demo', { remove: true })}>
+                            Remove the demo pilot
+                        </Button>
+                    ) : null}
+                </div>
             </Section>
         </Page>
     );

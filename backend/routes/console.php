@@ -16,6 +16,7 @@ use App\Services\Outcomes\EarlyWarning;
 use App\Services\Partners\Misuse;
 use App\Services\Partners\Payouts;
 use App\Services\Partners\Seats;
+use App\Services\Pilots\DemoPilot;
 use App\Services\Pilots\Pilots;
 use App\Services\Wellbeing\Saathi;
 use App\Services\Wellbeing\Sessions;
@@ -164,3 +165,14 @@ Artisan::command('mva:pilots', function (Pilots $pilots) {
     $this->info("Students added to pilots: {$n}");
 })->purpose('Add new students to running pilots');
 Schedule::command('mva:pilots')->dailyAt('05:20')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 15D: the demo pilot used to rehearse the pilot report and Gate 3 (sample data, clearly marked).
+Artisan::command('mva:demo-pilot {--remove}', function (DemoPilot $demo) {
+    if ($this->option('remove')) {
+        $this->info('Removed demo students: '.$demo->remove());
+
+        return;
+    }
+    $p = $demo->create();
+    $this->info("Demo pilot #{$p->id} created: /hq/pilots/{$p->id}/report");
+})->purpose('Create (or remove) the demo pilot with sample data');
