@@ -10,6 +10,7 @@ use App\Models\BatchTrap;
 use App\Models\CounsellorReferral;
 use App\Models\Exam;
 use App\Models\OmrSheet;
+use App\Models\Pilot;
 use App\Models\Question;
 use App\Models\Student;
 use App\Models\StudyAlert;
@@ -21,6 +22,7 @@ use App\Services\College\Mentors;
 use App\Services\Exams\ExamDays;
 use App\Services\Exams\PaperTests;
 use App\Services\Outcomes\EarlyWarning;
+use App\Services\Pilots\Pilots;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,7 +51,8 @@ class PortalController extends Controller
             return redirect()->route('faculty.batch', $batches->first());
         }
 
-        return Inertia::render('faculty/index', ['batches' => $batches->map(fn (Batch $b) => ['id' => $b->id, 'name' => $b->name, 'students' => count($b->activeStudentIds())])]);
+        return Inertia::render('faculty/index', ['batches' => $batches->map(fn (Batch $b) => ['id' => $b->id, 'name' => $b->name, 'students' => count($b->activeStudentIds())]),
+            'pilotFeedback' => app(Pilots::class)->forLecturer($request->user())]); // Sprint 15C
     }
 
     public function batch(Request $request, Batch $batch): Response
@@ -71,7 +74,18 @@ class PortalController extends Controller
             'sees' => array_values(Batches::sees()),
             'examDay' => app(ExamDays::class)->forBatch($batch), // Sprint 14C: totals only
             'alerts' => app(EarlyWarning::class)->openFor($batch->activeStudentIds()), // Sprint 15B
+            'pilotFeedback' => app(Pilots::class)->forLecturer($request->user()), // Sprint 15C
         ]);
+    }
+
+    /** Sprint 15C: a lecturer's three-question pilot feedback. */
+    public function pilotFeedback(Request $request, Pilot $pilot, Pilots $pilots): RedirectResponse
+    {
+        abort_unless(collect($pilots->forLecturer($request->user()))->contains('id', $pilot->id), 404);
+        $d = $request->validate(['scores' => ['required', 'array'], 'scores.*' => ['integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:500']]);
+        $pilots->feedback($pilot, 'lecturer', 'user:'.$request->user()->id, $d['scores'], $d['comment'] ?? null);
+
+        return back()->with('success', 'Thank you for your feedback.');
     }
 
     /** Sprint 15B: "I checked in" on an early warning for a student of this batch. */

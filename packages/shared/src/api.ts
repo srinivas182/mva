@@ -521,6 +521,22 @@ export interface TestHub {
 }
 
 /** Sprint 14C: Mayura Exam Day. */
+/** Sprint 15C: the student's pilot: the open check and short feedback. */
+export interface PilotState {
+  pilot: { id: number; name: string; demo: boolean } | null;
+  check?: {
+    kind: 'baseline' | 'endline';
+    title: string;
+    minutes: number;
+    questions: number;
+    state: 'due' | 'in_progress' | 'done';
+    attempt_id: number | null;
+    closes_on: string;
+  } | null;
+  feedback?: { questions: Record<string, string> } | null;
+  parent_link?: string | null;
+}
+
 /** Sprint 15A: one problem report from the app; never holds names, numbers or answers. */
 export interface ClientReport {
   kind: 'error' | 'crash' | 'slow' | 'sync';
@@ -1114,6 +1130,9 @@ export function createApiClient(
     tests: () => call<TestHub>('GET', '/tests'),
     examDays: () => call<{ exam_days: ExamDay[] }>('GET', '/exam-days'),
     examChecklist: () => call<ExamChecklist>('GET', '/exam-checklist'),
+    pilot: () => call<PilotState>('GET', '/pilot'),
+    startPilotCheck: () => call<{ test: TestPaper }>('POST', '/pilot/check'),
+    pilotFeedback: (scores: Record<string, number>, comment?: string) => call<PilotState>('POST', '/pilot/feedback', { scores, comment }),
     tickChecklist: (exam: string, item: string, ticked: boolean) =>
       call<ExamChecklist>('POST', '/exam-checklist/tick', { exam, item, ticked }),
     startExamDay: (id: number, mode: 'screen' | 'paper' = 'screen') =>

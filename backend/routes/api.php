@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\PaperTestController;
 use App\Http\Controllers\Api\V1\ParentShareController;
 use App\Http\Controllers\Api\V1\PartnerShareController;
+use App\Http\Controllers\Api\V1\PilotController;
 use App\Http\Controllers\Api\V1\PlanController;
 use App\Http\Controllers\Api\V1\PracticeController;
 use App\Http\Controllers\Api\V1\ReportController;
@@ -114,6 +115,10 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.te
     // Sprint 14C: Mayura Exam Day.
     Route::get('exam-days', [ExamDayController::class, 'index'])->name('exam_days');
     Route::post('exam-days/{day}/start', [ExamDayController::class, 'start'])->middleware('throttle:test-start')->name('exam_days.start');
+    // Sprint 15C: the student's pilot checks and feedback.
+    Route::get('pilot', [PilotController::class, 'show'])->name('pilot');
+    Route::post('pilot/check', [PilotController::class, 'check'])->middleware('throttle:test-start')->name('pilot.check');
+    Route::post('pilot/feedback', [PilotController::class, 'feedback'])->middleware('throttle:redeem')->name('pilot.feedback');
     // Sprint 14D: countdown to the real exam and the exam-day checklist.
     Route::get('exam-checklist', [ExamChecklistController::class, 'show'])->name('exam_checklist');
     Route::post('exam-checklist/tick', [ExamChecklistController::class, 'tick'])->middleware('throttle:test-save')->name('exam_checklist.tick');

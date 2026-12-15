@@ -1,4 +1,4 @@
-import type { ChapterRow, ExamChecklist, ExamDay, PlanDay, PlanTask, Tip } from '@mva/shared';
+import type { ChapterRow, ExamChecklist, ExamDay, PilotState, PlanDay, PlanTask, Tip } from '@mva/shared';
 import { colors } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { LogoMark } from '@/components/brand';
 import { CountdownCard } from '@/components/CountdownCard';
+import { PilotCard } from '@/components/PilotCard';
 import { reportSlow } from '@/lib/reporting';
 import { ExamDayCard } from '@/components/ExamDayCard';
 import { ErrorText, Page } from '@/components/ui';
@@ -75,6 +76,7 @@ export default function Home() {
   const [tip, setTip] = useState<Tip | null>(null);
   const [examDays, setExamDays] = useState<ExamDay[]>([]);
   const [countdown, setCountdown] = useState<ExamChecklist | null>(null);
+  const [pilot, setPilot] = useState<PilotState | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -119,6 +121,11 @@ export default function Home() {
           // Sprint 14D: countdown to the real exam once HQ has approved the date.
           api.examChecklist().then(
             (r) => active && setCountdown(r),
+            () => undefined,
+          );
+          // Sprint 15C: a pilot's checks and feedback.
+          api.pilot().then(
+            (r) => active && setPilot(r),
             () => undefined,
           );
           await downloadAhead(api); // on Wi-Fi (or allowed mobile data) the next days' lessons are saved now
@@ -211,6 +218,7 @@ export default function Home() {
         </View>
       ) : null}
 
+      {pilot?.pilot ? <PilotCard state={pilot} /> : null}
       {countdown?.exam && countdown.date ? <CountdownCard data={countdown} /> : null}
       {examDays.map((d) => (
         <ExamDayCard key={d.id} day={d} />

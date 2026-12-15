@@ -21,6 +21,7 @@ use App\Http\Controllers\Hq\ParentController as HqParentController;
 use App\Http\Controllers\Hq\PastPaperController;
 use App\Http\Controllers\Hq\PatternCatalogueController;
 use App\Http\Controllers\Hq\PayoutController;
+use App\Http\Controllers\Hq\PilotController;
 use App\Http\Controllers\Hq\PlannerController;
 use App\Http\Controllers\Hq\ReferralController as HqReferralController;
 use App\Http\Controllers\Hq\ReportController;
@@ -351,3 +352,13 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
 
 // Outcomes (Sprint 15B): time on task, mastery, ladder health, readiness, coming back; groups only.
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->get('hq/outcomes', [OutcomeController::class, 'index'])->name('hq.outcomes.index');
+
+// Pilots (Sprint 15C): batches, locked success criteria, baseline and endline checks, feedback.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq/pilots')->name('hq.pilots.')->controller(PilotController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->name('store');
+    Route::get('{pilot}', 'show')->name('show');
+    Route::put('{pilot}', 'update')->name('update');
+    Route::post('{pilot}/start', 'start')->name('start');
+    Route::post('{pilot}/end', 'end')->name('end');
+});
