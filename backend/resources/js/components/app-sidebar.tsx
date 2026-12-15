@@ -4,6 +4,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import {
+    BadgeCheck,
     Banknote,
     Box,
     CalendarDays,
@@ -13,6 +14,7 @@ import {
     FlagTriangleRight,
     Globe,
     GraduationCap,
+    HandHeart,
     Handshake,
     HeartHandshake,
     IndianRupee,
@@ -44,14 +46,16 @@ export function AppSidebar() {
     // Sprint 9B: the partner portal.
     if (can?.faculty) items.push({ title: 'My batches', url: '/faculty', icon: GraduationCap });
     if (can?.mentor) items.push({ title: 'My mentees', url: '/mentor', icon: HeartHandshake });
-    if (can?.partner) items.push({ title: 'Students', url: '/partner/students', icon: Users });
-    if (can?.partner) items.push({ title: 'Code and poster', url: '/partner/codes', icon: QrCode });
-    if (can?.partner) items.push({ title: 'Seats', url: '/partner/seats', icon: Ticket });
-    if (can?.partner) items.push({ title: 'Batches', url: '/partner/batches', icon: School });
-    if (can?.partner) items.push({ title: 'Mentors', url: '/partner/mentors', icon: HeartHandshake });
-    if (can?.partnerMoney) items.push({ title: 'Payouts', url: '/partner/payouts', icon: Wallet });
+    const college = can?.partner && !can?.sponsor; // Sprint 11: sponsors see their sponsorships, seats and reports only
+    if (college) items.push({ title: 'Students', url: '/partner/students', icon: Users });
+    if (college) items.push({ title: 'College students', url: '/partner/college-students', icon: BadgeCheck });
+    if (college) items.push({ title: 'Code and poster', url: '/partner/codes', icon: QrCode });
+    if (can?.partner) items.push({ title: can?.sponsor ? 'Bulk seats' : 'Seats', url: '/partner/seats', icon: Ticket });
+    if (college) items.push({ title: 'Batches', url: '/partner/batches', icon: School });
+    if (college) items.push({ title: 'Mentors', url: '/partner/mentors', icon: HeartHandshake });
+    if (college && can?.partnerMoney) items.push({ title: 'Payouts', url: '/partner/payouts', icon: Wallet });
     if (can?.partnerMoney) items.push({ title: 'Team', url: '/partner/team', icon: UserCog });
-    if (can?.partner) items.push({ title: 'Partner terms', url: '/partner/terms', icon: ScrollText });
+    if (can?.partner) items.push({ title: can?.sponsor ? 'Sponsor terms' : 'Partner terms', url: '/partner/terms', icon: ScrollText });
     if (can?.manage) items.push({ title: 'Students', url: '/hq/students', icon: Users });
     if (can?.manage) items.push({ title: 'Exams & content', url: '/hq/exams', icon: GraduationCap });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });
@@ -64,6 +68,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Payments and packages', url: '/hq/billing', icon: IndianRupee });
     if (can?.manage) items.push({ title: 'Referrals and partners', url: '/hq/referrals', icon: Handshake });
     if (can?.manage) items.push({ title: 'Partner payouts', url: '/hq/payouts', icon: Banknote });
+    if (can?.manage) items.push({ title: 'Sponsors', url: '/hq/sponsors', icon: HandHeart });
     if (can?.manage) items.push({ title: 'Colleges, mentors and groups', url: '/hq/college-settings', icon: Settings2 });
     if (can?.manage) items.push({ title: 'MVA mentors', url: '/hq/mentors', icon: HeartHandshake });
     if (can?.manage) items.push({ title: 'Study groups', url: '/hq/groups', icon: UsersRound });

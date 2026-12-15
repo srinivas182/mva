@@ -28,9 +28,12 @@ class PortalController extends Controller
         return $request->user()->partner;
     }
 
-    public function home(Request $request): Response
+    public function home(Request $request): Response|RedirectResponse
     {
         $p = $this->partner($request);
+        if ($p->isSponsor()) {
+            return redirect()->route('partner.sponsor'); // Sprint 11
+        }
 
         return Inertia::render('partner/home', [
             'partner' => ['name' => $p->name, 'code' => $this->referrals->codeForPartner($p)->code, 'commission_pct' => $p->commission_pct, 'commission_months' => $p->commission_months],
@@ -105,7 +108,7 @@ class PortalController extends Controller
     public function terms(Request $request): Response
     {
         $p = $this->partner($request);
-        $page = json_decode((string) file_get_contents(resource_path('site/partner-terms.json')), true);
+        $page = json_decode((string) file_get_contents(resource_path($p->isSponsor() ? 'site/sponsor-terms.json' : 'site/partner-terms.json')), true); // Sprint 11
 
         return Inertia::render('partner/terms', [
             'blocks' => collect($page['blocks'] ?? [])->where('type', 'text_section')->map(fn ($b) => $b['data'])->values(),

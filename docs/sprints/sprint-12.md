@@ -1,0 +1,104 @@
+# Sprint 12 — Wellbeing: check-ins, encouragement, Saathi, counsellors and booking
+
+Status: **start review written 14 Dec 2026; moved from Sprint 11 to Sprint 12 on 15 Dec 2026** (sponsors and yearly pricing come first). The six questions below still need Srini's answers.
+
+Sprint 10 already sends "Talk to the counsellor" referrals from mentors and lecturers to HQ → Counsellor referrals. This sprint builds the counsellor portal that picks them up.
+
+## Start-of-sprint review
+
+### What the leaders do
+- **PW, Prerna:**
+  - a free counselling helpline run by PW's own counsellors, open 10 am to 9 pm, six days a week;
+  - offline centres in Kota and Patna, with plans for 16 more cities and video counselling;
+  - the Prerna team also helps parents spot problems early.
+  - PW says plainly that Prerna counsellors are not clinically certified.
+- **Allen, Sanishtha (Kota):**
+  - an emotional-wellbeing centre that avoids the word "counselling", to reduce stigma;
+  - counsellors on campus 8 am to 8 pm and on call overnight, plus a 24×7 helpline and WhatsApp;
+  - an attendance and performance tracking system used for early intervention.
+- **Aakash:** works with outside mental-strength programmes (such as PeakMind) and publishes tips for students and parents.
+- **The rules are tightening.**
+  - **Supreme Court, July 2025, 15 binding guidelines:**
+    - every institution adopts a mental-health policy (based on UMMEED, Manodarpan and the National Suicide Prevention Strategy);
+    - institutions with 100 or more students appoint qualified counsellors, and smaller ones set up referral links;
+    - no batches split by marks, no public shaming, and no targets out of proportion to a student's ability.
+  - **NTA:** before NEET 2026 it told aspirants "no exam is more important than life" and pointed them to **Tele-MANAS (14416)**, the free 24×7 national helpline.
+  - **DPDP Rules (notified November 2025, in force May 2027):** verifiable parental consent for under-18s, and no tracking or behavioural monitoring of children. There are narrow exemptions for health services.
+
+### Their gaps
+- **Help is a phone number and a city campus.** A rural student studying alone at night is far from Kota, and PW's helpline is closed at night and on the seventh day.
+- **Help waits to be asked for.** Students who are struggling often don't call. Allen's early warning comes from attendance and marks, a kind of monitoring that the DPDP Rules now restrict for children.
+- **Mixed qualifications.** Some helplines are staffed by people who are not clinically trained, and there is no clear path from "I'm stressed" to a qualified professional or an emergency.
+- **Pressure is built into the product.** Rank lists and marks-based batches remain, which the Supreme Court has now told institutions to stop.
+
+### What MVA does instead
+- **A 10-second daily check-in, owned by the student:**
+  - a mood face, an energy level and optional words;
+  - private to the student: never shown to parents, lecturers, mentors or partners (an emergency is the only exception, see below);
+  - the student sees their own week as a gentle pattern ("Your best days follow a good night's sleep").
+- **Encouragement that comes by itself when a day or week goes down:**
+  - when study drops, or check-ins dip, Gargi sends a warm cheer and offers a **lighter day**: a 15-minute plan, so the streak of effort continues;
+  - the practice ladder **holds its level** on a low day and never drops as a penalty;
+  - "You came back" is celebrated more than streaks.
+- **Wellbeing tools that work offline:**
+  - a 1-minute breathing exercise, a 5-4-3-2-1 grounding exercise, and a "worry box" (write it down and close it);
+  - a night wind-down and a sleep reminder;
+  - an exam-day calm kit.
+- **Saathi, an AI companion for feelings, not a therapist:**
+  - always shown as "Saathi (AI)"; it listens, reflects back, suggests a tool, and offers a human when needed;
+  - it never diagnoses, and it never gives advice on medication;
+  - **crisis protocol:**
+    - a risk signal (words, or the AI's own check) immediately shows **Tele-MANAS 14416** and **112**, offers a counsellor call-back now, and alerts the counsellor on duty;
+    - Saathi stays with the student and does not lecture;
+    - the HQ crisis queue sets a response time.
+- **A counsellor portal with qualified people:**
+  - HQ verifies each counsellor's qualifications (for example RCI registration, or a master's in psychology with supervised practice);
+  - counsellors see their bookings, the crisis queue and the Sprint 10 referrals (reason category only);
+  - session notes are encrypted and visible only to counsellors;
+  - nothing goes back to the college.
+- **Booking:**
+  - the student picks a slot (video, phone or chat), with reminders on WhatsApp and push, and can reschedule in one tap;
+  - free sessions are included, so money never stands between a student and help.
+- **An MVA mental-health policy page,** in line with the Supreme Court guidelines: who to contact, the hours, what stays private, and when parents are told.
+
+### Learner promises in this sprint
+- **Toughness rises with correct answers.** On a low day the plan gets lighter, but the ladder keeps its level. Questions get harder again when answers come right, never as a penalty.
+- **Cheering when a day or week goes down.** This sprint delivers this promise in full: automatic, warm, with one small next step, and never "you fell behind".
+- **Morning and night tips.** The night tip can include a wind-down line. The morning tip after a low check-in opens kindly ("Start small today: one 10-minute session").
+
+## The plan, in five parts
+
+### 12A — Check-ins, encouragement and wellbeing tools
+Daily check-in, private patterns, automatic encouragement and lighter days, offline tools (breathing, grounding, worry box, wind-down, exam-day kit), and kinder tips.
+
+### 12B — Saathi and the crisis protocol
+AI companion (labelled AI), safety checks on every message, crisis screen (14416, 112, counsellor call-back now), crisis alerts to the counsellor on duty, short retention, and HQ settings.
+
+### 12C — Counsellor portal
+Counsellor role (HQ verifies qualifications), the crisis queue with a response time, Sprint 10 referrals, the student's own consented summary (check-in pattern only if the student shares it), encrypted notes, follow-ups and handover.
+
+### 12D — Booking and sessions
+Counsellor availability, slots, video, phone or chat, reminders, reschedule and cancel, free-session allowance, no-show care (a kind check-in, not a penalty), and the mental-health policy page.
+
+### 12E — End review
+The status of every requirement and the agreed changes, plus the leaders review.
+
+## Questions for Srini
+1. **Who the counsellors are:** at launch, MVA empanels qualified counsellors (RCI-registered psychologists, or a master's in psychology with supervised practice), checked by HQ. Colleges' own counsellors can join later on the same portal. Agree?
+2. **Cost of sessions:** crisis support is always free and unlimited. Booked sessions: 2 a month included with every plan (an HQ setting), and no paid counselling, so money never stands between a student and help. Agree?
+3. **Saathi's limits and privacy:**
+   - supportive conversation and tools only; no diagnosis and no medication advice;
+   - conversations are private to the student and deleted after 30 days;
+   - when there is a crisis, only the flagged messages are kept, for 90 days, so the counsellor can follow up.
+   Agree?
+4. **When parents are told:** only in a safety emergency (imminent risk). The counsellor contacts the parent or guardian, always for under-18s, and for adults only if the risk is imminent. Otherwise wellbeing stays private, as agreed. Agree?
+5. **Hours:** counsellor call-backs from 8 am to 10 pm. Outside those hours, Saathi, Tele-MANAS 14416 (24×7) and 112 are always shown, and crisis alerts go to the counsellor on duty. Do you want overnight on-call counsellors at launch, or from the pilot onwards?
+6. **Video sessions:** use a video link the counsellor's account creates (for example Google Meet or Jitsi), or phone calls through a masked number (for example Exotel) so that neither side sees the other's number. **My recommendation:** a masked phone call first, because it works better on rural networks, with video as an option. Agree?
+
+## Sources
+- PW Prerna: [pw.live/prerna](https://www.pw.live/prerna); [Business Standard, Oct 2023](https://business-standard.com/companies/news/physics-wallah-plans-to-open-offline-counselling-centres-in-16-more-cities-123100401457_1.html)
+- Allen Sanishtha: [Allen news](https://news.allen.in/countrys-first-emotional-wellbeing-centre-for-students-in-kota/); [World Mental Health Day 2025](https://myexam.allen.in/allen-where-student-wellbeing-academic-excellence-go-hand-in-hand/amp)
+- Supreme Court guidelines, July 2025: [Scroll](https://scroll.in/latest/1084916/scroll_in); [Tribune](https://www.tribuneindia.com/news/india/sc-lists-norms-to-curb-student-suicides-protect-mental-health)
+- NTA and Tele-MANAS: [Free Press Journal, 2026](https://www.freepressjournal.in/amp/education/no-exam-is-more-important-than-your-life-nta-urges-neet-aspirants-to-seek-help-if-stressed-shares-247-helplines-before-may-3-exam); [PIB](https://pib.gov.in/PressReleasePage.aspx?PRID=1866498)
+- DPDP Rules 2025: [DSCI brief](https://www.dsci.in/files/content/knowledge-centre/2025/Insight-Brief-on-DPDP-Rules.pdf); [Storyboard18](https://www.storyboard18.com/digital/dpdp-rules-carve-out-key-exemptions-for-healthcare-providers-schools-and-childcare-services-processing-childrens-data-84208.htm)
+- Aakash and PeakMind: [YourStory](https://yourstory.com/2022/11/startup-peakmind-students-mental-health-competitive-exams)

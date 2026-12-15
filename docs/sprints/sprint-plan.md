@@ -16,18 +16,18 @@ Every sprint starts and ends with the leader review (see `CLAUDE.md`).
 | S8 | Build MVP | Referral programme and commission ledger (commission % checked against the margin floor); **website page builder** (edit any page's blocks and text; AI drafts of sections, images and themes from an idea; review and approval before publishing; version history with revert); security hardening; low-end device performance; Play Store beta. **Gate 2** |
 | S9 | Pilot | Partner portal (codes, seats, earnings); payouts and KYC; misuse alerts |
 | S10 | Pilot | College faculty portal; batches; college, open and friends study groups; mentor dashboard |
-| S11 | Pilot | Wellbeing tools, check-ins, automatic encouragement when a day or week goes down, Saathi with crisis protocol, counsellor portal and booking |
-| S12 | Pilot | Contributor uploads, AI quality report, HQ approval and automatic production; sync; feedback loops incl. 3D reports |
-| S13 | Pilot | OMR mode with camera scoring; laptop/web mocks; Mayura Exam Day; exam-day checklist |
-| S14 | Pilot | Pilot hardening; outcome dashboards; pilot analysis. **Gate 3** |
-| S15 | Scale | Parametric templates; background question refresh; freshness buffer; dedupe at scale |
-| S16 | Scale | Item analytics and calibration; lesson quality scores; predicted score with normalisation |
-| S17 | Scale | Examiner exercises; explain-it-back; improvement promise; 3D problem scenes |
-| S18 | Scale | Past-paper library with video solutions; board exam track; repeater track |
-| S19 | Scale | JEE Main track: Maths pipeline, numerical answers, JEE Main mock layout; doubt escalation to lecturers |
-| S20 | Scale | JEE Advanced: multiple-correct, paragraph, matrix match, integer/numerical formats with partial marking; Advanced paper mocks |
-| S21 | Scale | After-results guide and college predictor; scholarship finder |
-| S22 | Scale | Talent search with light proctoring; scholarship seats; CSR impact reports |
+| S11 | Pilot | **Sponsors first (added 15 Dec 2026):** organisation / CSR sponsor role and portal; bulk seats and whole-college sponsorship (every verified student of a sponsored government college gets free access); sponsor impact reports and utilisation certificates; yearly-only pricing per course by default, NEET + JEE bundle discount |
+| S12 | Pilot | Wellbeing tools, check-ins, automatic encouragement when a day or week goes down, Saathi with crisis protocol, counsellor portal and booking |
+| S13 | Pilot | Contributor uploads, AI quality report, HQ approval and automatic production; sync; feedback loops incl. 3D reports |
+| S14 | Pilot | OMR mode with camera scoring; laptop/web mocks; Mayura Exam Day; exam-day checklist |
+| S15 | Pilot | Pilot hardening; outcome dashboards; pilot analysis. **Gate 3** |
+| S16 | Scale | Parametric templates; background question refresh; freshness buffer; dedupe at scale |
+| S17 | Scale | Item analytics and calibration; lesson quality scores; predicted score with normalisation |
+| S18 | Scale | Examiner exercises; explain-it-back; improvement promise; 3D problem scenes |
+| S19 | Scale | Past-paper library with video solutions; board exam track; repeater track |
+| S20 | Scale | JEE Main track: Maths pipeline, numerical answers, JEE Main mock layout; doubt escalation to lecturers |
+| S21 | Scale | JEE Advanced: multiple-correct, paragraph, matrix match, integer/numerical formats with partial marking; Advanced paper mocks |
+| S22 | Scale | After-results guide and college predictor; scholarship finder; talent search with light proctoring; scholarship seats (CSR impact reports moved to S11) |
 | S23 | Scale | Alumni mentors; shared-tablet mode; optional live doubt sessions |
 | S24 | Scale | iOS public release; second-language readiness; accessibility audit |
 | S25 | Scale | Load testing, security audit, DPDP review, release v1.0 |

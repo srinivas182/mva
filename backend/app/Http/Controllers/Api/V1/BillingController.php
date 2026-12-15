@@ -15,6 +15,7 @@ use App\Services\Billing\Referrals;
 use App\Services\College\Batches;
 use App\Services\College\Groups;
 use App\Services\Partners\Seats;
+use App\Services\Partners\Sponsorships;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -28,6 +29,8 @@ class BillingController extends Controller
 {
     public function status(Request $request, Access $access): JsonResponse
     {
+        app(Sponsorships::class)->claim($request->user()); // Sprint 11: a number the college listed starts here
+
         return response()->json(['access' => $access->status($request->user())]);
     }
 
@@ -85,6 +88,11 @@ class BillingController extends Controller
     public function redeem(Request $request, Codes $codes, Access $access, Referrals $referrals): JsonResponse
     {
         $data = $request->validate(['code' => ['required', 'string', 'max:30']]);
+        if (Sponsorships::looksLikeCollege($data['code'])) { // Sprint 11: the college confirms its students
+            $c = app(Sponsorships::class)->join($request->user(), $data['code']);
+
+            return response()->json(['college' => $c, 'access' => $access->status($request->user())]);
+        }
         if (Groups::looksLikeGroup($data['code'])) { // Sprint 10D: a friend's study group
             $g = app(Groups::class)->joinFriends($request->user(), $data['code']);
 

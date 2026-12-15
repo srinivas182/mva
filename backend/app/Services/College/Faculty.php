@@ -98,11 +98,12 @@ class Faculty
     }
 
     /** @return Collection<int, int> student id => days with any study in the window */
-    public function studyDays(array $ids, $since): Collection
+    public function studyDays(array $ids, $since, $until = null): Collection
     {
-        $practice = PracticeAttempt::query()->whereIn('student_id', $ids)->where('created_at', '>=', $since)->get(['student_id', 'created_at'])
+        $until ??= now();
+        $practice = PracticeAttempt::query()->whereIn('student_id', $ids)->whereBetween('created_at', [$since, $until])->get(['student_id', 'created_at'])
             ->map(fn ($a) => [$a->student_id, $a->created_at->timezone('Asia/Kolkata')->toDateString()]);
-        $tasks = PlanTask::query()->whereIn('student_id', $ids)->where('status', 'done')->where('done_at', '>=', $since)->get(['student_id', 'done_at'])
+        $tasks = PlanTask::query()->whereIn('student_id', $ids)->where('status', 'done')->whereBetween('done_at', [$since, $until])->get(['student_id', 'done_at'])
             ->map(fn ($t) => [$t->student_id, $t->done_at->timezone('Asia/Kolkata')->toDateString()]);
         $days = $practice->concat($tasks)->unique(fn ($x) => $x[0].'|'.$x[1])->groupBy(0)->map->count();
 

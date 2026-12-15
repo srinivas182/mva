@@ -65,7 +65,9 @@ class Partners
         return DB::transaction(function () use ($a, $commissionPct, $months, $by) {
             $partner = Partner::query()->create([
                 'name' => $a->organisation, 'kind' => $a->kind, 'contact_name' => $a->contact_name, 'phone' => $a->phone, 'email' => strtolower($a->email),
-                'state' => $a->state, 'city' => $a->city, 'commission_pct' => $commissionPct, 'commission_months' => $months, 'active' => true,
+                'state' => $a->state, 'city' => $a->city, 'active' => true,
+                // Sprint 11: sponsors pay for students; they earn no commission.
+                'commission_pct' => $a->kind === 'sponsor' ? 0 : $commissionPct, 'commission_months' => $a->kind === 'sponsor' ? 0 : $months,
             ]);
             $this->referrals->codeForPartner($partner);
             $owner = $this->person($partner, $a->contact_name, $a->email, PortalRole::PartnerOwner);
