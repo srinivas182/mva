@@ -54,6 +54,28 @@ From the sprint plan (S20, Scale), with the agreements of 25 Dec 2026:
 - **20D** Doubt escalation to the student's own lecturer
 - **20E** End review with learner walkthrough and gap scorecard
 
+## Progress — Sprint 20A (the exact NTA CBT screen)
+
+- **NTA's seven buttons, in NTA's order and colours:**
+  - Save & Next (green)
+  - Save & Mark for Review (orange)
+  - Clear Response
+  - Mark for Review & Next (blue)
+  - « Back and Next »
+  - Submit
+- **NTA's rules:**
+  - Back, Next and the palette move without saving.
+  - Mark for Review & Next only marks; an answer that was not saved is not kept.
+  - Save & Mark for Review saves and marks, and the answer is still evaluated.
+  - Clear Response removes the saved answer.
+- **Candidate strip and instructions.** The strip under the paper title shows the question number, the candidate's name, the MVA roll number and the paper language. The instructions page now explains each button exactly as NTA does.
+- **Unchanged:** the palette (NTA's five states), the timer top right and the on-screen keypad for numerical answers (S14).
+- **NEET stays pen-and-paper.** NEET rehearsals use OMR mode (20B). The screen is shared by every exam, driven by its blueprint.
+- **Not yet:**
+  - NTA's separate second instructions page (paper-specific marking), because the paper is built only when the clock starts. The marking line shows on every question instead.
+  - Hindi question view: it waits for Hindi or Kannada question text (S24).
+- Checks: app types, lint and tests pass.
+
 ## Sources
 - NEET UG 2026 mode and timing: https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/05/20260502723960769.pdf, https://www.pw.live/neet/exams/neet-2026-exam-date-and-shift-timing-details, https://www.pw.live/news/neet-ug-re-exam-2026-timing, https://www.shiksha.com/news/medicine-health-sciences-neet-ug-2026-live-updates-exam-timings-dress-code-permissible-prohibited-items-guidelines-by-nta-blogId-228849
 - NTA CBT instructions: https://assets.collegedunia.com/public/image/CUET_UG_2025_CBT_Guidelines_d56f5fd7786f3ac86475a8e3da67c03b.pdf, https://www.collegedekho.com/amp/articles/jee-main-online-test-instructions-cbt-process-guidelines/, https://careers360.com/question-if-i-click-on-an-option-in-jee-main-but-donot-click-on-save-and-next-is-the-answer-still-counted-in-the-final-score-in-jee-mains

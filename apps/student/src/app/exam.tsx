@@ -31,7 +31,7 @@ function goBack() {
  * is up the paper is submitted (or sent as soon as there is a signal).
  */
 export default function Exam() {
-  const { api } = useSession();
+  const { api, student } = useSession();
   const params = useLocalSearchParams<{
     id?: string;
     kind?: string;
@@ -313,7 +313,10 @@ export default function Exam() {
             <Text style={styles.title} numberOfLines={1}>
               {paper.title}
             </Text>
-            <Text style={styles.subtitle}>{X.question(q.position)}</Text>
+            <Text style={styles.subtitle}>
+              {X.question(q.position)} · {X.candidate(student?.name ?? '', student ? `MVA${String(student.id).padStart(6, '0')}` : '')} ·{' '}
+              {X.paperLanguage}
+            </Text>
           </View>
           <Text
             style={[styles.timer, secondsLeft < 300 && styles.timerLow]}
@@ -395,34 +398,59 @@ export default function Exam() {
         ) : null}
       </View>
 
+      {/* Sprint 20A: NTA's seven buttons, in NTA's order. Back and Next move without saving, as in the hall. */}
       <View style={styles.footer}>
-        <View style={[styles.column, styles.footerRow]}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              setDraft(q.answer_type === 'multiple' ? [] : '');
-              open(current, { answer: null });
-            }}
-            style={styles.ghost}
-          >
-            <Text style={styles.ghostText}>{X.clear}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => open(nextIndex, { answer: draftAnswer(), marked: true })}
-            style={[styles.ghost, styles.markBtn]}
-          >
-            <Text style={[styles.ghostText, styles.markText]}>{X.markNext}</Text>
-          </Pressable>
+        <View style={[styles.column, styles.footerGrid]}>
           <Pressable
             accessibilityRole="button"
             onPress={() => {
               open(nextIndex, { answer: draftAnswer(), marked: false });
               if (current === questions.length - 1) setPalette(true);
             }}
-            style={styles.primary}
+            style={[styles.nta, styles.ntaSave]}
           >
-            <Text style={styles.primaryText}>{X.saveNext}</Text>
+            <Text style={[styles.ntaText, styles.ntaTextOn]}>{X.saveNext}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => open(nextIndex, { answer: draftAnswer(), marked: true })}
+            style={[styles.nta, styles.ntaSaveMark]}
+          >
+            <Text style={[styles.ntaText, styles.ntaTextOn]}>{X.saveMark}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setDraft(q.answer_type === 'multiple' ? [] : '');
+              open(current, { answer: null });
+            }}
+            style={styles.nta}
+          >
+            <Text style={styles.ntaText}>{X.clear}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => open(nextIndex, { marked: true })} style={[styles.nta, styles.ntaMark]}>
+            <Text style={[styles.ntaText, styles.ntaTextOn]}>{X.markNext}</Text>
+          </Pressable>
+        </View>
+        <View style={[styles.column, styles.footerRow, styles.navRow]}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={current === 0}
+            onPress={() => open(Math.max(0, current - 1))}
+            style={[styles.navBtn, current === 0 && styles.navOff]}
+          >
+            <Text style={styles.navText}>{X.back}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            disabled={current === questions.length - 1}
+            onPress={() => open(nextIndex)}
+            style={[styles.navBtn, current === questions.length - 1 && styles.navOff]}
+          >
+            <Text style={styles.navText}>{X.next}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => setConfirm(true)} style={[styles.navBtn, styles.submitBtn]}>
+            <Text style={[styles.navText, styles.ntaTextOn]}>{X.submit}</Text>
           </Pressable>
         </View>
       </View>
@@ -609,6 +637,38 @@ const styles = StyleSheet.create({
   optionTextOn: { color: '#fff' },
   footer: { borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface, padding: 10 },
   footerRow: { flexDirection: 'row', gap: 8, alignItems: 'stretch' },
+  footerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  nta: {
+    flexBasis: '48%',
+    flexGrow: 1,
+    minHeight: 44,
+    paddingHorizontal: 6,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#B9C9CC',
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ntaSave: { backgroundColor: '#1F8A5B', borderColor: '#1F8A5B' },
+  ntaSaveMark: { backgroundColor: '#E07B22', borderColor: '#E07B22' },
+  ntaMark: { backgroundColor: '#3B4CCA', borderColor: '#3B4CCA' },
+  ntaText: { color: colors.text, fontFamily: fonts.strong, fontSize: 12.5, textAlign: 'center' },
+  ntaTextOn: { color: '#fff' },
+  navRow: { marginTop: 6 },
+  navBtn: {
+    flex: 1,
+    minHeight: 40,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#B9C9CC',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F4F7F8',
+  },
+  navOff: { opacity: 0.4 },
+  navText: { color: colors.text, fontFamily: fonts.strong, fontSize: 13 },
+  submitBtn: { backgroundColor: colors.primaryDeep, borderColor: colors.primaryDeep },
   ghost: {
     flex: 1,
     minHeight: 52,
