@@ -40,6 +40,7 @@ import {
     UserCog,
     Users,
     UsersRound,
+    Variable,
     Wallet,
 } from 'lucide-react';
 import AppLogo from './app-logo';
@@ -75,6 +76,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Pilots', url: '/hq/pilots', icon: FlaskConical });
     if (can?.manage) items.push({ title: 'System health', url: '/hq/system', icon: Activity });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });
+    if (can?.review) items.push({ title: 'Templates', url: '/review/templates', icon: Variable });
     if (can?.review) items.push({ title: 'Doubts to check', url: '/review/doubts', icon: MessageCircleQuestion });
     if (can?.review) items.push({ title: 'Student reports', url: '/hq/reports', icon: FlagTriangleRight });
     if (can?.review) items.push({ title: 'Contributions', url: '/hq/contributions', icon: Inbox });

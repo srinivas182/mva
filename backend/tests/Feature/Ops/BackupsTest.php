@@ -41,6 +41,7 @@ class BackupsTest extends TestCase
     public function test_old_backups_are_pruned_and_health_watches_the_scheduler_and_backups(): void
     {
         Storage::fake('local');
+        $this->travelTo('2026-12-14 10:00'); // a Monday, so the weekly copies line up the same way on every run date
         $health = fn () => collect(app(Health::class)->checks())->keyBy('key');
         $this->assertSame('down', $health()['scheduler']['state']);
         $this->assertSame('down', $health()['backup']['state']);

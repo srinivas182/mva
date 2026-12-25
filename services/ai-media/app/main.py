@@ -86,6 +86,8 @@ from app.omr import sheets_pdf as omr_sheets_pdf
 from app.render3d import renderer_available, turntable
 from app.scenes import LookCheckRequest, LookCheckResult, SceneDocOut, SceneDraftRequest, ai_draft, look_check
 from app.syllabus import SyllabusTree, parse_pdf, pdf_to_pages
+from app.templates import ProposeRequest, TemplateProposal
+from app.templates import propose as propose_template
 from app.text_checks import ExtractedQuestion, Readability, extract_questions, parse_answer_key, readability
 
 app = FastAPI(title="MVA AI & Media", version="0.2.0")
@@ -306,6 +308,15 @@ async def contrib_parse_upload(
         raise HTTPException(422, "Nothing to read: paste the text or attach a file.")
     k = "notes" if kind == "notes" else "questions"
     return await run_in_threadpool(lambda: _run(lambda: contrib_parse(llm, k, text, image)))
+
+
+@app.post("/v1/templates/propose")
+def templates_propose(req: ProposeRequest, llm: LLMDep) -> TemplateProposal:
+    """Sprint 16A: a parametric template proposal for a checked question (an expert approves it)."""
+    try:
+        return _run(lambda: propose_template(llm, req))
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
 
 
 @app.post("/v1/contrib/assess")

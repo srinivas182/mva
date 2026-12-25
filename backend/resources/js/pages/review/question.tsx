@@ -96,6 +96,15 @@ export default function ReviewQuestion({ question: q, history, next }: Props) {
                     <Button variant="outline" onClick={() => setEditing(!editing)}>
                         {editing ? 'Cancel edit' : 'Edit'}
                     </Button>
+                    {['single', 'numerical'].includes(q.answer_type) ? (
+                        <Button
+                            variant="outline"
+                            title="Turn this question into a template: same skill, new numbers every time"
+                            onClick={() => router.post(`/review/questions/${q.id}/template`)}
+                        >
+                            Make a template
+                        </Button>
+                    ) : null}
                     {next && (
                         <Button variant="ghost" asChild>
                             <Link href={`/review/questions/${next}`}>Skip</Link>

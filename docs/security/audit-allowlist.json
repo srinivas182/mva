@@ -1,0 +1,19 @@
+{
+  "_about": "Advisories accepted for a short time because no fixed release exists or the fix would break the app. Each entry says why it cannot reach users and when to look again. scripts/check_audit.py fails CI for any high or critical advisory not listed here, and for any entry past its review date.",
+  "npm": [
+    {
+      "id": "GHSA-42h4-gpjh-8xhf GHSA-qx47-vpjg-465w GHSA-f3vc-4w2g-4762 GHSA-5pwf-qwq7-cwxj GHSA-pvqx-4ghw-x6gp GHSA-67qx-9g9r-35qr",
+      "package": "domutils (via css-select 5, via react-native-svg 15)",
+      "why": "Denial of service on deeply nested HTML or XML. react-native-svg uses css-select only in SvgCss, which MVA never calls, and we never parse untrusted markup on the phone. The fixed domutils 4 and css-select 7 are ESM-only and would need a react-native-svg release that supports them.",
+      "review_by": "2027-02-28"
+    }
+  ],
+  "python": [
+    {
+      "id": "CVE-2026-137940",
+      "package": "pillow 13.0.0 (via reportlab, pdfplumber, opencv tooling)",
+      "why": "No fixed Pillow release exists yet (13.0.0 is the newest). The AI and media service only opens images that HQ or signed-in staff upload, behind the API key; OMR photos are decoded with OpenCV, not Pillow.",
+      "review_by": "2027-01-31"
+    }
+  ]
+}

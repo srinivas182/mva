@@ -325,6 +325,12 @@ class AiMediaClient
     }
 
     /** Sprint 13: quality report for one contributed question (fills what is missing, level, signs of copying). */
+    /** Sprint 16A: proposes a parametric template (variables, formulas, wrong-option formulas) for a question. */
+    public function templatise(array $context, array $question): array
+    {
+        return $this->post('/v1/templates/propose', ['context' => $context, 'question' => $question], 120);
+    }
+
     public function contribAssess(array $context, array $question): array
     {
         return $this->post('/v1/contrib/assess', ['context' => $context, 'question' => $question], 120);
