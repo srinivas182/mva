@@ -145,4 +145,44 @@ class ModelLibraryTest extends TestCase
         $this->get("/models/{$cell->id}")->assertForbidden();
         $this->post('/models', ['file' => $this->glb(), 'source' => 'cgtrader_ai'])->assertForbidden();
     }
+
+    public function test_free_library_models_need_a_usable_licence_and_credit(): void
+    {
+        $admin = User::factory()->hqAdmin()->create();
+        $this->actingAs($admin);
+        $base = ['file' => $this->glb(), 'source' => 'open_library', 'subject' => 'Biology', 'name' => 'Animal cell'];
+
+        $this->post('/models', $base)->assertSessionHasErrors(['licence', 'source_url']);
+        $this->post('/models', $base + ['licence' => 'cc_by_nc_4', 'source_url' => 'https://sketchfab.com/3d-models/x'])->assertSessionHasErrors('licence');
+        $this->post('/models', $base + ['licence' => 'cc_by_sa', 'source_url' => 'https://sketchfab.com/3d-models/x'])->assertSessionHasErrors('licence');
+        $this->post('/models', $base + ['licence' => 'cc_by_4', 'source_url' => 'https://sketchfab.com/3d-models/x'])->assertSessionHasErrors('credit');
+        $this->assertSame(0, ModelAsset::count());
+
+        $this->post('/models', $base + ['licence' => 'cc_by_4', 'credit' => 'AnatoCells', 'source_url' => 'https://sketchfab.com/3d-models/animal-cell-e2fc495016ca4542b4ff424e22e62277'])->assertRedirect();
+        $cell = ModelAsset::sole();
+        $this->assertSame(['cc_by_4', 'AnatoCells'], [$cell->licence, $cell->credit]);
+        $this->assertStringContainsString('“Animal cell” by AnatoCells, CC BY 4.0', $cell->creditLine());
+        $this->assertNull($cell->licenceProblem());
+        $this->post("/models/{$cell->id}/review", ['decision' => 'approve'])->assertRedirect();
+        $this->assertSame('approved', $cell->fresh()->status);
+    }
+
+    public function test_approval_waits_for_the_licence_and_it_can_be_added_later(): void
+    {
+        $admin = User::factory()->hqAdmin()->create();
+        $this->actingAs($admin)->post('/models', ['file' => $this->glb(), 'source' => 'other', 'subject' => 'Biology', 'name' => 'DNA']);
+        $dna = ModelAsset::sole();
+        $this->post("/models/{$dna->id}/review", ['decision' => 'approve'])->assertSessionHasErrors('licence');
+        $this->get("/models/{$dna->id}")->assertInertia(fn ($p) => $p->where('model.licence_problem', 'Add the licence before approving.'));
+
+        $this->put("/models/{$dna->id}/licence", ['licence' => 'cc_by_nd_4'])->assertSessionHasErrors('licence');
+        $this->put("/models/{$dna->id}/licence", ['licence' => 'public_domain', 'source_url' => 'https://3d.nih.gov/entries/3DPX-002635'])->assertRedirect();
+        $this->assertNull($dna->fresh()->creditLine()); // public domain: no credit needed
+        $this->post("/models/{$dna->id}/review", ['decision' => 'approve'])->assertRedirect();
+        $this->assertSame('approved', $dna->fresh()->status);
+
+        // CGTrader models are covered by our account and need nothing extra.
+        $this->post('/models', ['file' => $this->glb(), 'source' => 'cgtrader_ai', 'subject' => 'Physics', 'name' => 'Lens']);
+        $this->assertSame('purchased', ModelAsset::query()->latest('id')->first()->licence);
+    }
 }

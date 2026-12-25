@@ -267,6 +267,14 @@ export default function LessonScreen() {
       <Card>
         <Lead>{scene.narration}</Lead>
       </Card>
+      {idx === lesson.scenes.length - 1 && lesson.models.some((m) => m.credit) ? (
+        <Text style={styles.small}>
+          {lesson.models
+            .map((m) => m.credit)
+            .filter(Boolean)
+            .join('\n')}
+        </Text>
+      ) : null}
       <ReportButton key={`report-${idx}`} kind="scene" id={lesson.id} sceneIndex={idx} captureView={show3d ? captureView : undefined} />
 
       {scene.checkpoint ? (

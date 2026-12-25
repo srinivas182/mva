@@ -22,8 +22,8 @@ Every sprint starts and ends with the leader review (see `CLAUDE.md`).
 | S14 | Pilot | OMR mode with camera scoring; laptop/web mocks; Mayura Exam Day; exam-day checklist |
 | S15 | Pilot | Pilot hardening; outcome dashboards; pilot analysis. **Gate 3** |
 | S16 | Scale | Parametric templates; background question refresh; freshness buffer; dedupe at scale |
-| S17 | Scale | Item analytics and calibration; lesson quality scores; predicted score with normalisation |
-| S18 | Scale | Examiner exercises; explain-it-back; improvement promise; 3D problem scenes; per-topic video set (concept, examiner, solve-with-me per pattern, tricks, traps, recap) with slides, whiteboard, equation and graph scenes |
+| S17 | Scale | Item analytics and calibration; lesson quality scores; predicted score with normalisation; **agreed 25 Dec 2026:** personal skill score per chapter (0–100, rises with right answers at higher levels, dips with mistakes, never compared) and exam readiness built from it, always with "focus here next"; stepping-stone questions right after a wrong answer, then back up to the missed idea in fresh numbers; question-type map per chapter (met / mastered / to meet); gentle daily goal, forgiving streaks, weekly recap test from the student's own mistakes, refresh-session button |
+| S18 | Scale | Examiner exercises; explain-it-back; **solve-with-me guided steps after a wrong answer (agreed 25 Dec 2026)**; improvement promise; 3D problem scenes; per-topic video set (concept, examiner, solve-with-me per pattern, tricks, traps, recap) with slides, whiteboard, equation and graph scenes |
 | S19 | Scale | Past-paper library with video solutions; repeater track (board exam track dropped 25 Dec 2026: competitive exams only) |
 | S20 | Scale | JEE Main track: Maths pipeline, numerical answers, JEE Main mock layout; doubt escalation to lecturers |
 | S21 | Scale | JEE Advanced: multiple-correct, paragraph, matrix match, integer/numerical formats with partial marking; Advanced paper mocks |

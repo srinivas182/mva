@@ -103,6 +103,16 @@ Done (25 Dec 2026):
 - **Gargi's cheer**: when a student has worked through nearly every live question in a chapter, the practice summary says so as a win and promises fresh questions.
 - **Family rule in tests and mocks too**: papers avoid two questions of one family, and questions from a family the student met within the window.
 
+## Progress — Sprint 16D (model licences and credits)
+
+Done (25 Dec 2026):
+- Every 3D model now records **where it came from** (page link), its **licence** and the **author** to credit.
+- **Accepted licences:** CC0, public domain, CC BY 4.0 / 3.0, models bought or generated under our CGTrader account, and models made by MVA. **NonCommercial, NoDerivatives and ShareAlike are refused** at upload and when editing.
+- New upload source "Free library (NIH 3D, Smithsonian, NASA, Sketchfab CC0 / CC BY)". It needs the licence and page link, and CC BY also needs the author.
+- **Approval waits for the licence:** a model without complete licence information cannot be approved for lessons. The model page has a "Licence and credit" section for adding it later.
+- **Credits in lessons:** CC BY models carry a credit line ("3D model “Animal cell” by AnatoCells, CC BY 4.0 (link). Labels and colours changed by MVA.") shown on the lesson's last scene in the app, and offline too.
+- Agreed 25 Dec 2026 and added to the sprint plan: personal skill score and readiness, stepping-stone questions, question-type map and gentle daily habit (Sprint 17); solve-with-me guided steps (Sprint 18). Guardrail added to CLAUDE.md.
+
 ## Sources
 - PW NEET dropper test series (28,000+ PW-curated questions): https://www.pw.live/neet/dropper/test-series/6954b7aace1b36409b47b25a-online
 - PW JEE dropper test series (fixed series counts): https://www.pw.live/iit-jee/dropper/test-series

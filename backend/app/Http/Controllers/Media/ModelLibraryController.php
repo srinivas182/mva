@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Media;
 
 use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
+use App\Models\AuditLog;
 use App\Models\ModelAsset;
 use App\Models\ModelRequest;
 use App\Services\Media\ModelLibrary;
@@ -56,8 +57,9 @@ class ModelLibraryController extends Controller
             'name' => ['nullable', 'string', 'max:120'],
             'subject' => ['nullable', 'string', 'max:60'],
             'tags' => ['nullable', 'string', 'max:300'],
-            'source' => ['required', Rule::in(['cgtrader_ai', 'cgtrader_library', 'other'])],
+            'source' => ['required', Rule::in(['cgtrader_ai', 'cgtrader_library', 'open_library', 'other'])],
             'high_risk' => ['boolean'],
+            ...self::licenceRules(),
             'request_id' => ['nullable', 'integer', 'exists:model_requests,id'],
         ]);
         $modelRequest = isset($data['request_id']) ? ModelRequest::find($data['request_id']) : null;
@@ -101,6 +103,34 @@ class ModelLibraryController extends Controller
         abort_unless($path, 404);
 
         return Storage::disk('local')->response($path, "{$view}.png", ['Content-Type' => 'image/png', 'Cache-Control' => 'private, max-age=3600']);
+    }
+
+    /** Sprint 16D: licence, credit and source page; NonCommercial, NoDerivatives and ShareAlike are refused. */
+    private static function licenceRules(): array
+    {
+        return [
+            'licence' => ['nullable', 'required_if:source,open_library', function ($attr, $value, $fail) {
+                if (is_string($value) && preg_match('/\b(nc|nd|sa)\b|noncommercial|non-commercial|noderiv|sharealike|share-alike/i', str_replace('_', ' ', $value))) {
+                    $fail('MVA cannot use NonCommercial, NoDerivatives or ShareAlike models. Choose a CC0, public domain or CC BY model instead.');
+                } elseif ($value !== null && ! array_key_exists($value, ModelAsset::LICENCES)) {
+                    $fail('Choose one of the licences in the list.');
+                }
+            }],
+            'source_url' => ['nullable', 'required_if:source,open_library', 'url:https,http', 'max:500'],
+            'credit' => ['nullable', 'string', 'max:200', Rule::requiredIf(fn () => in_array(request('licence'), ModelAsset::NEEDS_CREDIT, true))],
+        ];
+    }
+
+    public function licence(Request $request, ModelAsset $model): RedirectResponse
+    {
+        abort_unless($request->user()->canReviewSubject((string) $model->subject), 403);
+        $rules = self::licenceRules();
+        $rules['licence'][1] = 'required';
+        $data = $request->validate($rules);
+        $model->update($data);
+        AuditLog::record('model.licence', $model, ['licence' => $data['licence']]);
+
+        return back()->with('success', 'Licence saved.');
     }
 
     public function review(Request $request, ModelAsset $model, ModelLibrary $library): RedirectResponse
@@ -157,7 +187,8 @@ class ModelLibraryController extends Controller
     {
         return [
             'id' => $m->id, 'name' => $m->name, 'subject' => $m->subject, 'source' => $m->source, 'status' => $m->status,
-            'high_risk' => $m->high_risk, 'label' => $m->label, 'triangles' => $m->triangles, 'max_texture' => $m->max_texture,
+            'high_risk' => $m->high_risk, 'label' => $m->label, 'licence' => $m->licence, 'credit' => $m->credit, 'source_url' => $m->source_url,
+            'licence_problem' => $m->licenceProblem(), 'triangles' => $m->triangles, 'max_texture' => $m->max_texture,
             'original_bytes' => $m->original_bytes, 'optimised_bytes' => $m->optimised_bytes,
             'created_at' => $m->created_at?->toDateTimeString(),
         ];
