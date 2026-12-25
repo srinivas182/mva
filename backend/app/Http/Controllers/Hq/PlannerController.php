@@ -34,6 +34,7 @@ class PlannerController extends Controller
             'down_after_wrong' => ['required', 'integer', 'between:1,5'],
             'mistakes_mixed_in' => ['required', 'integer', 'between:0,10'],
             'repeat_after_days' => ['required', 'integer', 'between:1,90'],
+            'repeat_family_days' => ['required', 'integer', 'between:7,180'],
             'return_days' => ['required', 'string', 'regex:/^\\s*\\d+(\\s*,\\s*\\d+){0,7}\\s*$/'],
             'fixed_after_right' => ['required', 'integer', 'between:1,5'],
         ], ['return_days.regex' => 'Write the days as numbers separated by commas, for example 1, 3, 7, 14.']);

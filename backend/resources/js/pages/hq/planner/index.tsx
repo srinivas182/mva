@@ -36,6 +36,7 @@ type PracticeRules = {
     down_after_wrong: number;
     mistakes_mixed_in: number;
     repeat_after_days: number;
+    repeat_family_days: number;
     return_days: string;
     fixed_after_right: number;
 };
@@ -55,6 +56,11 @@ const PRACTICE_FIELDS: { key: keyof PracticeRules; label: string; help: string }
         key: 'repeat_after_days',
         label: 'Repeat a right answer after (days)',
         help: 'While other questions remain, a question answered right waits this long.',
+    },
+    {
+        key: 'repeat_family_days',
+        label: 'Same question with new numbers after (days)',
+        help: 'Questions from one template, or the same question with different numbers, are one family. A student meets one of a family in this window.',
     },
     { key: 'return_days', label: 'Mistakes come back after (days)', help: 'Rising gaps, separated by commas.' },
     { key: 'fixed_after_right', label: 'Fixed after (right in a row)', help: 'Then the mistake leaves the notebook.' },

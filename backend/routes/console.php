@@ -5,6 +5,8 @@ use App\Models\Pilot;
 use App\Models\StudentProfile;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
+use App\Services\Content\DuplicateDetector;
+use App\Services\Content\QuestionIndex;
 use App\Services\Contributions\AnswerSignals;
 use App\Services\Costs\VideoCosts;
 use App\Services\Exams\ExamDays;
@@ -176,3 +178,13 @@ Artisan::command('mva:demo-pilot {--remove}', function (DemoPilot $demo) {
     $p = $demo->create();
     $this->info("Demo pilot #{$p->id} created: /hq/pilots/{$p->id}/report");
 })->purpose('Create (or remove) the demo pilot with sample data');
+
+// Sprint 16B: duplicate checks at scale.
+Artisan::command('mva:question-index {--scan : also look for copies already in the bank}', function (QuestionIndex $index, DuplicateDetector $dupes) {
+    $done = $index->rebuild();
+    $this->info("Indexed {$done['questions']} questions and {$done['past']} past questions.");
+    if ($this->option('scan')) {
+        $r = $dupes->scan();
+        $this->info("Checked {$r['checked']}: {$r['held']} held for HQ, {$r['reported']} expert-approved pairs to look at.");
+    }
+})->purpose('Build duplicate-check buckets and question families (run once after deploy, safe to repeat)');

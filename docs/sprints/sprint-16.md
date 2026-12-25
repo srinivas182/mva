@@ -84,6 +84,15 @@ Done (25 Dec 2026):
 - CI dependency audit fixed (composer updates; two npm/pip advisories with no usable fix are allow-listed with reasons and review dates in `docs/security/audit-allowlist.json`, checked by `scripts/check_audit.py`).
 - Backups test pinned to a fixed Monday so weekly-copy pruning gives the same result on every date.
 
+## Progress — Sprint 16B (duplicates at scale)
+
+Done (25 Dec 2026):
+- **Skeleton**: each question is also stored with every number replaced, so "the same question with new numbers" is recognised.
+- **Families**: one template, or one skeleton, is one family (`questions.family_key`).
+- **Across every topic and exam**: MinHash buckets (64 hashes, 16 bands) for every question and official past question (`question_bands`). The duplicate check compares the question's own topic plus every question or past question that shares a bucket, so it stays fast as the bank grows. Copies of official past questions are found in any topic.
+- **No repeats by family**: practice gives a student one question of a family at a time, never two in a sitting, and none within 60 days (HQ → Planner and practice rules, "Same question with new numbers after"), while other questions remain.
+- **Backfill**: `php artisan mva:question-index --scan` builds skeletons, families and buckets for the whole bank. It holds the newer copy of any pair for HQ (unless an expert approved it, which is only reported) and always holds copies of past questions. Run it once after deployment and after big imports; it is safe to repeat.
+
 ## Sources
 - PW NEET dropper test series (28,000+ PW-curated questions): https://www.pw.live/neet/dropper/test-series/6954b7aace1b36409b47b25a-online
 - PW JEE dropper test series (fixed series counts): https://www.pw.live/iit-jee/dropper/test-series
