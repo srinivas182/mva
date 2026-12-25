@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, type SkillExam, type SkillFocus, type SkillsOverview } from '@mva/shared';
 import { LogoRing } from '@/components/brand';
 import { PromiseCard } from '@/components/PromiseCard';
-import { Card, ErrorText, Lead, Loading, Page, Title } from '@/components/ui';
+import { Button, Card, ErrorText, Field, Lead, Loading, Page, Title } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
@@ -19,6 +19,21 @@ function focusText(f: SkillFocus | null): string | null {
 }
 
 /** Sprint 17B: the student's own skill score per chapter, readiness, likely score range and dream-college goal. No ranks. */
+/** Sprint 19E: a repeater may share last year's score; only they see it, beside this year's range. */
+function LastScoreCard({ last, onSave }: { last: { score: number; year: number | null } | null; onSave: (n: number | null) => void }) {
+  const [value, setValue] = useState(last ? String(last.score) : '');
+  const n = Number(value);
+  const valid = value === '' || (Number.isInteger(n) && n >= 0 && n <= 720);
+  return (
+    <Card>
+      <Text style={styles.lastTitle}>{S.lastTitle}</Text>
+      <Text style={styles.lastLead}>{last ? S.lastShown(last.score) : S.lastLead}</Text>
+      <Field label={S.lastLabel} value={value} onChangeText={setValue} keyboardType="number-pad" error={valid ? null : S.lastInvalid} />
+      <Button title={S.lastSave} kind="secondary" disabled={!valid} onPress={() => onSave(value === '' ? null : n)} />
+    </Card>
+  );
+}
+
 export default function Skills() {
   const { api } = useSession();
   const [data, setData] = useState<SkillsOverview | null>(null);
@@ -37,6 +52,12 @@ export default function Skills() {
       {data.exams.map((e) => (
         <ExamBlock key={e.exam.code} exam={e} data={data} onGoal={(id) => api.setGoal(id).then(load)} />
       ))}
+      {data.repeater ? (
+        <LastScoreCard
+          last={data.last ?? null}
+          onSave={(n) => api.setLastScore(n, new Date().getFullYear() - (new Date().getMonth() < 6 ? 1 : 0)).then(load)}
+        />
+      ) : null}
       <PromiseCard api={api} />
     </Page>
   );
@@ -163,6 +184,8 @@ function ExamBlock({ exam, data, onGoal }: { exam: SkillExam; data: SkillsOvervi
 }
 
 const styles = StyleSheet.create({
+  lastTitle: { color: colors.text, fontFamily: fonts.heading, fontSize: 17 },
+  lastLead: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
   block: { gap: 12, width: '100%' },
   hero: { flexDirection: 'row', gap: 16, alignItems: 'center' },
   flex: { flex: 1, gap: 4 },

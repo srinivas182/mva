@@ -156,6 +156,10 @@ export default function Home() {
       if (task.lesson_id && (!offline || saved.includes(task.lesson_id)))
         router.push({ pathname: '/lesson/[id]', params: { id: String(task.lesson_id) } });
     } else if (task.kind === 'test') router.push({ pathname: '/exam', params: { kind: 'weekly', task: String(task.id) } });
+    // Sprint 19E: the repeater track's papers.
+    else if (task.kind === 'mock') router.push({ pathname: '/exam', params: { kind: 'mini_mock', task: String(task.id) } });
+    else if (task.kind === 'part_test' && task.unit_id)
+      router.push({ pathname: '/exam', params: { kind: 'part', task: String(task.id), unit: String(task.unit_id) } });
     else if (task.kind === 'checklist') router.push({ pathname: '/checklist', params: { task: String(task.id) } });
     else if (task.kind === 'recap' && task.unit_id)
       router.push({ pathname: '/practice', params: { kind: 'revise', task: String(task.id), unit: String(task.unit_id) } });
@@ -171,7 +175,7 @@ export default function Home() {
         : t.home.noLessonYet
       : task.kind === 'practice'
         ? (task.reason ?? t.home.sub.practice(task.minutes))
-        : task.kind === 'test'
+        : task.kind === 'test' || task.kind === 'mock' || task.kind === 'part_test'
           ? (task.reason ?? t.home.sub.test(task.minutes))
           : task.kind === 'checklist'
             ? t.home.sub.checklist

@@ -17,7 +17,22 @@ class SkillsController extends Controller
 {
     public function index(Request $request, Skills $skills): JsonResponse
     {
-        return response()->json($skills->overview($request->user()));
+        $profile = $request->user()->profile;
+
+        // Sprint 19E: repeaters see last year's score (if they shared it) beside this year's range.
+        return response()->json($skills->overview($request->user()) + ['repeater' => (bool) $profile?->isRepeater(),
+            'last' => $profile?->last_score !== null ? ['score' => $profile->last_score, 'year' => $profile->last_score_year] : null]);
+    }
+
+    /** Sprint 19E: a repeater shares last year's score (optional, seen by them only). */
+    public function lastScore(Request $request): JsonResponse
+    {
+        $d = $request->validate(['score' => ['nullable', 'integer', 'between:0,720'], 'year' => ['nullable', 'integer', 'between:2015,2030']]);
+        $profile = $request->user()->profile;
+        abort_unless($profile?->isRepeater(), 422, __('skills.last_score_repeaters'));
+        $profile->update(['last_score' => $d['score'] ?? null, 'last_score_year' => isset($d['score']) ? ($d['year'] ?? null) : null]);
+
+        return response()->json(['ok' => true]);
     }
 
     /** Sprint 18D: the improvement promise — progress, and the claim when it is due. */

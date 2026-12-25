@@ -69,6 +69,9 @@ class Planner
         } else {
             $this->extend($student, $today);
             $this->weeklyTest($student, $today);
+            if ($student->profile?->isRepeater()) {
+                $this->repeaterTasks($student, $today);
+            }
         }
 
         $tasks = PlanTask::query()->where('student_id', $student->id)->whereDate('day', $today->toDateString())->orderBy('position')->get();
@@ -210,6 +213,40 @@ class Planner
     }
 
     /**
+     * Sprint 19E: the repeater track adds more papers: a mini mock every Wednesday, and every three weeks
+     * a part test (the revision pack's test) for the part of the syllabus practised most in that time.
+     */
+    public function repeaterTasks(Student $student, CarbonImmutable $today): void
+    {
+        $active = PracticeSession::query()->where('student_id', $student->id)->where('created_at', '>=', $today->subDays(14))->exists();
+        if (! $active) {
+            return;
+        }
+        $wed = $today->addDays((3 - $today->dayOfWeek + 7) % 7);
+        $tracks = $student->profile?->tracks() ?? [];
+        $put = function (CarbonImmutable $day, array $row) use ($student) {
+            $position = (int) PlanTask::query()->where('student_id', $student->id)->whereDate('day', $day->toDateString())->max('position') + 1;
+            PlanTask::create($row + ['student_id' => $student->id, 'day' => $day->toDateString(), 'position' => $position, 'status' => 'planned']);
+        };
+        if (! PlanTask::query()->where('student_id', $student->id)->where('kind', 'mock')->whereDate('day', $wed->toDateString())->exists()) {
+            $put($wed, ['kind' => 'mock', 'unit_id' => null, 'subject' => 'All subjects', 'title' => __('planner.mini_mock'), 'tracks' => $tracks,
+                'minutes' => (int) round(180 * (float) (app(Tests::class)->plan()['mini_mock']['scale'] ?? 0.25))]);
+        }
+        $recentPart = PlanTask::query()->where('student_id', $student->id)->where('kind', 'part_test')->whereDate('day', '>', $today->subDays(21)->toDateString())->exists();
+        $firstPractice = PracticeSession::query()->where('student_id', $student->id)->min('created_at');
+        if ($recentPart || ! $firstPractice || CarbonImmutable::parse($firstPractice)->gt($today->subDays(21))) {
+            return;
+        }
+        $unitId = PracticeSession::query()->where('student_id', $student->id)->where('created_at', '>=', $today->subDays(21))->whereNotNull('unit_id')
+            ->selectRaw('unit_id, count(*) as n')->groupBy('unit_id')->orderByDesc('n')->value('unit_id');
+        if ($unitId && ($unit = Unit::find($unitId))) {
+            $put($today->addDay(), ['kind' => 'part_test', 'unit_id' => $unit->id, 'subject' => (string) $unit->subject?->name,
+                'title' => __('planner.part_test', ['part' => app(Revision::class)->title($unit)]), 'tracks' => $tracks,
+                'minutes' => (int) (app(Tests::class)->plan()['part']['minutes'] ?? 40)]);
+        }
+    }
+
+    /**
      * Sprint 14D: the last seven days before the real exam. No new chapters: planned lessons and
      * practice of chapters never started are taken off. Each day gets short recaps of chapters the
      * student has learnt (the ones still building first), two practice papers at the real exam time,
@@ -319,6 +356,7 @@ class Planner
             return;
         }
         $cap = $this->capacity($student);
+        $repeater = (bool) $student->profile?->isRepeater();
         $load = $planned->groupBy(fn ($t) => $t->day->toDateString())->map->sum('minutes');
         $day = $today;
         $revisions = []; // date => [items]
@@ -331,7 +369,9 @@ class Planner
 
         foreach ($queue as $unit) {
             $tasks = [];
-            if ($unit['state'] !== 'strong' && ! $have->has($unit['unit_id'].':lesson')) {
+            // Sprint 19E: repeaters have met every chapter once, so lessons are planned only where the check found gaps.
+            $needsLesson = $repeater ? in_array($unit['state'], ['building', 'new'], true) : $unit['state'] !== 'strong';
+            if ($needsLesson && ! $have->has($unit['unit_id'].':lesson')) {
                 $tasks[] = ['kind' => 'lesson', 'minutes' => (int) $rules['lesson_minutes'], 'level' => null];
             }
             $tasks[] = ['kind' => 'practice', 'minutes' => (int) $rules['practice_minutes'], 'level' => self::LEVEL[$unit['state']]];
