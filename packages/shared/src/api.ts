@@ -226,6 +226,15 @@ export interface LessonSummary {
   topic?: string | null;
 }
 
+/** Sprint 18C: the AI teacher's kind check of a student's own explanation. */
+export interface ExplainResult {
+  verdict: 'got_it' | 'almost' | 'not_yet' | 'unchecked';
+  got: string;
+  missing: string | null;
+  nudge: string;
+  cheer: string;
+}
+
 /** Learn tab: every chapter with its starting-map state (never a score). */
 export interface ChapterRow {
   unit_id: number;
@@ -1193,6 +1202,8 @@ export function createApiClient(
         a,
       ),
     stopPractice: (id: number) => call<{ summary: PracticeSummary | null }>('POST', `/practice/sessions/${id}/stop`),
+    /** Sprint 18C: explain it back after a guided solve (a kind check, never a mark). */
+    explainBack: (attemptId: number, text: string) => call<ExplainResult>('POST', `/practice/attempts/${attemptId}/explain`, { text }),
     mistakeCause: (attemptId: number, cause: MistakeCause) =>
       call<{ ok: true }>('POST', `/practice/attempts/${attemptId}/cause`, { cause }),
     notebook: () => call<Notebook>('GET', '/mistakes'),

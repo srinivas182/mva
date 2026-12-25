@@ -74,6 +74,13 @@ Done (25 Dec 2026):
 - **Side steps.** Stepping stones after a wrong answer no longer grow the question count: progress shows the planned questions only.
 - Checks: PHP 371 passed; app 32, scene engine 19, AI 74 passed; lint and types clean.
 
+## Progress — Sprint 18C (solve with me after a wrong answer, explain it back)
+
+- **Solve with me.** After a wrong answer, the worked solution opens one step at a time. Before each step the student is asked to guess what comes next ("Show the next step", or "Show all steps" to skip ahead). Right answers and skips keep the plain worked solution.
+- **Explain it back.** Once every step is shown, the student writes in their own words why it is the answer (Kannada, English or both). The AI teacher replies with a verdict (got it / almost / not yet), one warm line on what they did well, the one missing idea, and a next step, plus a Gargi cheer and the AI note. Never a mark, never compared with anyone.
+- **Safe and bounded.** The student's text is fenced in the prompt and never read as instructions. 20 checks per student per day (HQ setting `explain.rules`) and 10 per minute; past the cap, or if the AI is down, the student still gets a warm reply and the steps to compare with. Each explanation is kept (`explain_backs`) for item quality work. It is not shown to lecturers in this sprint.
+- Checks: PHP 373 passed; AI 77 passed; app 32 passed; lint and types clean.
+
 ## Sources
 - Physics Wallah, Yakeen NEET English 2026 batch page: https://www.pw.live/neet/dropper/batches/yakeen-neet-english-2026-319303
 - Physics Wallah, Arjuna NEET 4.0 2026 batch page: https://www.pw.live/neet/class-11/batches/arjuna-neet-4-0-2026-687868

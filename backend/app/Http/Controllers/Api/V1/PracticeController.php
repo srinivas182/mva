@@ -7,6 +7,7 @@ use App\Models\PlanTask;
 use App\Models\PracticeAttempt;
 use App\Models\PracticeSession;
 use App\Models\Unit;
+use App\Services\Learning\ExplainBack;
 use App\Services\Learning\Flashcards;
 use App\Services\Learning\Mistakes;
 use App\Services\Learning\Planner;
@@ -87,6 +88,16 @@ class PracticeController extends Controller
         $mistakes->tag($attempt, $cause);
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Sprint 18C: "explain it back" after a guided solve. */
+    public function explain(Request $request, PracticeAttempt $attempt, ExplainBack $explain): JsonResponse
+    {
+        abort_unless($attempt->student_id === $request->user()->id, 404);
+        $min = (int) $explain->rules()['min_chars'];
+        $text = $request->validate(['text' => ['required', 'string', "min:{$min}", 'max:1200']])['text'];
+
+        return response()->json($explain->check($request->user(), $attempt, trim($text)));
     }
 
     public function notebook(Request $request, Mistakes $mistakes): JsonResponse

@@ -51,6 +51,7 @@ from app.chunks import Chunk, ChunkRequest, make_chunk
 from app.contrib import AssessRequest, AssessResponse, ParseResponse, docx_text
 from app.contrib import assess as contrib_assess
 from app.contrib import parse as contrib_parse
+from app.explain import ExplainCheck, ExplainRequest, check_explanation
 from app.media import (
     AssembleRequest,
     AssembleResult,
@@ -225,6 +226,12 @@ def generate_topic_pack(req: TopicPackRequest, llm: LLMDep) -> TopicPack:
 def lesson_chunk(req: ChunkRequest, llm: LLMDep) -> Chunk:
     """Sprint 18B: one chunk of a topic's video set (concept, examiner, solve, tricks, traps, recap)."""
     return _run(lambda: make_chunk(llm, req))
+
+
+@app.post("/v1/check/explain", response_model=ExplainCheck)
+def explain_back(req: ExplainRequest, llm: LLMDep) -> ExplainCheck:
+    """Sprint 18C: check a student's own explanation of a solved question (never a mark)."""
+    return _run(lambda: check_explanation(llm, req))
 
 
 @app.post("/v1/generate/questions")

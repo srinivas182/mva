@@ -1,4 +1,5 @@
 import {
+  type ApiClient,
   ApiError,
   colors,
   type Confidence,
@@ -17,6 +18,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { LogoRing } from '@/components/brand';
 import { Ladder } from '@/components/practice/Ladder';
+import { GuidedSolve } from '@/components/practice/GuidedSolve';
 import { AiNote } from '@/components/AiNote';
 import { ReportButton } from '@/components/ReportButton';
 import { ShareToGroup } from '@/components/ShareToGroup';
@@ -287,7 +289,7 @@ export default function Practice() {
       ) : null}
 
       {result ? (
-        <Feedback result={result} isNumber={isNumber} given={number} />
+        <Feedback result={result} isNumber={isNumber} given={number} api={api} online={!offline} />
       ) : (
         <>
           {q.answer_type === 'multiple' ? <Lead muted>{P.chooseAll}</Lead> : null}
@@ -446,8 +448,22 @@ function Verdict({ result }: { result: PracticeResult }) {
   );
 }
 
-function Feedback({ result, isNumber, given }: { result: PracticeResult; isNumber: boolean; given: string }) {
+function Feedback({
+  result,
+  isNumber,
+  given,
+  api,
+  online,
+}: {
+  result: PracticeResult;
+  isNumber: boolean;
+  given: string;
+  api: ApiClient;
+  online: boolean;
+}) {
   const key = result.answer;
+  // Sprint 18C: after a wrong answer the solution opens step by step, then "explain it back".
+  const guided = !result.correct && !result.skipped && result.solution.length > 1;
   return (
     <View style={styles.feedback}>
       {isNumber && !Array.isArray(key) ? (
@@ -480,7 +496,10 @@ function Feedback({ result, isNumber, given }: { result: PracticeResult; isNumbe
           ))}
         </View>
       )}
-      {result.solution.length > 0 ? (
+      {guided ? (
+        <GuidedSolve steps={result.solution} concept={result.concept} api={api} attemptId={result.attempt_id ?? null} online={online} />
+      ) : null}
+      {!guided && result.solution.length > 0 ? (
         <Card>
           <Text style={styles.sectionTitle}>{P.solution}</Text>
           {result.solution.map((s, i) => (
