@@ -46,6 +46,7 @@ class Practice
         'down_after_wrong' => 2,    // wrong answers in a row before the level steps down
         'mistakes_mixed_in' => 3,   // due mistakes of the chapter mixed into a practice sitting
         'repeat_after_days' => 21,  // a question answered right does not come back sooner (while others remain)
+        'repeat_family_days' => 60, // Sprint 16B: no other question of the same family (template or same question with new numbers) sooner
     ];
 
     public const CONFIDENCE = ['sure', 'think', 'guess'];
@@ -125,7 +126,7 @@ class Practice
     {
         return Question::query()->join('topics', 'topics.id', '=', 'questions.topic_id')
             ->where('topics.unit_id', $unitId)->tap(fn ($q) => Publishing::questions($q))
-            ->get(['questions.id', 'questions.level', 'questions.pattern_id', 'questions.answer_type']);
+            ->get(['questions.id', 'questions.level', 'questions.pattern_id', 'questions.answer_type', 'questions.family_key']);
     }
 
     /** The question on screen with the sitting's progress, or null when the sitting is over. */
@@ -202,6 +203,11 @@ class Practice
         $recentRight = $history->where('correct', true)->where('created_at', '>=', now()->subDays((int) $rules['repeat_after_days']))->pluck('question_id')->flip();
         $fresh = $pool->reject(fn ($q) => $recentRight->has($q->id));
         $pool = $fresh->isNotEmpty() ? $fresh : $pool;
+        // Sprint 16B: one question per family at a time, across every chapter: not the same question with
+        // new numbers in this sitting, nor within the family window, while other questions remain.
+        $families = $this->familiesMet($s->student_id, $seen, (int) $rules['repeat_family_days']);
+        $unmet = $pool->reject(fn ($q) => $q->family_key && isset($families[$q->family_key]) && $families[$q->family_key] !== $q->id);
+        $pool = $unmet->isNotEmpty() ? $unmet : $pool;
 
         $patternSeen = PracticeAttempt::query()->join('questions', 'questions.id', '=', 'practice_attempts.question_id')
             ->where('practice_attempts.student_id', $s->student_id)->where('practice_attempts.unit_id', $s->unit_id)
@@ -220,6 +226,25 @@ class Practice
         ])->first();
 
         return Question::with('pattern')->find($best->id);
+    }
+
+    /**
+     * Families the student met in the window (or in this sitting), each with the question they met.
+     *
+     * @param  list<int>  $sitting
+     * @return array<string, int>
+     */
+    private function familiesMet(int $studentId, array $sitting, int $days): array
+    {
+        $ids = PracticeAttempt::query()->where('student_id', $studentId)->where('created_at', '>=', now()->subDays($days))
+            ->pluck('question_id')->merge($sitting)->unique()->values();
+        $out = [];
+        foreach (Question::query()->whereIn('id', $ids)->whereNotNull('family_key')->get(['id', 'family_key']) as $q) {
+            // Two different questions of one family met already: mark the family so neither comes back.
+            $out[$q->family_key] = isset($out[$q->family_key]) && $out[$q->family_key] !== $q->id ? -1 : $q->id;
+        }
+
+        return $out;
     }
 
     /** Asks for the next hint of the question on screen. */

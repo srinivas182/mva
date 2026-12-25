@@ -318,7 +318,7 @@ class PracticeTest extends TestCase
     {
         $admin = User::factory()->hqAdmin()->create();
         $this->actingAs($admin)->get('/hq/planner')->assertOk()->assertInertia(fn ($p) => $p->where('practice.session_size', 15)->where('practice.return_days', '1, 3, 7, 14'));
-        $rules = ['session_size' => 20, 'revise_size' => 10, 'mistakes_size' => 10, 'max_level' => 5, 'down_after_wrong' => 2, 'mistakes_mixed_in' => 3, 'repeat_after_days' => 21, 'fixed_after_right' => 2];
+        $rules = ['session_size' => 20, 'revise_size' => 10, 'mistakes_size' => 10, 'max_level' => 5, 'down_after_wrong' => 2, 'mistakes_mixed_in' => 3, 'repeat_after_days' => 21, 'repeat_family_days' => 60, 'fixed_after_right' => 2];
         $this->actingAs($admin)->post('/hq/planner/practice', $rules + ['return_days' => '7, 3'])->assertSessionHasErrors('return_days');
         $this->actingAs($admin)->post('/hq/planner/practice', $rules + ['return_days' => 'soon'])->assertSessionHasErrors('return_days');
         $this->actingAs($admin)->post('/hq/planner/practice', $rules + ['return_days' => '1, 2, 5, 10, 21'])->assertSessionHasNoErrors();

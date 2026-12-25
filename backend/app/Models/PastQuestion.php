@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Content\QuestionIndex;
 use App\Support\TextFingerprint;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,7 +23,14 @@ class PastQuestion extends Model
     {
         static::saving(function (PastQuestion $q) {
             $q->fingerprint = TextFingerprint::hash($q->stem.' '.implode(' ', $q->options ?? []));
+            $q->skeleton = TextFingerprint::skeleton((string) $q->stem);
         });
+        static::saved(function (PastQuestion $q) {
+            if ($q->wasRecentlyCreated || $q->wasChanged(['stem', 'options'])) {
+                app(QuestionIndex::class)->index('p', $q->id, QuestionIndex::pastText($q));
+            }
+        });
+        static::deleted(fn (PastQuestion $q) => app(QuestionIndex::class)->forget('p', $q->id));
     }
 
     public function paper(): BelongsTo

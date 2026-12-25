@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ReviewStatus;
 use App\Models\Concerns\Reviewable;
+use App\Services\Content\QuestionIndex;
 use App\Support\TextFingerprint;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,7 +46,16 @@ class Question extends Model
     {
         static::saving(function (Question $q) {
             $q->fingerprint = TextFingerprint::hash($q->comparableText());
+            // Sprint 16B: same question with new numbers = same skeleton; one template or one skeleton = one family.
+            $q->skeleton = TextFingerprint::skeleton($q->stem);
+            $q->family_key = QuestionIndex::familyOf($q);
         });
+        static::saved(function (Question $q) {
+            if ($q->wasRecentlyCreated || $q->wasChanged(['stem', 'options'])) {
+                app(QuestionIndex::class)->index('q', $q->id, $q->comparableText());
+            }
+        });
+        static::deleted(fn (Question $q) => app(QuestionIndex::class)->forget('q', $q->id));
     }
 
     public function snapshotFields(): array
