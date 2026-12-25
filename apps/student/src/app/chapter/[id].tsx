@@ -148,6 +148,15 @@ function ChapterPackCards({ pack }: { pack: ChapterPackView }) {
         </View>
       ) : null}
 
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push({ pathname: '/revision/[unit]', params: { unit: String(pack.chapter.id) } })}
+        style={styles.card}
+      >
+        <Text style={styles.cardTitle}>{t.revision.open}</Text>
+        <Text style={styles.small}>{t.revision.openSub}</Text>
+      </Pressable>
+
       <View style={styles.card}>
         <Text style={styles.cardTitle}>{K.test}</Text>
         <Text style={styles.small}>

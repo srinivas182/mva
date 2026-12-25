@@ -96,6 +96,23 @@ From the sprint plan (S19, Scale), with the agreements of 25 Dec 2026:
 - **Chapter recap.** The topics' 60-second recaps, in order, ticked when watched. **Chapter test** linked, with the last score.
 - Checks: `ChapterPackTest`; AI service concept-map tests; PHP, app and AI suites pass; lint and types clean.
 
+## Progress — Sprint 19C (revision pack and part test, night-tip links, demo chapters)
+
+- **Revision pack.** From any chapter pack: "Revision pack for this part". A part is the chapters of one subject that share the syllabus section (for example "Optics"), or the whole subject when the syllabus has no sections. It shows:
+  - the chapters, each with whether its cheat sheet is ready and how many notebook items are open
+  - a "Fix them now" link to the notebook
+  - the most-asked question types across the part, with the student's standing on each
+  - all the cheat sheets in one branded PDF, one page per chapter
+  - the part test
+- **Part test.** A new test kind, `part`: 30 fresh questions across all the part's chapters in 40 minutes. Asking again from any chapter of the same part resumes the open test.
+- **Night tip link.** The night tip names the day's biggest slip (the topic with the most wrong answers that has a recap or traps chunk) and adds "Watch the 60-second recap" and "Watch the traps part" buttons.
+- **Demo chapters.** `DemoChaptersSeeder` adds full-pack demo content, all marked as demo:
+  - Chemistry, mole concept: 12 questions
+  - Biology, cell organelles and membrane: 24 questions
+
+  Every wrong option has its tempting reason, the right option is rotated across A–D, and each topic has a pack. With the Physics demo, a NEET mini mock can now be built, so Asha's mock is walked in the S19 end review.
+- Checks: `RevisionTest`; PHP suite and app tests pass; lint and types clean.
+
 ## Sources
 - PW mind maps: https://www.pw.live/neet/exams/neet-physics-mind-maps, https://www.pw.live/neet/exams/biology-mind-maps, https://www.pw.live/neet/exams/work-energy-and-power-neet-mindmaps
 - PW NCERT Punch: https://store.pw.live/blogs/neet-exams/how-ncert-objective-punch-chemistry-book-covers-every-ncert-line-as-an-mcq

@@ -48,6 +48,8 @@ return [
         'chapter' => ['questions' => 15, 'minutes' => 20],
         // Sprint 19A: a topic test inside the topic pack.
         'topic' => ['questions' => 10, 'minutes' => 15],
+        // Sprint 19C: a part test across the chapters of one revision pack.
+        'part' => ['questions' => 30, 'minutes' => 40],
         'weekly' => ['questions' => 30, 'minutes' => 45, 'day' => 0], // 0 = Sunday
         'mini_mock' => ['scale' => 0.25], // a quarter of the full paper, a quarter of the time
         'mock' => ['scale' => 1],

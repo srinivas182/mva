@@ -23,4 +23,6 @@ return [
     // Sprint 12A
     'kind_start' => 'Start small today: one 10-minute session is a good day.',
     'wind_down' => 'Wind down tonight: screens away 30 minutes before sleep, and a few slow breaths. Sleep helps memory more than one more hour of study.',
+    // Sprint 19C: tonight's link from the day's biggest miss to its 60-second recap and traps chunk.
+    'miss_recap' => 'Today\'s biggest slip was in :topic. Before you sleep, watch its 60-second recap and the traps part: tap below.',
 ];
