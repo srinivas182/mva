@@ -12,6 +12,7 @@ use App\Models\PushToken;
 use App\Models\Student;
 use App\Models\StudentProfile;
 use App\Models\Tip;
+use App\Models\Unit;
 use App\Models\WellbeingCheckin;
 use App\Services\College\Faculty;
 use App\Services\Exams\ExamChecklist;
@@ -70,6 +71,13 @@ class Tips
         if ($traps->isNotEmpty()) {
             $trap = $traps[$day->dayOfYear % $traps->count()];
             $lines[] = __('tips.trap', ['trap' => rtrim($trap['trap'], '.'), 'avoid' => $trap['how_to_avoid']]);
+        }
+        // Sprint 17B: the morning tip points to "focus here next" in the day's first chapter.
+        if ($first['unit_id'] ?? null) {
+            $chapter = (string) Unit::query()->whereKey($first['unit_id'])->value('title');
+            if ($line = Skills::focusLine(app(Skills::class)->focusFor($student, (int) $first['unit_id']), $chapter)) {
+                $lines[] = $line;
+            }
         }
         $due = app(Mistakes::class)->counts($student, $day)['due'];
         if ($due > 0) {

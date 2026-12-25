@@ -75,6 +75,16 @@ Done (25 Dec 2026):
 - **Expert learners**: HQ adds an expert by mobile number. In the student app they see every chapter without a plan, get a "Looks right" button next to "Report a problem", and their report hides the item at once and comes first in HQ → Student reports. Their answers never count in item analytics, question supply or outcomes.
 - Sprint plan updated with the six agreed moves (S17B, S19, S20, S22, S23, S24) and the quality gate (CLAUDE.md, review template, `check_sprint_reviews.py`).
 
+## Progress — Sprint 17B (skill score, readiness, predicted range, dream-college goal)
+
+Done (25 Dec 2026):
+- **Skill score per chapter (0–100)**, the student's own: share right weighted by recency (half-life 30 days), level (L1 1.0 to L5 2.0) and the question's real difficulty (17A), times reach (levels answered right), coverage (question types met) and confidence (few answers never look like mastery). Right answers at higher levels lift it most; a mistake dips it without a collapse.
+- **Exam readiness**: chapter scores weighted by the marks each chapter carries (blueprint marks per subject, shared by past-paper frequency, else equally). Change over the last 7 days is shown and celebrated.
+- **Likely score range**, never one number: from readiness alone (wide, "rough until your first full mock") or 60% from the last 3 mocks of 60 days (normalised to the exam's maximum) and 40% from readiness; the range narrows with each mock.
+- **"Focus here next"** for every chapter: the question type with the most recent misses ("3 of your last 5 were wrong"), else a question type not met yet, else the next level. The **morning tip** now carries it for the day's first chapter.
+- **Dream-college goal**: HQ → Dream-college goals holds last year's official closing scores with the official page (required). The student picks one; readiness shows "You are 35–75 marks away from Govt MBBS, Karnataka state quota (closing score 600 in 2026)" and the two chapters worth the most marks.
+- **App → Practise → My skills**: readiness ring, likely range, goal, each chapter's score bar, change, question types met, focus and a "Practise this chapter" button. No ranks, no comparisons.
+
 ## Sources
 - Physics Wallah, NEET Rankers Test Series rank predictor (12 Jun 2026): https://store.pw.live/blogs/neet-exams/how-rank-predictor-in-neet-rankers-test-series-works
 - Physics Wallah, JEE Main rank predictor 2026: https://www.pw.live/iit-jee/exams/jee-main-rank-predictor-2026

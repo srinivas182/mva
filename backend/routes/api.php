@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\PilotController;
 use App\Http\Controllers\Api\V1\PlanController;
 use App\Http\Controllers\Api\V1\PracticeController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\SkillsController;
 use App\Http\Controllers\Api\V1\TestController;
 use App\Http\Controllers\Api\V1\TipController;
 use App\Http\Controllers\Api\V1\WellbeingController;
@@ -106,6 +107,11 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.reports.')->
     Route::get('reports', [ReportController::class, 'index'])->name('index');
 });
 // Tests and mocks (Sprint 6).
+// Sprint 17B: skill score, readiness and dream-college goal.
+Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.skills.')->group(function () {
+    Route::get('skills', [SkillsController::class, 'index'])->name('index');
+    Route::post('skills/goal', [SkillsController::class, 'goal'])->name('goal');
+});
 Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.tests.')->group(function () {
     Route::get('tests', [TestController::class, 'index'])->name('index');
     Route::post('tests', [TestController::class, 'start'])->middleware('throttle:test-start')->name('start');
