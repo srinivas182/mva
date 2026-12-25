@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
  */
 class ContentGenerator
 {
-    public const DEFAULT_LEVELS = [1, 2, 3, 4, 5];
+    public const DEFAULT_LEVELS = [1, 2, 3, 4, 5, 6, 7]; // Sprint 19F: seven levels
 
     public function __construct(
         private readonly AiMediaClient $ai,

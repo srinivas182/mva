@@ -17,9 +17,11 @@ SYSTEM = (
 LEVELS = {
     1: "L1 Recall: direct recall or a one-line formula use.",
     2: "L2 Apply: one-step application of a single concept.",
-    3: "L3 Exam standard: multi-step, typical of real exam questions.",
-    4: "L4 Tough: combines concepts or hides a trap; the hardest common exam level.",
-    5: "L5 Beyond: harder than most past questions; prepares the student for anything the examiner can ask.",
+    3: "L3 Exam standard: multi-step, typical of real NEET questions.",
+    4: "L4 Tough: combines concepts or hides a trap; hard NEET level.",
+    5: "L5 Toughest NEET and hard JEE Main: the hardest questions NEET has asked; several steps and a trap.",
+    6: "L6 Toughest JEE Main, single-idea JEE Advanced: deep use of one concept in an unusual setting.",
+    7: "L7 JEE Advanced multi-concept: chapters combined, topper-level traps, within the syllabus.",
 }
 
 
@@ -90,8 +92,8 @@ def tag_prompt(exam: str, question: str, candidates: list[str]) -> str:
     return (
         f"Exam: {exam}\nQuestion:\n{question[:3000]}\n\nCandidate topics (id: subject / unit / topic):\n"
         + "\n".join(candidates)
-        + "\n\nPick the single best topic id, name the question pattern in a few words, rate difficulty 1-5 "
-        "(1 recall … 5 beyond exam level) and name the core concept."
+        + "\n\nPick the single best topic id, name the question pattern in a few words, rate difficulty 1-7 "
+        "(1 recall, 3 NEET standard, 5 toughest NEET, 7 multi-concept JEE Advanced) and name the core concept."
     )
 
 

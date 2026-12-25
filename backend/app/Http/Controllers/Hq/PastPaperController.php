@@ -10,6 +10,7 @@ use App\Models\PastPaper;
 use App\Models\PastQuestion;
 use App\Models\Topic;
 use App\Services\Content\PatternStats;
+use App\Support\Levels;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -83,7 +84,7 @@ class PastPaperController extends Controller
             'answer' => ['nullable', 'string', 'max:40'],
             'topic_id' => ['nullable', 'integer', Rule::exists('topics', 'id')],
             'pattern_name' => ['nullable', 'string', 'max:255'],
-            'difficulty' => ['nullable', 'integer', 'between:1,5'],
+            'difficulty' => ['nullable', 'integer', 'between:1,'.Levels::MAX],
         ]);
         if ($data['topic_id'] ?? null) {
             abort_unless(Topic::find($data['topic_id'])->unit->subject->exam_id === $exam, 422, 'Topic belongs to another exam.');

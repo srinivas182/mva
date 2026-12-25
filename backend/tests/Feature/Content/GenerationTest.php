@@ -39,10 +39,10 @@ class GenerationTest extends TestCase
         $this->assertSame('completed', $run->status);
         $this->assertSame('test-ai', $run->provider);
         $this->assertSame(2, Pattern::where('topic_id', $topic->id)->count());
-        // 2 patterns × 5 levels × 2 questions
-        $this->assertSame(20, Question::where('topic_id', $topic->id)->count());
-        $this->assertSame(20, $run->questions_created);
-        foreach ([1, 2, 3, 4, 5] as $level) {
+        // 2 patterns × 7 levels × 2 questions (Sprint 19F: seven levels)
+        $this->assertSame(28, Question::where('topic_id', $topic->id)->count());
+        $this->assertSame(28, $run->questions_created);
+        foreach ([1, 2, 3, 4, 5, 6, 7] as $level) {
             $this->assertSame(4, Question::where('level', $level)->count());
         }
         $this->assertSame(0, Question::where('status', '!=', ReviewStatus::InReview)->count(), 'nothing is approved automatically');

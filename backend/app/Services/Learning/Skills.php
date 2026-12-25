@@ -12,6 +12,7 @@ use App\Models\Student;
 use App\Models\TestAttempt;
 use App\Models\TestResponse;
 use App\Models\Unit;
+use App\Support\Levels;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -57,7 +58,7 @@ class Skills
     /**
      * @return array{score: int, answers: int, patterns_met: int, patterns: int, focus: ?array}
      */
-    public function chapter(Collection $answers, int $patternTotal, Collection $difficulty, CarbonInterface $now, array $patternNames, array $unmetNames): array
+    public function chapter(Collection $answers, int $patternTotal, Collection $difficulty, CarbonInterface $now, array $patternNames, array $unmetNames, int $top = Levels::NEET_TOP): array
     {
         $n = $answers->count();
         if ($n === 0) {
@@ -74,8 +75,9 @@ class Skills
             $sumRight += $a['right'] ? $w : 0;
         }
         $accuracy = $sumW > 0 ? $sumRight / $sumW : 0;
-        $rightLevels = $answers->where('right', true)->map(fn ($a) => (int) $a['q']->level);
-        $reach = 0.4 + 0.6 * ($rightLevels->isEmpty() ? 0.2 : $rightLevels->avg() / 5);
+        // Sprint 19F: reach is measured against the exam's top level; levels above it (beyond-exam stretch) count as the top, never against.
+        $rightLevels = $answers->where('right', true)->map(fn ($a) => min($top, (int) $a['q']->level));
+        $reach = 0.4 + 0.6 * ($rightLevels->isEmpty() ? 0.2 : $rightLevels->avg() / $top);
         $met = $answers->pluck('q.pattern_id')->filter()->unique()->count();
         $coverage = 0.6 + 0.4 * ($patternTotal > 0 ? min(1, $met / $patternTotal) : 1);
         $confidence = $n / ($n + 8);
@@ -92,7 +94,7 @@ class Skills
             $focus = ['kind' => 'misses', 'pattern' => $patternNames[$pid] ?? 'one question type', 'wrong' => $byPattern->first()['wrong'], 'of' => $byPattern->first()['of']];
         } elseif ($unmetNames) {
             $focus = ['kind' => 'unmet', 'pattern' => $unmetNames[0]];
-        } elseif ($rightLevels->isNotEmpty() && $rightLevels->max() < 5) {
+        } elseif ($rightLevels->isNotEmpty() && $rightLevels->max() < $top) {
             $focus = ['kind' => 'climb', 'level' => $rightLevels->max() + 1];
         }
 
@@ -138,8 +140,9 @@ class Skills
             $pats = $patterns[$u] ?? collect();
             $metIds = $mine->pluck('q.pattern_id')->filter()->unique();
             $c = $this->chapter($mine, $pats->count(), $difficulty, $now, $pats->pluck('name', 'id')->all(),
-                $pats->reject(fn ($p) => $metIds->contains($p->id))->pluck('name')->values()->all());
-            $chapters[] = ['unit_id' => $u, 'chapter' => $units[$u]->title ?? '', 'subject' => $w['subject'], 'marks' => round($w['marks'], 1)] + $c;
+                $pats->reject(fn ($p) => $metIds->contains($p->id))->pluck('name')->values()->all(), str_starts_with($exam->code, 'jee') ? Levels::JEE_TOP : Levels::NEET_TOP);
+            // Sprint 19F: students see the chapter score out of 10.
+            $chapters[] = ['unit_id' => $u, 'chapter' => $units[$u]->title ?? '', 'subject' => $w['subject'], 'marks' => round($w['marks'], 1), 'score10' => round($c['score'] / 10, 1)] + $c;
         }
         $totalMarks = array_sum(array_column($chapters, 'marks')) ?: 1;
         $readiness = (int) round(array_sum(array_map(fn ($c) => $c['score'] * $c['marks'], $chapters)) / $totalMarks);

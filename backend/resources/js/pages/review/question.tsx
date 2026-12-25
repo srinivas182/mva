@@ -258,7 +258,7 @@ export default function ReviewQuestion({ question: q, history, next }: Props) {
                                         value={form.level}
                                         onChange={(e) => setForm({ ...form, level: Number(e.target.value) })}
                                     >
-                                        {[1, 2, 3, 4, 5].map((l) => (
+                                        {[1, 2, 3, 4, 5, 6, 7].map((l) => (
                                             <option key={l} value={l}>
                                                 {LEVELS[l]}
                                             </option>

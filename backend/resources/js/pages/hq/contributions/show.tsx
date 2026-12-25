@@ -198,7 +198,7 @@ export default function ContributionShow({ item, patterns }: { item: Item; patte
                                             value={e.level}
                                             onChange={(ev) => setE({ level: Number(ev.target.value) })}
                                         >
-                                            {[1, 2, 3, 4, 5].map((l) => (
+                                            {[1, 2, 3, 4, 5, 6, 7].map((l) => (
                                                 <option key={l} value={l}>
                                                     {LEVELS[l]}
                                                     {quality?.level_estimate === l ? ' (AI estimate)' : ''}

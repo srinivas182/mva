@@ -13,6 +13,7 @@ use App\Models\Topic;
 use App\Models\Unit;
 use App\Services\Content\Publishing;
 use App\Services\Identity\Phone;
+use App\Support\Levels;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -68,9 +69,10 @@ class TopicPack
             'examiner' => $body('examiner') ? $read('examiner') + ['card' => $body('examiner')] : null,
             'tips' => $body('tips') ? $read('tips') + ['items' => array_values($body('tips')['items'] ?? [])] : null,
             'flashcards' => $body('flashcards') ? ['id' => $items->get('flashcards')->id, 'count' => count($body('flashcards')['cards'] ?? [])] : null,
-            'practice' => ['level' => $level, 'levels' => collect(range(1, 5))->map(fn ($l) => ['level' => $l, 'questions' => (int) ($levels[$l] ?? 0)])->all()],
+            'practice' => ['level' => $level, 'levels' => collect(range(1, Levels::MAX))->map(fn ($l) => ['level' => $l, 'questions' => (int) ($levels[$l] ?? 0), 'beyond' => $l > Levels::topFor($student)])->all()],
             'test' => ['ready' => $levels->sum() >= 10, 'last' => $test ? ['id' => $test->id, 'status' => $test->status, 'score' => $test->score, 'max' => $test->max_score] : null],
             'progress' => $this->progress($topic, $student, $items, $done, $videos, $test),
+            'ladder' => app(LevelLadder::class)->forTopic($topic, $student), // Sprint 19F: depth ladder and score out of 10
         ];
     }
 
@@ -100,7 +102,7 @@ class TopicPack
         $lessons = collect($this->lessons->forUnit($unit, $student));
 
         return $unit->topics()->orderBy('position')->get()->map(fn (Topic $t) => [
-            'id' => $t->id, 'title' => $t->title,
+            'id' => $t->id, 'title' => $t->title, 'score' => app(LevelLadder::class)->forTopic($t, $student)['score'],
             'progress' => $this->progress($t, $student, null, null, $lessons->filter(fn ($l) => $l['topic'] === $t->title)->values()),
         ])->all();
     }

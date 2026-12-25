@@ -13,6 +13,7 @@ use App\Services\Contributions\Contributing;
 use App\Services\Contributions\Contributions;
 use App\Services\Contributions\ContributorStats;
 use App\Services\Contributions\Wanted;
+use App\Support\Levels;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -76,7 +77,7 @@ class PortalController extends Controller
             'wanted' => ['nullable', 'array'],
             'wanted.topic_id' => ['required_with:wanted', 'integer', Rule::exists('topics', 'id')],
             'wanted.pattern_id' => ['required_with:wanted', 'integer', Rule::exists('patterns', 'id')],
-            'wanted.level' => ['required_with:wanted', 'integer', 'between:1,5'],
+            'wanted.level' => ['required_with:wanted', 'integer', 'between:1,'.Levels::MAX],
         ]);
         $meta = array_filter([
             'year' => $data['year'] ?? null, 'session' => $data['session'] ?? null,

@@ -14,6 +14,9 @@ return [
     'back_fixed' => 'Fixed! You got this mistake right twice. It leaves your notebook.',
     'back_right' => 'Right this time. Get it right once more and it leaves your notebook.',
     'step_back' => 'Let\'s take one step back. Two quicker ones on the same idea, then you try it again.',
+    // Sprint 19F: stretch questions.
+    'stretch_right' => 'You just solved a Level :level question. That is where toppers practise.',
+    'stretch_wrong' => 'That was Level :level, above where you are now. Your level stays the same: read the steps and you have seen how the toughest ones work.',
     'step_right' => 'Yes, that is the idea. One more step.',
     'step_done' => 'You have got it now. That idea is yours.',
     'done' => [

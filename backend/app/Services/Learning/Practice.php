@@ -17,6 +17,7 @@ use App\Services\Content\Publishing;
 use App\Services\Content\QuestionSupply;
 use App\Services\Content\Templates;
 use App\Services\Contributions\Contributing;
+use App\Support\Levels;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -45,7 +46,7 @@ class Practice
         'session_size' => 15,       // questions in a practice sitting
         'revise_size' => 10,        // questions in a revision sitting
         'mistakes_size' => 10,      // questions in a mistake round
-        'max_level' => 5,
+        'max_level' => Levels::MAX, // Sprint 19F: seven levels
         'down_after_wrong' => 2,    // wrong answers in a row before the level steps down
         'mistakes_mixed_in' => 3,   // due mistakes of the chapter mixed into a practice sitting
         'repeat_after_days' => 21,  // a question answered right does not come back sooner (while others remain)
@@ -175,7 +176,7 @@ class Practice
         return [
             'question' => self::questionPayload($question) + ['from_notebook' => $returning,
                 // Sprint 17C: "a step back" or "the same idea again".
-                'step' => in_array($question->id, $s->steps['easier'] ?? [], true) ? 'easier' : (($s->steps['back'] ?? null) === $question->id ? 'back' : null)],
+                'step' => in_array($question->id, $s->steps['easier'] ?? [], true) ? 'easier' : (($s->steps['back'] ?? null) === $question->id ? 'back' : (($s->steps['stretch'] ?? null) === $question->id ? 'stretch' : null))],
             // Sprint 18B (walkthrough): stepping stones are a side step, so the count does not grow under the student.
             'progress' => ['asked' => max(0, $attempts->count() - (int) ($s->summary['stepping_done'] ?? 0)), 'total' => $s->size - (int) ($s->summary['stepping_added'] ?? 0),
                 'level' => $s->level, 'max_level' => (int) $this->rules()['max_level']],
@@ -237,6 +238,18 @@ class Practice
         $pool = $this->pool($s->unit_id)->reject(fn ($q) => in_array($q->id, $seen, true));
         if ($pool->isEmpty()) {
             return null;
+        }
+        // Sprint 19F: every sixth question, a stretch one or two levels up, so the deepest levels are seen early.
+        if (in_array($s->kind, ['practice', 'revise'], true) && ($attempts->count() + 1) % 6 === 0 && $s->level < (int) $rules['max_level']) {
+            foreach ([2, 1] as $up) {
+                $stretch = $pool->firstWhere('level', min((int) $rules['max_level'], $s->level + $up));
+                if ($stretch) {
+                    $s->update(['steps' => ['stretch' => $stretch->id],
+                        'summary' => array_merge($s->summary ?? [], ['stepping_added' => ($s->summary['stepping_added'] ?? 0) + 1])]);
+
+                    return Question::with('pattern')->find($stretch->id);
+                }
+            }
         }
         $history = PracticeAttempt::query()->where('student_id', $s->student_id)->where('unit_id', $s->unit_id)->get(['question_id', 'correct', 'created_at']);
         $recentRight = $history->where('correct', true)->where('created_at', '>=', now()->subDays((int) $rules['repeat_after_days']))->pluck('question_id')->flip();
@@ -438,15 +451,17 @@ class Practice
         $notebook = null;
         if ($attempt->correct && $open) {
             $notebook = $this->mistakes->rightAgain($open);
-        } elseif (! $attempt->correct) {
+        } elseif (! $attempt->correct && (($s->steps['stretch'] ?? null) !== $q->id)) { // Sprint 19F: a missed stretch is not a mistake
             $mistake = $this->mistakes->record($attempt);
         }
 
         $from = $s->level;
         $to = $from;
         $steps = $s->steps ?? [];
-        $role = in_array($q->id, $steps['easier'] ?? [], true) ? 'easier' : (($steps['back'] ?? null) === $q->id ? 'back' : null);
-        if ($role === 'easier' && $attempt->correct) {
+        $role = in_array($q->id, $steps['easier'] ?? [], true) ? 'easier' : (($steps['back'] ?? null) === $q->id ? 'back' : (($steps['stretch'] ?? null) === $q->id ? 'stretch' : null));
+        if ($role === 'stretch') {
+            // Sprint 19F: a stretch question never moves the level, right or wrong.
+        } elseif ($role === 'easier' && $attempt->correct) {
             // A stepping stone answered right rebuilds the idea; it never moves the level up.
         } elseif (! in_array($s->kind, ['mistakes', 'recap_week', 'ncert'], true)) { // a stepping stone missed too counts towards stepping down
             $recent = $s->attempts()->orderByDesc('id')->get(['correct']);
@@ -463,13 +478,15 @@ class Practice
         if ($role) {
             $s->update(['summary' => array_merge($s->summary ?? [], ['stepping_done' => ($s->summary['stepping_done'] ?? 0) + 1])]);
         }
-        if ($role === 'back') {
+        if ($role === 'back' || $role === 'stretch') {
             $s->update(['steps' => null]);
         } elseif ($role === null && ! $attempt->correct && ! $attempt->skipped && in_array($s->kind, ['practice', 'revise'], true)) {
             $planned = $this->planSteps($s, $q);
         }
 
         $cheer = match (true) {
+            $role === 'stretch' && $attempt->correct => __('practice.stretch_right', ['level' => $q->level]),
+            $role === 'stretch' => __('practice.stretch_wrong', ['level' => $q->level]),
             $role === 'back' && $attempt->correct => __('practice.step_done'),
             ! $attempt->correct && $to < $from => __('practice.wrong_down'),
             $planned => __('practice.step_back'),

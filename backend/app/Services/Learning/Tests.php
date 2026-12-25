@@ -17,6 +17,7 @@ use App\Models\Topic;
 use App\Models\Unit;
 use App\Services\Content\Publishing;
 use App\Services\Content\Templates;
+use App\Support\Levels;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -425,7 +426,7 @@ class Tests
         $n = $part['count'];
         if (in_array($kind, ['chapter', 'topic'], true)) {
             $at = (int) (PracticeSession::query()->where('student_id', $student?->id ?? 0)->where('unit_id', $part['units'][0] ?? 0)->latest('id')->value('level') ?? 2);
-            $mix = [max(1, $at - 1) => 30, $at => 40, min(5, $at + 1) => 30];
+            $mix = [max(1, $at - 1) => 30, $at => 40, min(Levels::MAX, $at + 1) => 30];
         } else {
             $mix = $this->plan()['level_mix'];
             if ($student && $this->readiness !== null && $this->readiness > 50) {

@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AiNote } from '@/components/AiNote';
+import { LevelLadder } from '@/components/LevelLadder';
 import { Markdown } from '@/components/Markdown';
 import { Button, ErrorText, Lead, Loading, Page, Title } from '@/components/ui';
 import { t } from '@/i18n/en';
@@ -42,6 +43,7 @@ export default function TopicPackScreen() {
       <Title>{pack.topic.title}</Title>
       <Lead muted>{P.progress(pack.progress.done, pack.progress.total)}</Lead>
       {pack.sample ? <Text style={styles.demo}>{P.demo}</Text> : null}
+      <LevelLadder ladder={pack.ladder} />
 
       {pack.videos.length ? (
         <Section
@@ -126,13 +128,14 @@ export default function TopicPackScreen() {
       {pack.tips ? section('tips', P.tips, pack.tips.done, <List items={pack.tips.items} />) : null}
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>{P.practice}</Text>
+        <Text style={styles.cardTitle}>{P.practice7}</Text>
         <Text style={styles.body}>{P.yourLevel(pack.practice.level)}</Text>
         <View style={styles.levels}>
           {pack.practice.levels.map((l) => (
             <View key={l.level} style={[styles.level, l.level <= pack.practice.level && styles.levelOn]}>
               <Text style={[styles.levelText, l.level <= pack.practice.level && styles.levelTextOn]}>L{l.level}</Text>
               <Text style={[styles.levelSmall, l.level <= pack.practice.level && styles.levelTextOn]}>{l.questions}</Text>
+              {l.beyond ? <Text style={[styles.levelSmall, l.level <= pack.practice.level && styles.levelTextOn]}>★</Text> : null}
             </View>
           ))}
         </View>

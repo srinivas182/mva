@@ -13,6 +13,7 @@ use App\Models\Question;
 use App\Models\User;
 use App\Services\Content\ReviewService;
 use App\Services\Media\SceneValidator;
+use App\Support\Levels;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -169,7 +170,7 @@ class ReviewController extends Controller
             'hints.*' => ['required', 'string', 'max:2000'],
             'solution_steps' => ['required', 'array', 'min:1'],
             'solution_steps.*' => ['required', 'string', 'max:4000'],
-            'level' => ['required', 'integer', 'between:1,5'],
+            'level' => ['required', 'integer', 'between:1,'.Levels::MAX],
             'note' => ['nullable', 'string', 'max:1000'],
             'approve' => ['boolean'],
         ]);

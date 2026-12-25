@@ -277,6 +277,7 @@ export default function Practice() {
         {q.from_notebook ? <Tag text={P.fromNotebook} tone="notebook" /> : null}
         {q.step === 'easier' ? <Tag text={P.stepEasier} tone="notebook" /> : null}
         {q.step === 'back' ? <Tag text={P.stepBack} tone="notebook" /> : null}
+        {q.step === 'stretch' ? <Tag text={P.stretch(q.level)} /> : null}
         {q.kind ? <Tag text={P.kind(q.kind)} /> : null}
       </View>
 

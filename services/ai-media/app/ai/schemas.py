@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-Level = Literal[1, 2, 3, 4, 5]
+Level = Literal[1, 2, 3, 4, 5, 6, 7]  # Sprint 19F: seven levels
 AnswerType = Literal["single", "multiple", "numerical", "integer"]
 
 

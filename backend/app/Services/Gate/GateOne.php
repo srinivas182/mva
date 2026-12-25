@@ -14,6 +14,7 @@ use App\Models\Question;
 use App\Models\Topic;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\Levels;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
@@ -77,7 +78,7 @@ class GateOne
             $topicVideos = $script ? collect($videos->get($script->id, [])) : collect();
             $lesson = $topicVideos->firstWhere('kind', 'lesson');
             $traps = $topicVideos->where('kind', 'trap');
-            $byLevel = collect(range(1, 5))->mapWithKeys(fn ($l) => [$l => (int) (collect($levels->get($topic->id, []))->firstWhere('level', $l)?->n ?? 0)])->all();
+            $byLevel = collect(range(1, Levels::MAX))->mapWithKeys(fn ($l) => [$l => (int) (collect($levels->get($topic->id, []))->firstWhere('level', $l)?->n ?? 0)])->all();
 
             $checks = [
                 'pack' => collect(self::PACK)->every(fn ($type) => $pack->contains(fn ($i) => $i->type === $type && $i->status === ReviewStatus::Approved)),

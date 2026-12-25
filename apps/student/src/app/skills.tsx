@@ -157,12 +157,15 @@ function ExamBlock({ exam, data, onGoal }: { exam: SkillExam; data: SkillsOvervi
                 {c.answers === 0 ? ` · ${S.notStarted}` : ''}
               </Text>
             </View>
-            <Text style={styles.score}>{c.score}</Text>
+            <Text style={styles.score}>
+              {(c.score10 ?? c.score / 10).toFixed(1)}
+              <Text style={styles.small}> {S.outOf10}</Text>
+            </Text>
           </View>
-          <View style={styles.bar} accessibilityLabel={`${c.score} of 100`}>
+          <View style={styles.bar} accessibilityLabel={`${(c.score10 ?? c.score / 10).toFixed(1)} out of 10`}>
             <View style={[styles.fill, { width: `${Math.max(2, c.score)}%` }]} />
           </View>
-          {c.change > 0 ? <Text style={styles.up}>{S.up(c.change)}</Text> : null}
+          {c.change >= 5 ? <Text style={styles.up}>{S.up10((c.change / 10).toFixed(1))}</Text> : null}
           {focusText(c.focus) ? <Text style={styles.body}>{focusText(c.focus)}</Text> : null}
           {c.stale ? <Text style={styles.small}>{S.stale}</Text> : null}
           <Pressable

@@ -45,7 +45,7 @@ const PRACTICE_FIELDS: { key: keyof PracticeRules; label: string; help: string }
     { key: 'session_size', label: 'Questions in a practice sitting', help: 'Decided: 15.' },
     { key: 'revise_size', label: 'Questions in a revision sitting', help: 'Revision starts one level below where the student finished.' },
     { key: 'mistakes_size', label: 'Questions in a mistake round', help: 'Mistakes the student was sure about come first.' },
-    { key: 'max_level', label: 'Top level', help: 'L1 basics up to L5 beyond the exam.' },
+    { key: 'max_level', label: 'Top level', help: 'L1 recall up to L7 JEE Advanced depth (NEET tops out at L5).' },
     {
         key: 'down_after_wrong',
         label: 'Step down after (wrong in a row)',

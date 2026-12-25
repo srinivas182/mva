@@ -137,6 +137,32 @@ From the sprint plan (S19, Scale), with the agreements of 25 Dec 2026:
 - **Last year's score (optional, private).** On My skills, repeaters can add last year's NEET score (0–720). Only they see it, beside this year's range. Other students cannot set it.
 - Checks: `RepeaterTest`; PHP 392 passed; app tests pass; lint and types clean.
 
+## Sprint 19F — Depth ladder (added 25 Dec 2026 at Srini's request)
+
+**Requirement (Srini, 25 Dec 2026):** every topic, chapter and unit should expose students to every kind of question, from basic to the deepest and toughest. Show a score out of 10 that says "you are good to Level 3; to move up, try Levels 4, 5, 6, 7". This should encourage practice, never demotivate.
+
+**Decisions (Srini, 25 Dec 2026):**
+- Seven levels.
+- L6–L7 are "beyond NEET" stretch for NEET-only students.
+- The topic and chapter scores students see are out of 10 (readiness and predicted score unchanged).
+
+**Leaders:** Allen and Aakash grade module exercises (Exercise 1/2, "Extra Edge" for multi-concept), and PW tags DPPs by difficulty. None of them shows a student where they stand on a ladder, or invites them to try the next level with no penalty.
+
+**Built:**
+- **Seven levels everywhere.** This covers:
+  - AI generation (level guides for L6 and L7; past-paper difficulty tagged 1–7)
+  - HQ generation, review, contributions and the patterns coverage grid (L1–L7)
+  - the question supply refill (cells per level 1–7)
+  - Gate 1 readiness (all seven levels)
+  - item analytics (expected share right for L6 and L7)
+  - the practice ladder (max level 7) and the HQ rules page
+- **Score out of 10.**
+  - **Topic:** a level is cleared with 3+ answers and 70% right. Score = 10 × (highest cleared + progress on the next) ÷ the exam's top level (5 for NEET-only, 7 with JEE).
+  - **Chapter:** the skill score ÷ 10. Reach is measured against the exam's top level, and levels above it count as the top, never against.
+- **Depth ladder on every topic pack.** A card shows L1–L7 (cleared ✓, next ↑, beyond NEET dashed), the score out of 10 and the next step in words. For example: "You are strong up to Level 3. Next: Level 4 (Tough). Three right there and you clear it." Chapter topics show their score out of 10.
+- **Stretch questions.** Every sixth practice question is one or two levels above the student's level, tagged "Stretch: a Level 6 taste". Right: "You just solved a Level 6 question. That is where toppers practise." Wrong: the level stays, nothing goes to the notebook, and it is a side step in the count.
+- Checks: `DepthLadderTest`; generation, Gate 1 and practice tests updated; PHP 394 passed; AI and app suites pass.
+
 ## End-of-sprint review (25 Dec 2026)
 
 ### Requirements status

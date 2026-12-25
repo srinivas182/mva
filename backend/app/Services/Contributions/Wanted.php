@@ -6,6 +6,7 @@ use App\Models\ContributionItem;
 use App\Models\Pattern;
 use App\Models\Question;
 use App\Services\Content\Publishing;
+use App\Support\Levels;
 use Illuminate\Support\Collection;
 
 /**
@@ -40,7 +41,7 @@ class Wanted
 
         $cells = collect();
         foreach ($patterns as $p) {
-            foreach ([1, 2, 3, 4, 5] as $level) {
+            foreach (range(1, Levels::MAX) as $level) {
                 $have = $live["{$p->id}:{$level}"] ?? 0;
                 $coming = $busy["{$p->id}:{$level}"] ?? 0;
                 $needed = $target - $have - $coming;

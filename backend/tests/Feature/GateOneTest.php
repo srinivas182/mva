@@ -69,7 +69,7 @@ class GateOneTest extends TestCase
         if ($complete) {
             LessonVideo::create(['content_item_id' => $script->id, 'kind' => 'trap', 'trap_index' => 0, 'title' => 'Trap', 'status' => 'ready', 'version' => 1]);
         }
-        foreach (range(1, 5) as $level) {
+        foreach (range(1, 7) as $level) {
             $count = ! $complete && $level === 5 ? 0 : 2;
             for ($n = 1; $n <= $count; $n++) {
                 Question::create([
