@@ -337,7 +337,8 @@ export interface SkillExam {
   readiness: number;
   readiness_change: number;
   chapters: SkillChapter[];
-  predicted: { low: number; high: number; max: number; basis: 'readiness' | 'mocks'; mocks: number };
+  predicted: { low: number; high: number; max: number; basis: 'readiness' | 'mocks'; mocks: number; ready: boolean };
+  answered: number;
   goal?: {
     target: { id: number; name: string; category: string; closing_score: number; year: number };
     gap_low: number;

@@ -54,62 +54,73 @@ function ExamBlock({ exam, data, onGoal }: { exam: SkillExam; data: SkillsOvervi
           <Text style={styles.kicker}>
             {exam.exam.name} · {S.readiness}
           </Text>
-          <Text style={styles.big}>{exam.readiness}</Text>
+          <Text style={styles.big}>
+            {exam.readiness} <Text style={styles.small}>{S.outOf}</Text>
+          </Text>
+          {exam.answered < 60 ? <Text style={styles.small}>{S.early}</Text> : null}
           {exam.readiness_change > 0 ? <Text style={styles.up}>{S.up(exam.readiness_change)}</Text> : null}
           {exam.readiness_change < 0 ? <Text style={styles.small}>{S.down(-exam.readiness_change)}</Text> : null}
-          <Text style={styles.body}>{S.range(exam.predicted.low, exam.predicted.high, exam.predicted.max)}</Text>
-          <Text style={styles.small}>{exam.predicted.basis === 'mocks' ? S.fromMocks(exam.predicted.mocks) : S.rough}</Text>
+          {exam.predicted.ready ? (
+            <>
+              <Text style={styles.body}>{S.range(exam.predicted.low, exam.predicted.high, exam.predicted.max)}</Text>
+              <Text style={styles.small}>{exam.predicted.basis === 'mocks' ? S.fromMocks(exam.predicted.mocks) : S.rough}</Text>
+            </>
+          ) : (
+            <Text style={styles.small}>{S.rangeLater}</Text>
+          )}
         </View>
       </Card>
 
-      <Card>
-        <Text style={styles.heading}>{S.goalTitle}</Text>
-        {exam.goal ? (
-          <>
-            <Text style={styles.body}>
-              {exam.goal.reached
-                ? S.goalReached(exam.goal.target.name)
-                : S.goalGap(
-                    exam.goal.gap_low,
-                    exam.goal.gap_high,
-                    exam.goal.target.name,
-                    exam.goal.target.closing_score,
-                    exam.goal.target.year,
-                  )}
-            </Text>
-            {exam.goal.best_chapters.map((c) => (
-              <Text key={c.chapter} style={styles.small}>
-                {S.worth(c.chapter, c.worth)} {focusText(c.focus) ?? ''}
+      {targets.length || exam.goal ? (
+        <Card>
+          <Text style={styles.heading}>{S.goalTitle}</Text>
+          {exam.goal ? (
+            <>
+              <Text style={styles.body}>
+                {exam.goal.reached
+                  ? S.goalReached(exam.goal.target.name)
+                  : S.goalGap(
+                      exam.goal.gap_low,
+                      exam.goal.gap_high,
+                      exam.goal.target.name,
+                      exam.goal.target.closing_score,
+                      exam.goal.target.year,
+                    )}
               </Text>
-            ))}
-          </>
-        ) : (
-          <Text style={styles.small}>{S.goalNone}</Text>
-        )}
-        {targets.length ? (
-          <Pressable accessibilityRole="button" onPress={() => setPicking(!picking)} style={styles.link}>
-            <Text style={styles.linkText}>{S.goalPick}</Text>
-          </Pressable>
-        ) : null}
-        {picking
-          ? targets.map((x) => (
-              <Pressable
-                key={x.id}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: data.target_id === x.id }}
-                onPress={() => {
-                  setPicking(false);
-                  onGoal(x.id);
-                }}
-                style={[styles.option, data.target_id === x.id && styles.optionOn]}
-              >
-                <Text style={styles.body}>
-                  {x.name} · {x.category} · {x.closing_score} ({x.year})
+              {exam.goal.best_chapters.map((c) => (
+                <Text key={c.chapter} style={styles.small}>
+                  {S.worth(c.chapter, c.worth)} {focusText(c.focus) ?? ''}
                 </Text>
-              </Pressable>
-            ))
-          : null}
-      </Card>
+              ))}
+            </>
+          ) : (
+            <Text style={styles.small}>{S.goalNone}</Text>
+          )}
+          {targets.length ? (
+            <Pressable accessibilityRole="button" onPress={() => setPicking(!picking)} style={styles.link}>
+              <Text style={styles.linkText}>{S.goalPick}</Text>
+            </Pressable>
+          ) : null}
+          {picking
+            ? targets.map((x) => (
+                <Pressable
+                  key={x.id}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: data.target_id === x.id }}
+                  onPress={() => {
+                    setPicking(false);
+                    onGoal(x.id);
+                  }}
+                  style={[styles.option, data.target_id === x.id && styles.optionOn]}
+                >
+                  <Text style={styles.body}>
+                    {x.name} · {x.category} · {x.closing_score} ({x.year})
+                  </Text>
+                </Pressable>
+              ))
+            : null}
+        </Card>
+      ) : null}
 
       {!practised ? <Lead muted>{S.empty}</Lead> : null}
       {chapters.map((c) => (
@@ -118,7 +129,9 @@ function ExamBlock({ exam, data, onGoal }: { exam: SkillExam; data: SkillsOvervi
             <View style={styles.flex}>
               <Text style={styles.heading}>{c.chapter}</Text>
               <Text style={styles.small}>
-                {c.subject} · {S.types(c.patterns_met, c.patterns)}
+                {c.subject}
+                {c.patterns ? ` · ${S.types(c.patterns_met, c.patterns)}` : ''}
+                {c.answers === 0 ? ` · ${S.notStarted}` : ''}
               </Text>
             </View>
             <Text style={styles.score}>{c.score}</Text>

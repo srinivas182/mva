@@ -150,6 +150,19 @@ Done (25 Dec 2026):
 - **Cheering:** Gargi turns a worked-through chapter into a win and promises fresh questions.
 - **Morning and night tips:** unchanged; template variants carry the same "why it tempts" notes that feed the trap tips.
 
+### Gap scorecard
+Added 25 Dec 2026 (Srini asked for scores on every sprint). 0–10: how well a rural student with no coaching is served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| Question banks run out for daily practisers | 5 | 8 | Parametric templates: checked variants with exact answers and "why it tempts" kept |
+| "Same question, new numbers" counted as new | 3 | 8 | Skeleton fingerprint and families; one per family at a time; 60-day window |
+| No signal when a chapter runs thin for real students | 3 | 8 | Freshness buffer per chapter, level and type; nightly refill, templates first |
+| Unclear licences on 3D and visual assets | 6 | 9 | Licence, credit and source recorded; NC, ND and SA refused; CC BY credits in lessons |
+| **Average** | **4.3** | **8.3** | |
+
+MVA's scores stay below 10 until content exists at scale and real students have used it.
+
 ### Tracker
 `docs/sprints/leader-tracker.md` Sprint 16 rows are marked Built, with the end-of-sprint learning-lens note.
 

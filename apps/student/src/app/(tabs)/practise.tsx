@@ -196,7 +196,8 @@ const styles = StyleSheet.create({
   group: { gap: spacing.sm },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '46%', // two tiles a row: long words never break on small phones (learner walkthrough, Sprint 17)
     gap: 2,
     padding: spacing.lg,
     borderRadius: radius.lg,

@@ -144,7 +144,9 @@ class Skills
         $totalMarks = array_sum(array_column($chapters, 'marks')) ?: 1;
         $readiness = (int) round(array_sum(array_map(fn ($c) => $c['score'] * $c['marks'], $chapters)) / $totalMarks);
 
-        return ['exam' => ['id' => $exam->id, 'code' => $exam->code, 'name' => $exam->name, 'max' => $maxMarks], 'readiness' => $readiness,
+        $answered = array_sum(array_column($chapters, 'answers'));
+
+        return ['answered' => $answered, 'exam' => ['id' => $exam->id, 'code' => $exam->code, 'name' => $exam->name, 'max' => $maxMarks], 'readiness' => $readiness,
             'chapters' => $chapters, 'predicted' => $this->predicted($student, $exam, $readiness, $maxMarks, $now)];
     }
 
@@ -168,7 +170,13 @@ class Skills
         $low = (int) max(0, round(($centre - $spread) / 5) * 5);
         $high = (int) min($max, round(($centre + $spread) / 5) * 5);
 
-        return ['low' => $low, 'high' => max($low, $high), 'max' => $max, 'basis' => $basis, 'mocks' => $mocks->count()];
+        // Learner walkthrough (Sprint 17): an early range like "0–110" only discourages, so it waits for enough answers or a mock.
+        $answered = TestResponse::query()->join('test_attempts', 'test_attempts.id', '=', 'test_responses.test_attempt_id')
+            ->where('test_attempts.student_id', $student->id)->whereNotNull('test_responses.answer')->count()
+            + PracticeAttempt::query()->where('student_id', $student->id)->where('skipped', false)->count();
+
+        return ['low' => $low, 'high' => max($low, $high), 'max' => $max, 'basis' => $basis, 'mocks' => $mocks->count(),
+            'ready' => $mocks->isNotEmpty() || $answered >= 60];
     }
 
     /** The student's skill picture for every exam of their path, with the dream-college distance. */
