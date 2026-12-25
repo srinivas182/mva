@@ -744,6 +744,47 @@ export interface ExamChecklist {
   groups?: { group: 'before' | 'documents' | 'wear' | 'carry' | 'leave' | 'timing'; items: ExamChecklistItem[] }[];
 }
 
+/** Sprint 20B: exam-day rehearsals and the student's first-10-minutes plan. */
+export interface FirstTenPlan {
+  order: string[];
+  skip_minutes: number;
+  easy_scan: boolean;
+  shift: 'morning' | 'afternoon' | null;
+}
+export interface RehearsalDebrief {
+  score: number;
+  max: number;
+  change: number | null;
+  sections: { subject: string; marks: number; max: number; minutes: number | null }[];
+  wrong_marks: number;
+  blank: number;
+  over_skip: number | null;
+  skip_minutes: number;
+  followed_plan: 'yes' | 'partly' | 'no';
+  fixes: string[];
+  focus: string;
+  cheer: string;
+}
+export interface Rehearsal {
+  id: number;
+  number: number;
+  title: string;
+  date: string;
+  state: 'upcoming' | 'today' | 'missed' | 'in_progress' | 'debrief' | 'done';
+  attempt: { id: number; status: 'in_progress' | 'submitted'; mode: 'screen' | 'paper'; score: number | null; max: number | null } | null;
+  debrief: RehearsalDebrief | null;
+}
+export interface RehearsalsState {
+  exam: { id: number; code: string; name: string; date: string; days_left: number } | null;
+  message?: string;
+  mode?: 'paper' | 'screen';
+  times?: { exam_time: string; reporting: string | null; shift: string | null; shifts: string[]; minutes: number };
+  day_plan?: { time: string; text: string }[];
+  rehearsals: Rehearsal[];
+  plan: FirstTenPlan;
+  checklist_pdf: string;
+}
+
 export interface ExamDay {
   id: number;
   title: string;
@@ -1327,6 +1368,12 @@ export function createApiClient(
       call<ExamChecklist>('POST', '/exam-checklist/tick', { exam, item, ticked }),
     startExamDay: (id: number, mode: 'screen' | 'paper' = 'screen') =>
       call<{ mode: 'screen'; test: TestPaper } | { mode: 'paper'; paper: PaperStatus }>('POST', `/exam-days/${id}/start`, { mode }),
+    rehearsals: () => call<RehearsalsState>('GET', '/rehearsals'),
+    startRehearsal: (id: number, mode?: 'screen' | 'paper') =>
+      call<{ mode: 'screen'; test: TestPaper } | { mode: 'paper'; paper: PaperStatus }>('POST', `/rehearsals/${id}/start`, mode ? { mode } : {}),
+    debriefRehearsal: (id: number, followed_plan: 'yes' | 'partly' | 'no') =>
+      call<{ debrief: RehearsalDebrief }>('POST', `/rehearsals/${id}/debrief`, { followed_plan }),
+    saveRehearsalPlan: (plan: Partial<FirstTenPlan>) => call<{ plan: FirstTenPlan }>('PUT', '/rehearsals/plan', plan),
     startPaper: (b: { kind: TestKind; exam_id: number; unit_id?: number }) => call<{ paper: PaperStatus }>('POST', '/paper-tests', b),
     paperTest: (id: number) => call<{ paper: PaperStatus }>('GET', `/paper-tests/${id}`),
     /** FormData with a "photo" of the filled answer sheet. */

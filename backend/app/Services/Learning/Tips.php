@@ -21,6 +21,7 @@ use App\Services\Content\Publishing;
 use App\Services\Content\VideoSet;
 use App\Services\Exams\ExamChecklist;
 use App\Services\Exams\ExamDays;
+use App\Services\Exams\Rehearsals;
 use App\Services\Messaging\Messenger;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -93,6 +94,10 @@ class Tips
             || Encouragement::query()->where('student_id', $student->id)->whereIn('kind', ['day_down', 'week_down'])->where('created_at', '>=', $day->subDay())->exists();
         if ($low) {
             array_unshift($lines, __('tips.kind_start'));
+        }
+        // Sprint 20B: rehearsal morning: breathing first, then the first-10-minutes plan.
+        if ($line = app(Rehearsals::class)->tipLine($student, $day, 'morning')) {
+            array_unshift($lines, $line);
         }
         // Sprint 14C: Mayura Exam Day today.
         if ($line = app(ExamDays::class)->tipLine($student, $day, 'morning')) {
@@ -172,6 +177,10 @@ class Tips
         $examDayLine = app(ExamDays::class)->tipLine($student, $day, 'night');
         if ($examDayLine) {
             $lines[] = $examDayLine;
+        }
+        // Sprint 20B: the night before a rehearsal: kit and sleep.
+        if ($rehearsalLine = app(Rehearsals::class)->tipLine($student, $day, 'night')) {
+            $lines[] = $rehearsalLine;
         }
         // Sprint 14D: final week, the eve of the real exam and the night after it.
         if ($finalLine = app(ExamChecklist::class)->tipLine($student, $day, 'night')) {

@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\PartnerShareController;
 use App\Http\Controllers\Api\V1\PilotController;
 use App\Http\Controllers\Api\V1\PlanController;
 use App\Http\Controllers\Api\V1\PracticeController;
+use App\Http\Controllers\Api\V1\RehearsalController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SkillsController;
 use App\Http\Controllers\Api\V1\TestController;
@@ -122,6 +123,7 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.pa
 });
 Route::get('units/{unit}/revision/{student}.pdf', [PackController::class, 'revisionPdf'])->middleware(['signed', 'throttle:20,1'])->name('units.revision.pdf');
 Route::get('units/{unit}/cheatsheet/{student}.pdf', [PackController::class, 'cheatSheetPdf'])->middleware(['signed', 'throttle:20,1'])->name('units.cheatsheet.pdf');
+Route::get('rehearsals/checklist/{student}.pdf', [RehearsalController::class, 'checklist'])->middleware(['signed', 'throttle:20,1'])->name('rehearsals.checklist');
 Route::get('topics/{topic}/notes/{student}.pdf', [PackController::class, 'notesPdf'])->middleware(['signed', 'throttle:20,1'])->name('topics.notes.pdf');
 
 // Sprint 18D: the improvement promise works even when access has run out (that is when it matters).
@@ -151,6 +153,11 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.te
     Route::get('pilot', [PilotController::class, 'show'])->name('pilot');
     Route::post('pilot/check', [PilotController::class, 'check'])->middleware('throttle:test-start')->name('pilot.check');
     Route::post('pilot/feedback', [PilotController::class, 'feedback'])->middleware('throttle:redeem')->name('pilot.feedback');
+    // Sprint 20B: five exam-day rehearsals, their debriefs and the first-10-minutes plan.
+    Route::get('rehearsals', [RehearsalController::class, 'index'])->name('rehearsals');
+    Route::post('rehearsals/{rehearsal}/start', [RehearsalController::class, 'start'])->middleware('throttle:test-start')->name('rehearsals.start');
+    Route::post('rehearsals/{rehearsal}/debrief', [RehearsalController::class, 'debrief'])->middleware('throttle:test-save')->name('rehearsals.debrief');
+    Route::put('rehearsals/plan', [RehearsalController::class, 'savePlan'])->middleware('throttle:test-save')->name('rehearsals.plan');
     // Sprint 14D: countdown to the real exam and the exam-day checklist.
     Route::get('exam-checklist', [ExamChecklistController::class, 'show'])->name('exam_checklist');
     Route::post('exam-checklist/tick', [ExamChecklistController::class, 'tick'])->middleware('throttle:test-save')->name('exam_checklist.tick');

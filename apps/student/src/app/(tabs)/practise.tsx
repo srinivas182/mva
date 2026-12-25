@@ -96,6 +96,14 @@ export default function Practise() {
         <Text style={styles.testsGo}>{T.start}</Text>
       </Pressable>
 
+      <Pressable accessibilityRole="button" onPress={() => router.push('/rehearsals')} style={[styles.testsBanner, styles.rehearsalBanner]}>
+        <View style={styles.flex}>
+          <Text style={styles.testsTitle}>{t.rehearsals.home}</Text>
+          <Text style={styles.testsLead}>{t.rehearsals.homeSub}</Text>
+        </View>
+        <Text style={styles.testsGo}>{t.rehearsals.openShort}</Text>
+      </Pressable>
+
       {today && today.length > 0 ? (
         <View style={styles.group}>
           <Label>{T.today}</Label>
@@ -254,6 +262,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.primaryDeep,
   },
+  rehearsalBanner: { backgroundColor: colors.primary },
   testsTitle: { color: '#fff', fontFamily: fonts.heading, fontSize: 17 },
   testsLead: { color: '#A9C3C5', fontFamily: fonts.body, fontSize: 13, lineHeight: 19 },
   testsGo: {

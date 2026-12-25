@@ -1,5 +1,6 @@
 import { ApiError, colors, radius, type TestKind, type TestPaper, type TestQuestion, type TestResponseState } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
+import { BoxBreathing } from '@/components/BoxBreathing';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,12 +43,17 @@ export default function Exam() {
     classTest?: string;
     tour?: string;
     examDay?: string;
+    rehearsal?: string;
   }>();
   const tour = params.tour === '1';
   // Sprint 14A: like the NTA hall, a full or mini mock begins with the instructions (before the clock starts).
-  const needsBrief = !params.id && !params.classTest && (tour || !!params.examDay || params.kind === 'mock' || params.kind === 'mini_mock');
+  const needsBrief =
+    !params.id &&
+    !params.classTest &&
+    (tour || !!params.examDay || !!params.rehearsal || params.kind === 'mock' || params.kind === 'mini_mock');
   const [briefed, setBriefed] = useState(!needsBrief);
   const [agree, setAgree] = useState(false);
+  const [calm, setCalm] = useState(false);
   const { width } = useWindowDimensions();
   const wide = width >= 960;
   const [paper, setPaper] = useState<TestPaper | null>(null);
@@ -78,19 +84,24 @@ export default function Exam() {
             if (r.mode !== 'screen') throw new Error('paper');
             return r.test;
           })
-        : params.id
-          ? api.test(Number(params.id)).then((r) => r.test)
-          : params.classTest
-            ? api.startClassTest(Number(params.classTest)).then((r) => r.test)
-            : api
-                .startTest({
-                  kind: (params.kind as TestKind) ?? 'mini_mock',
-                  unit_id: params.unit ? Number(params.unit) : undefined,
-                  topic_id: params.topic ? Number(params.topic) : undefined,
-                  exam_id: params.exam ? Number(params.exam) : undefined,
-                  plan_task_id: params.task ? Number(params.task) : undefined,
-                })
-                .then((r) => r.test);
+        : params.rehearsal
+          ? api.startRehearsal(Number(params.rehearsal), 'screen').then((r) => {
+              if (r.mode !== 'screen') throw new Error('paper');
+              return r.test;
+            })
+          : params.id
+            ? api.test(Number(params.id)).then((r) => r.test)
+            : params.classTest
+              ? api.startClassTest(Number(params.classTest)).then((r) => r.test)
+              : api
+                  .startTest({
+                    kind: (params.kind as TestKind) ?? 'mini_mock',
+                    unit_id: params.unit ? Number(params.unit) : undefined,
+                    topic_id: params.topic ? Number(params.topic) : undefined,
+                    exam_id: params.exam ? Number(params.exam) : undefined,
+                    plan_task_id: params.task ? Number(params.task) : undefined,
+                  })
+                  .then((r) => r.test);
     load.then(
       (p) => {
         if (p.status === 'submitted') return router.replace({ pathname: '/result/[id]', params: { id: String(p.id) } });
@@ -110,7 +121,20 @@ export default function Exam() {
         else setError(e instanceof ApiError ? e.message : t.common.offline);
       },
     );
-  }, [api, briefed, tour, params.id, params.kind, params.unit, params.topic, params.exam, params.task, params.classTest, params.examDay]);
+  }, [
+    api,
+    briefed,
+    tour,
+    params.id,
+    params.kind,
+    params.unit,
+    params.topic,
+    params.exam,
+    params.task,
+    params.classTest,
+    params.examDay,
+    params.rehearsal,
+  ]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(tick()), 1000);
@@ -211,6 +235,13 @@ export default function Exam() {
             {X.brief.title}
           </Text>
           <Lead>{tour ? X.brief.tourLead : X.brief.lead}</Lead>
+          {!tour ? (
+            calm ? (
+              <BoxBreathing onDone={() => undefined} />
+            ) : (
+              <Button title={t.calm.entry} kind="secondary" onPress={() => setCalm(true)} />
+            )
+          ) : null}
           {X.brief.points.map((line) => (
             <Text key={line} style={styles.briefLine}>
               • {line}
