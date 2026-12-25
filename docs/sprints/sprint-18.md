@@ -1,0 +1,59 @@
+# Sprint 18 — Topic videos without avatars, board and slide scenes, solve-with-me, explain-it-back
+
+Status: **start review posted 25 Dec 2026.** Srini asked to go through the sprints one after another and move on automatically, so these recommendations are taken as the decisions unless he changes them. The **improvement promise** involves money and waits for his yes.
+
+## Start-of-sprint review
+
+### Requirement
+From the sprint plan (S18, Scale), with the agreements of 25 Dec 2026:
+- **Videos without avatars**: 3D animated scenes plus board, slides, equations and graphs, AI voice in Kannada and English with captions; the AI teacher appears as a name badge. About 25–35 minutes per topic in short chunks: concept, examiner view, solve-with-me per question type, tricks, traps, 60-second recap. **Ask the teacher** on every scene.
+- Examiner exercises; explain-it-back; **solve-with-me guided steps after a wrong answer**; improvement promise; 3D problem scenes.
+- Carried over from the Sprint 17 walkthrough: show stepping stones as a side step in the progress bar; walk Asha's mock journey with a bigger demo bank.
+- Quality gate: every video, lesson, card and tip at 10/10; learner walkthrough and gap scorecard at the end.
+
+### What the leaders do (checked 25 Dec 2026)
+- **Physics Wallah:** long recorded or live lectures by faculty, two or three a day, six days a week; hundreds of lectures per subject in a batch (for example 122 Physics lectures in one NEET batch); DPPs with video solutions; doubt support on video, chat and audio.
+- **Allen, Aakash, Unacademy:** classroom-style lectures, filmed or live, usually 60–90 minutes; notes and modules alongside.
+- **Research on video learning:** splitting long videos into segments improves learning gains, and students see segmented videos as better structured; interactive questions inside segmented videos are studied as a further step; students are unlikely to keep watching videos much longer than about six minutes.
+
+### Their gaps
+- One long lecture per topic: hard to finish on a phone, on patchy data, after school and farm work.
+- Watching is passive: no question until the end, so the student does not know they missed the idea.
+- A doubt during a video means leaving it and waiting for an answer.
+- A wrong answer gets a written or recorded solution, not a guided walk where the student does each step.
+- No check that the student can explain the idea in their own words.
+- Faces on video are expensive, heavy on 2G/3G, and the same content cannot be fixed quickly after an expert's report.
+
+### Our recommendations
+| For whom | What we build |
+| --- | --- |
+| Students | **Board, slides, equations and graphs (18A).** New scene kinds in MVA's own scene engine: a board where working appears step by step in sync with the voice, slides, typeset equations, and graphs that move. One idea per scene, motion only to show change, exam hook first. Works offline and costs almost nothing per video |
+| Students | **The topic video set (18B).** Six short chunks per topic (concept 8–12 min, examiner view 3, solve-with-me 2–4 per question type, tricks 2–3, traps 3–4, 60-second recap), each scene 60–90 seconds with a "now you try" before moving on. **Ask the teacher** on every scene: pause, ask in Kannada or English (voice or text), and get the answer about that exact scene. Captions always; normal and slower voice. MP4 export for low-end phones |
+| Students | **Solve with me and explain it back (18C).** After a wrong answer, "Solve with me": the student does each step of the solution (choose the next step, fill a value), with a hint at any step, and Gargi shows where the thinking went wrong. "Explain it back": the student explains the idea in a sentence or two (voice turned into text on the phone, or typed); the AI teacher checks it against the concept and asks one follow-up if something is missing |
+| Students | **Examiner exercises and 3D problem scenes (18D).** "Spot the trap": a worked answer with one planted mistake to find. "Be the examiner": choose which wrong option would tempt most students and why. 3D problem scenes: a question shown as a 3D scene the student can turn and adjust (move the object, watch the image) before answering |
+| Students, HQ | **Improvement promise (18D, needs Srini's yes).** Recommended: a student who follows the plan at least 5 days a week for 6 weeks and whose readiness does not rise gets a free month and a mentor review of their plan. It keeps MVA honest about results |
+
+### Learning lens
+- Every scene ends with the student doing something: a "now you try", a step of the working, or an explanation in their own words.
+- Every question type gets its own solve-with-me video, so the exam's question types are taught as well as practised.
+- Traps are shown being made and then fixed, and the student hunts for planted mistakes.
+- Not covered yet: JEE Advanced formats (S21); NCERT line tagging and chapter packs (S19).
+
+### Learner promises
+- **Adaptive toughness:** after a video, practice starts at the level the "now you try" answers show; solve-with-me rebuilds the idea before the climb continues.
+- **Cheering:** Gargi celebrates a finished chunk and a good explanation in the student's own words.
+- **Morning and night tips:** the night tip links the day's biggest miss to its 60-second recap and its trap video.
+
+### Proposed sub-sprints
+- **18A** Board, slides, equation and graph scenes
+- **18B** Topic video set, ask the teacher on every scene, captions and voice speeds, progress side steps
+- **18C** Solve with me and explain it back
+- **18D** Examiner exercises, 3D problem scenes, improvement promise (if agreed), bigger demo bank for the mock walkthrough
+- **18E** End review with learner walkthrough and gap scorecard
+
+## Sources
+- Physics Wallah, Yakeen NEET English 2026 batch page: https://www.pw.live/neet/dropper/batches/yakeen-neet-english-2026-319303
+- Physics Wallah, Arjuna NEET 4.0 2026 batch page: https://www.pw.live/neet/class-11/batches/arjuna-neet-4-0-2026-687868
+- Springer, segmented videos and learning gains (2024): https://link.springer.com/article/10.1007/s10758-024-09745-2
+- Research in Learning Technology, interactive mini-lessons (2023): https://doaj.org/article/dc79a9aa89c04cb1a6c899d6d83788b0
+- Oregon State Ecampus, video segmentation and active learning (2023): https://ecampus.oregonstate.edu/research/wp-content/uploads/Dalton-Jager-Rose-Smyth-2023.-White-paper_260310.pdf
