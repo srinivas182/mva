@@ -85,6 +85,16 @@ Done (25 Dec 2026):
 - **Dream-college goal**: HQ → Dream-college goals holds last year's official closing scores with the official page (required). The student picks one; readiness shows "You are 35–75 marks away from Govt MBBS, Karnataka state quota (closing score 600 in 2026)" and the two chapters worth the most marks.
 - **App → Practise → My skills**: readiness ring, likely range, goal, each chapter's score bar, change, question types met, focus and a "Practise this chapter" button. No ranks, no comparisons.
 
+## Progress — Sprint 17C (stepping stones, question-type map, fresh papers)
+
+Done (25 Dec 2026):
+- **Stepping stones**: after a wrong answer in practice or revision, one or two easier questions on the same idea (same question type, lower levels), then the idea again: a fresh variant of the same template when there is one, otherwise another unseen question of the same type and level from a different family. Gargi: "Let's take one step back. Two quicker ones on the same idea, then you try it again." A stepping stone answered right never moves the level; a missed one still counts towards stepping down. The sitting grows by the stepping stones (at most six a sitting). The app tags them "One step back" and "Same idea, new numbers".
+- **Question-type map**: every examiner question type of a chapter shows "to meet", "met" or "mastered" (three right including one at level 3+, and 4 of the last 5 right), with a count line on the examiner screen.
+- **Fresh papers (hard rule)**: a scored topic test, weekly test or mock never repeats a question the student met in an earlier test, nor a question whose family they met within the window. A short pool is filled with fresh template variants made on the spot, then with unseen questions from the subject's other chapters. If it is still short, the paper is shorter (never a repeat) and the chapter goes to the top of that night's refill.
+- **Toughness keeps pace**: mocks start at the real exam's level mix and move up to 15 points from L1–L2 to L4–L5 as readiness rises from 50 to 100.
+- Very short stems (under six words) no longer form a skeleton family.
+- Agreed 25 Dec 2026 and recorded: effort shout-outs (opt-in, top only), batch challenges and badges, Question of the day, college-run sessions and the principal dashboard in Sprint 23; college ID at sign-up in 17D. Guardrail updated in CLAUDE.md.
+
 ## Sources
 - Physics Wallah, NEET Rankers Test Series rank predictor (12 Jun 2026): https://store.pw.live/blogs/neet-exams/how-rank-predictor-in-neet-rankers-test-series-works
 - Physics Wallah, JEE Main rank predictor 2026: https://www.pw.live/iit-jee/exams/jee-main-rank-predictor-2026

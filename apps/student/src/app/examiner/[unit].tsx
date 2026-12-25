@@ -92,6 +92,9 @@ export default function Examiner() {
         <Card>
           <Text style={styles.h}>{E.types}</Text>
           <Lead muted>{E.typesLead}</Lead>
+          <Text style={styles.small}>
+            {E.mapCount(card.types.filter((x) => x.state === 'mastered').length, card.types.filter((x) => x.met).length, card.types.length)}
+          </Text>
           {card.types.map((ty) => (
             <View key={ty.name} style={styles.type}>
               <View style={styles.flex}>
@@ -100,7 +103,9 @@ export default function Examiner() {
                   {ty.in_past_papers ? E.inPast(ty.times_asked) : E.notPast}
                 </Text>
               </View>
-              <Text style={[styles.met, ty.met ? styles.metOn : null]}>{ty.met ? E.met : E.notMet}</Text>
+              <Text style={[styles.met, ty.met ? styles.metOn : null]}>
+                {ty.state === 'mastered' ? E.mastered : ty.met ? E.met : E.notMet}
+              </Text>
             </View>
           ))}
         </Card>

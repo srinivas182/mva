@@ -8,14 +8,17 @@ use App\Models\PlanTask;
 use App\Models\PracticeAttempt;
 use App\Models\PracticeSession;
 use App\Models\Question;
+use App\Models\QuestionTemplate;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\TestAttempt;
 use App\Models\TestResponse;
 use App\Models\Unit;
 use App\Services\Content\Publishing;
+use App\Services\Content\Templates;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -39,6 +42,9 @@ class Tests
     public const KINDS = ['chapter', 'weekly', 'mini_mock', 'mock'];
 
     public const TRACK_EXAM = ['neet' => 'neet-ug', 'jee' => 'jee-main'];
+
+    /** Sprint 17C: the student's readiness while a paper is being made (null: no shift). */
+    private ?int $readiness = null;
 
     public function __construct(private Mistakes $mistakes) {}
 
@@ -210,6 +216,8 @@ class Tests
             ], 409));
         }
 
+        // Sprint 17C: mocks start at real exam difficulty and go slightly above it as readiness grows.
+        $this->readiness = $kind === 'chapter' ? null : app(Skills::class)->forExam($student, $exam)['readiness'];
         $sections = [];
         $taken = [];
         foreach ($layout['parts'] as $part) {
@@ -280,28 +288,33 @@ class Tests
      */
     private function pick(?Student $student, array $part, string $kind, array $exclude): array
     {
-        $pool = $this->pool($part)->reject(fn ($q) => in_array($q->id, $exclude, true))->values();
         $sid = $student?->id ?? 0; // no student: a shared class paper (Sprint 14B)
-        $seenInTests = TestResponse::query()->join('test_attempts', 'test_attempts.id', '=', 'test_responses.test_attempt_id')
-            ->where('test_attempts.student_id', $sid)->pluck('test_responses.question_id')->flip();
-        $seenInPractice = PracticeAttempt::query()->where('student_id', $sid)->where('created_at', '>=', now()->subDays(30))->pluck('question_id')->flip();
-        // Sprint 16B: the same question with new numbers counts as seen within the family window.
-        $window = now()->subDays((int) app(Practice::class)->rules()['repeat_family_days']);
-        $metIds = PracticeAttempt::query()->where('student_id', $sid)->where('created_at', '>=', $window)->pluck('question_id')
-            ->merge(TestResponse::query()->join('test_attempts', 'test_attempts.id', '=', 'test_responses.test_attempt_id')
-                ->where('test_attempts.student_id', $sid)->where('test_attempts.created_at', '>=', $window)->pluck('test_responses.question_id'));
-        $familiesMet = Question::query()->whereIn('id', $metIds->unique())->whereNotNull('family_key')->pluck('family_key', 'id');
-        $metFamily = array_flip($familiesMet->values()->all());
-        $inPaper = [];
+        $pool = $this->freshPool($student, $part, $exclude);
         $targets = $this->targetLevels($student, $part, $kind);
+        // Sprint 17C: a short pool is filled with fresh template variants made on the spot (free, answers exact),
+        // then with unseen questions from the subject's other chapters. A scored paper never repeats.
+        if ($student && $pool->count() < count($targets)) {
+            $this->fillWithVariants($part, count($targets) - $pool->count(), $targets);
+            $pool = $this->freshPool($student, $part, $exclude);
+            if ($pool->count() < count($targets)) {
+                $neighbours = $this->neighbourUnits($part['units']);
+                if ($neighbours) {
+                    $pool = $pool->concat($this->freshPool($student, ['units' => $neighbours] + $part, $exclude))->unique('id')->values();
+                }
+                if ($pool->count() < count($targets)) {
+                    Cache::put('supply.urgent_units', array_values(array_unique([...Cache::get('supply.urgent_units', []), ...$part['units']])), now()->addDay());
+                }
+            }
+        }
+        $seenInPractice = PracticeAttempt::query()->where('student_id', $sid)->where('created_at', '>=', now()->subDays(30))->pluck('question_id')->flip();
         $unitUse = [];
         $patternUse = [];
+        $inPaper = [];
         $out = [];
         foreach ($targets as $level) {
-            $best = $pool->reject(fn ($q) => in_array($q->id, $out, true))->sortBy(fn ($q) => ($seenInTests->has($q->id) ? 10000 : 0) + ($seenInPractice->has($q->id) ? 2000 : 0)
-                + ($q->family_key && isset($inPaper[$q->family_key]) ? 8000 : 0)
-                + ($q->family_key && isset($metFamily[$q->family_key]) && ! $familiesMet->has($q->id) ? 3000 : 0)
-                + abs($q->level - $level) * 100 + ($unitUse[$q->unit_id] ?? 0) * 10 + ($patternUse[$q->pattern_id ?? 0] ?? 0) * 3 + random_int(0, 2))->first();
+            $best = $pool->reject(fn ($q) => in_array($q->id, $out, true) || ($q->family_key && isset($inPaper[$q->family_key])))
+                ->sortBy(fn ($q) => ($seenInPractice->has($q->id) ? 2000 : 0)
+                    + abs($q->level - $level) * 100 + ($unitUse[$q->unit_id] ?? 0) * 10 + ($patternUse[$q->pattern_id ?? 0] ?? 0) * 3 + random_int(0, 2))->first();
             if (! $best) {
                 break;
             }
@@ -318,7 +331,55 @@ class Tests
         return collect($out)->sortBy(fn ($id) => [$levels[$id], $id])->values()->all();
     }
 
-    /** The level wanted for each question of a part. */
+    /**
+     * Live questions of the part the student may meet in a scored paper: never one met in an earlier
+     * test, and never one whose family (same template, or same question with new numbers) they met
+     * through another question within the family window.
+     */
+    private function freshPool(?Student $student, array $part, array $exclude): Collection
+    {
+        $pool = $this->pool($part)->reject(fn ($q) => in_array($q->id, $exclude, true))->values();
+        if (! $student) {
+            return $pool;
+        }
+        $seenInTests = TestResponse::query()->join('test_attempts', 'test_attempts.id', '=', 'test_responses.test_attempt_id')
+            ->where('test_attempts.student_id', $student->id)->pluck('test_responses.question_id')->flip();
+        $window = now()->subDays((int) app(Practice::class)->rules()['repeat_family_days']);
+        $metIds = PracticeAttempt::query()->where('student_id', $student->id)->where('created_at', '>=', $window)->pluck('question_id')
+            ->merge(TestResponse::query()->join('test_attempts', 'test_attempts.id', '=', 'test_responses.test_attempt_id')
+                ->where('test_attempts.student_id', $student->id)->where('test_attempts.created_at', '>=', $window)->pluck('test_responses.question_id'));
+        $familiesMet = Question::query()->whereIn('id', $metIds->unique())->whereNotNull('family_key')->pluck('family_key', 'id');
+        $metFamily = array_flip($familiesMet->values()->all());
+
+        return $pool->reject(fn ($q) => $seenInTests->has($q->id)
+            || ($q->family_key && isset($metFamily[$q->family_key]) && ! $familiesMet->has($q->id)))->values();
+    }
+
+    /** Fresh variants from approved templates of the part's chapters, nearest levels first. */
+    private function fillWithVariants(array $part, int $need, array $targets): void
+    {
+        $templates = app(Templates::class);
+        $wanted = array_count_values($targets);
+        arsort($wanted);
+        $tpls = QuestionTemplate::query()->where('status', 'approved')->whereIn('answer_type', $part['types'])
+            ->whereHas('topic', fn ($t) => $t->whereIn('unit_id', $part['units']))->get()
+            ->sortBy(fn ($t) => collect(array_keys($wanted))->map(fn ($l) => abs($l - $t->level))->min())->values();
+        foreach ($tpls as $t) {
+            if ($need <= 0) {
+                break;
+            }
+            $need -= $templates->generate($t, min(10, $need));
+        }
+    }
+
+    /** The other chapters of the same subject. */
+    private function neighbourUnits(array $units): array
+    {
+        $subjects = Unit::query()->whereIn('id', $units)->pluck('subject_id');
+
+        return Unit::query()->whereIn('subject_id', $subjects)->whereNotIn('id', $units)->pluck('id')->all();
+    }
+
     private function targetLevels(?Student $student, array $part, string $kind): array
     {
         $n = $part['count'];
@@ -327,6 +388,11 @@ class Tests
             $mix = [max(1, $at - 1) => 30, $at => 40, min(5, $at + 1) => 30];
         } else {
             $mix = $this->plan()['level_mix'];
+            if ($student && $this->readiness !== null && $this->readiness > 50) {
+                // Move up to 15 points of the mix from L1–L2 to L4–L5 as readiness goes from 50 to 100.
+                $s = min(1, ($this->readiness - 50) / 50);
+                $mix = [1 => ($mix[1] ?? 0) * (1 - $s), 2 => ($mix[2] ?? 0) - 10 * $s, 3 => $mix[3] ?? 0, 4 => ($mix[4] ?? 0) + 10 * $s, 5 => ($mix[5] ?? 0) + 5 * $s];
+            }
         }
         $levels = [];
         foreach ($mix as $level => $pct) {

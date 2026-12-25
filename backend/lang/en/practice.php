@@ -13,6 +13,9 @@ return [
     'skipped' => 'Fine to skip something you have not learnt yet. Read the solution: it will come back later.',
     'back_fixed' => 'Fixed! You got this mistake right twice. It leaves your notebook.',
     'back_right' => 'Right this time. Get it right once more and it leaves your notebook.',
+    'step_back' => 'Let\'s take one step back. Two quicker ones on the same idea, then you try it again.',
+    'step_right' => 'Yes, that is the idea. One more step.',
+    'step_done' => 'You have got it now. That idea is yours.',
     'done' => [
         'climbed' => 'You climbed from level :from to level :to today. That is real progress.',
         'fresh_on_way' => 'You have worked through every question type in this chapter. That is a big win. Fresh questions are on the way for tomorrow.',

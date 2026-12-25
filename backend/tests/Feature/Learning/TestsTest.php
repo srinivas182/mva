@@ -19,6 +19,7 @@ use App\Models\User;
 use App\Services\Learning\Tests;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -175,8 +176,11 @@ class TestsTest extends TestCase
         $this->postJson("/api/v1/tests/{$first['id']}/submit", ['responses' => [['question_id' => $q1[0]['id'], 'answer' => 'A']]])->assertOk();
         $second = $this->postJson('/api/v1/tests', ['kind' => 'mini_mock'])->json('test');
         $q2 = $this->all($second);
-        // Biology has 30 questions and each mini mock needs 23, so 16 repeats are unavoidable; nothing else repeats.
-        $this->assertCount(16, array_intersect(array_column($q1, 'id'), array_column($q2, 'id')));
+        // Sprint 17C: a scored paper never repeats a question from an earlier test. Biology has 30 questions and each
+        // mini mock wants 23, so the second paper is shorter there and the chapter goes to the top of tonight's refill.
+        $this->assertCount(0, array_intersect(array_column($q1, 'id'), array_column($q2, 'id')));
+        $this->assertLessThan(count($q1), count($q2));
+        $this->assertNotEmpty(Cache::get('supply.urgent_units'));
         $r = $this->postJson("/api/v1/tests/{$second['id']}/submit", ['responses' => collect($q2)->take(3)->map(fn ($q) => ['question_id' => $q['id'], 'answer' => 'A'])->all()])->json();
         $this->assertSame(8, $r['analysis']['change']);
         $this->assertCount(2, $r['analysis']['trend']);
