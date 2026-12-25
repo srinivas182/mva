@@ -12,7 +12,16 @@ class SolveScene
     /** @return list<array{title: string, narration: string, doc: array}> */
     public function build(string $stem, array $options, array $steps, ?string $trap, string $teacher): array
     {
+        // Long plain-text steps are wrapped onto two board lines so the board text stays large on a phone.
         $steps = array_values(array_filter(array_map(fn ($s) => trim((string) $s), $steps)));
+        $board = [];
+        foreach ($steps as $step) {
+            $isMath = (bool) preg_match('/\\\\frac|\^|_\{/', $step);
+            foreach ($isMath || mb_strlen($step) <= 38 ? [$step] : explode("\n", wordwrap($step, 38, "\n", true)) as $line) {
+                $board[] = $line;
+            }
+        }
+        $board = array_slice($board, 0, 9);
         // The stem is wrapped into short lines so the slide stays readable on a phone (no tiny text).
         $lines = explode("\n", wordwrap(trim(preg_replace('/\s+/', ' ', $stem)), 42, "\n", true));
         if (count($lines) > 4) {
@@ -28,7 +37,7 @@ class SolveScene
         ], [
             'title' => 'Solve with me',
             'narration' => 'One line at a time. Say each step before it appears.',
-            'doc' => $this->doc(2 + 2.4 * count($steps), [$this->board('Solve with me', $steps)]),
+            'doc' => $this->doc(2 + 2.4 * count($board), [$this->board('Solve with me', $board)]),
         ]];
         if ($trap) {
             $scenes[] = ['title' => 'The trap', 'narration' => $trap, 'doc' => $this->doc(8, [$this->slide('Where students slip', [$trap])])];

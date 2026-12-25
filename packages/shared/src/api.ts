@@ -333,6 +333,8 @@ export interface ChapterRow {
   lesson_id: number | null;
   lesson_done: boolean;
   mastery: MasteryState;
+  /** Sprint 20E: the chapter's skill score out of 10 (null before any answers). */
+  score10?: number | null;
 }
 
 /** Sprint 4C: a doubt to the subject's AI teacher. Every answer is AI; experts may add theirs. */

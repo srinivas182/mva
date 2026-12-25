@@ -428,6 +428,9 @@ class Planner
         $done = PlanTask::query()->where('student_id', $student->id)->where('kind', 'lesson')->where('status', 'done')->pluck('unit_id')->flip();
         $order = Unit::query()->whereIn('id', $queue->pluck('unit_id'))->pluck('position', 'id');
         $mastery = app(Mastery::class)->states($student, $queue->pluck('unit_id')->all(), $queue->pluck('state', 'unit_id')->all());
+        // Sprint 20E: the chapter's skill score out of 10 on each Learn row (null until the student has answered there).
+        $skills = app(Tests::class)->exams($student)->flatMap(fn ($exam) => app(Skills::class)->forExam($student, $exam)['chapters'] ?? [])
+            ->filter(fn ($c) => ($c['answers'] ?? 0) > 0)->mapWithKeys(fn ($c) => [$c['unit_id'] => $c['score10']]);
 
         return $queue->groupBy('subject')->map(fn (Collection $units, string $subject) => [
             'subject' => $subject,
@@ -435,6 +438,7 @@ class Planner
                 'unit_id' => $u['unit_id'], 'title' => $u['title'], 'state' => $u['state'], 'tracks' => $u['tracks'],
                 'lesson_id' => $lessons[$u['unit_id']] ?? null, 'lesson_done' => $done->has($u['unit_id']),
                 'mastery' => $mastery[$u['unit_id']]['state'] ?? 'not_started',
+                'score10' => $skills[$u['unit_id']] ?? null,
             ])->values()->all(),
         ])->values()->all();
     }

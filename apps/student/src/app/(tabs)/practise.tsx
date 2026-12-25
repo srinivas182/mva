@@ -47,6 +47,23 @@ export default function Practise() {
     >
       {error ? <ErrorText>{error}</ErrorText> : null}
 
+      {/* Sprint 20E: tests and rehearsals first; My skills now lives on Today. */}
+      <Pressable accessibilityRole="button" onPress={() => router.push('/tests')} style={styles.testsBanner}>
+        <View style={styles.flex}>
+          <Text style={styles.testsTitle}>{t.tests.tile}</Text>
+          <Text style={styles.testsLead}>{t.tests.lead}</Text>
+        </View>
+        <Text style={styles.testsGo}>{T.start}</Text>
+      </Pressable>
+
+      <Pressable accessibilityRole="button" onPress={() => router.push('/rehearsals')} style={[styles.testsBanner, styles.rehearsalBanner]}>
+        <View style={styles.flex}>
+          <Text style={styles.testsTitle}>{t.rehearsals.home}</Text>
+          <Text style={styles.testsLead}>{t.rehearsals.homeSub}</Text>
+        </View>
+        <Text style={styles.testsGo}>{t.rehearsals.openShort}</Text>
+      </Pressable>
+
       {overview ? (
         <View style={styles.tiles}>
           <Pressable
@@ -60,10 +77,6 @@ export default function Practise() {
           <Pressable accessibilityRole="button" onPress={() => router.push('/drills')} style={styles.tile}>
             <Text style={styles.title}>{t.drills.tile}</Text>
             <Text style={styles.small}>{t.drills.tileSub}</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/skills')} style={styles.tile}>
-            <Text style={styles.title}>{t.skills.tile}</Text>
-            <Text style={styles.small}>{t.skills.tileSub}</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -87,22 +100,6 @@ export default function Practise() {
           </Pressable>
         </View>
       ) : null}
-
-      <Pressable accessibilityRole="button" onPress={() => router.push('/tests')} style={styles.testsBanner}>
-        <View style={styles.flex}>
-          <Text style={styles.testsTitle}>{t.tests.tile}</Text>
-          <Text style={styles.testsLead}>{t.tests.lead}</Text>
-        </View>
-        <Text style={styles.testsGo}>{T.start}</Text>
-      </Pressable>
-
-      <Pressable accessibilityRole="button" onPress={() => router.push('/rehearsals')} style={[styles.testsBanner, styles.rehearsalBanner]}>
-        <View style={styles.flex}>
-          <Text style={styles.testsTitle}>{t.rehearsals.home}</Text>
-          <Text style={styles.testsLead}>{t.rehearsals.homeSub}</Text>
-        </View>
-        <Text style={styles.testsGo}>{t.rehearsals.openShort}</Text>
-      </Pressable>
 
       {today && today.length > 0 ? (
         <View style={styles.group}>

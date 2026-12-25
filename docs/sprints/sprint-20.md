@@ -95,6 +95,94 @@ From the sprint plan (S20, Scale), with the agreements of 25 Dec 2026:
   The stage is shorter, so the controls sit above the fold. "Touch and drag to turn" shows only on scenes with 3D models or rays (carried from S18).
 - Checks: PHP, AI (83) and app suites pass; lint and types clean.
 
+
+## Progress — Sprint 20E (walkthrough fixes promised on 25 Dec)
+
+- **Learn:** each chapter row shows the whole-chapter score out of 10 (never compared with anyone), the mastery state and "Open chapter ›".
+- **Topic pack:** a "Do this next" card at the top picks the one next step: the next video, practice at the next level, the topic test, or flashcards.
+- **Practise:** tests and rehearsals come first. My skills moved to Today as a card with exam readiness (0–100) and the chapter to work on next.
+- **Today:** "Chapters strong" now counts the same mastery the Learn tab shows (it read 0 while Learn said Strong).
+- **Demo history:** `DemoHistorySeeder` gives a demo student ten days of practice on the demo questions, so walkthroughs and expert reviews see real scores and ladders instead of zeros.
+- **Desktop:** an 880 px column on desktops, a 460 px stage, captions under the scene and a floating Ask Mayura (#100). I looked at a two-column lesson (stage beside the steps) and kept one column. The captions, player and chunk chips stay right under the scene, so the eye does not jump across the screen, and the layout matches the phone.
+- **Solve videos:** long board steps wrap onto two lines instead of shrinking; the question slide wraps the stem.
+
+## End-of-sprint review (25 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| Exact NTA CBT screen (seven buttons, palette, instructions) | Built: 20A (#98) |
+| Ask Mayura at the top of every tab, never over content; floating on desktop (Srini, 25 Dec) | Built: #99, #100 |
+| Coach first: the AI teacher asks what the student tried before giving a solution (Srini, 25 Dec) | Built: #99. `test_coaching.py`. In CLAUDE.md |
+| Lesson video easy to use on a phone (player bar, seek, 0.8×, captions, Ask inside the lesson) | Built: #99 |
+| Each lesson chunk its own content (Concept had the Solve-with-me board; Srini, 25 Dec) | Fixed: #100. `DemoVideoSetTest` |
+| Colourful, high-contrast videos (Srini, 25 Dec) | Built: #102. WCAG AA palette test |
+| Five exam-day rehearsals, whole-day plan, debrief | Built: 20B (#101). `RehearsalTest` |
+| Box breathing and the student's own first-10-minutes plan, printed on the exam-day sheet | Built: 20B |
+| JEE Main track: layout checked against NTA, Maths demo chapter with Bhaskara, numerical answers | Built: 20C (#103). `PastSolutionsTest` |
+| Past-paper video solutions (carried from S19) | Built: 20C. MVA's own solutions, checked against NTA's key; HQ approves any that disagree |
+| Doubts to the student's own lecturer, experts after 24 hours | Built: 20D (#104). `DoubtLecturerTest` |
+| Walkthrough fixes promised on 25 Dec (Learn scores, Do this next, Practise order, My skills on Today, demo history) | Built: 20E |
+| Template variants for numerical questions | Ready through the existing question templates (Sprint 17). The Maths numerical patterns become templates in HQ when real content is made |
+| Hindi or Kannada question view in the CBT | Moved to S24 with the Kannada content |
+
+### Where MVA stands against the leaders
+- **Exam screen:** test series copy NTA's CBT closely. MVA matches it button for button, and adds the real NEET format: rehearsals on paper with an OMR sheet.
+- **Exam day:** the leaders' all-India tests rehearse the paper only. MVA rehearses the whole day five times, at the real time, with a debrief that carries over to the next rehearsal and a printed exam-day sheet.
+- **Nerves:** the leaders leave this to the student. MVA has a two-minute breathing routine before every mock and rehearsal, and a first-10-minutes plan the student writes and practises.
+- **Doubts:** the leaders send doubts to anonymous experts. MVA sends them first to the student's own lecturer, by name, then to experts. Wellbeing messages are never shared.
+- **Past-paper solutions:** these come as PDFs or long videos. MVA shows short board videos, step by step, with the trap, and plays them with no AI cost.
+- **Lesson videos:** after Srini's review, the scenes are colourful and high-contrast, made for a phone in sunlight.
+
+### Learning lens
+- Rehearsals train the hardest scenario of all: the real day, under time pressure, with the paper's toughest questions.
+- JEE students practise numerical-answer questions on the keypad. The Maths chapter covers L1–L7, up to multi-condition location-of-roots questions.
+- Every past question and every test question can be watched being solved. The trap shown is the reason the student's own wrong choice looked right.
+- Still to come: JEE Advanced formats (S21), and choose-the-step and fill-a-value Solve with me (S21).
+
+### Learner promises
+- **Adaptive toughness:** rehearsal papers follow the readiness-based level mix (up to L5 for NEET, L7 for JEE). Each debrief sets one focus for the next rehearsal.
+- **Cheering:** after every rehearsal Gargi names what improved (marks, or fewer wrong answers). A tough one gets "better here than on the day", never blame.
+- **Morning and night tips:** the night before a rehearsal, kit and sleep; on the morning, breathing first, then the plan.
+
+### Gap scorecard
+0–10: how well a rural student with no coaching is served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| Mock screen not exactly NTA's, and NEET mocks on screen | 6 | 9 | Exact CBT for JEE; NEET rehearsals on paper with OMR |
+| Rehearse the paper, not the day | 4 | 8 | Five rehearsals at the real time, whole-day plan, debrief, printed sheet |
+| No routine for nerves and the first minutes | 2 | 8 | Box breathing; the student's own first-10-minutes plan, practised every time |
+| Doubts go to anonymous experts | 4 | 8 | The student's own lecturer first, by name; experts after 24 hours |
+| Past-paper solutions are PDFs or long videos | 5 | 8 | Short solve-with-me board videos per past and test question, with the trap |
+| JEE numerical-answer practice | 6 | 7 | Keypad and tolerance; Maths demo chapter L1–L7 with numerical questions |
+| **Average** | **4.5** | **8.0** | |
+
+### Learner walkthrough
+Walked on 25 Dec 2026 in the app's web build (phone 390 × 844 and desktop 1366 × 860) against the sandbox. Asha: NEET, college batch. Ravi: NEET, studying alone. Screenshots: `docs/sprints/walkthroughs/sprint-20/`.
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| Lesson chunks: Concept, Examiner's view, Solve with me | Ravi | 5 | Concept and Examiner's view showed the same solved board question | Each chunk has its own scenes: ray diagram, graph, equation; slides; question then board | 9 |
+| Lesson look on a phone | Ravi | 6 | Pale stage, thin lines, small grey labels (Srini) | Deep teal stage, thick coloured rays, bold white labels, gold-framed boards, AA contrast | 9 |
+| Desktop | Ravi | 7 | A phone-width strip; Ask over content | 880 px column, taller stage, captions under it, floating Ask Mayura | 9 |
+| Rehearsals and debrief | Asha | 8 | The debrief's cheer repeated the focus word for word | Cheer and focus say different things | 9 |
+| Two minutes of calm | Asha | 8 | The breathing timer could restart when the screen redrew | Timer kept steady across redraws | 9 |
+| Mock instructions with breathing | Asha | 9 | Breathing offered right on the instructions page | – | 9 |
+| Real past questions and their video | Ravi | 7 | The question slide shrank the stem to tiny text | The stem wraps onto short lines | 9 |
+| Test review: Watch it solved | Ravi | 7 | Long board steps shrank to tiny text | Long steps wrap onto two board lines | 9 |
+| Learn: chapters | Ravi | 7 | No score; not clear that a row opens the chapter | Whole-chapter score /10 and "Open chapter ›" | 9 |
+| Topic pack | Ravi | 7 | Many sections and no single next step | "Do this next" card at the top | 9 |
+| Today and Practise | Ravi | 7 | My skills buried in Practise; "0 of 3 strong" while Learn said Strong | My skills card on Today; tests first in Practise; strong count fixed | 9 |
+| **Average** | | **7.1** | | | **9.0** |
+
+Still to improve (all 9):
+- The topic ladder (this topic) and the chapter score (whole chapter) are different numbers. The Learn row now says "whole chapter", and the S21 start review will look at showing both together.
+- Kannada voice and captions come with S24.
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 20 rows marked Built, plus the running totals row.
+
 ## Sources
 - NEET UG 2026 mode and timing: https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/05/20260502723960769.pdf, https://www.pw.live/neet/exams/neet-2026-exam-date-and-shift-timing-details, https://www.pw.live/news/neet-ug-re-exam-2026-timing, https://www.shiksha.com/news/medicine-health-sciences-neet-ug-2026-live-updates-exam-timings-dress-code-permissible-prohibited-items-guidelines-by-nta-blogId-228849
 - NTA CBT instructions: https://assets.collegedunia.com/public/image/CUET_UG_2025_CBT_Guidelines_d56f5fd7786f3ac86475a8e3da67c03b.pdf, https://www.collegedekho.com/amp/articles/jee-main-online-test-instructions-cbt-process-guidelines/, https://careers360.com/question-if-i-click-on-an-option-in-jee-main-but-donot-click-on-save-and-next-is-the-answer-still-counted-in-the-final-score-in-jee-mains

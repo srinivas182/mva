@@ -11,6 +11,7 @@ import { PilotCard } from '@/components/PilotCard';
 import { reportSlow } from '@/lib/reporting';
 import { ExamDayCard } from '@/components/ExamDayCard';
 import { ErrorText, Page } from '@/components/ui';
+import { SkillsCard } from '@/components/SkillsCard';
 import { HabitCard } from '@/components/HabitCard';
 import { t } from '@/i18n/en';
 import { cachePlan, cachedPlan, downloadAhead, flush, listDownloads } from '@/lib/offline';
@@ -97,7 +98,7 @@ export default function Home() {
           api.planChapters().then(
             (r) => {
               const all: ChapterRow[] = r.subjects.flatMap((s) => s.chapters);
-              if (active) setStrong({ n: all.filter((c) => c.state === 'strong').length, of: all.length });
+              if (active) setStrong({ n: all.filter((c) => c.mastery === 'strong' || c.mastery === 'mastered').length, of: all.length });
             },
             () => undefined,
           );
@@ -324,6 +325,7 @@ export default function Home() {
             })}
           </View>
           <HabitCard />
+          <SkillsCard />
           <View style={styles.tiles}>
             <View style={styles.tile}>
               <Text style={styles.tileLabel}>{t.home.thisWeek}</Text>

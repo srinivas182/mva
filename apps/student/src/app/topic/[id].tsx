@@ -43,6 +43,7 @@ export default function TopicPackScreen() {
       <Title>{pack.topic.title}</Title>
       <Lead muted>{P.progress(pack.progress.done, pack.progress.total)}</Lead>
       {pack.sample ? <Text style={styles.demo}>{P.demo}</Text> : null}
+      <DoNext pack={pack} />
       <LevelLadder ladder={pack.ladder} />
 
       {pack.videos.length ? (
@@ -209,6 +210,8 @@ function List({ label, items }: { label?: string; items: string[] }) {
 }
 
 const styles = StyleSheet.create({
+  next: { backgroundColor: colors.primaryDeep, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+  nextKicker: { color: colors.gold, fontFamily: fonts.bodyBold, fontSize: 13 },
   crumb: { color: colors.textMuted, fontFamily: fonts.strong, fontSize: 13 },
   demo: {
     backgroundColor: '#FFF2D6',
@@ -248,3 +251,25 @@ const styles = StyleSheet.create({
   levelSmall: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 11 },
   levelTextOn: { color: '#fff' },
 });
+
+/** Sprint 20E: one clear next step at the top of the topic pack, so the student never has to choose. */
+function DoNext({ pack }: { pack: TopicPackView }) {
+  const P = t.packs;
+  const video = pack.videos.find((v) => !v.progress.completed);
+  const step = video
+    ? { label: P.next.watch(video.title), go: () => router.push({ pathname: '/lesson/[id]', params: { id: String(video.id) } }) }
+    : pack.ladder.next !== null
+      ? {
+          label: P.next.practise(pack.ladder.next),
+          go: () => router.push({ pathname: '/practice', params: { kind: 'practice', unit: String(pack.topic.unit_id) } }),
+        }
+      : pack.test.ready && pack.test.last?.status !== 'submitted'
+        ? { label: P.next.test, go: () => router.push({ pathname: '/exam', params: { kind: 'topic', topic: String(pack.topic.id) } }) }
+        : { label: P.next.revise, go: () => router.push('/flashcards') };
+  return (
+    <View style={styles.next}>
+      <Text style={styles.nextKicker}>{P.next.kicker}</Text>
+      <Button title={step.label} onPress={step.go} />
+    </View>
+  );
+}

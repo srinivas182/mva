@@ -164,6 +164,8 @@ export const en = {
     home: 'Go to my plan',
   },
   home: {
+    skillsNext: (chapter: string, score: string) => `Next: ${chapter} (${score}/10).`,
+    skillsOpen: 'See every chapter ›',
     greeting: (name: string | null) => `Namaste${name ? `, ${name.split(' ')[0]}` : ''}!`,
     partOfDay: (hour: number) =>
       hour < 12
@@ -220,8 +222,11 @@ export const en = {
     needs_refresh: 'Needs a refresh',
   } as Record<string, string>,
   learn: {
+    openChapter: 'Open chapter ›',
+    chapterScore: 'whole chapter',
+    scoreA11y: (n: number) => `Your score in this chapter: ${n.toFixed(1)} out of 10`,
     title: 'Learn',
-    lead: 'Every chapter of your exam, and where you stand. Tap a chapter with a lesson to start.',
+    lead: 'Every chapter of your exam and your score in it. Open a chapter for its topics, packs and tests.',
     teacherOf: (subject: string) =>
       (
         ({
@@ -902,6 +907,13 @@ export const en = {
     earlier: 'Your doubts in this lesson',
   },
   packs: {
+    next: {
+      kicker: 'Do this next',
+      watch: (title: string) => `Watch: ${title}`,
+      practise: (level: number) => `Practise Level ${level} questions`,
+      test: 'Take the topic test',
+      revise: 'Revise with flashcards',
+    },
     chapterLead: 'Open a topic to see its videos, notes, formulas, flashcards, common mistakes, practice and topic test.',
     progress: (n: number, total: number) => `${n} of ${total} done`,
     demo: 'Demo pack: for testing the app, not yet real teaching content.',
