@@ -3,7 +3,7 @@ import { SCENE_PLAYER_JS } from '@/generated/scenePlayer';
 /** The page that hosts the 3D engine (WebView on phones, iframe on the web). Works offline. */
 export function sceneHtml(): string {
   const js = SCENE_PLAYER_JS.replace(/<\/script/gi, '<\\/script');
-  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>html,body{margin:0;height:100%;overflow:hidden;background:#eef3f4;touch-action:none}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas><script>${js}</script></body></html>`;
+  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>html,body{margin:0;height:100%;overflow:hidden;background:#0B2F3A;touch-action:none}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas id="c"></canvas><script>${js}</script></body></html>`;
 }
 
 export type PlayerEvent =

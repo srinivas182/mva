@@ -350,7 +350,7 @@ class VideoBuilder
         $total = $t3 + $estimate($sentences[2] ?? '') + 0.6;
 
         return [
-            'version' => 1, 'duration' => round(min(60, max(8, $total)), 1), 'background' => '#eef3f4', 'camera' => 'close_up',
+            'version' => 1, 'duration' => round(min(60, max(8, $total)), 1), 'background' => '#0B2F3A', 'camera' => 'close_up',
             'objects' => [
                 ['id' => 'head', 'kind' => 'text', 'text' => 'Trap to avoid', 'position' => [0, 1.55, 0], 'size' => 0.8],
                 ['id' => 'trap', 'kind' => 'label', 'text' => (string) ($trap['trap'] ?? ''), 'position' => [0, 1.0, 0]],

@@ -158,5 +158,5 @@ export const CAMERA_PRESETS: Record<CameraPreset, { position: Vec3; target: Vec3
 };
 
 export function emptyScene(duration = 20): SceneDoc {
-    return { version: 1, duration, background: '#eef3f4', camera: 'front', objects: [], events: [] };
+    return { version: 1, duration, background: '#0B2F3A', camera: 'front', objects: [], events: [] };
 }

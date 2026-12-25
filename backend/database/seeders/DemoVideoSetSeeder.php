@@ -47,7 +47,7 @@ class DemoVideoSetSeeder extends Seeder
 
     private function doc(array $objects, float $duration): array
     {
-        return ['version' => 1, 'duration' => $duration, 'background' => '#eef3f4', 'camera' => 'front', 'objects' => $objects, 'events' => []];
+        return ['version' => 1, 'duration' => $duration, 'background' => '#0B2F3A', 'camera' => 'front', 'objects' => $objects, 'events' => []];
     }
 
     private function slide(string $title, array $bullets, array $pos = [0, 0.6, 0], float $width = 5.6): array

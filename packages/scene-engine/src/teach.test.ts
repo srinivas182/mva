@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { evalExpr, exprProblem, mathPieces, mathRuns, revealed, samplePath } from './teach.ts';
+import { contrast, evalExpr, exprProblem, mathPieces, mathRuns, PALETTE, revealed, samplePath, STAGE, stageColours } from './teach.ts';
 import { stateAt } from './timeline.ts';
 import type { SceneDoc } from './types.ts';
 import { validateScene } from './validate.ts';
@@ -55,4 +55,18 @@ test('teaching scenes validate, reveal in time and move a graph', () => {
     assert.ok(errors.some((e) => e.includes('Board "b"')));
     assert.ok(errors.some((e) => e.includes('Graph "g"')));
     assert.ok(errors.some((e) => e.includes('"set"')));
+});
+
+test('scene colours reach AA contrast on both ends of the stage', () => {
+    const colours = [PALETTE.label, PALETTE.axis, PALETTE.optic, PALETTE.object, PALETTE.image, PALETTE.virtual, ...PALETTE.rays];
+    for (const c of colours) {
+        assert.ok(contrast(c, STAGE.top) >= 4.5, `${c} on ${STAGE.top}: ${contrast(c, STAGE.top).toFixed(2)}`);
+        assert.ok(contrast(c, STAGE.bottom) >= 4.5, `${c} on ${STAGE.bottom}: ${contrast(c, STAGE.bottom).toFixed(2)}`);
+    }
+});
+
+test('pale backgrounds from older scenes are drawn on the brand stage', () => {
+    assert.deepEqual(stageColours('#eef3f4'), { top: STAGE.top, bottom: STAGE.bottom });
+    assert.equal(stageColours('#071A24').top, '#071A24');
+    assert.equal(Math.round(contrast('#ffffff', '#000000')), 21);
 });

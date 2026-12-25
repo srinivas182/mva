@@ -180,7 +180,7 @@ class DemoPracticeSeeder extends Seeder
     /** Sprint 18D: a model-free problem scene — rays through a lens, with the givens on a board. */
     public static function raysScene(float $f, float $u): array
     {
-        return ['version' => 1, 'duration' => 10, 'background' => '#eef3f4', 'camera' => 'front', 'objects' => [
+        return ['version' => 1, 'duration' => 10, 'background' => '#0B2F3A', 'camera' => 'front', 'objects' => [
             ['id' => 'rays', 'kind' => 'rays', 'optic' => 'convex_lens', 'focalLength' => $f, 'objectDistance' => $u, 'objectHeight' => 3, 'position' => [0, -0.4, 0], 'hideImage' => true],
             ['id' => 'given', 'kind' => 'board', 'title' => 'Given', 'width' => 2.4, 'position' => [-2.2, 1.7, -0.5], 'steps' => [
                 ['t' => 0.5, 'text' => "f = +{$f} cm"], ['t' => 1.5, 'text' => "u = -{$u} cm"], ['t' => 2.5, 'text' => 'v = ?', 'highlight' => true],

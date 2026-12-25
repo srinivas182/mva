@@ -44,11 +44,11 @@ class DemoLessonSeeder extends Seeder
         );
         $rays = fn (int $d) => ['id' => 'lens', 'kind' => 'rays', 'name' => 'Convex lens', 'optic' => 'convex_lens', 'focalLength' => 10, 'objectDistance' => $d, 'objectHeight' => 3, 'position' => [0, 0.2, 0]];
         $docs = [
-            0 => ['version' => 1, 'duration' => 10, 'background' => '#eef3f4', 'camera' => 'front', 'objects' => [
+            0 => ['version' => 1, 'duration' => 10, 'background' => '#0B2F3A', 'camera' => 'front', 'objects' => [
                 $rays(30),
                 ['id' => 'f', 'kind' => 'text', 'text' => 'f = focal length', 'position' => [0, 2.4, 0], 'size' => 0.35],
             ], 'events' => [['t' => 0, 'action' => 'hide', 'target' => 'f'], ['t' => 3, 'action' => 'show', 'target' => 'f', 'duration' => 1], ['t' => 5, 'action' => 'camera', 'preset' => 'three_quarter', 'duration' => 3]]],
-            1 => ['version' => 1, 'duration' => 14, 'background' => '#eef3f4', 'camera' => 'front', 'objects' => [
+            1 => ['version' => 1, 'duration' => 14, 'background' => '#0B2F3A', 'camera' => 'front', 'objects' => [
                 $rays(20),
                 ['id' => 'formula', 'kind' => 'text', 'text' => '1/v − 1/u = 1/f', 'position' => [0, 2.4, 0], 'size' => 0.4],
             ], 'events' => [['t' => 0, 'action' => 'hide', 'target' => 'formula'], ['t' => 8, 'action' => 'show', 'target' => 'formula', 'duration' => 1], ['t' => 9, 'action' => 'highlight', 'target' => 'formula', 'color' => '#F2B233']]],

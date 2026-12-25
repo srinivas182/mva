@@ -244,7 +244,11 @@ export default function LessonScreen() {
               accessibilityRole="button"
               accessibilityState={{ selected: c.id === lesson.id }}
               onPress={() => c.id !== lesson.id && router.replace({ pathname: '/lesson/[id]', params: { id: String(c.id) } })}
-              style={[styles.chip, c.id === lesson.id && styles.chipOn]}
+              style={[
+                styles.chip,
+                c.id === lesson.id && styles.chipOn,
+                c.id === lesson.id && { backgroundColor: chunkColour(c.chunk), borderColor: chunkColour(c.chunk) },
+              ]}
             >
               <Text style={[styles.chipText, c.id === lesson.id && styles.chipTextOn]} numberOfLines={1}>
                 {chipLabel(lesson.set ?? [], c)}
@@ -424,6 +428,17 @@ export default function LessonScreen() {
 }
 
 /** Sprint 18E (walkthrough): short chip labels; several solve-with-me chunks are numbered. */
+/** Sprint 20: each chunk has its own accent, so students always know which part they are in. */
+const CHUNK_COLOURS: Record<string, string> = {
+  concept: colors.primary,
+  examiner: colors.indigo,
+  solve: '#0D3B3A',
+  tricks: '#8A5A00',
+  traps: '#B4372A',
+  recap: colors.primaryDeep,
+};
+const chunkColour = (chunk?: string | null) => CHUNK_COLOURS[chunk ?? ''] ?? colors.primaryDeep;
+
 function chipLabel(set: NonNullable<Lesson['set']>, c: NonNullable<Lesson['set']>[number]): string {
   if (c.chunk !== 'solve') return c.label;
   const solves = set.filter((x) => x.chunk === 'solve');
@@ -469,7 +484,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyBold,
     fontSize: 13,
   },
-  stage: { height: 250, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#eef3f4' },
+  stage: { height: 250, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#0B2F3A' },
   flat: { flex: 1, justifyContent: 'center', padding: spacing.md },
   captionStage: { backgroundColor: colors.primaryDeep, padding: spacing.xl },
   captionBig: { color: '#fff', fontFamily: fonts.heading, fontSize: 20, lineHeight: 28 },
