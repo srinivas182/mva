@@ -10,6 +10,7 @@ import {
   Text,
   TextInput,
   type TextInputProps,
+  useWindowDimensions,
   View,
   type ViewStyle,
 } from 'react-native';
@@ -17,6 +18,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius, spacing, typeScale } from '@mva/shared';
 import { fonts } from '@/lib/theme';
 import { Wordmark } from './brand';
+
+/** Content width: a phone column, wider on laptops and desktops (Sprint 20 desktop preview). */
+export function useColumn(): ViewStyle[] {
+  const { width } = useWindowDimensions();
+  const wide = width >= 1200 ? 880 : width >= 900 ? 760 : 520;
+  return [styles.column, { maxWidth: wide }];
+}
 
 /**
  * Building blocks for the student screens: large touch targets (at least 48 px), high
@@ -36,11 +44,12 @@ export function Screen({
   /** On a tab: shows Ask Mayura at the top (Sprint 20). */
   tabbed?: boolean;
 }) {
+  const col = useColumn();
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.brand}>
-          <View style={styles.column}>
+          <View style={col}>
             <View style={styles.headerBar}>
               <Wordmark />
               {action ?? (tabbed ? <AskPill /> : null)}
@@ -49,11 +58,11 @@ export function Screen({
           </View>
         </View>
         <ScrollView contentContainerStyle={[styles.body, tabbed && styles.tabbed]} keyboardShouldPersistTaps="handled">
-          <View style={styles.column}>{children}</View>
+          <View style={col}>{children}</View>
         </ScrollView>
         {footer && (
           <View style={styles.footer}>
-            <View style={styles.column}>{footer}</View>
+            <View style={col}>{footer}</View>
           </View>
         )}
       </KeyboardAvoidingView>
@@ -79,22 +88,23 @@ export function Page({
   dark?: boolean;
   tabbed?: boolean;
 }) {
+  const col = useColumn();
   return (
     <SafeAreaView style={[styles.safe, dark && styles.dark]} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={[styles.pageScroll, tabbed && styles.tabbed]} keyboardShouldPersistTaps="handled">
           {band ? (
             <View style={styles.band}>
-              <View style={styles.column}>{band}</View>
+              <View style={col}>{band}</View>
             </View>
           ) : null}
           <View style={styles.pageBody}>
-            <View style={[styles.column, styles.grow]}>{children}</View>
+            <View style={[...col, styles.grow]}>{children}</View>
           </View>
         </ScrollView>
         {footer ? (
           <View style={styles.pageFooter}>
-            <View style={styles.column}>{footer}</View>
+            <View style={col}>{footer}</View>
           </View>
         ) : null}
       </KeyboardAvoidingView>

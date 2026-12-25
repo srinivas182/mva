@@ -1,6 +1,7 @@
 import { colors } from '@mva/shared';
 import { Tabs } from 'expo-router/js-tabs';
 import { StyleSheet, View } from 'react-native';
+import { AskFab } from '@/components/AskPill';
 import { LearnIcon, MeIcon, PractiseIcon, TodayIcon } from '@/components/icons';
 import { t } from '@/i18n/en';
 import { fonts } from '@/lib/theme';
@@ -26,6 +27,7 @@ export default function TabsLayout() {
         />
         <Tabs.Screen name="me" options={{ title: t.tabs.me, tabBarIcon: ({ color }) => <MeIcon color={String(color)} /> }} />
       </Tabs>
+      <AskFab />
     </View>
   );
 }

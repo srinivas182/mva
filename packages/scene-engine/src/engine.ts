@@ -208,8 +208,20 @@ function drawSlide(canvas: HTMLCanvasElement, o: SlideObject, t: number): void {
     ctx.fillRect(0, 0, 0.08 * u, canvas.height);
     ctx.textBaseline = 'middle';
     ctx.fillStyle = BRAND.ink;
-    ctx.font = `700 ${0.3 * u}px ${HEAD}`;
+    // Long titles and bullets shrink to fit the slide instead of running off its edge; all
+    // bullets share one size so the slide stays even.
+    let titleFont = 0.3 * u;
+    ctx.font = `700 ${titleFont}px ${HEAD}`;
+    const titleRoom = canvas.width - 0.55 * u;
+    const titleWidth = ctx.measureText(o.title).width;
+    if (titleWidth > titleRoom) titleFont *= titleRoom / titleWidth;
+    ctx.font = `700 ${titleFont}px ${HEAD}`;
     ctx.fillText(o.title, 0.3 * u, 0.42 * u);
+    let font = 0.22 * u;
+    ctx.font = `600 ${font}px ${BODY}`;
+    const room = canvas.width - 0.75 * u;
+    const widest = Math.max(1, ...o.bullets.map((b) => ctx.measureText(b.text).width));
+    if (widest > room) font *= room / widest;
     revealed(o.bullets, t).forEach((b, i) => {
         const y = 0.95 * u + i * 0.5 * u;
         ctx.fillStyle = BRAND.lagoon;
@@ -217,7 +229,7 @@ function drawSlide(canvas: HTMLCanvasElement, o: SlideObject, t: number): void {
         ctx.arc(0.38 * u, y, 0.06 * u, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = BRAND.ink;
-        ctx.font = `600 ${0.22 * u}px ${BODY}`;
+        ctx.font = `600 ${font}px ${BODY}`;
         ctx.fillText(b.text, 0.55 * u, y);
     });
 }
