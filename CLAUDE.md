@@ -42,6 +42,7 @@ Exam-mastery platform for NEET UG, JEE Main and JEE Advanced (students choose NE
 - Competitive exams only (25 Dec 2026): no board-exam track.
 - Wellbeing/counselling data never visible to lecturers, partners or parents (safety emergencies excepted).
 - No rank leaderboards or pressure messages. Effort shout-outs are fine (decided 25 Dec 2026): only the top 3–5 by effort (questions solved, fastest correct), only students who opted in, never anyone shown at the bottom; batch-vs-batch challenges and badges; lecturers see full scores privately.
+- Improvement promise (agreed 25 Dec 2026): a student who follows the plan at least 5 days a week for 6 weeks and whose readiness does not rise gets a free month and a mentor review of their plan.
 - Skill score (decided 25 Dec 2026): each student gets a personal 0–100 skill score per chapter and an exam readiness score, always shown with what to focus on next; never compared with other students. Mastery states stay alongside it.
 - Reading level is advice only; it is never marked or counted as a failed check.
 - AI-generated 3D models are always labelled "AI-generated 3D illustration".

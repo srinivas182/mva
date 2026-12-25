@@ -108,3 +108,45 @@ def test_turntable_renders_four_png_views() -> None:
     for data in views.values():
         png = base64.b64decode(data)
         assert png[:8] == b"\x89PNG\r\n\x1a\n" and len(png) > 1000
+
+
+def test_teaching_scene_objects_round_trip():
+    """Sprint 18A: board, slide, equation and graph objects and graph "set" events survive the schema."""
+    from app.scenes import SceneDocOut
+
+    doc = SceneDocOut.model_validate(
+        {
+            "version": 1,
+            "duration": 20,
+            "camera": "front",
+            "objects": [
+                {
+                    "id": "b",
+                    "kind": "board",
+                    "position": [0, 1, 0],
+                    "width": 3.5,
+                    "title": "Find v",
+                    "steps": [
+                        {"t": 1, "text": "\\frac{1}{v} - \\frac{1}{u} = \\frac{1}{f}", "math": True},
+                        {"t": 6, "text": "v = +15 cm", "highlight": True},
+                    ],
+                },
+                {
+                    "id": "g",
+                    "kind": "graph",
+                    "position": [2, 0, 0],
+                    "width": 3,
+                    "height": 2,
+                    "x": [0, 5],
+                    "y": [0, 25],
+                    "expr": "k*x^2",
+                    "param": {"name": "k", "value": 1},
+                },
+            ],
+            "events": [{"t": 10, "action": "set", "target": "g", "value": 2}],
+        }
+    )
+    out = doc.model_dump(by_alias=True, exclude_none=True)
+    assert out["objects"][0]["steps"][1] == {"t": 6, "text": "v = +15 cm", "highlight": True}
+    assert out["objects"][1]["param"] == {"name": "k", "value": 1}
+    assert out["events"][0] == {"t": 10, "action": "set", "target": "g", "value": 2}

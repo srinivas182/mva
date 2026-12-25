@@ -19,9 +19,22 @@ Preset = Literal["front", "side", "top", "three_quarter", "close_up", "orbit"]
 OpticName = Literal["convex_lens", "concave_lens", "concave_mirror", "convex_mirror"]
 
 
+class TimedLine(BaseModel):
+    t: float = Field(ge=0)
+    text: str = Field(min_length=1, max_length=200)
+    math: bool | None = None
+    highlight: bool | None = None
+
+
+class GraphParam(BaseModel):
+    name: str = "k"
+    value: float = 1
+    label: str | None = None
+
+
 class SceneObjectOut(BaseModel):
     id: str
-    kind: Literal["model", "label", "arrow", "text", "rays"]
+    kind: Literal["model", "label", "arrow", "text", "rays", "board", "slide", "equation", "graph"]
     name: str | None = None
     modelId: int | None = None
     position: Vec3 | None = None
@@ -37,13 +50,26 @@ class SceneObjectOut(BaseModel):
     focalLength: float | None = None
     objectDistance: float | None = None
     objectHeight: float | None = None
+    # Sprint 18A: teaching scenes (board, slide, equation, graph).
+    width: float | None = None
+    height: float | None = None
+    title: str | None = None
+    steps: list[TimedLine] | None = None
+    bullets: list[TimedLine] | None = None
+    tex: str | None = None
+    x: tuple[float, float] | None = None
+    y: tuple[float, float] | None = None
+    expr: str | None = None
+    param: GraphParam | None = None
+    xLabel: str | None = None
+    yLabel: str | None = None
 
     model_config = {"populate_by_name": True}
 
 
 class SceneEventOut(BaseModel):
     t: float = Field(ge=0)
-    action: Literal["show", "hide", "move", "rotate", "highlight", "explode", "camera"]
+    action: Literal["show", "hide", "move", "rotate", "highlight", "explode", "camera", "set"]
     target: str | None = None
     to: Vec3 | None = None
     part: str | None = None
@@ -51,6 +77,7 @@ class SceneEventOut(BaseModel):
     amount: float | None = None
     preset: Preset | None = None
     duration: float | None = None
+    value: float | None = None
 
 
 class SceneDocOut(BaseModel):
@@ -172,8 +199,16 @@ Object kinds:
 - text: {"id","kind":"text","text":"short text or formula","position":[x,y,z],"size":1}
 - rays: {"id","kind":"rays","optic":"convex_lens|concave_lens|concave_mirror|convex_mirror","focalLength":cm,
   "objectDistance":cm,"objectHeight":cm,"position":[x,y,z]} — the engine draws correct rays from the formula.
+- board: {"id","kind":"board","position":[x,y,z],"width":3.5,"title":"short","steps":[{"t":s,"text":"...",
+  "math":true|false,"highlight":true|false}]} — working that appears step by step exactly when the narration says it.
+  Math uses x^2, v_0, \\frac{a}{b}, \\lambda, \\sqrt{2gh}. The final answer step has "highlight":true.
+- slide: {"id","kind":"slide","position":[x,y,z],"width":4,"title":"short","bullets":[{"t":s,"text":"short"}]}
+- equation: {"id","kind":"equation","position":[x,y,z],"tex":"\\frac{1}{v} - \\frac{1}{u} = \\frac{1}{f}","size":1}
+- graph: {"id","kind":"graph","position":[x,y,z],"width":3,"height":2,"x":[min,max],"y":[min,max],"expr":"in x and
+  the parameter, e.g. k*x^2","param":{"name":"k","value":1,"label":"k"},"xLabel":"t (s)","yLabel":"s (m)"}
 Events (t in seconds, within duration): show, hide (target), move/rotate (target, "to"), highlight (target, part,
-"color" or null), explode (target, "amount" 0-1), camera ("preset": front|side|top|three_quarter|close_up|orbit).
+"color" or null), explode (target, "amount" 0-1), camera ("preset": front|side|top|three_quarter|close_up|orbit),
+set (graph target, "value" for its parameter, so the curve changes as the narration explains it).
 Objects first shown with a "show" event start hidden."""
 
 
@@ -190,8 +225,9 @@ def ai_draft(llm: LLM, req: SceneDraftRequest) -> SceneDocOut:
         f"{SCENE_FORMAT}\n\n"
         "Design this scene so a Class 11-12 student understands the idea visually: bring objects in one at a time "
         "as the narration mentions them, label the parts being explained, highlight what the narration focuses on, "
-        "use a ray diagram for lenses and mirrors, and move the camera only when it helps. Use only the library "
-        "model ids listed. Keep it clean: at most 8 objects."
+        "use a ray diagram for lenses and mirrors, a board for any calculation (one step per spoken step), a graph "
+        "when a quantity changes with another, and move the camera only when it helps. One idea per scene. Use only "
+        "the library model ids listed. Keep it clean: at most 8 objects."
     )
     out = llm.json(prompts.SYSTEM, prompt, SceneDocOut, max_tokens=4000)
     valid_ids = {m.id for m in req.models}

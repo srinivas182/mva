@@ -6,8 +6,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { rayDiagram } from './optics.ts';
+import { mathPieces, revealed, samplePath, type MathPiece, type MathRun } from './teach.ts';
 import { stateAt, type ObjectState } from './timeline.ts';
-import type { RaysObject, SceneDoc, SceneObject, Vec3 } from './types.ts';
+import type { BoardObject, EquationObject, GraphObject, RaysObject, SceneDoc, SceneObject, SlideObject, Vec3 } from './types.ts';
 
 export interface EngineOptions {
     canvas: HTMLCanvasElement;
@@ -38,6 +39,10 @@ interface Built {
     meshes: THREE.Mesh[];
     baseEmissive: Map<THREE.Mesh, THREE.Color>;
     leader?: THREE.Line;
+    /** Sprint 18A: redraws a teaching panel for time t (returns a key; redrawn only when it changes). */
+    redraw?: (t: number, s: ObjectState) => string;
+    drawn?: string;
+    texture?: THREE.CanvasTexture;
 }
 
 /** Splits text into lines of at most `max` characters, breaking at spaces. */
@@ -81,6 +86,214 @@ function textSprite(text: string, opts: { size?: number; bg?: string; fg?: strin
     sprite.scale.set((h * canvas.width) / canvas.height, h, 1);
     sprite.renderOrder = 10;
     return sprite;
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// Sprint 18A: board, slide, equation and graph. Each is drawn on a canvas and shown on a flat
+// panel facing the front camera; the canvas is redrawn only when what it shows changes.
+
+const PX = 160; // canvas pixels per scene unit
+const BRAND = { ink: '#0a2e3f', board: '#0d3b3a', chalk: '#f4f7f2', gold: '#f2b233', teal: '#0f7b7a', lagoon: '#2bb3a6', soft: '#e8f3f1' };
+const HEAD = 'Sora, "Sora Variable", system-ui, sans-serif';
+const BODY = 'Manrope, "Manrope Variable", system-ui, sans-serif';
+
+function runsWidth(ctx: CanvasRenderingContext2D, runs: MathRun[], font: number): number {
+    let w = 0;
+    for (const r of runs) {
+        ctx.font = `600 ${r.shift === 'none' ? font : font * 0.62}px ${BODY}`;
+        w += ctx.measureText(r.text).width;
+    }
+    return w;
+}
+
+function drawRuns(ctx: CanvasRenderingContext2D, runs: MathRun[], x: number, y: number, font: number): number {
+    for (const r of runs) {
+        const f = r.shift === 'none' ? font : font * 0.62;
+        ctx.font = `600 ${f}px ${BODY}`;
+        const dy = r.shift === 'sup' ? -font * 0.38 : r.shift === 'sub' ? font * 0.22 : 0;
+        ctx.fillText(r.text, x, y + dy);
+        x += ctx.measureText(r.text).width;
+    }
+    return x;
+}
+
+/** Width of a formula line, and draws it when `draw` is set. Fractions are stacked. */
+function formula(ctx: CanvasRenderingContext2D, pieces: MathPiece[], x: number, y: number, font: number, draw: boolean): number {
+    let cx = x;
+    for (const p of pieces) {
+        if (p.kind === 'runs') {
+            cx = draw ? drawRuns(ctx, p.runs, cx, y, font) : cx + runsWidth(ctx, p.runs, font);
+        } else {
+            const f = font * 0.8;
+            const w = Math.max(runsWidth(ctx, p.top, f), runsWidth(ctx, p.bottom, f)) + 12;
+            if (draw) {
+                drawRuns(ctx, p.top, cx + (w - runsWidth(ctx, p.top, f)) / 2, y - f * 0.55, f);
+                drawRuns(ctx, p.bottom, cx + (w - runsWidth(ctx, p.bottom, f)) / 2, y + f * 0.75, f);
+                ctx.fillRect(cx, y + f * 0.05, w, Math.max(2, f * 0.06));
+            }
+            cx += w + 6;
+        }
+    }
+    return cx - x;
+}
+
+function panel(width: number, height: number): { mesh: THREE.Mesh; canvas: HTMLCanvasElement; texture: THREE.CanvasTexture } {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(64, Math.round(width * PX));
+    canvas.height = Math.max(64, Math.round(height * PX));
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthTest: false, toneMapped: false }));
+    mesh.renderOrder = 8;
+    return { mesh, canvas, texture };
+}
+
+/** A step with a stacked fraction needs more room than a line of text. */
+const stepHeight = (step: { text: string; math?: boolean }) => (step.math && step.text.includes('\\frac') ? 0.66 : 0.44);
+
+function boardHeight(o: BoardObject): number {
+    return 0.5 + (o.title ? 0.45 : 0) + o.steps.reduce((h, s) => h + stepHeight(s), 0);
+}
+
+/** Draws the board with the steps revealed by time t; the newest step is gold for a moment. */
+function drawBoard(canvas: HTMLCanvasElement, o: BoardObject, t: number): void {
+    const ctx = canvas.getContext('2d')!;
+    const u = PX;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = BRAND.board;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, canvas.width, canvas.height, 0.12 * u);
+    ctx.fill();
+    let y = 0.3 * u;
+    ctx.textBaseline = 'middle';
+    if (o.title) {
+        ctx.fillStyle = BRAND.gold;
+        ctx.font = `700 ${0.26 * u}px ${HEAD}`;
+        ctx.fillText(o.title, 0.25 * u, y + 0.12 * u);
+        y += 0.45 * u;
+    }
+    const shown = revealed(o.steps, t);
+    shown.forEach((step, i) => {
+        const fresh = i === shown.length - 1 && t - step.t < 1.2;
+        ctx.fillStyle = step.highlight || fresh ? BRAND.gold : BRAND.chalk;
+        const h = stepHeight(step) * u;
+        const room = canvas.width - 0.6 * u;
+        let font = 0.24 * u;
+        // Long lines shrink to fit the board instead of running off its edge.
+        const width = step.math ? formula(ctx, mathPieces(step.text), 0, 0, font, false) : ((ctx.font = `600 ${font}px ${BODY}`), ctx.measureText(step.text).width);
+        if (width > room) font *= room / width;
+        if (step.math) formula(ctx, mathPieces(step.text), 0.3 * u, y + h / 2, font, true);
+        else {
+            ctx.font = `600 ${font}px ${BODY}`;
+            ctx.fillText(step.text, 0.3 * u, y + h / 2);
+        }
+        y += h;
+    });
+}
+
+function slideHeight(o: SlideObject): number {
+    return 0.9 + o.bullets.length * 0.5;
+}
+
+function drawSlide(canvas: HTMLCanvasElement, o: SlideObject, t: number): void {
+    const ctx = canvas.getContext('2d')!;
+    const u = PX;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, canvas.width, canvas.height, 0.12 * u);
+    ctx.fill();
+    ctx.fillStyle = BRAND.teal;
+    ctx.fillRect(0, 0, 0.08 * u, canvas.height);
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = BRAND.ink;
+    ctx.font = `700 ${0.3 * u}px ${HEAD}`;
+    ctx.fillText(o.title, 0.3 * u, 0.42 * u);
+    revealed(o.bullets, t).forEach((b, i) => {
+        const y = 0.95 * u + i * 0.5 * u;
+        ctx.fillStyle = BRAND.lagoon;
+        ctx.beginPath();
+        ctx.arc(0.38 * u, y, 0.06 * u, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = BRAND.ink;
+        ctx.font = `600 ${0.22 * u}px ${BODY}`;
+        ctx.fillText(b.text, 0.55 * u, y);
+    });
+}
+
+function equationSize(o: EquationObject): [number, number] {
+    const c = document.createElement('canvas').getContext('2d')!;
+    const font = 0.34 * PX * o.size;
+    const w = formula(c, mathPieces(o.tex), 0, 0, font, false);
+    return [w / PX + 0.6 * o.size, 1.1 * o.size];
+}
+
+function drawEquation(canvas: HTMLCanvasElement, o: EquationObject): void {
+    const ctx = canvas.getContext('2d')!;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(10,46,63,0.94)';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, canvas.width, canvas.height, 0.14 * PX);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'middle';
+    formula(ctx, mathPieces(o.tex), 0.3 * PX * o.size, canvas.height / 2, 0.34 * PX * o.size, true);
+}
+
+/** Axes, labels, the curve for the current parameter, and any marked points. */
+function drawGraph(canvas: HTMLCanvasElement, o: GraphObject, param: number | undefined): void {
+    const ctx = canvas.getContext('2d')!;
+    const W = canvas.width;
+    const H = canvas.height;
+    const pad = 0.35 * PX;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, W, H, 0.12 * PX);
+    ctx.fill();
+    const sx = (x: number) => pad + ((x - o.x[0]) / (o.x[1] - o.x[0])) * (W - 2 * pad);
+    const sy = (y: number) => H - pad - ((y - o.y[0]) / (o.y[1] - o.y[0])) * (H - 2 * pad);
+    ctx.strokeStyle = '#9fb7bb';
+    ctx.lineWidth = 2;
+    const x0 = sx(Math.min(Math.max(0, o.x[0]), o.x[1]));
+    const y0 = sy(Math.min(Math.max(0, o.y[0]), o.y[1]));
+    ctx.beginPath();
+    ctx.moveTo(pad, y0);
+    ctx.lineTo(W - pad, y0);
+    ctx.moveTo(x0, pad);
+    ctx.lineTo(x0, H - pad);
+    ctx.stroke();
+    ctx.fillStyle = BRAND.ink;
+    ctx.font = `600 ${0.18 * PX}px ${BODY}`;
+    ctx.textBaseline = 'middle';
+    if (o.xLabel) ctx.fillText(o.xLabel, W - pad - ctx.measureText(o.xLabel).width, y0 - 0.16 * PX);
+    if (o.yLabel) ctx.fillText(o.yLabel, x0 + 0.1 * PX, pad - 0.12 * PX);
+    const vars = o.param ? { [o.param.name]: param ?? o.param.value } : {};
+    ctx.strokeStyle = BRAND.teal;
+    ctx.lineWidth = 5;
+    for (const path of samplePath(o.expr, o.x, o.y, vars)) {
+        ctx.beginPath();
+        path.forEach(([x, y], i) => (i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y))));
+        ctx.stroke();
+    }
+    for (const p of o.points ?? []) {
+        ctx.fillStyle = BRAND.gold;
+        ctx.beginPath();
+        ctx.arc(sx(p.x), sy(p.y), 0.07 * PX, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.label) {
+            ctx.fillStyle = BRAND.ink;
+            ctx.fillText(p.label, sx(p.x) + 0.1 * PX, sy(p.y) - 0.12 * PX);
+        }
+    }
+    if (o.param) {
+        ctx.fillStyle = BRAND.ink;
+        ctx.font = `700 ${0.2 * PX}px ${BODY}`;
+        const v = Math.round((param ?? o.param.value) * 100) / 100;
+        const text = `${o.param.label ?? o.param.name} = ${v}`;
+        ctx.fillText(text, W - pad - ctx.measureText(text).width, pad - 0.12 * PX);
+    }
 }
 
 function line(points: [number, number][], color: number, dashed = false): THREE.Line {
@@ -220,6 +433,44 @@ export class SceneEngine {
             const from = new THREE.Vector3(...def.from);
             const dir = new THREE.Vector3(...def.to).sub(from);
             root = new THREE.ArrowHelper(dir.clone().normalize(), from, dir.length(), new THREE.Color(def.color).getHex(), 0.25, 0.14);
+        } else if (def.kind === 'board' || def.kind === 'slide' || def.kind === 'equation' || def.kind === 'graph') {
+            let p: ReturnType<typeof panel>;
+            let redraw: Built['redraw'];
+            if (def.kind === 'board') {
+                p = panel(def.width, boardHeight(def));
+                redraw = (t) => {
+                    const n = revealed(def.steps, t).length;
+                    const fresh = n > 0 && t - def.steps.filter((x) => x.t <= t).slice(-1)[0].t < 1.2;
+                    const key = `${n}:${fresh}`;
+                    if (key !== built.drawn) drawBoard(p.canvas, def, t);
+                    return key;
+                };
+            } else if (def.kind === 'slide') {
+                p = panel(def.width, slideHeight(def));
+                redraw = (t) => {
+                    const key = String(revealed(def.bullets, t).length);
+                    if (key !== built.drawn) drawSlide(p.canvas, def, t);
+                    return key;
+                };
+            } else if (def.kind === 'equation') {
+                const [w, h] = equationSize(def);
+                p = panel(w, h);
+                drawEquation(p.canvas, def);
+                redraw = () => 'static';
+            } else {
+                p = panel(def.width, def.height);
+                redraw = (_t, st) => {
+                    const key = String(Math.round((st.param ?? 0) * 1000));
+                    if (key !== built.drawn) drawGraph(p.canvas, def, st.param);
+                    return key;
+                };
+            }
+            root = p.mesh;
+            const built: Built = { def, root, parts, meshes: [], baseEmissive: new Map(), redraw, texture: p.texture };
+            root.userData.objectId = def.id;
+            this.scene.add(root);
+            this.built.set(def.id, built);
+            return;
         } else {
             root = buildRays(def);
         }
@@ -255,7 +506,14 @@ export class SceneEngine {
         return new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3());
     }
 
-    private apply(b: Built, s: ObjectState): void {
+    private apply(b: Built, s: ObjectState, t = 0): void {
+        if (b.redraw && s.visible) {
+            const key = b.redraw(t, s);
+            if (key !== b.drawn) {
+                b.drawn = key;
+                if (b.texture) b.texture.needsUpdate = true;
+            }
+        }
         b.root.visible = s.visible;
         b.root.traverse((n) => {
             const mat = (n as THREE.Mesh | THREE.Sprite | THREE.Line).material as THREE.Material | THREE.Material[] | undefined;
@@ -299,7 +557,7 @@ export class SceneEngine {
         const state = stateAt(this.doc, t);
         for (const [id, b] of this.built) {
             const s = state.objects[id];
-            if (s) this.apply(b, s);
+            if (s) this.apply(b, s, state.t);
         }
         if (!this.freeCamera) {
             this.camera.position.set(...state.camera.position);

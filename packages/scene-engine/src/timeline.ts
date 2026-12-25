@@ -12,6 +12,8 @@ export interface ObjectState {
     /** part name ('' = whole object) → colour */
     highlights: Record<string, string>;
     explode: number;
+    /** Sprint 18A: a graph's parameter now. */
+    param?: number;
 }
 
 export interface CameraState {
@@ -60,6 +62,7 @@ export function stateAt(doc: SceneDoc, time: number): SceneState {
             rotation: pose.rotation,
             highlights: {},
             explode: 0,
+            ...(o.kind === 'graph' && o.param ? { param: o.param.value } : {}),
         };
         for (const e of own) {
             if (e.t > t) break;
@@ -85,6 +88,9 @@ export function stateAt(doc: SceneDoc, time: number): SceneState {
                     break;
                 case 'explode':
                     state.explode = state.explode + ((e.amount ?? 1) - state.explode) * k;
+                    break;
+                case 'set':
+                    if (state.param !== undefined && e.value !== undefined) state.param = state.param + (e.value - state.param) * k;
                     break;
             }
         }

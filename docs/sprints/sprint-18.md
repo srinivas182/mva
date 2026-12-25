@@ -1,6 +1,6 @@
 # Sprint 18 — Topic videos without avatars, board and slide scenes, solve-with-me, explain-it-back
 
-Status: **start review posted 25 Dec 2026.** Srini asked to go through the sprints one after another and move on automatically, so these recommendations are taken as the decisions unless he changes them. The **improvement promise** involves money and waits for his yes.
+Status: **approved by Srini on 25 Dec 2026** ("Go ahead. Agreed. Complete all sprints in order"), including the improvement promise as worded.
 
 ## Start-of-sprint review
 
@@ -50,6 +50,19 @@ From the sprint plan (S18, Scale), with the agreements of 25 Dec 2026:
 - **18C** Solve with me and explain it back
 - **18D** Examiner exercises, 3D problem scenes, improvement promise (if agreed), bigger demo bank for the mock walkthrough
 - **18E** End review with learner walkthrough and gap scorecard
+
+## Progress — Sprint 18A (board, slides, equations and graphs)
+
+Done (25 Dec 2026):
+- **Four new scene kinds** in MVA's own scene engine, used by the HQ builder, the video renderer and the student app alike:
+  - **board**: working that appears step by step at the moment the voice says it; the newest step glows gold for a moment and the answer step stays gold; long lines shrink to fit;
+  - **slide**: a title and bullets that appear one by one;
+  - **equation**: a typeset formula with powers, subscripts, Greek letters, roots and stacked fractions (\frac{1}{v} − \frac{1}{u} = \frac{1}{f});
+  - **graph**: y = f(x) with axes, labels and marked points, and a parameter that a "set" event moves smoothly so the curve changes as the narration explains it.
+- **Safe formulas**: graphs use a small evaluator (no code is ever run); a broken formula is refused by the engine's check and by the server (`SceneValidator`, using MVA's safe calculator).
+- **AI drafts** now use boards for every calculation (one step per spoken step) and graphs when one quantity changes with another; **HQ builder** has Board, Slide, Equation and Graph buttons and editors, and a "set" event for graphs.
+- The student app's embedded scene player was rebuilt, so these scenes play offline too.
+- Screenshot: `docs/sprints/walkthroughs/sprint-18/18a-board-graph-equation.jpg`.
 
 ## Sources
 - Physics Wallah, Yakeen NEET English 2026 batch page: https://www.pw.live/neet/dropper/batches/yakeen-neet-english-2026-319303
