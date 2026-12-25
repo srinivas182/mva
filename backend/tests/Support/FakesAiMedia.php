@@ -71,6 +71,14 @@ trait FakesAiMedia
                 'examiner_card' => ['what_gets_asked' => ['Image position'], 'common_traps' => [], 'time_savers' => []],
                 'lesson_script' => [['order' => 1, 'narration' => 'Light enters a lens.', 'visual' => 'Convex lens', 'models_needed' => ['convex lens'], 'checkpoint_question' => null]],
             ]),
+            "{$base}/v1/chapters/concept-map" => function (Request $request) {
+                $ids = array_column($request->data()['topics'], 'id');
+
+                return Http::response(['links' => [
+                    ['source' => $ids[0], 'target' => $ids[1] ?? $ids[0], 'label' => 'needs the sign convention'],
+                    ['source' => $ids[0], 'target' => 999999, 'label' => 'not in this chapter'],
+                ]]);
+            },
             "{$base}/v1/check/explain" => function (Request $request) {
                 $good = str_contains(strtolower($request->data()['explanation']), 'formula');
 

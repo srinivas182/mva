@@ -69,6 +69,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::get('topics/{topic}', [TopicController::class, 'show'])->name('topics.show');
     Route::post('topics/{topic}/link', [TopicController::class, 'link'])->name('topics.link');
     Route::post('topics/{topic}/unlink', [TopicController::class, 'unlink'])->name('topics.unlink');
+    Route::post('topics/{topic}/concept-map', [TopicController::class, 'conceptMap'])->middleware(['feature:content_ai', 'throttle:10,1'])->name('topics.concept-map');
     Route::post('generation', [GenerationController::class, 'store'])->middleware('feature:content_ai')->name('generation.store');
 
     Route::get('exams/{exam}/papers', [PastPaperController::class, 'index'])->name('papers.index');

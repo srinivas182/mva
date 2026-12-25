@@ -71,6 +71,13 @@ export default function TopicShow({ topic, linked, suggestions, patterns, pack, 
             description={`${topic.exam.name} · ${topic.subject} · ${topic.unit.title}`}
             actions={
                 <div className="flex gap-2">
+                    <Button
+                        variant="outline"
+                        onClick={() => router.post(`/hq/topics/${topic.id}/concept-map`, {}, { preserveScroll: true })}
+                        title="Sprint 19B: links between this chapter's topics, for the chapter pack"
+                    >
+                        Make the chapter's concept map
+                    </Button>
                     <Button variant="outline" onClick={videoSet} disabled={active}>
                         Make the video set
                     </Button>

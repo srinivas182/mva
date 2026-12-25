@@ -48,6 +48,7 @@ from app.ai.schemas import (
 )
 from app.budgets import MAX_TEXTURE_SIZE, MAX_TRIANGLES, BudgetViolation, ModelMeta, check_model_budget
 from app.chunks import Chunk, ChunkRequest, make_chunk
+from app.concept_map import ConceptMap, ConceptMapRequest, make_map
 from app.contrib import AssessRequest, AssessResponse, ParseResponse, docx_text
 from app.contrib import assess as contrib_assess
 from app.contrib import parse as contrib_parse
@@ -226,6 +227,12 @@ def generate_topic_pack(req: TopicPackRequest, llm: LLMDep) -> TopicPack:
 def lesson_chunk(req: ChunkRequest, llm: LLMDep) -> Chunk:
     """Sprint 18B: one chunk of a topic's video set (concept, examiner, solve, tricks, traps, recap)."""
     return _run(lambda: make_chunk(llm, req))
+
+
+@app.post("/v1/chapters/concept-map", response_model=ConceptMap)
+def concept_map(req: ConceptMapRequest, llm: LLMDep) -> ConceptMap:
+    """Sprint 19B: how a chapter's topics connect."""
+    return _run(lambda: make_map(llm, req))
 
 
 @app.post("/v1/check/explain", response_model=ExplainCheck)
