@@ -28,6 +28,7 @@ use App\Http\Controllers\Hq\ReportController;
 use App\Http\Controllers\Hq\SiteBuilderController;
 use App\Http\Controllers\Hq\SponsorController;
 use App\Http\Controllers\Hq\StudentController;
+use App\Http\Controllers\Hq\SupplyController;
 use App\Http\Controllers\Hq\SyllabusImportController;
 use App\Http\Controllers\Hq\SystemController;
 use App\Http\Controllers\Hq\TeacherController;
@@ -210,6 +211,10 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
 
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
     Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
+    // Sprint 16C: question supply (freshness buffer and nightly refill).
+    Route::get('supply', [SupplyController::class, 'index'])->name('supply.index');
+    Route::post('supply/rules', [SupplyController::class, 'rules'])->name('supply.rules');
+    Route::post('supply/refill', [SupplyController::class, 'refill'])->middleware('throttle:3,10')->name('supply.refill');
     Route::post('integrations', [IntegrationController::class, 'save'])->name('integrations.save');
     Route::post('integrations/{integration}/test', [IntegrationController::class, 'test'])->name('integrations.test');
     Route::post('integrations/{integration}/toggle', [IntegrationController::class, 'toggle'])->name('integrations.toggle');

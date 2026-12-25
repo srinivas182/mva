@@ -7,6 +7,7 @@ use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
 use App\Services\Content\DuplicateDetector;
 use App\Services\Content\QuestionIndex;
+use App\Services\Content\QuestionSupply;
 use App\Services\Contributions\AnswerSignals;
 use App\Services\Costs\VideoCosts;
 use App\Services\Exams\ExamDays;
@@ -188,3 +189,10 @@ Artisan::command('mva:question-index {--scan : also look for copies already in t
         $this->info("Checked {$r['checked']}: {$r['held']} held for HQ, {$r['reported']} expert-approved pairs to look at.");
     }
 })->purpose('Build duplicate-check buckets and question families (run once after deploy, safe to repeat)');
+
+// Sprint 16C: refill thin chapter × level × question-type cells (templates first, then AI within budget).
+Artisan::command('mva:question-supply', function (QuestionSupply $supply) {
+    $r = $supply->refill();
+    $this->info("Thin cells: {$r->thin_cells} of {$r->cells}. Template variants: {$r->from_templates}. AI questions requested: {$r->ai_requested} (about ₹{$r->estimate_inr}).");
+})->purpose('Nightly question refill for thin cells');
+Schedule::command('mva:question-supply')->dailyAt('03:10')->timezone('Asia/Kolkata')->withoutOverlapping();
