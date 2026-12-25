@@ -1,0 +1,72 @@
+# Sprint 19 — Topic, chapter and revision packs, past-paper library, NCERT line-by-line, glossary, repeater track
+
+Status: **start review posted 25 Dec 2026**. Srini's standing instruction ("Complete all sprints in order", 25 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
+
+## Start-of-sprint review
+
+### Requirement
+From the sprint plan (S19, Scale), with the agreements of 25 Dec 2026:
+- **Packs (agreed 25 Dec 2026):**
+  - Every topic has notes (in the app and as a branded PDF), key formulas, flashcards, common mistakes, an examiner card, tips, practice L1–L5 and a topic test.
+  - Every chapter has a one-page cheat sheet, a concept map, a past-paper analysis, a recap video and a chapter test.
+  - Every unit has a revision pack and a unit test.
+- **Past-paper library with video solutions.**
+- **NCERT page-and-line tagging**, with "NCERT lines asked before" practice. NCERT text is never shown, only the page and line reference (copyright).
+- **English–Kannada science glossary** (agreed 25 Dec 2026). Tap-any-term comes in S24.
+- **Repeater track.** The board-exam track was dropped on 25 Dec 2026.
+- **Carried from S18:**
+  - the bigger demo bank (Chemistry and Biology demo chapters) and Asha's mock walkthrough
+  - the night tip that links the day's biggest miss to its recap and traps chunks
+
+### What the leaders do (checked 25 Dec 2026)
+- **Physics Wallah:** free chapter-wise mind maps for Physics, Chemistry and Biology as PDFs: flowcharts, formulas and short notes for quick revision. PW's own FAQs say they are for revising after NCERT and detailed notes, not instead of them. The paid "NCERT Punch" books turn NCERT lines into MCQs.
+- **Allen:** modules follow the NCERT syllabus, chapter by subtopic. Exercise 1 has chapter questions and Exercise 2 has NEET PYQs. Add-ons include RACE (chapter-wise questions), NCR (chapter-wise questions covering NCERT) and Extra Edge (questions that mix concepts).
+- **Aakash:** "20 Years NEET Previous Year Questions" (₹2,999) with 10-year chapter-wise trend analysis and a formula bank. Aakash's own advice is to pair Biology PYQs with line-by-line NCERT revision and to record which NCERT statement each question came from.
+- **SATHEE (IIT Kanpur, free):** chapter-wise NEET PYQs for 2009–2024, with year-wise distribution and topic frequency.
+- **What the papers show:** Aakash reports that 85–90% of NEET Biology questions come directly or indirectly from NCERT.
+
+### Their gaps
+- **Static PDFs and books:** a mind map does not know what this student keeps getting wrong, and it never asks a question.
+- **NCERT line-by-line is a separate paid book:** the student cannot jump from a missed question to the exact NCERT page and line, or practise the lines that were asked before.
+- **Past-paper analysis is a printed table:** it does not say which question types in the student's own weak chapters are asked most.
+- **Revision material assumes English:** a Kannada-medium student has to translate every term alone.
+- **Repeaters get the same course again,** not a plan built from last year's gaps.
+
+### Our recommendations
+| For whom | What we build |
+| --- | --- |
+| Students | **Topic pack screen and branded notes PDF (19A).** One screen per topic showing: the video set, notes, key formulas, flashcards, common mistakes (traps), the examiner card, tips, practice L1–L5 with the student's level, and a topic test (10 fresh questions, never a repeat). Notes download as a branded PDF (MVA logo, Sora and Manrope, AI note, "Report a problem" link), small enough for 2G. Every item shows whether the student has done it |
+| Students | **Chapter pack (19B).** A one-page cheat sheet (screen and PDF, made from the chapter's topic packs and checked like other content). A concept map: the topics as linked nodes coloured by the student's own skill score, so the weak link is visible. Past-paper analysis worked out from the tagged past questions, not typed by hand: questions per year, the question types asked most, and how they map to this student's skill score. The chapter recap video (a recap chunk at chapter level). The chapter test (exists; now linked from the pack) |
+| Students | **Revision pack and part test (19C).** A unit of the syllabus (a group of chapters, as NTA groups them; in MVA's data each chapter belongs to one subject part) gets a revision pack: the cheat sheets in one PDF, the student's own notebook items, the most-asked question types, and a part test. The night tip names the day's biggest miss and links its 60-second recap and traps chunk. Bigger demo bank: Chemistry and Biology demo chapters in the full pack shape, so Asha's mock can be walked |
+| Students | **NCERT line-by-line (19D).** NCERT references (class, book, chapter, page, line range), never the text. They are attached to questions and past questions by AI with reviewer approval, once the NCERT PDFs arrive from Srini. "NCERT lines asked before" practice uses past questions tagged to a line plus fresh questions on the same line. After a wrong answer, "Read NCERT page 214, lines 8–14" opens the student's own book. The data model, review screen and practice flow are built now; the tagging runs when the PDFs arrive |
+| Students, HQ | **English–Kannada glossary (19D).** Terms per chapter, with the Kannada term, a one-line meaning in simple Kannada and English, and an example. AI-drafted, expert-approved in HQ, shown in the topic pack and in the app's glossary search. Tap-any-term inside lessons comes in S24 |
+| Repeaters | **Repeater track (19E).** Repeaters ("Finished Class 12") get a starting plan built from their starting check and last year's score, if they share it. It covers the whole syllabus in a compressed cycle with more mocks, weak chapters first and revision packs every three weeks. Their gap list is never shown to anyone but them |
+
+### Learning lens
+- **Packs are active.** Every pack item ends in a question or a check (flashcards, practice, topic test). The concept map shows the weak link in the student's own colours.
+- **NCERT line practice** trains statement, assertion–reason and diagram-label questions the way NEET asks them, sourced from the exact NCERT line.
+- **Past-paper analysis** tells the student which question types to master first in their own weak chapters.
+- **Kannada-medium students** read the science terms in both languages from day one.
+- **Not covered yet:** tap-any-term inside lessons (S24); JEE Advanced formats (S21); the exact NTA computer-based test screen (S20).
+
+### Learner promises
+- **Adaptive toughness:** topic tests and part tests use the readiness-based level mix and never repeat a question. NCERT line practice climbs from recall to statement and assertion–reason questions.
+- **Cheering:** a finished pack item ticks off with Gargi's line. A completed chapter pack is celebrated, and repeaters see their gap list shrink week by week.
+- **Morning and night tips:** the night tip links the day's biggest miss to its recap and traps chunk. The morning tip can point to an NCERT line to read before practice.
+
+### Proposed sub-sprints
+- **19A** Topic pack screen, branded notes PDF, topic test
+- **19B** Chapter pack: cheat sheet, concept map, past-paper analysis, recap video, chapter test link
+- **19C** Revision pack and part test, night-tip links, bigger demo bank, Asha's mock walk
+- **19D** NCERT references (model, review, practice; tagging waits for the PDFs) and the English–Kannada glossary
+- **19E** Repeater track, end review with learner walkthrough and gap scorecard
+
+### Waiting for Srini
+- NCERT Class 11 and 12 PDFs (Physics, Chemistry, Biology, Maths) from ncert.nic.in/textbook.php, for 19D tagging. Everything else goes ahead without them.
+
+## Sources
+- PW mind maps: https://www.pw.live/neet/exams/neet-physics-mind-maps, https://www.pw.live/neet/exams/biology-mind-maps, https://www.pw.live/neet/exams/work-energy-and-power-neet-mindmaps
+- PW NCERT Punch: https://store.pw.live/blogs/neet-exams/how-ncert-objective-punch-chemistry-book-covers-every-ncert-line-as-an-mcq
+- Allen modules and add-ons: https://allen.in/neet/achiever-online-course-for-repeaters-faq, https://allen.in/neet/leader-self-study-course-target-2026-faq
+- Aakash PYQ course and advice: https://dlp.aakash.ac.in/neet/course/aakash-20-years-neet-previous-year-questions-set, https://www.aakash.ac.in/blog/neet-previous-year-question-paper-analysis-trends-repeated-concepts-difficulty/, https://www.aakash.ac.in/blog/is-ncert-enough-for-neet
+- SATHEE PYQs: https://sathee.iitk.ac.in/pyqs/neet/chapterwise

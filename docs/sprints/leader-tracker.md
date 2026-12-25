@@ -196,3 +196,13 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Written or recorded solutions after a wrong answer | Student watches; does not do | Solve with me: the student does each step, with hints | Built in a simpler form (steps open one at a time, guess first); choose-the-step and fill-a-value moved to S21 |
 | No check of understanding in the student's own words | Memorised answers pass as understanding | Explain it back, checked by the AI teacher | Built |
 | Trap lists in notes | Traps are read, not practised | Spot the trap, be the examiner, 3D problem scenes | Built (problem scenes watch-only; drag-the-object scenes moved to S21) |
+
+## Sprint 19
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| PW: free chapter-wise mind maps (PDF) | Static: no questions, not personal | Topic and chapter packs that end in questions; a concept map in the student's own skill colours; branded notes and cheat-sheet PDFs | Planned |
+| Allen NCR, PW NCERT Punch, Aakash advice: NCERT line-by-line questions | A separate book; no jump from a missed question to the NCERT line | NCERT page-and-line references on questions; "NCERT lines asked before" practice | Planned (tagging waits for the NCERT PDFs) |
+| Aakash 20-year PYQs, SATHEE: chapter-wise trend tables | Printed tables, not tied to the student's weak question types | Past-paper analysis worked out from tagged questions and matched to the student's skill score | Planned |
+| English-only revision material | Kannada-medium students translate alone | English–Kannada glossary per chapter, approved by experts | Planned |
+| Repeater batches repeat the course | No plan from last year's gaps | Repeater track: compressed cycle, weak chapters first, more mocks | Planned |
+
