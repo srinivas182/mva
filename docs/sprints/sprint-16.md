@@ -1,0 +1,80 @@
+# Sprint 16 — Parametric templates, background question refresh, freshness buffer, dedupe at scale
+
+Status: **start review posted 25 Dec 2026.** Srini asked on 25 Dec 2026 to "continue from sprint 16, go ahead one after other each sub sprint … till sprint 25", so the recommendations below are taken as the decisions unless he changes them.
+
+## Start-of-sprint review
+
+### Requirement
+From the sprint plan (S16, Scale):
+- parametric templates
+- background question refresh
+- freshness buffer
+- dedupe at scale
+
+Standing promises this sprint serves:
+- no duplicate or repeated question for a student;
+- the topic question bank refreshes automatically in the background from the syllabus;
+- every kind of question at every level.
+
+Added on 25 Dec 2026:
+- **3D model licence check.** The model library records each model's source page, licence and credit, refuses NonCommercial, NoDerivatives and ShareAlike models, and shows CC BY credits in the lesson.
+- **Languages.** Kannada and English at launch; HQ can add languages later. This changes the language guardrail in `CLAUDE.md`; the build itself is in Sprint 24.
+- **Board-exam track dropped.**
+
+### What the leaders do (checked 25 Dec 2026)
+- **Physics Wallah:**
+  - sells a fixed, faculty-curated bank, with 28,000+ PW-curated questions for daily practice in its NEET dropper series;
+  - pushes "most repeated" previous-year questions before each JEE Main attempt;
+  - fixed question counts per series (for example 145 tests, 261 PYQ tests).
+- **Allen, Aakash:** printed modules and test series with fixed papers; answers and solutions circulate among students soon after.
+- **Research on automatic item generation (AIG):**
+  - one template can produce many "isomorphic" items (same skill, different surface);
+  - in one large-scale case study, only 9 of 23 templates gave equivalent items straight away, 5 needed minor revisions and the rest major ones;
+  - so templates must be checked, and the variants measured.
+
+### Their gaps
+- **Fixed banks run out.** A student who practises daily for a year meets the same questions again, or memorises answers shared by friends.
+- **Repeats are judged by eye.** Two questions with the same skeleton and different numbers count as "new", even though the student learns nothing new.
+- **No sign of a bank getting thin.** Supply is planned per book edition, not per student's unseen questions in each chapter, level and question type.
+- **Licences are unclear for 3D and visual assets** taken from the web.
+
+### Our recommendations
+| For | What we build |
+| --- | --- |
+| Students | **Parametric templates**:<br>• a checked question becomes a template with variables (ranges, steps, units);<br>• each wrong option carries the formula of the misconception behind it;<br>• MVA works out the answer exactly with its own safe calculator (no AI, no cost);<br>• each variant is a fresh question with new numbers and the same skill;<br>• the template is reviewed once, then its variants publish through the automatic checks |
+| HQ, experts | **Making templates.** In HQ → Templates: "Make a template from this question" (the AI proposes the variables and formulas, the expert confirms), or write one by hand. Preview 10 variants before approving |
+| Students | **No repeats, properly.** Every question gets a "skeleton" fingerprint that ignores numbers and names, plus a family (its template). A student never meets two questions from the same family or skeleton within the freshness window (HQ setting, default 60 days), across practice, tests and mocks |
+| HQ | **Dedupe at scale.** MinHash signatures with LSH buckets, so a new question is compared only with likely look-alikes. Checks run across every topic, linked topics and other exams, not just the same topic, and stay fast with hundreds of thousands of questions. A backfill command signs the existing bank |
+| Students, HQ | **Freshness buffer.** For every chapter, level and question type, MVA counts how many published questions an active student has not seen yet. When the median falls below the buffer (default 20, HQ setting), that cell is queued for refresh |
+| HQ | **Background refresh.** Every night (3:10 am) the thinnest cells are refilled: first with template variants (free), then with AI generation within a daily budget HQ sets. New questions go through the same checks and the existing publish rule. HQ → Question supply shows thin cells, refills and spend |
+| HQ, students | **Model licences.** Source link, licence and credit are recorded for every 3D model. NC, ND and SA models are refused, and CC BY credits appear in the lesson's "Credits" |
+
+### Learning lens
+- **Practice that never runs dry:** a student practising daily for a year keeps meeting new questions at their level for every question type, so effort turns into learning rather than recall of an old answer.
+- **Same skill, new surface:**
+  - numerical patterns (kinematics, current electricity, mole concept, genetics ratios, sequences and series) get endless fresh numbers;
+  - wrong options stay tied to real misconceptions, so the "why not B?" feedback still teaches.
+- **Toughness keeps climbing:** refill favours the levels just above where active students are, so the ladder never runs out at L4–L5.
+- **Not covered here:**
+  - measuring whether variants really are equally hard (Sprint 17 item analytics and calibration);
+  - templates for diagrams and graphs (Sprint 18 scenes);
+  - JEE Advanced multi-correct and matrix-match templates (Sprint 21).
+
+### Learner promises
+- **Adaptive toughness:** refill favours the next level up for active students, so a right answer always has a harder fresh question waiting.
+- **Cheering:** when a chapter's questions run thin for a student who has practised a lot, Gargi says so as a win ("you've worked through every question type here: fresh ones are on the way").
+- **Tips:** variants keep each pattern's trap, so morning and night tips about traps stay true for every new variant.
+
+### Proposed sub-sprints
+- **16A** Parametric templates: model, safe calculator, variants, HQ → Templates (make from a question, preview, approve)
+- **16B** Dedupe at scale: skeleton fingerprint and family, MinHash/LSH signatures, cross-topic and cross-exam checks, backfill; no-repeat by family and skeleton for students
+- **16C** Freshness buffer and background refresh: supply per cell, nightly refill (templates first, then AI within budget), HQ → Question supply, Gargi's line
+- **16D** Model licences and credits
+- **16E** End review
+
+## Sources
+- PW NEET dropper test series (28,000+ PW-curated questions): https://www.pw.live/neet/dropper/test-series/6954b7aace1b36409b47b25a-online
+- PW JEE dropper test series (fixed series counts): https://www.pw.live/iit-jee/dropper/test-series
+- PW, JEE Main 2026 repeated questions: https://www.pw.live/iit-jee/exams/jee-main-2026-repeated-questions-april-attempt
+- Fu and Choe (2022), An Evaluation of Automatic Item Generation (via NYU IFP): https://ifp.nyu.edu/?p=1647275
+- Automated Item Generation and item variants (UK MSC study): https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10496230/
