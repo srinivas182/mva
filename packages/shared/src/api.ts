@@ -206,6 +206,11 @@ export interface Lesson {
   /** Demo content: always labelled in the app. */
   sample: boolean;
   watermark: string | null;
+  /** Sprint 18B: the topic's video set (concept, examiner, solve with me, tricks, traps, recap). */
+  chunk?: string;
+  chunk_label?: string;
+  topic?: string | null;
+  set?: { id: number; chunk: string; label: string; title: string; scenes: number }[];
 }
 export interface LessonSummary {
   id: number;
@@ -216,6 +221,9 @@ export interface LessonSummary {
   has_video: boolean;
   sample: boolean;
   progress: LessonProgress;
+  chunk?: string;
+  chunk_label?: string;
+  topic?: string | null;
 }
 
 /** Learn tab: every chapter with its starting-map state (never a score). */

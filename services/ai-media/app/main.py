@@ -47,6 +47,7 @@ from app.ai.schemas import (
     TopicPack,
 )
 from app.budgets import MAX_TEXTURE_SIZE, MAX_TRIANGLES, BudgetViolation, ModelMeta, check_model_budget
+from app.chunks import Chunk, ChunkRequest, make_chunk
 from app.contrib import AssessRequest, AssessResponse, ParseResponse, docx_text
 from app.contrib import assess as contrib_assess
 from app.contrib import parse as contrib_parse
@@ -218,6 +219,12 @@ class TopicPackRequest(BaseModel):
 @app.post("/v1/generate/topic-pack")
 def generate_topic_pack(req: TopicPackRequest, llm: LLMDep) -> TopicPack:
     return _run(lambda: service.generate_topic_pack(llm, req.context, req.pattern_names))
+
+
+@app.post("/v1/lessons/chunk", response_model=Chunk)
+def lesson_chunk(req: ChunkRequest, llm: LLMDep) -> Chunk:
+    """Sprint 18B: one chunk of a topic's video set (concept, examiner, solve, tricks, traps, recap)."""
+    return _run(lambda: make_chunk(llm, req))
 
 
 @app.post("/v1/generate/questions")

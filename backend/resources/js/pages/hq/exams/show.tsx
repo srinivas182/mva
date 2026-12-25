@@ -27,6 +27,7 @@ export default function ExamShow({ exam, ai, imports, subjects }: Props) {
     const [selected, setSelected] = useState<number[]>([]);
     const [levels, setLevels] = useState<number[]>([1, 2, 3, 4, 5]);
     const [perLevel, setPerLevel] = useState(2);
+    const [videoSet, setVideoSet] = useState(true);
     const [busy, setBusy] = useState(false);
 
     const toggle = (ids: number[], on: boolean) => setSelected((s) => (on ? [...new Set([...s, ...ids])] : s.filter((x) => !ids.includes(x))));
@@ -41,7 +42,7 @@ export default function ExamShow({ exam, ai, imports, subjects }: Props) {
         setBusy(true);
         router.post(
             '/hq/generation',
-            { topic_ids: selected, levels, per_level: perLevel, include_pack: true },
+            { topic_ids: selected, levels, per_level: perLevel, include_pack: true, video_set: videoSet },
             { preserveScroll: true, onFinish: () => setBusy(false), onSuccess: () => setSelected([]) },
         );
     };
@@ -129,6 +130,10 @@ export default function ExamShow({ exam, ai, imports, subjects }: Props) {
                                     value={perLevel}
                                     onChange={(e) => setPerLevel(Number(e.target.value))}
                                 />
+                            </label>
+                            <label className="flex items-center gap-1">
+                                <input type="checkbox" checked={videoSet} onChange={(e) => setVideoSet(e.target.checked)} />
+                                Video set (6 short chunks)
                             </label>
                             <Button onClick={generate} disabled={busy || levels.length === 0}>
                                 Generate for {selected.length} topic{selected.length > 1 ? 's' : ''}

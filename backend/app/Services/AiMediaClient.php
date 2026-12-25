@@ -143,6 +143,12 @@ class AiMediaClient
         return $this->post('/v1/generate/topic-pack', ['context' => $context, 'pattern_names' => $patternNames], 300);
     }
 
+    /** Sprint 18B: one chunk of a topic's video set. */
+    public function lessonChunk(array $context, string $kind, array $extra = []): array
+    {
+        return $this->post('/v1/lessons/chunk', ['context' => $context, 'kind' => $kind] + $extra, 300);
+    }
+
     public function questions(array $context, array $pattern, int $level, int $count, array $avoidStems): array
     {
         return $this->post('/v1/generate/questions', [

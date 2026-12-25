@@ -21,7 +21,8 @@ type In =
     | { type: 'seek'; t: number }
     | { type: 'rays'; id: string; objectDistance: number }
     | { type: 'camera' }
-    | { type: 'view' };
+    | { type: 'view' }
+    | { type: 'rate'; value: number };
 
 declare global {
     interface Window {
@@ -78,7 +79,7 @@ function frame(now: number): void {
         watchSpeed(now - (lastDraw || now));
         lastDraw = now;
         if (playing) {
-            t = Math.min(doc.duration, t + (now - last) / 1000);
+            t = Math.min(doc.duration, t + ((now - last) / 1000) * rate);
             if (t >= doc.duration) {
                 playing = false;
                 send({ type: 'end' });
@@ -95,6 +96,9 @@ function frame(now: number): void {
     last = now;
     requestAnimationFrame(frame);
 }
+
+/** Sprint 18B: a slower pace (0.8×) for students who want more time. */
+let rate = 1;
 
 async function handle(msg: In): Promise<void> {
     switch (msg.type) {
@@ -133,6 +137,9 @@ async function handle(msg: In): Promise<void> {
             return;
         case 'pause':
             playing = false;
+            return;
+        case 'rate':
+            rate = Math.min(1.25, Math.max(0.5, msg.value));
             return;
         case 'seek':
             t = Math.max(0, Math.min(doc?.duration ?? 0, msg.t));

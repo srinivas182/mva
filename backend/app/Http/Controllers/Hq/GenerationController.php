@@ -21,6 +21,7 @@ class GenerationController extends Controller
             'per_level' => ['nullable', 'integer', 'between:1,5'],
             'include_pack' => ['boolean'],
             'refresh_patterns' => ['boolean'],
+            'video_set' => ['boolean'],
         ]);
         $topics = Topic::query()->whereIn('id', $data['topic_ids'])->get();
         foreach ($topics as $topic) {
