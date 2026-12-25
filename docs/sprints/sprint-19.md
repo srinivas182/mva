@@ -1,6 +1,6 @@
 # Sprint 19 — Topic, chapter and revision packs, past-paper library, NCERT line-by-line, glossary, repeater track
 
-Status: **start review posted 25 Dec 2026**. Srini's standing instruction ("Complete all sprints in order", 25 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
+Status: **done** (25 Dec 2026). Start review posted 25 Dec 2026. Srini's standing instruction ("Complete all sprints in order", 25 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
 
 ## Start-of-sprint review
 
@@ -136,6 +136,74 @@ From the sprint plan (S19, Scale), with the agreements of 25 Dec 2026:
   - Home opens the mini mock and the part test directly
 - **Last year's score (optional, private).** On My skills, repeaters can add last year's NEET score (0–720). Only they see it, beside this year's range. Other students cannot set it.
 - Checks: `RepeaterTest`; PHP 392 passed; app tests pass; lint and types clean.
+
+## End-of-sprint review (25 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| Topic pack: notes (app and branded PDF), formulas, flashcards, common mistakes, examiner card, tips, practice L1–L5, topic test | Built: 19A (#90). `TopicPackTest` |
+| Chapter pack: cheat sheet, concept map, past-paper analysis, recap video, chapter test | Built: 19B (#91). `ChapterPackTest`. The recap is the topics' 60-second recaps in order |
+| Unit revision pack and unit test | Built: 19C (#92), as a revision pack and part test per syllabus part. `RevisionTest` |
+| Past-paper library with video solutions | Partly: the library and the analysis are built; video solutions for past questions come with the S20 exam-rehearsal work |
+| NCERT page-and-line tagging, "NCERT lines asked before" | Built: 19D (#93), the model, review screen, practice and feedback line. `NcertGlossaryTest`. Tagging: the NCERT books arrived on 25 Dec and are in the workspace only (never committed); page/line tagging runs next |
+| English–Kannada glossary (agreed 25 Dec) | Built: 19D. AI draft, expert approval, student screen with search |
+| Repeater track | Built: 19E (#94). `RepeaterTest` |
+| Bigger demo bank and Asha's mock walk (from S18) | Done: 19C demo chapters; mini mock walked (below) |
+| Night tip linking the day's miss to its recap and traps (from S18) | Built: 19C |
+
+### Where MVA stands against the leaders
+- **Mind maps and modules (PW, Allen):** these are static PDFs. MVA's packs end in questions, tick off as the student goes, and colour the concept map with the student's own answers. The cheat sheet is built only from checked content.
+- **NCERT line-by-line (Allen NCR, PW NCERT Punch):** these are separate books. In MVA, a missed question points to the exact page and lines, and practice targets the lines past papers asked.
+- **Past-year trends (Aakash, SATHEE):** printed tables. MVA ties trends to the student's own standing on each question type.
+- **Language:** the leaders' revision material is English-only. MVA has a teacher-approved English–Kannada glossary per chapter.
+- **Repeaters:** the leaders repeat the course. MVA gives a compressed cycle, more papers, and last year's score kept private.
+
+### Learning lens
+- Every pack item ends in practice: flashcards, L1–L5 practice, the topic test, part tests and NCERT line practice (recall up to statement and assertion–reason).
+- Students can see which question types past papers ask most and where they stand on each.
+- Still open:
+  - deeper levels beyond L5, asked by Srini on 25 Dec, planned next
+  - JEE Advanced formats (S21)
+  - the exact NTA CBT screen and rehearsals (S20)
+  - tap-any-term (S24)
+
+### Learner promises
+- **Adaptive toughness:** topic, chapter and part tests use fresh questions at the student's level. NCERT line practice climbs from L1 upward.
+- **Cheering:** notebook prompts say "every one you fix is a mark saved". Repeaters can see last year's score next to this year's range.
+- **Morning and night tips:** the night tip now links the day's biggest slip to its recap and traps chunks.
+
+### Gap scorecard
+0–10: how well a rural student with no coaching is served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| Revision material is static and the same for everyone | 4 | 8 | Topic and chapter packs that end in questions; concept map in the student's colours; branded PDFs |
+| NCERT line practice is a separate book, not linked to misses | 4 | 6 | References, "Read it in your NCERT", lines-asked-before practice (tagging still to run) |
+| Past-paper trends are printed tables | 5 | 8 | Analysis from tagged questions, matched to the student's standing |
+| Revision material is English-only | 2 | 7 | Expert-approved English–Kannada glossary per chapter |
+| Repeaters get the same course again | 4 | 7 | Repeater track: lessons only where there are gaps, weekly mini mock, part tests |
+| **Average** | **3.8** | **7.2** | |
+
+### Learner walkthrough
+Walked on 25 Dec 2026 in the app's web build (phone size, 390 × 844) against a sandbox with the Physics, Chemistry and Biology demo chapters. Screenshots: `docs/sprints/walkthroughs/sprint-19/`.
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| Chapter pack: concept map | Ravi | 6 | Topic names cut to "Reflection of…"; an unexplained number in a node; a long list of "leads to" links | Two-line labels; number removed; only links that say something are listed | 9 |
+| Cheat sheet and past papers | Ravi | 9 | Years and most-asked types read clearly | – | 9 |
+| Chapter recap | Ravi | 8 | "1 sixty-second recaps" | Singular wording | 9 |
+| Topic pack (Physics) | Ravi | 8 | The small numbers under L1–L5 were unexplained | Explained in the level line | 9 |
+| Topic notes (Chemistry) | Kiran | 9 | Clean headings, bullets and bold; PDF link | – | 9 |
+| Revision pack | Kiran | 7 | "18 mistakes … waiting" felt heavy; the part test was offered when there were not enough questions | "18 slips … ready to fix. Every one you fix is a mark saved."; the part test shows only when it can be built | 9 |
+| Glossary | Kiran | 9 | English and Kannada side by side, with examples | – | 9 |
+| Mini mock across three subjects | Asha | 9 | Instructions, then the NTA-style paper with Physics, Chemistry and Biology tabs | – | 9 |
+| **Average** | | **8.1** | | | **9.0** |
+
+Still to improve (all 9): Kannada text uses the phone's own font. A brand Kannada font comes with the Kannada work in S24.
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 19 rows marked Built, plus the running totals row.
 
 ## Sources
 - PW mind maps: https://www.pw.live/neet/exams/neet-physics-mind-maps, https://www.pw.live/neet/exams/biology-mind-maps, https://www.pw.live/neet/exams/work-energy-and-power-neet-mindmaps

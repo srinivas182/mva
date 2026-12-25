@@ -2,12 +2,11 @@ import type { ChapterPackView, MapState } from '@mva/shared';
 import { colors } from '@mva/shared';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Line, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Line, Text as SvgText, TSpan } from 'react-native-svg';
 import { t } from '@/i18n/en';
 import { fonts } from '@/lib/theme';
 
 const FILL: Record<MapState, string> = { new: '#E1EAEA', building: '#F4C064', good: '#7FD1C9', strong: '#0E6B73' };
-const INK: Record<MapState, string> = { new: '#071A24', building: '#071A24', good: '#071A24', strong: '#FFFFFF' };
 
 /**
  * Sprint 19B: the chapter's topics as a ring of nodes, coloured by the student's own answers in each
@@ -16,7 +15,7 @@ const INK: Record<MapState, string> = { new: '#071A24', building: '#071A24', goo
  */
 export function ConceptMap({ map }: { map: ChapterPackView['map'] }) {
   const W = 320;
-  const H = map.nodes.length > 6 ? 320 : 260;
+  const H = map.nodes.length > 6 ? 340 : 280;
   const r = Math.min(W, H) / 2 - 42;
   const pos = new Map(
     map.nodes.map((n, i) => {
@@ -25,7 +24,21 @@ export function ConceptMap({ map }: { map: ChapterPackView['map'] }) {
     }),
   );
   const label = (id: number) => map.nodes.find((n) => n.id === id)?.label ?? '';
-  const short = (s: string) => (s.length > 14 ? `${s.slice(0, 13)}…` : s);
+  // Two short lines under each node; long syllabus titles are cut at a word boundary.
+  const lines = (s: string): string[] => {
+    const words = s.split(/[\s,]+/).filter(Boolean);
+    const out = [''];
+    for (const w of words) {
+      const cur = out[out.length - 1];
+      if ((cur + ' ' + w).trim().length <= 16) out[out.length - 1] = (cur + ' ' + w).trim();
+      else if (out.length < 2) out.push(w);
+      else {
+        out[1] = `${out[1]}…`;
+        break;
+      }
+    }
+    return out.map((l) => (l.length > 17 ? `${l.slice(0, 16)}…` : l));
+  };
   return (
     <View>
       <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} accessibilityLabel={t.chapterPack.mapA11y}>
@@ -53,15 +66,11 @@ export function ConceptMap({ map }: { map: ChapterPackView['map'] }) {
           const p = pos.get(n.id)!;
           return (
             <SvgText key={`t${n.id}`} x={p.x} y={p.y + 36} fontSize={11} fill={colors.text} textAnchor="middle" fontFamily={fonts.strong}>
-              {short(n.label)}
-            </SvgText>
-          );
-        })}
-        {map.nodes.map((n) => {
-          const p = pos.get(n.id)!;
-          return (
-            <SvgText key={`s${n.id}`} x={p.x} y={p.y + 4} fontSize={10} fill={INK[n.state]} textAnchor="middle" fontFamily={fonts.strong}>
-              {n.answered || ''}
+              {lines(n.label).map((l, i) => (
+                <TSpan key={i} x={p.x} dy={i === 0 ? 0 : 13}>
+                  {l}
+                </TSpan>
+              ))}
             </SvgText>
           );
         })}
@@ -75,11 +84,14 @@ export function ConceptMap({ map }: { map: ChapterPackView['map'] }) {
         ))}
       </View>
       {map.weakest ? <Text style={styles.weak}>{t.chapterPack.weakest(label(map.weakest))}</Text> : null}
-      {map.links.map((l, i) => (
-        <Text key={i} style={styles.small}>
-          {label(l.source)} → {label(l.target)}: {l.label}
-        </Text>
-      ))}
+      {/* Only links that say something; syllabus order ("leads to") is already the ring. */}
+      {map.links
+        .filter((l) => l.label !== 'leads to')
+        .map((l, i) => (
+          <Text key={i} style={styles.small}>
+            {label(l.source)} → {label(l.target)}: {l.label}
+          </Text>
+        ))}
     </View>
   );
 }

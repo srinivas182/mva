@@ -57,8 +57,24 @@ class Revision
             'notebook' => (int) $open->sum(),
             'most_asked' => $types->sortByDesc('asked')->take(8)->values()->all(),
             'pdf_url' => $chapters->contains('cheat_sheet', true) ? URL::temporarySignedRoute('units.revision.pdf', now()->addDay(), ['unit' => $unit->id, 'student' => $student->id]) : null,
-            'test' => ['last' => $test ? ['id' => $test->id, 'status' => $test->status, 'score' => $test->score, 'max' => $test->max_score] : null],
+            'test' => ['ready' => $this->testReady($unit), 'last' => $test ? ['id' => $test->id, 'status' => $test->status, 'score' => $test->score, 'max' => $test->max_score] : null],
         ];
+    }
+
+    /** Sprint 19E walkthrough: only offer the part test when there are enough fresh questions for it. */
+    private function testReady(Unit $unit): bool
+    {
+        $exam = $unit->subject?->exam;
+        if (! $exam) {
+            return false;
+        }
+        try {
+            $tests = app(Tests::class);
+
+            return $tests->coverage($tests->layout(null, 'part', $exam, $unit))['ready'];
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /** All the part's cheat sheets in one PDF. */
