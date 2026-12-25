@@ -772,6 +772,10 @@ export const en = {
     back: 'Back',
   },
   lesson: {
+    askTop: (_teacher: string) => 'Ask',
+    closeAsk: 'Close',
+    captions: 'Captions',
+    progressA11y: (t: number, d: number) => `${t} of ${d} seconds`,
     videoSet: 'Parts of this topic',
     slower: 'Slower',
     normalPace: 'Normal pace',
@@ -948,6 +952,7 @@ export const en = {
   },
   mayura: {
     button: 'Ask Mayura',
+    short: 'Ask',
     title: 'Ask Mayura',
     lead: 'Type it, say it, or take a photo of the question. The right AI teacher answers, step by step.',
     teachers: 'Your AI teachers',

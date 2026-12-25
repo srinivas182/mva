@@ -219,6 +219,7 @@ class AskResponse(BaseModel):
     confidence: float = Field(ge=0, le=1, description="Honest: below 0.6 when unsure; a subject expert then checks")
     kind: str = Field(description="study, off_topic or upset")
     show: AskShow | None = None
+    stage: str = Field(default="direct", description="ask, guide, solution or direct (Sprint 20 coaching rule)")
 
 
 class MayuraTeacher(BaseModel):
@@ -253,6 +254,7 @@ class MayuraResponse(BaseModel):
     answer: str = Field(description="Short, simple, step by step; at most about 160 words")
     confidence: float = Field(ge=0, le=1, description="Honest: below 0.6 when unsure; a subject expert then checks")
     kind: str = Field(description="study, off_topic or upset")
+    stage: str = Field(default="direct", description="ask, guide, solution or direct (Sprint 20 coaching rule)")
 
 
 class SiteDraftRequest(BaseModel):
