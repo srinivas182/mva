@@ -10,4 +10,7 @@ return [
     'kinds' => ['lesson' => 'Learn', 'practice' => 'Practise', 'revise' => 'Revise', 'test' => 'Test'],
     'weekly_test' => 'Weekly test',
     'from_test' => 'From your :title on :date',
+    // Sprint 19E: repeater track.
+    'mini_mock' => 'Mini mock',
+    'part_test' => 'Part test · :part',
 ];

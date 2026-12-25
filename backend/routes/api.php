@@ -133,6 +133,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.promise.')->
 Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.skills.')->group(function () {
     Route::get('skills', [SkillsController::class, 'index'])->name('index');
     Route::post('skills/goal', [SkillsController::class, 'goal'])->name('goal');
+    Route::post('skills/last-score', [SkillsController::class, 'lastScore'])->name('last-score');
     Route::get('habit', [SkillsController::class, 'habit'])->name('habit'); // Sprint 17D
     Route::post('habit/goal', [SkillsController::class, 'dailyGoal'])->name('habit.goal');
 });

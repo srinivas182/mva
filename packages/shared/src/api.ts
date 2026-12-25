@@ -140,7 +140,7 @@ export class ApiError extends Error {
 
 /** Sprint 4A: the daily plan. Missed tasks are moved forward (moved_from), never marked failed. */
 /** recap and checklist only appear in the final seven days before the real exam (Sprint 14D). */
-export type PlanTaskKind = 'lesson' | 'practice' | 'revise' | 'test' | 'recap' | 'checklist';
+export type PlanTaskKind = 'lesson' | 'practice' | 'revise' | 'test' | 'recap' | 'checklist' | 'mock' | 'part_test';
 export interface PlanTask {
   id: number;
   kind: PlanTaskKind;
@@ -461,6 +461,9 @@ export interface SkillsOverview {
   exams: SkillExam[];
   targets: { id: number; exam_id: number; name: string; category: string; closing_score: number; year: number }[];
   target_id: number | null;
+  /** Sprint 19E: repeaters can see last year's score beside this year's range. */
+  repeater?: boolean;
+  last?: { score: number; year: number | null } | null;
 }
 export interface PracticeState {
   session: {
@@ -1341,6 +1344,8 @@ export function createApiClient(
     skills: () => call<SkillsOverview>('GET', '/skills'),
     setGoal: (target_id: number | null) => call<{ message: string }>('POST', '/skills/goal', { target_id }),
     habit: () => call<Habit>('GET', '/habit'),
+    /** Sprint 19E: a repeater's last-year score (private). */
+    setLastScore: (score: number | null, year?: number) => call<{ ok: true }>('POST', '/skills/last-score', { score, year }),
     /** Sprint 18D: the improvement promise. */
     promise: () => call<PromiseStatus>('GET', '/promise'),
     claimPromise: () => call<{ ok: true; message: string }>('POST', '/promise/claim'),

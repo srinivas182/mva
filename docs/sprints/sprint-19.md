@@ -126,6 +126,17 @@ From the sprint plan (S19, Scale), with the agreements of 25 Dec 2026:
   An expert edits and approves each term, and drafting again skips terms already there. Students see approved terms only: in the chapter pack ("Science words: English and Kannada") and on a glossary screen with search in either language. Tap-any-term inside lessons comes in S24.
 - Checks: `NcertGlossaryTest`; AI glossary tests; PHP, AI and app suites pass; lint and types clean.
 
+## Progress — Sprint 19E (repeater track)
+
+- **Repeater track.** For students who chose "Finished Class 12":
+  - lessons are planned only for chapters where the starting check found gaps (building or new); other chapters go straight to practice
+  - a mini mock every Wednesday
+  - every three weeks (once they have practised that long), a part test for the part of the syllabus they practised most
+  - weak chapters first, as for everyone
+  - Home opens the mini mock and the part test directly
+- **Last year's score (optional, private).** On My skills, repeaters can add last year's NEET score (0–720). Only they see it, beside this year's range. Other students cannot set it.
+- Checks: `RepeaterTest`; PHP 392 passed; app tests pass; lint and types clean.
+
 ## Sources
 - PW mind maps: https://www.pw.live/neet/exams/neet-physics-mind-maps, https://www.pw.live/neet/exams/biology-mind-maps, https://www.pw.live/neet/exams/work-energy-and-power-neet-mindmaps
 - PW NCERT Punch: https://store.pw.live/blogs/neet-exams/how-ncert-objective-punch-chemistry-book-covers-every-ncert-line-as-an-mcq

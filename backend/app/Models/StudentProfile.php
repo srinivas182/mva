@@ -12,7 +12,13 @@ class StudentProfile extends Model
 
     public const CLASSES = ['class_11' => 'Class 11', 'class_12' => 'Class 12', 'repeater' => 'Finished Class 12 (repeater)'];
 
-    protected $fillable = ['student_id', 'exam_choice', 'class_level', 'exam_year', 'daily_minutes', 'tip_morning', 'tip_night', 'quiet_start', 'quiet_end', 'notifications_ok', 'share_marks', 'state', 'onboarded_at', 'college_target_id', 'daily_goal'];
+    protected $fillable = ['student_id', 'exam_choice', 'class_level', 'exam_year', 'daily_minutes', 'tip_morning', 'tip_night', 'quiet_start', 'quiet_end', 'notifications_ok', 'share_marks', 'state', 'onboarded_at', 'college_target_id', 'daily_goal', 'last_score', 'last_score_year'];
+
+    /** Sprint 19E: finished Class 12 and preparing again. */
+    public function isRepeater(): bool
+    {
+        return $this->class_level === 'repeater';
+    }
 
     protected function casts(): array
     {
