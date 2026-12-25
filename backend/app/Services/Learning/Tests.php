@@ -63,7 +63,7 @@ class Tests
     }
 
     /** Chapters of a blueprint section: the exam's subjects with that name (or an alias). */
-    private function sectionUnits(Exam $exam, array $section): Collection
+    public function sectionUnits(Exam $exam, array $section): Collection
     {
         $names = collect([$section['subject'], ...($section['aliases'] ?? [])])->map(fn ($n) => mb_strtolower($n));
         $subjects = Subject::query()->where('exam_id', $exam->id)->get()->filter(fn (Subject $s) => $names->contains(mb_strtolower($s->name)))->pluck('id');

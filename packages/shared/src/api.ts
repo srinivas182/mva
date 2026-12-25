@@ -311,6 +311,42 @@ export interface PracticeSummary {
   /** Sprint 16C: Gargi's cheer when the student has worked through nearly every question of the chapter. */
   cheer?: string | null;
 }
+/** Sprint 17B: the student's own skill picture. Never compared with other students. */
+export type SkillFocus =
+  | { kind: 'misses'; pattern: string; wrong: number; of: number }
+  | { kind: 'unmet'; pattern: string }
+  | { kind: 'climb'; level: number };
+export interface SkillChapter {
+  unit_id: number;
+  chapter: string;
+  subject: string;
+  marks: number;
+  score: number;
+  change: number;
+  answers: number;
+  patterns_met: number;
+  patterns: number;
+  focus: SkillFocus | null;
+}
+export interface SkillExam {
+  exam: { id: number; code: string; name: string; max: number };
+  readiness: number;
+  readiness_change: number;
+  chapters: SkillChapter[];
+  predicted: { low: number; high: number; max: number; basis: 'readiness' | 'mocks'; mocks: number };
+  goal?: {
+    target: { id: number; name: string; category: string; closing_score: number; year: number };
+    gap_low: number;
+    gap_high: number;
+    reached: boolean;
+    best_chapters: { chapter: string; worth: number; focus: SkillFocus | null }[];
+  };
+}
+export interface SkillsOverview {
+  exams: SkillExam[];
+  targets: { id: number; exam_id: number; name: string; category: string; closing_score: number; year: number }[];
+  target_id: number | null;
+}
 export interface PracticeState {
   session: {
     id: number;
@@ -1168,6 +1204,9 @@ export function createApiClient(
       snapshot?: string;
     }) => call<{ id: number; message: string }>('POST', '/reports', r),
     myReports: () => call<{ reports: MyReport[] }>('GET', '/reports'),
+    /** Sprint 17B: skill score, readiness, predicted range and dream-college goal. */
+    skills: () => call<SkillsOverview>('GET', '/skills'),
+    setGoal: (target_id: number | null) => call<{ message: string }>('POST', '/skills/goal', { target_id }),
     /** Sprint 17A: an expert learner marks an item as checked. */
     looksRight: (r: { kind: ReportKind; id: number; scene_index?: number; card?: number }) =>
       call<{ message: string }>('POST', '/checks', r),

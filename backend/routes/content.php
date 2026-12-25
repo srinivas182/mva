@@ -32,6 +32,7 @@ use App\Http\Controllers\Hq\StudentController;
 use App\Http\Controllers\Hq\SupplyController;
 use App\Http\Controllers\Hq\SyllabusImportController;
 use App\Http\Controllers\Hq\SystemController;
+use App\Http\Controllers\Hq\TargetsController;
 use App\Http\Controllers\Hq\TeacherController;
 use App\Http\Controllers\Hq\TeamController;
 use App\Http\Controllers\Hq\TestSettingsController;
@@ -213,6 +214,10 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
 
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
     Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
+    // Sprint 17B: dream-college goals.
+    Route::get('targets', [TargetsController::class, 'index'])->name('targets.index');
+    Route::post('targets', [TargetsController::class, 'store'])->name('targets.store');
+    Route::put('targets/{target}', [TargetsController::class, 'update'])->name('targets.update');
     // Sprint 17A: question quality (item analytics, lesson quality, expert learners).
     Route::get('items', [ItemsController::class, 'index'])->name('items.index');
     Route::post('items/rules', [ItemsController::class, 'rules'])->name('items.rules');

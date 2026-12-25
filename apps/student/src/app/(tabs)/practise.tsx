@@ -49,6 +49,10 @@ export default function Practise() {
 
       {overview ? (
         <View style={styles.tiles}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/skills')} style={styles.tile}>
+            <Text style={styles.title}>{t.skills.tile}</Text>
+            <Text style={styles.small}>{t.skills.tileSub}</Text>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/notebook')}
