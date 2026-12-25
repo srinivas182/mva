@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'Rehearsal :number of :total',
+    'paper_title' => 'Rehearsal :number · :exam',
+    'step_wake' => 'Wake up, as you will on exam day',
+    'step_breathe' => 'Two minutes of box breathing',
+    'step_meal' => 'A light, familiar meal',
+    'step_leave' => 'Leave home with your kit (on the day)',
+    'step_reach' => 'Reach the centre; gates close at :time',
+    'step_start' => 'Paper starts. Follow your first-10-minutes plan',
+    'step_end' => 'Paper ends',
+    'at_home' => 'At home, start the paper at exactly :time and keep to the clock.',
+    'no_date' => 'Your rehearsals appear here once the exam date is announced and set in Mayura.',
+    'better' => 'Better than last time: :what. Keep this going.',
+    'same' => 'Steady again: holding your level under exam conditions counts. The focus below is the next step up.',
+    'tough' => 'A tough one, and that is what rehearsals are for. Better here than on the day: the focus below is your one fix.',
+    'first' => 'Your first rehearsal is done, and the first is the hardest. The focus below is what to practise next time.',
+    'what_score' => ':change more marks',
+    'what_leak' => ':count fewer marks lost to wrong answers',
+    'focus_skip' => 'leave any question after :minutes minutes and come back to it',
+    'focus_wrong' => 'answer only when you can rule out two options (:marks marks lost to wrong answers)',
+    'focus_blank' => 'scan for easy marks before the first 10 minutes are up (:count left blank)',
+    'focus_plan' => 'follow your first-10-minutes plan from the first second',
+    'tip_eve' => 'Rehearsal :number tomorrow at :time. Pack your kit tonight as if it were the real day, and sleep on time.',
+    'tip_morning' => 'Rehearsal :number today at :time. Two minutes of breathing first, then your first-10-minutes plan.',
+];

@@ -99,3 +99,13 @@ From the sprint plan (S20, Scale), with the agreements of 25 Dec 2026:
 - NEET UG 2026 mode and timing: https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/05/20260502723960769.pdf, https://www.pw.live/neet/exams/neet-2026-exam-date-and-shift-timing-details, https://www.pw.live/news/neet-ug-re-exam-2026-timing, https://www.shiksha.com/news/medicine-health-sciences-neet-ug-2026-live-updates-exam-timings-dress-code-permissible-prohibited-items-guidelines-by-nta-blogId-228849
 - NTA CBT instructions: https://assets.collegedunia.com/public/image/CUET_UG_2025_CBT_Guidelines_d56f5fd7786f3ac86475a8e3da67c03b.pdf, https://www.collegedekho.com/amp/articles/jee-main-online-test-instructions-cbt-process-guidelines/, https://careers360.com/question-if-i-click-on-an-option-in-jee-main-but-donot-click-on-save-and-next-is-the-answer-still-counted-in-the-final-score-in-jee-mains
 - CBT tips and copies: https://www.pw.live/iit-jee/exams/jee-main-2026-online-exam-tips, https://www.vedantu.com/test/PUBLIC/5dbd807c59ea005224cca97e
+
+## Progress — Sprint 20B (rehearsals, breathing, first-10-minutes plan)
+
+- **Five rehearsals** (`Rehearsals` service, `rehearsals` table): planned from HQ's approved exam date at 8, 6, 4, 2 and 1 weeks before, on the exam's weekday. Slots already past are left out; a moved date re-plans the ones not yet taken. NEET rehearsals are on paper with the OMR sheet; JEE ones on screen (JEE Main: the student's shift).
+- **The whole day:** wake, breathing, meal, leave, reach (gates close at the reporting time), paper start and end, timed from the approved exam and reporting times.
+- **Debrief after each paper:** marks by section (and minutes on screen), marks lost to wrong answers, blanks, questions over the skip rule, the student's own word on the first 10 minutes. One focus for next time; Gargi names what improved (marks or fewer wrong answers), a tough one gets a calm plan, never blame.
+- **First-10-minutes plan** (saved on the profile): section order, skip rule (1–4 min, default 2), quick scan for easy marks, JEE shift. Printed on the exam-day sheet (signed PDF with the day plan and HQ's approved kit list).
+- **Box breathing** (in 4, hold 4, out 4, hold 4; two minutes, gold dot round a teal box, voice on or off, reduce-motion respected): before every rehearsal and from the mock instructions page; `/calm` screen.
+- **Tips:** the night before a rehearsal, kit and sleep; the morning of it, breathing and the plan.
+- Screens: `walkthroughs/sprint-20/b-rehearsals.png`, `b-calm.png`. Checks: backend 397 tests, app types, lint and tests pass.
