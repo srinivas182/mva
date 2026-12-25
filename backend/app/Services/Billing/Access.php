@@ -51,7 +51,7 @@ class Access
 
     public function allowed(Student $student): bool
     {
-        if (! $this->enforced()) {
+        if (! $this->enforced() || $student->expert_reviewer) { // Sprint 17A: expert learners check every chapter
             return true;
         }
         $until = $this->until($student);

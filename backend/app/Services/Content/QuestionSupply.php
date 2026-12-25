@@ -68,7 +68,8 @@ class QuestionSupply
         }
 
         $since = now()->subDays((int) $rules['active_days']);
-        $active = PracticeAttempt::query()->where('created_at', '>=', $since)->select('unit_id', 'student_id')->distinct()->get()
+        $active = PracticeAttempt::query()->where('created_at', '>=', $since)
+            ->whereNotIn('student_id', Student::query()->where('expert_reviewer', true)->select('id'))->select('unit_id', 'student_id')->distinct()->get()
             ->groupBy('unit_id')->map(fn ($g) => $g->pluck('student_id')->all());
         $seen = $live()->join('practice_attempts', 'practice_attempts.question_id', '=', 'questions.id')
             ->whereIn('practice_attempts.student_id', $active->flatten()->unique()->values())

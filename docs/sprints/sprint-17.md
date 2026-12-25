@@ -16,6 +16,14 @@ Agreed with Srini on 25 Dec 2026:
 - **Question-type map** per chapter: met / mastered / still to meet.
 - **Gentle daily goal and forgiving streaks**, a **weekly recap test** made from the student's own mistakes, and a **refresh session** button for chapters going stale.
 
+Further agreed on 25 Dec 2026 (after the review was posted):
+- **Fresh papers:** a scored topic test or mock never repeats a question the student met in an earlier test, nor its family within the window. Short pools are filled with fresh template variants made on the spot. The level mix rises with readiness, and mocks go slightly above real exam level as readiness grows (17C).
+- **Expert learner account** with all chapters unlocked, expert reports first in the queue and kept out of student analytics, plus a "Looks right" tick (17A).
+- **AI note** on lessons, questions and flashcards (17D).
+- **Learner walkthrough scorecard** in every end review from this sprint on.
+- Srini chose to finish to Sprint 25 before deployment.
+- **Dream-college goal (17B):** readiness shows the distance to last year's official closing score for the student's chosen seat and category, in plain words, with the chapters worth the most marks. Other agreed moves are placed in S19, S20, S22, S23 and S24.
+
 ### What the leaders do (checked 25 Dec 2026)
 - **Physics Wallah:** rank predictors that turn marks into an expected All India Rank and percentile, including a printed NEET test series with a rank predictor; JEE Main predictors take shift-wise normalisation into account.
 - **Embibe:** All-India rank prediction, cutoff analysis and performance insights; history of "guaranteed score improvement" plans.
@@ -54,6 +62,18 @@ Agreed with Srini on 25 Dec 2026:
 - **17C** Stepping-stone questions and the question-type map
 - **17D** Daily goal, forgiving streaks, weekly recap test, refresh session
 - **17E** End review
+
+## Progress — Sprint 17A (item analytics, lesson quality, expert learners)
+
+Done (25 Dec 2026):
+- **Item analytics, every night at 2:40 am** (`mva:item-stats`, HQ → Question quality), using practice and test answers from the last 180 days, with expert learners never counted. For each question with at least 30 answers MVA records:
+  - share right, median time and the share of answers per option;
+  - discrimination: share right among the strongest 27% of students minus the weakest 27%.
+- **Calibration**: each question's real difficulty is matched to a level against its own chapter (or standard bands when the chapter has little data). One level off: moved, with "Put back" in HQ. Two or more levels off: waits for HQ. Expert-approved questions are never moved automatically.
+- **Holds**: a question that stronger students get wrong more often than weaker ones, or whose wrong option draws stronger students more than the key, is held for HQ (unless an expert approved it, then it is flagged only).
+- **Lesson quality score (0–100)** from at least 10 learners: finishing the lesson, "now you try" answers and open reports, with plain notes ("many students leave before the end").
+- **Expert learners**: HQ adds an expert by mobile number. In the student app they see every chapter without a plan, get a "Looks right" button next to "Report a problem", and their report hides the item at once and comes first in HQ → Student reports. Their answers never count in item analytics, question supply or outcomes.
+- Sprint plan updated with the six agreed moves (S17B, S19, S20, S22, S23, S24) and the quality gate (CLAUDE.md, review template, `check_sprint_reviews.py`).
 
 ## Sources
 - Physics Wallah, NEET Rankers Test Series rank predictor (12 Jun 2026): https://store.pw.live/blogs/neet-exams/how-rank-predictor-in-neet-rankers-test-series-works

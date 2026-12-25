@@ -27,10 +27,16 @@ Exam-mastery platform for NEET UG, JEE Main and JEE Advanced (students choose NE
 - Design locked 13 Dec 2026: landing page v4 (`docs/design/website-v4`). Student-first: every section says what the student (or parent, or college) gets, not what the product has.
 - AI teachers, one per subject, named after India's first scientists: Kanad (Physics), Nagarjuna (Chemistry), Sushruta (Biology), Bhaskara (Maths) and Gargi (coach: tips and cheers). Always shown as AI teachers named after the scholar, never as the scholar.
 - Every public page is editable in HQ (page builder): blocks, AI drafts of text, images and themes, approval before publishing, version history with one-click revert.
-- Finish the full portal and app (all sprints) before deployment and content production; build with clearly marked demo content.
+- Finish the full portal and app (all sprints) before deployment and content production; build with clearly marked demo content. Reconfirmed 25 Dec 2026: finish to Sprint 25 first, then create expert accounts; experts review the whole journey as learners.
+- Goal (Srini, 25 Dec 2026): a student who uses MVA fully should feel confident on exam day, and at least half of such students should clear the exam. HQ → Outcomes and pilots track it.
+- Quality gate (25 Dec 2026): videos, lessons, quizzes, cards and tips must be 10/10. Every sprint that touches what students see ends with a learner walkthrough scorecard (`docs/sprints/review-template.md`); anything below 9 is fixed before the last merge.
+- Videos (25 Dec 2026): no avatars. 3D animated scenes plus board, slides, equations and graphs, AI voice in Kannada and English with captions; the AI teacher appears as a name badge. About 25–35 minutes per topic in short chunks (concept, examiner view, solve-with-me per question type, tricks, traps, 60-second recap).
+- Topic, chapter and unit packs (25 Dec 2026): every topic has notes (in the app and as a branded PDF), key formulas, flashcards, common mistakes, examiner card, tips, practice L1–L5 and a topic test; every chapter has a one-page cheat sheet, concept map, past-paper analysis, recap video and chapter test; every unit has a revision pack and unit test.
 - Every new exam course added later must give the same experience: no exam-specific one-off screens; everything comes from shared components and content rules.
 
 ## Product guardrails
+- Fresh papers (25 Dec 2026): a scored topic test or mock never repeats a question the student met in an earlier test, nor its family within the window; short pools are filled with fresh template variants made on the spot.
+- AI note (25 Dec 2026): every lesson, question and flashcard carries a small line saying it was made with AI, checked automatically, can still make mistakes, and how to report one (mocks: once, on the results page).
 - Publishing (decided 13 Dec 2026): content reaches students once it passes the automatic checks; HQ can switch on expert approval before publishing (HQ → Student reports). Content that fails a check always waits for HQ. Every question, lesson scene, flashcard and examiner card has "Report a problem"; repeated reports hide the item until it is fixed.
 - Languages (decided 25 Dec 2026): Kannada and English at launch; HQ can add more languages later and generate content in them. All strings externalised. Exam papers stay bilingual as NTA prints them (English is final); JEE Advanced practice stays in English.
 - Competitive exams only (25 Dec 2026): no board-exam track.

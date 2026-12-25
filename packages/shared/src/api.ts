@@ -39,6 +39,8 @@ export interface StudentProfile {
   consent_state: ConsentState;
   minor: boolean | null;
   next: NextStep;
+  /** Sprint 17A: an expert who checks content by using the app. */
+  expert?: boolean;
 }
 
 export interface SignInResult {
@@ -1166,6 +1168,9 @@ export function createApiClient(
       snapshot?: string;
     }) => call<{ id: number; message: string }>('POST', '/reports', r),
     myReports: () => call<{ reports: MyReport[] }>('GET', '/reports'),
+    /** Sprint 17A: an expert learner marks an item as checked. */
+    looksRight: (r: { kind: ReportKind; id: number; scene_index?: number; card?: number }) =>
+      call<{ message: string }>('POST', '/checks', r),
     practicePack: (unitId: number) => call<PracticePack>('GET', `/units/${unitId}/practice-pack`),
     packChanges: (unitId: number, ids: number[], since: string) =>
       call<PackChanges>('POST', `/units/${unitId}/practice-pack/changes`, { ids, since }),

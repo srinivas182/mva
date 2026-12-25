@@ -38,5 +38,8 @@ What students can now do that they could not before; question types and scenario
 ### Learner promises
 How each of the three promises shows up in what was built.
 
+### Learner walkthrough
+From Sprint 17 (agreed 25 Dec 2026). Use the app as three learners: Ravi (rural Class 12, low-cost Android, patchy 3G, Kannada first, weak in Physics), Asha (strong, aiming high in NEET) and Kiran (JEE, just failed a topic test). Walk the journey this sprint touches: lesson, checkpoint, practice, a wrong answer, "why not B?", notebook, flashcards, tips, test, results. Score each step 1–10 on: easy to start, clear in 10 seconds, really explains, makes me want to continue, encouraging after a mistake, quick to answer a doubt, works offline and slow, readable in Kannada, looks like Mayura, no dead ends. Anything below 9 is fixed before the last merge. Include the scorecard and screenshots.
+
 ### Tracker
 Update `docs/sprints/leader-tracker.md` (rows for this sprint, statuses, the learning-lens table).

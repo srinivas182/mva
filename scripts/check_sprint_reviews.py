@@ -32,6 +32,8 @@ END = {
     "Learner promises": r"learner promises",
     "Learning lens": r"learning lens",
 }
+# Agreed 25 Dec 2026: from Sprint 17 every end review includes the learner walkthrough scorecard.
+WALKTHROUGH = (r"learner walkthrough", 17)
 END_MARK = re.compile(r"^#+\s*end-of-sprint review", re.I | re.M)
 
 
@@ -70,6 +72,8 @@ def main() -> int:
             else:
                 for name in missing(end, END):
                     problems.append(f"{doc.name}: end review lacks '{name}'")
+                if n >= WALKTHROUGH[1] and not any(re.search(WALKTHROUGH[0], f) for f in labels(end)):
+                    problems.append(f"{doc.name}: end review lacks 'Learner walkthrough'")
         if not re.search(rf"^##\s+Sprint {n}\b", tracker, re.M):
             problems.append(f"leader-tracker.md: no '## Sprint {n}' section")
     for p in problems:

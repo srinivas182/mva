@@ -6,6 +6,7 @@ use App\Models\StudentProfile;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
 use App\Services\Content\DuplicateDetector;
+use App\Services\Content\ItemAnalytics;
 use App\Services\Content\QuestionIndex;
 use App\Services\Content\QuestionSupply;
 use App\Services\Contributions\AnswerSignals;
@@ -196,3 +197,11 @@ Artisan::command('mva:question-supply', function (QuestionSupply $supply) {
     $this->info("Thin cells: {$r->thin_cells} of {$r->cells}. Template variants: {$r->from_templates}. AI questions requested: {$r->ai_requested} (about ₹{$r->estimate_inr}).");
 })->purpose('Nightly question refill for thin cells');
 Schedule::command('mva:question-supply')->dailyAt('03:10')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 17A: how questions and lessons really work for students (before the 3:10 refill).
+Artisan::command('mva:item-stats', function (ItemAnalytics $analytics) {
+    $r = $analytics->run();
+    $l = $analytics->lessons();
+    $this->info("Questions analysed: {$r['questions']} ({$r['relevelled']} re-levelled, {$r['held']} held, {$r['review']} for HQ). Lessons scored: {$l}.");
+})->purpose('Nightly item analytics and lesson quality');
+Schedule::command('mva:item-stats')->dailyAt('02:40')->timezone('Asia/Kolkata')->withoutOverlapping();

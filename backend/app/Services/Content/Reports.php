@@ -4,6 +4,7 @@ namespace App\Services\Content;
 
 use App\Enums\ContentType;
 use App\Enums\ReviewStatus;
+use App\Models\ContentCheck;
 use App\Models\ContentItem;
 use App\Models\ContentReport;
 use App\Models\DiagnosticAnswer;
@@ -46,6 +47,14 @@ class Reports
             'student_id' => $student->id, 'reportable_type' => $item->getMorphClass(), 'reportable_id' => $item->getKey(), 'status' => 'open',
         ]);
         $report->fill(['detail' => $detail + ['kind' => $kind], 'reason' => $reason, 'note' => $note !== null ? Str::limit(trim($note), 1000, '') : null])->save();
+        if ($student->expert_reviewer) { // Sprint 17A: an expert's report comes first and hides the item at once
+            $report->forceFill(['expert' => true])->save();
+            if (! $item->paused) {
+                $item->forceFill(['paused' => true])->save();
+            }
+
+            return $report;
+        }
 
         $reporters = ContentReport::query()->where('reportable_type', $item->getMorphClass())->where('reportable_id', $item->getKey())
             ->where('status', 'open')->distinct()->count('student_id');
@@ -54,6 +63,17 @@ class Reports
         }
 
         return $report;
+    }
+
+    /** Sprint 17A: an expert learner's "Looks right". */
+    public function looksRight(Student $student, string $kind, int $id, array $detail): ContentCheck
+    {
+        [$item, $detail] = $this->find($kind, $id, $detail);
+
+        return ContentCheck::query()->updateOrCreate(
+            ['student_id' => $student->id, 'checkable_type' => $item->getMorphClass(), 'checkable_id' => $item->getKey()],
+            ['detail' => $detail + ['kind' => $kind]],
+        );
     }
 
     /** @return array{0: Model, 1: array} */
@@ -153,6 +173,7 @@ class Reports
                     'edit_url' => $this->editUrl($item, $first->detail ?? []),
                     'paused' => (bool) $item?->paused,
                     'students' => $rows->pluck('student_id')->unique()->count(),
+                    'expert' => $rows->contains('expert', true), // Sprint 17A: expert learners' reports come first
                     'reasons' => $rows->countBy('reason')->all(),
                     'notes' => $rows->pluck('note')->filter()->take(5)->values()->all(),
                     // Sprint 13D: what students were looking at when they reported a 3D scene or model.
@@ -161,7 +182,7 @@ class Reports
                     ])->values()->all(),
                     'first_at' => $rows->min('created_at')?->toDateTimeString(),
                 ];
-            })->sortByDesc('students')->values();
+            })->sortBy(fn ($r) => [$r['expert'] ? 0 : 1, -$r['students']])->values();
     }
 
     /**

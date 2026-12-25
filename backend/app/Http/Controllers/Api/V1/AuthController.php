@@ -128,6 +128,7 @@ class AuthController extends Controller
         return [
             'id' => $s->id, 'phone' => Phone::mask($s->phone), 'name' => $s->name, 'consent_state' => $s->consent_state,
             'minor' => $s->isMinor(), 'next' => $s->nextStep(),
+            'expert' => (bool) $s->expert_reviewer, // Sprint 17A: shows "Looks right" next to "Report a problem"
         ];
     }
 }

@@ -38,6 +38,22 @@ class ReportController extends Controller
         return response()->json(['id' => $report->id, 'message' => 'Thank you. Our team will check it, and we will tell you when it is fixed.']);
     }
 
+    /** Sprint 17A: an expert learner marks an item as checked. */
+    public function looksRight(Request $request, Reports $reports): JsonResponse
+    {
+        abort_unless($request->user()->expert_reviewer, 403, 'Only expert reviewers can mark content as checked.');
+        $data = $request->validate([
+            'kind' => ['required', Rule::in(Reports::KINDS)],
+            'id' => ['required', 'integer', 'min:1'],
+            'scene_index' => ['nullable', 'integer', 'min:0', 'max:500'],
+            'card' => ['nullable', 'integer', 'min:0', 'max:500'],
+        ]);
+        $detail = array_filter(['scene_index' => $data['scene_index'] ?? null, 'card' => $data['card'] ?? null], fn ($v) => $v !== null);
+        $reports->looksRight($request->user(), $data['kind'], (int) $data['id'], $detail);
+
+        return response()->json(['message' => 'Marked as checked. Thank you.']);
+    }
+
     public function index(Request $request, Reports $reports): JsonResponse
     {
         $list = $reports->mine($request->user());
