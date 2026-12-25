@@ -21,6 +21,7 @@ type Missed = {
 };
 type Props = {
     pilotFeedback: PilotAsk[];
+    doubtsWaiting: number;
     alerts: { id: number; student_id: number; name: string; reason: string; since: string; detail: string | null }[];
     batch: { id: number; name: string; college: string };
     others: { id: number; name: string }[];
@@ -71,7 +72,21 @@ function Heat({ r, total }: { r: Row; total: number }) {
     );
 }
 
-export default function FacultyBatch({ batch, others, home, units, exams, focus, trap, tests, sees, examDay, alerts, pilotFeedback }: Props) {
+export default function FacultyBatch({
+    batch,
+    others,
+    home,
+    units,
+    exams,
+    focus,
+    trap,
+    tests,
+    sees,
+    examDay,
+    alerts,
+    pilotFeedback,
+    doubtsWaiting,
+}: Props) {
     const focusForm = useForm({ unit_id: units[0]?.id ?? 0 });
     const trapForm = useForm({ question_id: 0, note: '' });
     const testForm = useForm({ kind: 'chapter', exam_id: exams[0]?.id ?? 0, unit_id: units[0]?.id ?? 0, title: '', opens_at: '', closes_at: '' });
@@ -182,6 +197,14 @@ export default function FacultyBatch({ batch, others, home, units, exams, focus,
                 )}
             </Section>
             <PilotFeedback asks={pilotFeedback} />
+            {doubtsWaiting > 0 ? (
+                <Link href="/faculty/doubts" className="block rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                    <span className="font-semibold">
+                        {doubtsWaiting} {doubtsWaiting === 1 ? 'doubt' : 'doubts'} from your students
+                    </span>{' '}
+                    the AI teacher was unsure of. Answer within 24 hours, or MVA's experts will.
+                </Link>
+            ) : null}
             {alerts.length > 0 ? (
                 <CheckIn alerts={alerts} base={`/faculty/batches/${batch.id}`} link={(id) => `/faculty/batches/${batch.id}/students/${id}`} />
             ) : null}

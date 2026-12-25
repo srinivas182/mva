@@ -125,3 +125,12 @@ From the sprint plan (S20, Scale), with the agreements of 25 Dec 2026:
   - After any test: "Watch it solved" on every reviewed question. The trap shown is the reason the student's own wrong choice looked right.
   - No AI cost to play: the board video is built from the solution steps.
 - Screens: `walkthroughs/sprint-20/c-past-questions.png`, `c-solve-video-question.png`, `c-solve-video-board.png`. Checks: backend 399 tests, AI service, app types, lint and tests pass.
+
+## Progress — Sprint 20D (doubts to the student's own lecturer)
+
+- When the AI teacher is unsure, or the student says its answer did not help, a student in a college batch reaches that batch's lecturer for the subject first (Botany and Zoology count as Biology).
+- The lecturer sees the doubt in the faculty portal (Student doubts, with a banner on the batch page), with the student's first name and the AI's answer, and replies. The student sees "Your lecturer, <name>" on the answer.
+- Not answered in 24 hours, or no lecturer for the subject, or no batch: MVA's subject experts answer (experts never see names). A lecturer can still answer after the 24 hours.
+- The student sees where the doubt is: with their lecturer, or with an expert.
+- Only study doubts are routed. Wellbeing messages stay private and never reach lecturers, partners or experts (tested).
+- Checks: backend 401 tests, portal types and lint, app types, lint and tests pass.

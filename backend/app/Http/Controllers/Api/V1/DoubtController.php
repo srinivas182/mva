@@ -65,7 +65,7 @@ class DoubtController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $q = Doubt::query()->where('student_id', $request->user()->id)->latest('id');
+        $q = Doubt::query()->with('expert:id,name')->where('student_id', $request->user()->id)->latest('id');
         if ($request->filled('lesson')) {
             $q->where('content_item_id', (int) $request->input('lesson'));
         }

@@ -106,11 +106,13 @@ export function AskTeacher({
           </View>
           {d.expert_answer ? (
             <View style={[styles.answer, styles.expertBox]}>
-              <Text style={[styles.aiLabel, styles.expertLabel]}>{t.lesson.expert}</Text>
+              <Text style={[styles.aiLabel, styles.expertLabel]}>
+                {d.answered_by?.role === 'lecturer' ? t.lesson.lecturer(d.answered_by.name) : t.lesson.expert}
+              </Text>
               <Text style={styles.answerText}>{d.expert_answer}</Text>
             </View>
           ) : d.checking ? (
-            <Text style={styles.small}>{t.lesson.checking}</Text>
+            <Text style={styles.small}>{d.with === 'lecturer' ? t.lesson.checkingLecturer : t.lesson.checking}</Text>
           ) : null}
           {d.kind === 'study' && d.helpful === null && !d.expert_answer ? (
             <View style={styles.row}>

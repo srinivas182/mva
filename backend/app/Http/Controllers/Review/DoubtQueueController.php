@@ -21,14 +21,15 @@ class DoubtQueueController extends Controller
     public function index(Request $request): Response
     {
         $subject = $request->string('subject')->toString();
-        $q = Doubt::query()->where('status', 'flagged')->where('kind', 'study')->with('lesson:id,body')->oldest('id');
+        // Sprint 20D: a doubt with the student's own lecturer reaches experts only after 24 hours.
+        $q = Doubt::query()->where('status', 'flagged')->where('kind', 'study')->expertQueue()->with('lesson:id,body')->oldest('id');
         if ($subject !== '') {
             $q->where('subject', $subject);
         }
 
         return Inertia::render('review/doubts', [
             'subject' => $subject,
-            'subjects' => Doubt::query()->where('status', 'flagged')->where('kind', 'study')->distinct()->orderBy('subject')->pluck('subject'),
+            'subjects' => Doubt::query()->where('status', 'flagged')->where('kind', 'study')->expertQueue()->distinct()->orderBy('subject')->pluck('subject'),
             'doubts' => $q->limit(100)->get()->map(fn (Doubt $d) => [
                 'id' => $d->id, 'subject' => $d->subject, 'teacher' => $d->teacher, 'question' => $d->question, 'answer' => $d->answer,
                 'confidence' => $d->confidence, 'reason' => $d->flag_reason, 'lesson' => $d->lesson?->body['title'] ?? null,
