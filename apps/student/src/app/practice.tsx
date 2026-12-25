@@ -265,6 +265,8 @@ export default function Practice() {
       <View style={styles.tags}>
         {q.demo ? <Tag text={P.demo} tone="demo" /> : null}
         {q.from_notebook ? <Tag text={P.fromNotebook} tone="notebook" /> : null}
+        {q.step === 'easier' ? <Tag text={P.stepEasier} tone="notebook" /> : null}
+        {q.step === 'back' ? <Tag text={P.stepBack} tone="notebook" /> : null}
         {q.kind ? <Tag text={P.kind(q.kind)} /> : null}
       </View>
 

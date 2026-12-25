@@ -10,10 +10,12 @@ use App\Models\PlanTask;
 use App\Models\PracticeAttempt;
 use App\Models\PracticeSession;
 use App\Models\Question;
+use App\Models\QuestionTemplate;
 use App\Models\Student;
 use App\Models\Unit;
 use App\Services\Content\Publishing;
 use App\Services\Content\QuestionSupply;
+use App\Services\Content\Templates;
 use App\Services\Contributions\Contributing;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Carbon;
@@ -152,7 +154,9 @@ class Practice
         $returning = Mistake::query()->where('student_id', $s->student_id)->where('question_id', $question->id)->where('status', 'open')->exists();
 
         return [
-            'question' => self::questionPayload($question) + ['from_notebook' => $returning],
+            'question' => self::questionPayload($question) + ['from_notebook' => $returning,
+                // Sprint 17C: "a step back" or "the same idea again".
+                'step' => in_array($question->id, $s->steps['easier'] ?? [], true) ? 'easier' : (($s->steps['back'] ?? null) === $question->id ? 'back' : null)],
             'progress' => ['asked' => $attempts->count(), 'total' => $s->size, 'level' => $s->level, 'max_level' => (int) $this->rules()['max_level']],
         ];
     }
@@ -184,6 +188,17 @@ class Practice
             return $id ? Question::find($id) : null;
         }
         $rules = $this->rules();
+
+        // Sprint 17C: stepping stones planned after a wrong answer come first, then the idea again.
+        $steps = $s->steps ?? [];
+        foreach ([...($steps['easier'] ?? []), $steps['back'] ?? null] as $id) {
+            if ($id && ! in_array($id, $seen, true) && ($q = Question::with('pattern')->find($id))) {
+                return $q;
+            }
+        }
+        if ($steps) {
+            $s->update(['steps' => null]);
+        }
 
         // Every fourth question: a mistake from this chapter that is due to come back.
         $mixedIn = $attempts->filter(fn ($a) => in_array($a->question_id, $s->queue ?? [], true))->count();
@@ -230,6 +245,43 @@ class Practice
     }
 
     /**
+     * Sprint 17C: after a wrong answer, one or two easier questions on the same idea (same question type,
+     * lower levels), then the idea again in fresh numbers (a variant of the same template, or another
+     * unseen question of the same type and level). The sitting grows by these questions, at most six a sitting.
+     */
+    private function planSteps(PracticeSession $s, Question $q): bool
+    {
+        if ($q->level <= 1 || ($s->summary['stepping_added'] ?? 0) >= 6) {
+            return false;
+        }
+        $seen = $s->attempts()->pluck('question_id')->all();
+        $same = fn ($query) => $q->pattern_id ? $query->where('questions.pattern_id', $q->pattern_id) : $query->where('questions.topic_id', $q->topic_id);
+        $live = fn () => Question::query()->tap(fn ($x) => Publishing::questions($x))->whereNotIn('questions.id', [...$seen, $q->id])->tap($same);
+        $easier = $live()->where('questions.level', '<', $q->level)->orderByDesc('questions.level')->inRandomOrder()->limit(2)->pluck('questions.id')->all();
+        if (! $easier) {
+            return false;
+        }
+        $back = null;
+        if ($q->template_id && ($t = QuestionTemplate::query()->where('status', 'approved')->find($q->template_id))) {
+            $before = Question::query()->where('template_id', $t->id)->max('id') ?? 0;
+            if (app(Templates::class)->generate($t, 1) > 0) {
+                $back = Question::query()->where('template_id', $t->id)->where('id', '>', $before)->value('id');
+            }
+        }
+        $back ??= $live()->where('questions.level', $q->level)->whereNotIn('questions.id', $easier)
+            ->when($q->family_key, fn ($x) => $x->where(fn ($w) => $w->whereNull('questions.family_key')->orWhere('questions.family_key', '!=', $q->family_key)))
+            ->inRandomOrder()->value('questions.id');
+        $added = count($easier) + ($back ? 1 : 0);
+        $s->update([
+            'steps' => ['for' => $q->id, 'easier' => $easier, 'back' => $back],
+            'size' => $s->size + $added,
+            'summary' => array_merge($s->summary ?? [], ['stepping_added' => ($s->summary['stepping_added'] ?? 0) + $added]),
+        ]);
+
+        return true;
+    }
+
+    /**
      * Families the student met in the window (or in this sitting), each with the question they met.
      *
      * @param  list<int>  $sitting
@@ -246,6 +298,24 @@ class Practice
         }
 
         return $out;
+    }
+
+    /**
+     * Sprint 17C: where the student stands with one question type: to_meet, met, or mastered (at least
+     * three right including one at level 3 or above, and 4 of the last 5 right).
+     */
+    public function typeState(Student $student, int $unitId, int $patternId): string
+    {
+        $rows = PracticeAttempt::query()->join('questions', 'questions.id', '=', 'practice_attempts.question_id')
+            ->where('practice_attempts.student_id', $student->id)->where('practice_attempts.unit_id', $unitId)->where('questions.pattern_id', $patternId)
+            ->where('practice_attempts.skipped', false)->orderByDesc('practice_attempts.id')->get(['practice_attempts.correct', 'questions.level']);
+        if ($rows->isEmpty()) {
+            return 'to_meet';
+        }
+        $right = $rows->where('correct', true);
+        $mastered = $right->count() >= 3 && $right->contains(fn ($r) => $r->level >= 3) && $rows->take(5)->where('correct', true)->count() >= min(4, $rows->take(5)->count());
+
+        return $mastered && $rows->count() >= 3 ? 'mastered' : 'met';
     }
 
     /** Asks for the next hint of the question on screen. */
@@ -313,7 +383,11 @@ class Practice
 
         $from = $s->level;
         $to = $from;
-        if ($s->kind !== 'mistakes') {
+        $steps = $s->steps ?? [];
+        $role = in_array($q->id, $steps['easier'] ?? [], true) ? 'easier' : (($steps['back'] ?? null) === $q->id ? 'back' : null);
+        if ($role === 'easier' && $attempt->correct) {
+            // A stepping stone answered right rebuilds the idea; it never moves the level up.
+        } elseif ($s->kind !== 'mistakes') { // a stepping stone missed too counts towards stepping down
             $recent = $s->attempts()->orderByDesc('id')->get(['correct']);
             $wrongInARow = $recent->takeWhile(fn ($a) => ! $a->correct)->count();
             $to = self::nextLevel($from, $attempt->correct, $attempt->confidence, $attempt->hints_used, $wrongInARow, (int) $rules['max_level'], (int) $rules['down_after_wrong']);
@@ -324,7 +398,18 @@ class Practice
             $streak = $recent->takeWhile(fn ($a) => $a->correct)->count();
         }
 
+        $planned = false;
+        if ($role === 'back') {
+            $s->update(['steps' => null]);
+        } elseif ($role === null && ! $attempt->correct && ! $attempt->skipped && in_array($s->kind, ['practice', 'revise'], true)) {
+            $planned = $this->planSteps($s, $q);
+        }
+
         $cheer = match (true) {
+            $role === 'back' && $attempt->correct => __('practice.step_done'),
+            ! $attempt->correct && $to < $from => __('practice.wrong_down'),
+            $planned => __('practice.step_back'),
+            $role === 'easier' && $attempt->correct => __('practice.step_right'),
             $notebook === 'fixed' => __('practice.back_fixed'),
             $notebook === 'right' => __('practice.back_right'),
             $attempt->skipped => __('practice.skipped'),
@@ -466,6 +551,7 @@ class Practice
             'types' => $types->map(fn ($p) => [
                 'name' => $p->name, 'description' => $p->description, 'in_past_papers' => (bool) $p->seen_in_past_papers,
                 'times_asked' => (int) $p->past_frequency, 'met' => $met->has($p->id),
+                'state' => $this->typeState($student, $unit->id, $p->id), // Sprint 17C: the question-type map
             ])->all(),
             'demo' => (bool) (($card?->body['sample'] ?? false) || $traps->contains(fn ($i) => $i->body['sample'] ?? false)),
         ];

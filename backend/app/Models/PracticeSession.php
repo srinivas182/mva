@@ -11,12 +11,12 @@ class PracticeSession extends Model
 {
     protected $fillable = [
         'student_id', 'unit_id', 'plan_task_id', 'kind', 'level_start', 'level', 'level_best', 'size', 'queue',
-        'current_question_id', 'status', 'seconds', 'summary', 'completed_at',
+        'current_question_id', 'status', 'seconds', 'summary', 'completed_at', 'steps',
     ];
 
     protected function casts(): array
     {
-        return ['queue' => 'array', 'summary' => 'array', 'completed_at' => 'datetime'];
+        return ['steps' => 'array', 'queue' => 'array', 'summary' => 'array', 'completed_at' => 'datetime'];
     }
 
     public function attempts(): HasMany

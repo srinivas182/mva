@@ -41,7 +41,7 @@ Exam-mastery platform for NEET UG, JEE Main and JEE Advanced (students choose NE
 - Languages (decided 25 Dec 2026): Kannada and English at launch; HQ can add more languages later and generate content in them. All strings externalised. Exam papers stay bilingual as NTA prints them (English is final); JEE Advanced practice stays in English.
 - Competitive exams only (25 Dec 2026): no board-exam track.
 - Wellbeing/counselling data never visible to lecturers, partners or parents (safety emergencies excepted).
-- No rank leaderboards or pressure messages.
+- No rank leaderboards or pressure messages. Effort shout-outs are fine (decided 25 Dec 2026): only the top 3–5 by effort (questions solved, fastest correct), only students who opted in, never anyone shown at the bottom; batch-vs-batch challenges and badges; lecturers see full scores privately.
 - Skill score (decided 25 Dec 2026): each student gets a personal 0–100 skill score per chapter and an exam readiness score, always shown with what to focus on next; never compared with other students. Mastery states stay alongside it.
 - Reading level is advice only; it is never marked or counted as a failed check.
 - AI-generated 3D models are always labelled "AI-generated 3D illustration".

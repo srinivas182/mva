@@ -14,6 +14,7 @@ use App\Models\Student;
 use App\Models\SupplyRun;
 use App\Models\Topic;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -81,6 +82,7 @@ class QuestionSupply
             ->get(['units.id', 'units.title', 'subjects.name as subject', 'exams.name as exam'])->keyBy('id');
 
         $buffer = (int) $rules['buffer'];
+        $urgent = array_map('intval', (array) Cache::get('supply.urgent_units', []));
 
         return $keys->map(function ($c, $k) use ($published, $active, $seen, $levelNow, $units, $buffer) {
             $n = (int) ($published[$k]->n ?? 0);
@@ -97,7 +99,9 @@ class QuestionSupply
                 // Toughness keeps climbing: the level just above where active students are comes first.
                 'next_level' => $next !== null && (int) $c['l'] >= $next && (int) $c['l'] <= $next + 1,
             ];
-        })->values()->sortBy(fn ($c) => [$c['thin'] ? 0 : 1, -$c['active'], $c['next_level'] ? 0 : 1, -$c['deficit'], $c['unit_id'], $c['level']])->values();
+        })->values()->map(fn ($c) => $c + ['urgent' => in_array($c['unit_id'], $urgent, true)])
+            // Sprint 17C: chapters where a scored paper ran short come first.
+            ->sortBy(fn ($c) => [$c['thin'] ? 0 : 1, $c['urgent'] ? 0 : 1, -$c['active'], $c['next_level'] ? 0 : 1, -$c['deficit'], $c['unit_id'], $c['level']])->values();
     }
 
     private static function median(array $v): int

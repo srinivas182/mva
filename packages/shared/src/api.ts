@@ -276,6 +276,8 @@ export interface PracticeQuestion {
   demo: boolean;
   /** A mistake coming back from the notebook. */
   from_notebook: boolean;
+  /** Sprint 17C: a stepping stone after a wrong answer, or the same idea again. */
+  step?: 'easier' | 'back' | null;
   /** Sprint 13: a figure sent with a contributor's question (signed link). */
   figure_url?: string | null;
 }
@@ -412,7 +414,15 @@ export interface ExaminerCard {
   common_traps: string[];
   time_savers: string[];
   traps: { trap: string; why_students_fall: string; how_to_avoid: string }[];
-  types: { name: string; description: string | null; in_past_papers: boolean; times_asked: number; met: boolean }[];
+  types: {
+    name: string;
+    description: string | null;
+    in_past_papers: boolean;
+    times_asked: number;
+    met: boolean;
+    /** Sprint 17C: the question-type map. */
+    state?: 'to_meet' | 'met' | 'mastered';
+  }[];
   demo: boolean;
 }
 

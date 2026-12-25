@@ -13,9 +13,18 @@ use Illuminate\Support\Facades\DB;
  */
 class QuestionIndex
 {
-    public static function familyOf(Question $q): string
+    /**
+     * One template, or one skeleton, is one family. Very short stems (under six words) get no skeleton
+     * family: "Find x" and "Find y" are not the same question.
+     */
+    public static function familyOf(Question $q): ?string
     {
-        return $q->template_id ? 't:'.$q->template_id : 's:'.substr((string) $q->skeleton, 0, 40);
+        if ($q->template_id) {
+            return 't:'.$q->template_id;
+        }
+        $words = count(array_filter(explode(' ', TextFingerprint::normalise((string) $q->stem))));
+
+        return $words >= 6 ? 's:'.substr((string) $q->skeleton, 0, 40) : null;
     }
 
     public static function pastText(PastQuestion $p): string
