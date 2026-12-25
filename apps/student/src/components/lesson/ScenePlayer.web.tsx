@@ -27,7 +27,7 @@ export function ScenePlayer({ onEvent, ref }: ScenePlayerProps) {
       srcDoc={html}
       title="3D lesson scene"
       sandbox="allow-scripts"
-      style={{ border: 0, width: '100%', height: '100%', display: 'block', background: '#eef3f4' }}
+      style={{ border: 0, width: '100%', height: '100%', display: 'block', background: '#0B2F3A' }}
     />
   );
 }

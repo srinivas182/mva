@@ -24,5 +24,5 @@ export function Watermark({ text }: { text: string | null }) {
 }
 
 const styles = StyleSheet.create({
-  mark: { position: 'absolute', color: 'rgba(7,26,36,0.22)', fontSize: 12, fontWeight: '700' },
+  mark: { position: 'absolute', color: 'rgba(255,255,255,0.28)', fontSize: 12, fontWeight: '700' },
 });

@@ -35,4 +35,4 @@ export function ScenePlayer({ onEvent, ref }: ScenePlayerProps) {
   );
 }
 
-const styles = StyleSheet.create({ view: { flex: 1, backgroundColor: '#eef3f4' } });
+const styles = StyleSheet.create({ view: { flex: 1, backgroundColor: '#0B2F3A' } });

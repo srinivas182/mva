@@ -331,7 +331,7 @@ def avatar_start(req: AvatarClipRequest, client: httpx.Client | None = None) -> 
                 {
                     "character": {"type": "avatar", "avatar_id": req.avatar_id, "avatar_style": "normal"},
                     "voice": {"type": "text", "input_text": req.text, "voice_id": req.voice_id},
-                    "background": {"type": "color", "value": "#EEF3F4"},
+                    "background": {"type": "color", "value": "#0B2F3A"},
                 }
             ],
             "dimension": {"width": req.width, "height": req.height},
@@ -400,7 +400,7 @@ def normalise(src: Path, dst: Path, width: int, height: int, fps: int) -> None:
             "-i",
             str(src),
             "-vf",
-            f"scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=0xEEF3F4,fps={fps}",
+            f"scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=0x0B2F3A,fps={fps}",
             "-c:v",
             "libx264",
             "-preset",

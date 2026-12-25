@@ -83,7 +83,7 @@ class SceneEventOut(BaseModel):
 class SceneDocOut(BaseModel):
     version: Literal[1] = 1
     duration: float = Field(gt=0, le=600)
-    background: str = "#eef3f4"
+    background: str = "#0B2F3A"
     camera: Preset = "front"
     objects: list[SceneObjectOut]
     events: list[SceneEventOut]
@@ -190,7 +190,7 @@ def offline_draft(req: SceneDraftRequest) -> SceneDocOut:
     return SceneDocOut(duration=d, objects=objects, events=events)
 
 
-SCENE_FORMAT = """Scene format (JSON): {"version":1,"duration":seconds,"background":"#eef3f4","camera":preset,
+SCENE_FORMAT = """Scene format (JSON): {"version":1,"duration":seconds,"background":"#0B2F3A","camera":preset,
 "objects":[...],"events":[...]}. Units: 1 unit ≈ 10 cm, +y up, camera presets look at the origin from the front.
 Object kinds:
 - model: {"id","kind":"model","name","modelId":<library id>,"position":[x,y,z],"rotation":[deg,deg,deg],"scale":1}

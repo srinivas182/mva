@@ -224,3 +224,47 @@ export function exprProblem(expr: string, vars: Record<string, number>): string 
         return msg === 'Not a finite number' ? null : msg;
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Sprint 20 (Srini, 25 Dec 2026): colourful, high-contrast scenes. A deep-ink to teal stage with
+// bright, thick lines and white labels, readable on a cheap phone in sunlight. Every colour drawn
+// on the stage must reach WCAG AA contrast (4.5:1) against both ends of the stage gradient.
+
+export const STAGE = { top: '#0B2F3A', bottom: '#0B4450' } as const;
+export const PALETTE = {
+    label: '#FFFFFF',
+    axis: '#A7D3D8',
+    optic: '#4FE3DC',
+    object: '#BCC5FF',
+    image: '#FF9E90',
+    rays: ['#F7C548', '#5EEAD4', '#D2C4FF'],
+    virtual: '#A7D3D8',
+} as const;
+
+function channel(c: number): number {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+}
+
+/** Relative luminance of a #rrggbb colour (WCAG 2). */
+export function luminance(hex: string): number {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return 1;
+    const n = parseInt(m[1], 16);
+    return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+}
+
+/** WCAG contrast ratio between two colours, from 1 to 21. */
+export function contrast(a: string, b: string): number {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * The stage colours for a scene. Pale backgrounds from older scenes ("#eef3f4") are drawn on the
+ * brand stage instead, so every lesson gets the same clear, colourful look.
+ */
+export function stageColours(background: string | undefined): { top: string; bottom: string } {
+    if (!background || luminance(background) > 0.2) return { ...STAGE };
+    return { top: background, bottom: STAGE.bottom };
+}

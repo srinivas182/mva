@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   toggleText: { color: colors.primaryDeep, fontFamily: fonts.strong, fontSize: 14 },
-  stage: { height: 240, borderRadius: radius.md, overflow: 'hidden', marginTop: 8, backgroundColor: '#eef3f4' },
+  stage: { height: 240, borderRadius: radius.md, overflow: 'hidden', marginTop: 8, backgroundColor: '#0B2F3A' },
   replay: {
     position: 'absolute',
     right: 10,

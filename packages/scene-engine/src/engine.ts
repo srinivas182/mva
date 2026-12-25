@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { rayDiagram, raysToOptic } from './optics.ts';
-import { mathPieces, revealed, samplePath, type MathPiece, type MathRun } from './teach.ts';
+import { mathPieces, PALETTE, revealed, samplePath, stageColours, type MathPiece, type MathRun } from './teach.ts';
 import { stateAt, type ObjectState } from './timeline.ts';
 import type { BoardObject, EquationObject, GraphObject, RaysObject, SceneDoc, SceneObject, SlideObject, Vec3 } from './types.ts';
 
@@ -27,8 +27,6 @@ export interface EngineOptions {
 
 const CM = 0.1; // ray diagrams: 1 cm = 0.1 scene units
 const GOLD = 0xf2b233;
-const INK = 0x0a2e3f;
-const TEAL = 0x0e6b73;
 const deg = (v: Vec3): THREE.Euler => new THREE.Euler(THREE.MathUtils.degToRad(v[0]), THREE.MathUtils.degToRad(v[1]), THREE.MathUtils.degToRad(v[2]));
 
 interface Built {
@@ -59,14 +57,14 @@ export function wrapText(text: string, max = 34): string[] {
     return lines.length ? lines : [''];
 }
 
-function textSprite(text: string, opts: { size?: number; bg?: string; fg?: string; max?: number } = {}): THREE.Sprite {
+function textSprite(text: string, opts: { size?: number; bg?: string; fg?: string; max?: number; bold?: boolean } = {}): THREE.Sprite {
     const size = opts.size ?? 1;
     const font = 48;
     const lineHeight = font * 1.25;
     const lines = wrapText(text, opts.max ?? 34);
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d')!;
-    const fontSpec = `600 ${font}px Manrope, "Manrope Variable", system-ui, sans-serif`;
+    const fontSpec = `${opts.bold ? 800 : 600} ${font}px Manrope, "Manrope Variable", system-ui, sans-serif`;
     ctx.font = fontSpec;
     const w = Math.ceil(Math.max(...lines.map((l) => ctx.measureText(l).width))) + 48;
     canvas.width = w;
@@ -165,6 +163,10 @@ function drawBoard(canvas: HTMLCanvasElement, o: BoardObject, t: number): void {
     ctx.beginPath();
     ctx.roundRect(0, 0, canvas.width, canvas.height, 0.12 * u);
     ctx.fill();
+    // Sprint 20: a chalk-gold frame so the board stands out on the dark stage.
+    ctx.strokeStyle = BRAND.gold;
+    ctx.lineWidth = 0.05 * u;
+    ctx.stroke();
     let y = 0.3 * u;
     ctx.textBaseline = 'middle';
     if (o.title) {
@@ -193,7 +195,7 @@ function drawBoard(canvas: HTMLCanvasElement, o: BoardObject, t: number): void {
 }
 
 function slideHeight(o: SlideObject): number {
-    return 0.9 + o.bullets.length * 0.5;
+    return 1.0 + o.bullets.length * 0.5;
 }
 
 function drawSlide(canvas: HTMLCanvasElement, o: SlideObject, t: number): void {
@@ -204,10 +206,16 @@ function drawSlide(canvas: HTMLCanvasElement, o: SlideObject, t: number): void {
     ctx.beginPath();
     ctx.roundRect(0, 0, canvas.width, canvas.height, 0.12 * u);
     ctx.fill();
+    // Sprint 20: a teal header band with a white title, and gold bullets.
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(0, 0, canvas.width, canvas.height, 0.12 * u);
+    ctx.clip();
     ctx.fillStyle = BRAND.teal;
-    ctx.fillRect(0, 0, 0.08 * u, canvas.height);
+    ctx.fillRect(0, 0, canvas.width, 0.72 * u);
+    ctx.restore();
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = BRAND.ink;
+    ctx.fillStyle = '#ffffff';
     // Long titles and bullets shrink to fit the slide instead of running off its edge; all
     // bullets share one size so the slide stays even.
     let titleFont = 0.3 * u;
@@ -223,13 +231,13 @@ function drawSlide(canvas: HTMLCanvasElement, o: SlideObject, t: number): void {
     const widest = Math.max(1, ...o.bullets.map((b) => ctx.measureText(b.text).width));
     if (widest > room) font *= room / widest;
     revealed(o.bullets, t).forEach((b, i) => {
-        const y = 0.95 * u + i * 0.5 * u;
-        ctx.fillStyle = BRAND.lagoon;
+        const y = 1.05 * u + i * 0.5 * u;
+        ctx.fillStyle = BRAND.gold;
         ctx.beginPath();
-        ctx.arc(0.38 * u, y, 0.06 * u, 0, Math.PI * 2);
+        ctx.arc(0.38 * u, y, 0.07 * u, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = BRAND.ink;
-        ctx.font = `600 ${font}px ${BODY}`;
+        ctx.font = `700 ${font}px ${BODY}`;
         ctx.fillText(b.text, 0.55 * u, y);
     });
 }
@@ -244,10 +252,13 @@ function equationSize(o: EquationObject): [number, number] {
 function drawEquation(canvas: HTMLCanvasElement, o: EquationObject): void {
     const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = 'rgba(10,46,63,0.94)';
+    ctx.fillStyle = '#071A24';
     ctx.beginPath();
     ctx.roundRect(0, 0, canvas.width, canvas.height, 0.14 * PX);
     ctx.fill();
+    ctx.strokeStyle = BRAND.gold;
+    ctx.lineWidth = 6;
+    ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.textBaseline = 'middle';
     formula(ctx, mathPieces(o.tex), 0.3 * PX * o.size, canvas.height / 2, 0.34 * PX * o.size, true);
@@ -260,14 +271,18 @@ function drawGraph(canvas: HTMLCanvasElement, o: GraphObject, param: number | un
     const H = canvas.height;
     const pad = 0.35 * PX;
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#ffffff';
+    // Sprint 20: a dark panel with a bright curve, framed in lagoon, instead of a pale card.
+    ctx.fillStyle = '#071A24';
     ctx.beginPath();
     ctx.roundRect(0, 0, W, H, 0.12 * PX);
     ctx.fill();
+    ctx.strokeStyle = BRAND.lagoon;
+    ctx.lineWidth = 6;
+    ctx.stroke();
     const sx = (x: number) => pad + ((x - o.x[0]) / (o.x[1] - o.x[0])) * (W - 2 * pad);
     const sy = (y: number) => H - pad - ((y - o.y[0]) / (o.y[1] - o.y[0])) * (H - 2 * pad);
-    ctx.strokeStyle = '#9fb7bb';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = PALETTE.axis;
+    ctx.lineWidth = 3;
     const x0 = sx(Math.min(Math.max(0, o.x[0]), o.x[1]));
     const y0 = sy(Math.min(Math.max(0, o.y[0]), o.y[1]));
     ctx.beginPath();
@@ -276,14 +291,14 @@ function drawGraph(canvas: HTMLCanvasElement, o: GraphObject, param: number | un
     ctx.moveTo(x0, pad);
     ctx.lineTo(x0, H - pad);
     ctx.stroke();
-    ctx.fillStyle = BRAND.ink;
-    ctx.font = `600 ${0.18 * PX}px ${BODY}`;
+    ctx.fillStyle = PALETTE.label;
+    ctx.font = `700 ${0.2 * PX}px ${BODY}`;
     ctx.textBaseline = 'middle';
     if (o.xLabel) ctx.fillText(o.xLabel, W - pad - ctx.measureText(o.xLabel).width, y0 - 0.16 * PX);
     if (o.yLabel) ctx.fillText(o.yLabel, x0 + 0.1 * PX, pad - 0.12 * PX);
     const vars = o.param ? { [o.param.name]: param ?? o.param.value } : {};
-    ctx.strokeStyle = BRAND.teal;
-    ctx.lineWidth = 5;
+    ctx.strokeStyle = PALETTE.optic;
+    ctx.lineWidth = 8;
     for (const path of samplePath(o.expr, o.x, o.y, vars)) {
         ctx.beginPath();
         path.forEach(([x, y], i) => (i ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y))));
@@ -292,20 +307,76 @@ function drawGraph(canvas: HTMLCanvasElement, o: GraphObject, param: number | un
     for (const p of o.points ?? []) {
         ctx.fillStyle = BRAND.gold;
         ctx.beginPath();
-        ctx.arc(sx(p.x), sy(p.y), 0.07 * PX, 0, Math.PI * 2);
+        ctx.arc(sx(p.x), sy(p.y), 0.1 * PX, 0, Math.PI * 2);
         ctx.fill();
         if (p.label) {
-            ctx.fillStyle = BRAND.ink;
+            ctx.fillStyle = BRAND.gold;
             ctx.fillText(p.label, sx(p.x) + 0.1 * PX, sy(p.y) - 0.12 * PX);
         }
     }
     if (o.param) {
-        ctx.fillStyle = BRAND.ink;
+        ctx.fillStyle = BRAND.gold;
         ctx.font = `700 ${0.2 * PX}px ${BODY}`;
         const v = Math.round((param ?? o.param.value) * 100) / 100;
         const text = `${o.param.label ?? o.param.name} = ${v}`;
         ctx.fillText(text, W - pad - ctx.measureText(text).width, pad - 0.12 * PX);
     }
+}
+
+/** Sprint 20: the stage, a deep-ink to teal gradient (pale backgrounds of older scenes included). */
+function stageTexture(background: string | undefined): THREE.Texture {
+    const { top, bottom } = stageColours(background);
+    const canvas = document.createElement('canvas');
+    canvas.width = 4;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d')!;
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, top);
+    g.addColorStop(1, bottom);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 4, 256);
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+}
+
+const hex = (c: string): number => parseInt(c.replace('#', ''), 16);
+
+/**
+ * Sprint 20: a thick line drawn as a flat ribbon, because WebGL lines are always one pixel wide and
+ * vanish on a small screen. Width is in scene units; dashed ribbons are cut into short pieces.
+ */
+function ribbon(points: [number, number][], color: number, width = 0.045, dashed = false): THREE.Mesh {
+    const pts = points.map(([x, y]) => new THREE.Vector2(x * CM, y * CM));
+    const pieces: [THREE.Vector2, THREE.Vector2][] = [];
+    for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        if (!dashed) {
+            pieces.push([a, b]);
+            continue;
+        }
+        const len = a.distanceTo(b);
+        for (let d = 0; d < len; d += 0.2) pieces.push([a.clone().lerp(b, d / len), a.clone().lerp(b, Math.min(1, (d + 0.12) / len))]);
+    }
+    const pos: number[] = [];
+    const h = width / 2;
+    for (const [a, b] of pieces) {
+        const dir = b.clone().sub(a);
+        if (dir.lengthSq() === 0) continue;
+        dir.normalize();
+        const n = new THREE.Vector2(-dir.y * h, dir.x * h);
+        // Extend each piece by half a width so corners join without gaps.
+        const a2 = a.clone().sub(dir.clone().multiplyScalar(h));
+        const b2 = b.clone().add(dir.clone().multiplyScalar(h));
+        const q = [a2.clone().add(n), a2.clone().sub(n), b2.clone().add(n), b2.clone().sub(n)];
+        pos.push(q[0].x, q[0].y, 0, q[1].x, q[1].y, 0, q[2].x, q[2].y, 0, q[2].x, q[2].y, 0, q[1].x, q[1].y, 0, q[3].x, q[3].y, 0);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, toneMapped: false }));
+    mesh.renderOrder = 4;
+    return mesh;
 }
 
 function line(points: [number, number][], color: number, dashed = false): THREE.Line {
@@ -319,9 +390,9 @@ function line(points: [number, number][], color: number, dashed = false): THREE.
 function arrowShape(x: number, height: number, color: number, dashed: boolean): THREE.Group {
     const g = new THREE.Group();
     const tipY = height;
-    g.add(line([[x, 0], [x, tipY]], color, dashed));
+    g.add(ribbon([[x, 0], [x, tipY]], color, 0.1, dashed));
     const s = Math.sign(tipY || 1) * Math.min(Math.abs(tipY) * 0.25, 1);
-    g.add(line([[x - 0.6, tipY - s], [x, tipY], [x + 0.6, tipY - s]], color, dashed));
+    g.add(ribbon([[x - 0.8, tipY - s], [x, tipY], [x + 0.8, tipY - s]], color, 0.1, dashed));
     return g;
 }
 
@@ -330,14 +401,14 @@ export function buildRays(o: RaysObject): THREE.Group {
     const d = rayDiagram(o.optic, o.focalLength, o.objectDistance, o.objectHeight);
     const g = new THREE.Group();
     const span = Math.max(o.objectDistance, o.focalLength * 2.5, Math.abs(Number.isFinite(d.v) ? d.v : 0)) * 1.35;
-    g.add(line([[-span, 0], [span, 0]], 0x94a3b8));
+    g.add(ribbon([[-span, 0], [span, 0]], hex(PALETTE.axis), 0.035));
     const mirror = o.optic.endsWith('mirror');
     const lensH = Math.max(o.objectHeight * 2.2, Math.abs(Number.isFinite(d.imageHeight) ? d.imageHeight : 0) * 1.3, 4);
     if (mirror) {
         const bulge = o.optic === 'concave_mirror' ? -0.8 : 0.8;
         const pts: [number, number][] = [];
         for (let i = -10; i <= 10; i++) pts.push([bulge * (1 - (i / 10) ** 2) * -1, (i / 10) * lensH]);
-        g.add(line(pts, INK));
+        g.add(ribbon(pts, hex(PALETTE.optic), 0.05));
     } else {
         const w = o.optic === 'convex_lens' ? 0.7 : -0.5;
         const left: [number, number][] = [];
@@ -347,26 +418,27 @@ export function buildRays(o: RaysObject): THREE.Group {
             left.push([-0.15 - w * k, (i / 10) * lensH]);
             right.push([0.15 + w * k, (i / 10) * lensH]);
         }
-        g.add(line(left, TEAL), line(right, TEAL));
+        g.add(ribbon(left, hex(PALETTE.optic), 0.06), ribbon(right, hex(PALETTE.optic), 0.06));
     }
     const f = Math.abs(o.focalLength);
     for (const [x, label] of [[-f, 'F'], [f, 'F'], [-2 * f, '2F'], [2 * f, '2F']] as const) {
         if (mirror && x > 0) continue;
-        g.add(line([[x, -0.4], [x, 0.4]], INK));
-        const s = textSprite(mirror && label === '2F' ? 'C' : label, { size: 0.7, bg: 'rgba(0,0,0,0)' });
-        s.position.set(x * CM, -0.25, 0);
+        g.add(ribbon([[x, -0.8], [x, 0.8]], hex(PALETTE.label), 0.045));
+        const s = textSprite(mirror && label === '2F' ? 'C' : label, { size: 1.7, bg: 'rgba(0,0,0,0)', fg: PALETTE.label, bold: true });
+        s.position.set(x * CM, -0.42, 0);
         g.add(s);
     }
-    g.add(arrowShape(d.u, o.objectHeight, 0x3b4cca, false));
-    if (!d.atInfinity && !o.hideImage) g.add(arrowShape(d.v, d.imageHeight, 0xe11d48, !d.real));
-    for (const ray of d.rays) {
+    g.add(arrowShape(d.u, o.objectHeight, hex(PALETTE.object), false));
+    if (!d.atInfinity && !o.hideImage) g.add(arrowShape(d.v, d.imageHeight, hex(PALETTE.image), !d.real));
+    d.rays.forEach((ray, i) => {
+        const colour = hex(PALETTE.rays[i % PALETTE.rays.length]);
         if (o.hideImage) {
-            g.add(line(raysToOptic(ray.points), GOLD));
-            continue;
+            g.add(ribbon(raysToOptic(ray.points), colour, 0.06));
+            return;
         }
-        g.add(line(ray.points, GOLD));
-        if (ray.virtual) g.add(line(ray.virtual, 0x94a3b8, true));
-    }
+        g.add(ribbon(ray.points, colour, 0.06));
+        if (ray.virtual) g.add(ribbon(ray.virtual, hex(PALETTE.virtual), 0.045, true));
+    });
     g.position.set(...o.position);
     g.userData.diagram = d;
     return g;
@@ -416,7 +488,7 @@ export class SceneEngine {
     async load(doc: SceneDoc): Promise<void> {
         this.clear();
         this.doc = doc;
-        this.scene.background = new THREE.Color(doc.background);
+        this.scene.background = stageTexture(doc.background);
         await Promise.all(doc.objects.map((o) => this.build(o)));
         for (const b of this.built.values()) if (b.def.kind === 'label') this.attachLeader(b);
         this.setTime(0);
@@ -510,7 +582,7 @@ export class SceneEngine {
         const def = b.def;
         if (def.kind !== 'label' || !def.target) return;
         const geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-        b.leader = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: INK, transparent: true, depthTest: false }));
+        b.leader = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: hex(PALETTE.label), transparent: true, depthTest: false }));
         b.leader.renderOrder = 9;
         this.scene.add(b.leader);
     }

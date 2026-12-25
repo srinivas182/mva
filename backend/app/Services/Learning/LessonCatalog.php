@@ -83,7 +83,7 @@ class LessonCatalog
         $last = count($steps) - 1;
 
         return [
-            'version' => 1, 'duration' => $duration, 'background' => '#eef3f4', 'camera' => 'front',
+            'version' => 1, 'duration' => $duration, 'background' => '#0B2F3A', 'camera' => 'front',
             'objects' => [[
                 'id' => 'board', 'kind' => 'board', 'position' => [0, 1.0, 0], 'width' => 4.4,
                 'steps' => array_map(fn ($text, $k) => array_filter([
