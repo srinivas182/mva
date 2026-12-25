@@ -2,6 +2,7 @@ import { ApiError, colors, type TestReviewItem } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { SolveVideoButton } from '@/components/SolveVideo';
 import { ReportButton } from '@/components/ReportButton';
 import { Button, ErrorText, HeroTitle, Loading, Screen } from '@/components/ui';
 import { t } from '@/i18n/en';
@@ -54,6 +55,7 @@ export default function Review() {
                 {i + 1}. {s}
               </Text>
             ))}
+            {q.solution.length ? <SolveVideoButton load={() => api.testQuestionScene(Number(id), q.question_id)} /> : null}
             <ReportButton kind="question" id={q.question_id} />
           </View>
         );

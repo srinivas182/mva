@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\PracticeController;
 use App\Http\Controllers\Api\V1\RehearsalController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SkillsController;
+use App\Http\Controllers\Api\V1\SolveVideoController;
 use App\Http\Controllers\Api\V1\TestController;
 use App\Http\Controllers\Api\V1\TipController;
 use App\Http\Controllers\Api\V1\WellbeingController;
@@ -153,6 +154,10 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.te
     Route::get('pilot', [PilotController::class, 'show'])->name('pilot');
     Route::post('pilot/check', [PilotController::class, 'check'])->middleware('throttle:test-start')->name('pilot.check');
     Route::post('pilot/feedback', [PilotController::class, 'feedback'])->middleware('throttle:redeem')->name('pilot.feedback');
+    // Sprint 20C: solve-with-me videos for real past questions and for a submitted test's questions.
+    Route::get('units/{unit}/past-questions', [SolveVideoController::class, 'pastForUnit'])->name('past_questions');
+    Route::get('past-questions/{pastQuestion}/scene', [SolveVideoController::class, 'pastScene'])->name('past_questions.scene');
+    Route::get('tests/{test}/questions/{question}/scene', [SolveVideoController::class, 'testScene'])->name('tests.question_scene');
     // Sprint 20B: five exam-day rehearsals, their debriefs and the first-10-minutes plan.
     Route::get('rehearsals', [RehearsalController::class, 'index'])->name('rehearsals');
     Route::post('rehearsals/{rehearsal}/start', [RehearsalController::class, 'start'])->middleware('throttle:test-start')->name('rehearsals.start');

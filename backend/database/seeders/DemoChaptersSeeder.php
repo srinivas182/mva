@@ -56,6 +56,14 @@ class DemoChaptersSeeder extends Seeder
                     'estimated_seconds' => 30 + $level * 20, 'status' => ReviewStatus::Approved, 'source' => 'demo',
                 ]);
             }
+            // Sprint 20C: numerical-answer questions (JEE Main Section B), typed on the on-screen keypad.
+            foreach ($c['numerical'] ?? [] as [$level, $code, $stem, $answer, $solution, $concept]) {
+                Question::query()->create([
+                    'topic_id' => $topic->id, 'pattern_id' => $patterns[$code], 'level' => $level, 'answer_type' => 'numerical', 'stem' => $stem, 'options' => null,
+                    'numerical_answer' => $answer, 'tolerance' => 0, 'hints' => ["Think about: {$concept}.", $solution[0]], 'solution_steps' => $solution, 'concept' => $concept,
+                    'estimated_seconds' => 60 + $level * 25, 'status' => ReviewStatus::Approved, 'source' => 'demo',
+                ]);
+            }
             ContentItem::query()->where('topic_id', $topic->id)->where('body->sample', true)->whereNot('type', ContentType::LessonScript)->delete();
             foreach ($c['pack'] as $type => $body) {
                 ContentItem::query()->create(['topic_group_id' => $group->id, 'topic_id' => $topic->id, 'type' => ContentType::from($type), 'status' => ReviewStatus::Approved, 'body' => $body + ['sample' => true]]);
@@ -66,7 +74,7 @@ class DemoChaptersSeeder extends Seeder
 
     private function chapters(): array
     {
-        return [$this->chemistry(), $this->biology()];
+        return [$this->chemistry(), $this->biology(), $this->maths()];
     }
 
     private function chemistry(): array
@@ -152,6 +160,56 @@ class DemoChaptersSeeder extends Seeder
                 'tips' => ['items' => ['Make a two-column table: prokaryote vs eukaryote. NEET loves "which is NOT…".']],
                 'traps' => ['items' => [['trap' => '70S vs 80S', 'why_students_fall' => 'Mitochondria and chloroplasts have 70S ribosomes even in eukaryotes', 'how_to_avoid' => 'Remember: semi-autonomous organelles are like bacteria inside']]],
                 'examiner_card' => ['what_gets_asked' => ['Organelle and its job', 'Which is NOT part of the endomembrane system'], 'common_traps' => ['70S ribosomes in mitochondria'], 'time_savers' => ['Eliminate options with the prokaryote/eukaryote table']],
+            ],
+        ];
+    }
+
+    /** Sprint 20C: a JEE Main Maths chapter with Bhaskara: L1–L7 choice questions and numerical answers. */
+    private function maths(): array
+    {
+        $q = [];
+        $add = function (int $level, string $code, string $stem, string $right, array $wrong, array $solution, string $concept) use (&$q) {
+            $q[] = [$level, $code, $stem, $right, $wrong, $solution, $concept];
+        };
+        $add(1, 'roots', 'The roots of x² − 5x + 6 = 0 are:', '2 and 3', ['−2 and −3' => 'The roots make each factor zero: (x − 2)(x − 3), so the signs flip.', '1 and 6' => 'Their product is 6, but their sum is 7, not 5.', '2 and −3' => 'Their product would be −6, not +6.'], ['Factor: x² − 5x + 6 = (x − 2)(x − 3)', 'Each factor zero: x = 2 or x = 3'], 'Roots by factoring');
+        $add(1, 'sum_product', 'For 2x² − 8x + 3 = 0, the sum of the roots is:', '4', ['−4' => 'Sum = −b/a = −(−8)/2 = +4: the minus sign was missed.', '8' => 'Divide by a = 2.', '3/2' => 'That is the product c/a.'], ['Sum of roots = −b/a', '= −(−8)/2 = 4'], 'Sum and product of roots');
+        $add(2, 'discriminant', 'x² + 4x + k = 0 has equal roots when k is:', '4', ['−4' => 'D = 16 − 4k = 0 gives k = +4.', '16' => 'The 4 in 4ac was missed.', '2' => 'Half of b is 2; k is its square.'], ['Equal roots: D = b² − 4ac = 0', '16 − 4k = 0', 'k = 4'], 'Discriminant and equal roots');
+        $add(2, 'nature', 'The roots of x² + x + 1 = 0 are:', 'Non-real (complex)', ['Real and equal' => 'D = 1 − 4 = −3, not 0.', 'Real and distinct' => 'D is negative, so the roots are not real.', 'Rational' => 'Rational roots need D to be a perfect square ≥ 0.'], ['D = 1² − 4·1·1 = −3', 'D < 0, so the roots are non-real'], 'Nature of roots');
+        $add(3, 'sum_product', 'If α, β are roots of x² − 3x + 1 = 0, then α² + β² equals:', '7', ['9' => 'That is (α + β)²; subtract 2αβ.', '11' => '2αβ is subtracted, not added.', '5' => 'Subtract 2αβ = 2, not 4.'], ['α + β = 3, αβ = 1', 'α² + β² = (α + β)² − 2αβ', '= 9 − 2 = 7'], 'Symmetric functions of roots');
+        $add(3, 'form_equation', 'The quadratic with roots 2 + √3 and 2 − √3 is:', 'x² − 4x + 1 = 0', ['x² + 4x + 1 = 0' => 'The x term is minus the sum: −4x.', 'x² − 4x − 1 = 0' => 'Product = 4 − 3 = +1.', 'x² − 4x + 7 = 0' => 'Product is (2)² − (√3)², not 4 + 3.'], ['Sum = 4, product = 4 − 3 = 1', 'x² − (sum)x + product = 0', 'x² − 4x + 1 = 0'], 'Forming an equation from roots');
+        $add(4, 'range', 'For real x, x² − 6x + 13 is always at least:', '4', ['13' => 'That is its value at x = 0, not the least value.', '3' => 'x = 3 is where the least value happens.', '−4' => '(x − 3)² ≥ 0, so the expression is never below 4.'], ['Complete the square: (x − 3)² + 4', '(x − 3)² ≥ 0', 'Least value = 4'], 'Least value by completing the square');
+        $add(4, 'discriminant', 'x² − 2mx + 9 = 0 has real roots when:', 'm ≤ −3 or m ≥ 3', ['−3 ≤ m ≤ 3' => 'The inequality m² ≥ 9 was flipped.', 'm ≥ 3 only' => 'm ≤ −3 also gives m² ≥ 9.', 'm ≥ 9' => 'm² ≥ 9, not m ≥ 9.'], ['Real roots: D ≥ 0', '4m² − 36 ≥ 0', 'm² ≥ 9, so m ≤ −3 or m ≥ 3'], 'Discriminant and real roots');
+        $add(5, 'location', 'Both roots of x² − 2kx + k² − 1 = 0 lie strictly between −2 and 4. Then k lies in:', '(−1, 3)', ['(−2, 4)' => 'That is where the roots lie, not k.', '(−3, 5)' => 'Move the 1 the other way: k − 1 > −2 and k + 1 < 4.', '[−1, 3]' => 'At the ends a root would equal −2 or 4.'], ['(x − k)² = 1, so the roots are k − 1 and k + 1', 'k − 1 > −2 and k + 1 < 4', '−1 < k < 3'], 'Location of roots');
+        $add(6, 'sum_product', 'If α, β are roots of x² − x + 1 = 0, then α²⁰²⁶ + β²⁰²⁶ equals:', '−1', ['1' => 'α⁶ = 1, and 2026 leaves 4: ω + ω² = −1.', '2' => 'That would need α⁴ = β⁴ = 1.', '0' => 'ω + ω² is −1, not 0.'], ['The roots are −ω and −ω², so α⁶ = β⁶ = 1', '2026 = 6 × 337 + 4', 'α⁴ + β⁴ = ω⁴ + ω⁸ = ω + ω²', '= −1'], 'Cube roots of unity in quadratics');
+        $add(7, 'location', 'x² − 2ax + a² + a − 3 = 0 has real roots, both less than 3, exactly when:', 'a < 2', ['a ≤ 3' => 'That is only D ≥ 0; also need f(3) > 0.', 'a < 3' => 'That is only the vertex condition.', '2 < a ≤ 3' => 'f(3) = (a − 2)(a − 3) must be positive, not negative.'], ['D ≥ 0: 12 − 4a ≥ 0, so a ≤ 3', 'f(3) > 0: (a − 2)(a − 3) > 0, so a < 2 or a > 3', 'Vertex a < 3', 'All together: a < 2'], 'Location of roots: D, f(k) and vertex together');
+
+        return [
+            'subject' => 'Mathematics', 'unit_like' => '%quadratic%', 'topic' => 'Quadratic equations: roots and coefficients',
+            'patterns' => [
+                'roots' => ['Finding roots', 'Factor or use the formula', 5],
+                'sum_product' => ['Sum and product of roots', '−b/a and c/a, and expressions in α, β', 9],
+                'discriminant' => ['Discriminant conditions', 'Equal, real or non-real roots', 7],
+                'nature' => ['Nature of roots', 'Read the sign of D', 4],
+                'form_equation' => ['Equation from roots', 'x² − (sum)x + product = 0', 5],
+                'range' => ['Least or greatest value', 'Complete the square', 4],
+                'location' => ['Location of roots', 'D, f(k) and the vertex', 6],
+            ],
+            'questions' => $q,
+            'numerical' => [
+                [1, 'sum_product', 'If α, β are the roots of x² − 7x + 10 = 0, find αβ.', 10, ['Product of roots = c/a', '= 10/1 = 10'], 'Product of roots'],
+                [2, 'discriminant', 'Find k (k > 0) for which 4x² − kx + 9 = 0 has equal roots.', 12, ['Equal roots: k² − 4·4·9 = 0', 'k² = 144', 'k = 12'], 'Discriminant and equal roots'],
+                [3, 'sum_product', 'α, β are roots of x² − 4x + 2 = 0. Find α³ + β³.', 40, ['α + β = 4, αβ = 2', 'α³ + β³ = (α + β)³ − 3αβ(α + β)', '= 64 − 24 = 40'], 'Symmetric functions of roots'],
+                [4, 'range', 'Find the least value of 2x² − 8x + 11 for real x.', 3, ['2x² − 8x + 11 = 2(x − 2)² + 3', 'Least value = 3 at x = 2'], 'Least value by completing the square'],
+                [5, 'form_equation', 'α, β are roots of x² − 6x + 4 = 0. The equation with roots α², β² is x² − px + q = 0. Find p + q.', 44, ['α + β = 6, αβ = 4', 'p = α² + β² = 36 − 8 = 28', 'q = α²β² = 16', 'p + q = 44'], 'Forming an equation from roots'],
+                [6, 'location', 'How many integers k make both roots of x² − 2kx + k² − 4 = 0 lie strictly between −5 and 5?', 5, ['Roots are k − 2 and k + 2', 'k − 2 > −5 and k + 2 < 5', '−3 < k < 3: k = −2, −1, 0, 1, 2', '5 integers'], 'Location of roots'],
+            ],
+            'pack' => [
+                'notes' => ['markdown' => "## Roots and coefficients\nFor ax² + bx + c = 0: **sum = −b/a**, **product = c/a**.\n\n## The discriminant D = b² − 4ac\n- D > 0: real and distinct\n- D = 0: real and equal\n- D < 0: non-real (complex)\n\n## Location of roots (both less than k)\nAll three together: **D ≥ 0**, **a·f(k) > 0**, **vertex −b/2a < k**."],
+                'key_formulas' => ['items' => ['α + β = −b/a, αβ = c/a', 'α² + β² = (α + β)² − 2αβ', 'α³ + β³ = (α + β)³ − 3αβ(α + β)', 'D = b² − 4ac']],
+                'flashcards' => ['cards' => [['front' => 'Equal roots', 'back' => 'D = 0'], ['front' => 'Equation from roots', 'back' => 'x² − (sum)x + product = 0']]],
+                'tips' => ['items' => ['JEE Main loves α, β expressions: always rewrite them in α + β and αβ first.']],
+                'traps' => ['items' => [['trap' => 'Sign of the sum', 'why_students_fall' => 'Writing b/a instead of −b/a', 'how_to_avoid' => 'Say it aloud: sum is minus b by a']]],
+                'examiner_card' => ['what_gets_asked' => ['Expressions in α and β', 'Location of roots with a parameter'], 'common_traps' => ['Only checking D for location questions'], 'time_savers' => ['Complete the square for least values']],
             ],
         ];
     }

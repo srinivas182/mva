@@ -79,6 +79,8 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::get('papers/{pastPaper}', [PastPaperController::class, 'show'])->name('papers.show');
     Route::post('papers/{pastPaper}/retag', [PastPaperController::class, 'retag'])->middleware('feature:content_ai')->name('papers.retag');
     Route::put('past-questions/{pastQuestion}', [PastPaperController::class, 'updateQuestion'])->name('past-questions.update');
+    Route::post('papers/{pastPaper}/solve', [PastPaperController::class, 'solve'])->middleware('feature:content_ai')->name('papers.solve');
+    Route::put('past-questions/{pastQuestion}/solution', [PastPaperController::class, 'approveSolution'])->name('past-questions.solution');
 });
 
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-content'])->prefix('review')->name('review.')->group(function () {

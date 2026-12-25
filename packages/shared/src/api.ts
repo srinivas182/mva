@@ -744,6 +744,26 @@ export interface ExamChecklist {
   groups?: { group: 'before' | 'documents' | 'wear' | 'carry' | 'leave' | 'timing'; items: ExamChecklistItem[] }[];
 }
 
+/** Sprint 20C: solve-with-me board videos. */
+export interface SolveVideo {
+  title: string;
+  teacher: string;
+  scenes: { title: string; narration: string; doc: unknown }[];
+  ai_note: boolean;
+}
+export interface PastQuestionRow {
+  id: number;
+  exam: string;
+  year: number;
+  session: string | null;
+  number: number;
+  topic: string;
+  stem: string;
+  options: string[];
+  answer: string | null;
+  video: boolean;
+}
+
 /** Sprint 20B: exam-day rehearsals and the student's first-10-minutes plan. */
 export interface FirstTenPlan {
   order: string[];
@@ -1369,6 +1389,9 @@ export function createApiClient(
     startExamDay: (id: number, mode: 'screen' | 'paper' = 'screen') =>
       call<{ mode: 'screen'; test: TestPaper } | { mode: 'paper'; paper: PaperStatus }>('POST', `/exam-days/${id}/start`, { mode }),
     rehearsals: () => call<RehearsalsState>('GET', '/rehearsals'),
+    pastQuestions: (unitId: number) => call<{ questions: PastQuestionRow[] }>('GET', `/units/${unitId}/past-questions`),
+    pastQuestionScene: (id: number) => call<SolveVideo>('GET', `/past-questions/${id}/scene`),
+    testQuestionScene: (testId: number, questionId: number) => call<SolveVideo>('GET', `/tests/${testId}/questions/${questionId}/scene`),
     startRehearsal: (id: number, mode?: 'screen' | 'paper') =>
       call<{ mode: 'screen'; test: TestPaper } | { mode: 'paper'; paper: PaperStatus }>('POST', `/rehearsals/${id}/start`, mode ? { mode } : {}),
     debriefRehearsal: (id: number, followed_plan: 'yes' | 'partly' | 'no') =>

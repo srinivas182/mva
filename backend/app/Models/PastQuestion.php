@@ -11,12 +11,12 @@ class PastQuestion extends Model
 {
     protected $fillable = [
         'past_paper_id', 'number', 'stem', 'options', 'answer', 'topic_id', 'pattern_name', 'difficulty', 'concept',
-        'fingerprint', 'needs_review', 'review_reason', 'tagged_by',
+        'fingerprint', 'needs_review', 'review_reason', 'tagged_by', 'solution_steps', 'solution_trap', 'solution_status',
     ];
 
     protected function casts(): array
     {
-        return ['options' => 'array', 'needs_review' => 'boolean'];
+        return ['options' => 'array', 'needs_review' => 'boolean', 'solution_steps' => 'array'];
     }
 
     protected static function booted(): void

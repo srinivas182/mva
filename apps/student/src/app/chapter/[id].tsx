@@ -1,9 +1,10 @@
-import type { ChapterPackView, PackProgress } from '@mva/shared';
+import type { ChapterPackView, PackProgress, PastQuestionRow } from '@mva/shared';
 import { colors, radius, spacing } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ConceptMap } from '@/components/ConceptMap';
+import { SolveVideoButton } from '@/components/SolveVideo';
 import { Button, ErrorText, Lead, Loading, Page, Title } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
@@ -32,6 +33,7 @@ export default function Chapter() {
       <Title>{data.chapter}</Title>
       <Lead muted>{C.chapterLead}</Lead>
       {pack ? <ChapterPackCards pack={pack} /> : null}
+      <PastQuestions unitId={Number(id)} />
       <Text style={styles.section}>{K.topics}</Text>
       <View style={styles.list}>
         {data.topics.map((tp) => (
@@ -201,6 +203,8 @@ function ChapterPackCards({ pack }: { pack: ChapterPackView }) {
 }
 
 const styles = StyleSheet.create({
+  pastRow: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm, marginTop: spacing.sm, gap: 2 },
+  pastStem: { color: colors.text, fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
   titleRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   flexText: { flex: 1 },
   score10: { color: colors.primary, fontFamily: fonts.heading, fontSize: 15 },
@@ -254,3 +258,41 @@ const styles = StyleSheet.create({
   bar: { height: 6, borderRadius: radius.pill, backgroundColor: '#E1EAEA', marginTop: 4, overflow: 'hidden' },
   fill: { height: 6, backgroundColor: colors.primary },
 });
+
+/** Sprint 20C: the chapter's real past questions; try each, see NTA's key, then watch it solved. */
+function PastQuestions({ unitId }: { unitId: number }) {
+  const { api } = useSession();
+  const [rows, setRows] = useState<PastQuestionRow[] | null>(null);
+  const [shown, setShown] = useState<Record<number, boolean>>({});
+  useEffect(() => {
+    api.pastQuestions(unitId).then(
+      (r) => setRows(r.questions),
+      () => setRows([]),
+    );
+  }, [api, unitId]);
+  if (!rows) return null;
+  const S = t.solveVideo;
+  return (
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>{S.pastTitle}</Text>
+      <Text style={styles.small}>{rows.length ? S.pastLead : S.pastNone}</Text>
+      {rows.slice(0, 20).map((q) => (
+        <View key={q.id} style={styles.pastRow}>
+          <Text style={styles.tiny}>{S.pastMeta(q.exam, q.year, q.number)}</Text>
+          <Text style={styles.pastStem}>{q.stem}</Text>
+          {q.options.map((o, k) => (
+            <Text key={k} style={styles.small}>
+              ({String.fromCharCode(65 + k)}) {o}
+            </Text>
+          ))}
+          {shown[q.id] ? (
+            <Text style={styles.strong}>{S.answer(q.answer ?? '—')}</Text>
+          ) : (
+            <Button title={S.showAnswer} kind="link" onPress={() => setShown({ ...shown, [q.id]: true })} />
+          )}
+          {q.video ? <SolveVideoButton load={() => api.pastQuestionScene(q.id)} /> : <Text style={styles.tiny}>{S.noVideo}</Text>}
+        </View>
+      ))}
+    </View>
+  );
+}
