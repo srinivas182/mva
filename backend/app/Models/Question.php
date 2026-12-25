@@ -22,7 +22,7 @@ class Question extends Model
     protected $fillable = [
         'topic_id', 'pattern_id', 'level', 'answer_type', 'stem', 'options', 'numerical_answer', 'tolerance',
         'hints', 'solution_steps', 'concept', 'estimated_seconds', 'fingerprint', 'status', 'flagged', 'checks',
-        'version', 'source', 'provider', 'generation_run_id', 'paused', 'contributor_id', 'figure_path', 'signals', 'signals_at',
+        'version', 'source', 'provider', 'generation_run_id', 'paused', 'contributor_id', 'figure_path', 'signals', 'signals_at', 'scene',
     ];
 
     protected function casts(): array
@@ -32,6 +32,7 @@ class Question extends Model
             'options' => 'array',
             'hints' => 'array',
             'solution_steps' => 'array',
+            'scene' => 'array',
             'checks' => 'array',
             'flagged' => 'boolean',
             'paused' => 'boolean',

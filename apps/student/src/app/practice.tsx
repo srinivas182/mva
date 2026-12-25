@@ -19,6 +19,7 @@ import Svg, { Path } from 'react-native-svg';
 import { LogoRing } from '@/components/brand';
 import { Ladder } from '@/components/practice/Ladder';
 import { GuidedSolve } from '@/components/practice/GuidedSolve';
+import { ProblemScene } from '@/components/practice/ProblemScene';
 import { AiNote } from '@/components/AiNote';
 import { ReportButton } from '@/components/ReportButton';
 import { ShareToGroup } from '@/components/ShareToGroup';
@@ -287,6 +288,8 @@ export default function Practice() {
           <Image source={{ uri: q.figure_url }} style={styles.figure} resizeMode="contain" accessibilityLabel={P.figure} />
         )
       ) : null}
+
+      {q.scene ? <ProblemScene doc={q.scene} /> : null}
 
       {result ? (
         <Feedback result={result} isNumber={isNumber} given={number} api={api} online={!offline} />

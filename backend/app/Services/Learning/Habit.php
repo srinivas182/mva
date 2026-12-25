@@ -26,6 +26,17 @@ class Habit
         return $chosen ?: max(10, min(50, (int) round(($student->profile?->daily_minutes ?? 60) / 3 / 5) * 5));
     }
 
+    /** Sprint 18D: the days in [from, to] on which the daily goal was kept (date strings). */
+    public function keptDays(Student $student, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $goal = $this->goal($student);
+
+        return StudyDay::query()->where('student_id', $student->id)
+            ->whereDate('day', '>=', $from->toDateString())->whereDate('day', '<=', $to->toDateString())->get()
+            ->filter(fn ($r) => $r->answers >= $goal || ($r->lesson_seconds + $r->practice_seconds + $r->test_seconds) >= 1200)
+            ->map(fn ($r) => CarbonImmutable::parse($r->day)->toDateString())->values()->all();
+    }
+
     public function summary(Student $student, ?CarbonImmutable $today = null): array
     {
         $today ??= Planner::today();

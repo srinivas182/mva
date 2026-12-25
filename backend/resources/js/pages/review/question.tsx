@@ -3,13 +3,14 @@ import { type Check, CheckList, LEVELS, Page, Section, StatusBadge, Textarea } f
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Link, router } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { CheckCircle2, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 type Option = { label: string; text: string; is_correct: boolean; why_tempting: string | null };
 type Props = {
     question: {
+        scene?: unknown;
         id: number;
         level: number;
         answer_type: string;
@@ -289,11 +290,37 @@ export default function ReviewQuestion({ question: q, history, next }: Props) {
                             <ReviewActions url={`/review/questions/${q.id}/decision`} flagged={q.flagged} hasNext={!!next} />
                         </Section>
                     )}
+                    <ProblemScene id={q.id} scene={q.scene} />
                     <Section title="History">
                         <HistoryList history={history} />
                     </Section>
                 </div>
             </div>
         </Page>
+    );
+}
+
+/** Sprint 18D: a problem scene students can open before solving (rays, board, graph, equation, slide; no model files). */
+function ProblemScene({ id, scene }: { id: number; scene?: unknown }) {
+    const form = useForm({ scene: scene ? JSON.stringify(scene, null, 2) : '' });
+    return (
+        <Section
+            title="Problem scene"
+            description="Optional. Students tap “See it” to watch the situation before solving. Paste a scene (JSON) from the scene builder; leave empty to remove."
+        >
+            <form
+                className="space-y-2"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.post(`/review/questions/${id}/scene`, { preserveScroll: true });
+                }}
+            >
+                <Textarea aria-label="Problem scene JSON" rows={8} value={form.data.scene} onChange={(e) => form.setData('scene', e.target.value)} />
+                {form.errors.scene && <p className="text-destructive text-sm">{form.errors.scene}</p>}
+                <Button type="submit" size="sm" disabled={form.processing}>
+                    Save scene
+                </Button>
+            </form>
+        </Section>
     );
 }

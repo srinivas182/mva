@@ -7,6 +7,7 @@ use App\Models\PlanTask;
 use App\Models\PracticeAttempt;
 use App\Models\PracticeSession;
 use App\Models\Unit;
+use App\Services\Learning\Drills;
 use App\Services\Learning\ExplainBack;
 use App\Services\Learning\Flashcards;
 use App\Services\Learning\Mistakes;
@@ -88,6 +89,14 @@ class PracticeController extends Controller
         $mistakes->tag($attempt, $cause);
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Sprint 18D: spot the trap and be the examiner. */
+    public function drills(Request $request, Drills $drills): JsonResponse
+    {
+        $unit = $request->validate(['unit_id' => ['nullable', 'integer', 'exists:units,id']])['unit_id'] ?? null;
+
+        return response()->json($drills->deck($request->user(), $unit));
     }
 
     /** Sprint 18C: "explain it back" after a guided solve. */

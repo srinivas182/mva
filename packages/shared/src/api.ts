@@ -226,6 +226,28 @@ export interface LessonSummary {
   topic?: string | null;
 }
 
+/** Sprint 18D: the improvement promise — 5 days a week for 6 weeks; no rise means a free month and a mentor review. */
+export interface PromiseStatus {
+  weeks_needed: number;
+  days_per_week: number;
+  weeks_on_plan: number;
+  this_week: number;
+  eligible: boolean;
+  claim: { id: number; review_status: 'pending' | 'done'; created_at: string } | null;
+}
+
+/** Sprint 18D: one thinking drill card. */
+export interface DrillCard {
+  kind: 'trap' | 'examiner';
+  question_id: number;
+  stem: string;
+  topic: string | null;
+  prompt: string;
+  choices: { text: string; correct: boolean }[];
+  explain: string;
+  concept: string | null;
+}
+
 /** Sprint 18C: the AI teacher's kind check of a student's own explanation. */
 export interface ExplainResult {
   verdict: 'got_it' | 'almost' | 'not_yet' | 'unchecked';
@@ -297,6 +319,8 @@ export interface PracticeQuestion {
   step?: 'easier' | 'back' | null;
   /** Sprint 13: a figure sent with a contributor's question (signed link). */
   figure_url?: string | null;
+  /** Sprint 18D: a model-free problem scene to watch before solving. */
+  scene?: unknown;
 }
 export interface PracticeStep {
   question: PracticeQuestion;
@@ -1251,6 +1275,11 @@ export function createApiClient(
     skills: () => call<SkillsOverview>('GET', '/skills'),
     setGoal: (target_id: number | null) => call<{ message: string }>('POST', '/skills/goal', { target_id }),
     habit: () => call<Habit>('GET', '/habit'),
+    /** Sprint 18D: the improvement promise. */
+    promise: () => call<PromiseStatus>('GET', '/promise'),
+    claimPromise: () => call<{ ok: true; message: string }>('POST', '/promise/claim'),
+    /** Sprint 18D: spot the trap and be the examiner. */
+    drills: (unitId?: number) => call<{ cards: DrillCard[] }>('GET', unitId ? `/practice/drills?unit_id=${unitId}` : '/practice/drills'),
     setDailyGoal: (goal: number) => call<Habit>('POST', '/habit/goal', { goal }),
     /** Sprint 17A: an expert learner marks an item as checked. */
     looksRight: (r: { kind: ReportKind; id: number; scene_index?: number; card?: number }) =>

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, type SkillExam, type SkillFocus, type SkillsOverview } from '@mva/shared';
 import { LogoRing } from '@/components/brand';
+import { PromiseCard } from '@/components/PromiseCard';
 import { Card, ErrorText, Lead, Loading, Page, Title } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
@@ -36,6 +37,7 @@ export default function Skills() {
       {data.exams.map((e) => (
         <ExamBlock key={e.exam.code} exam={e} data={data} onGoal={(id) => api.setGoal(id).then(load)} />
       ))}
+      <PromiseCard api={api} />
     </Page>
   );
 }
