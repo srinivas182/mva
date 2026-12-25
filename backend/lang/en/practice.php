@@ -18,6 +18,7 @@ return [
     'step_done' => 'You have got it now. That idea is yours.',
     'done' => [
         'climbed' => 'You climbed from level :from to level :to today. That is real progress.',
+        'recap' => 'You worked through this week\'s slips again. Every one you get right now is a mark saved in the exam.',
         'fresh_on_way' => 'You have worked through every question type in this chapter. That is a big win. Fresh questions are on the way for tomorrow.',
         'steady' => 'You stayed with level :level today. Steady practice is how it sticks.',
         'mistakes' => 'You worked through your notebook. Every fixed mistake is a mark saved in the exam.',

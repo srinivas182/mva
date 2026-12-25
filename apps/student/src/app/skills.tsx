@@ -128,12 +128,18 @@ function ExamBlock({ exam, data, onGoal }: { exam: SkillExam; data: SkillsOvervi
           </View>
           {c.change > 0 ? <Text style={styles.up}>{S.up(c.change)}</Text> : null}
           {focusText(c.focus) ? <Text style={styles.body}>{focusText(c.focus)}</Text> : null}
+          {c.stale ? <Text style={styles.small}>{S.stale}</Text> : null}
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push({ pathname: '/practice', params: { unit: String(c.unit_id) } })}
+            onPress={() =>
+              router.push({
+                pathname: '/practice',
+                params: c.stale ? { unit: String(c.unit_id), kind: 'revise' } : { unit: String(c.unit_id) },
+              })
+            }
             style={styles.link}
           >
-            <Text style={styles.linkText}>{S.practise}</Text>
+            <Text style={styles.linkText}>{c.stale ? S.refresh : S.practise}</Text>
           </Pressable>
         </Card>
       ))}

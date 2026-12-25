@@ -61,7 +61,7 @@ class Skills
     {
         $n = $answers->count();
         if ($n === 0) {
-            return ['score' => 0, 'answers' => 0, 'patterns_met' => 0, 'patterns' => $patternTotal,
+            return ['score' => 0, 'answers' => 0, 'patterns_met' => 0, 'patterns' => $patternTotal, 'stale' => false,
                 'focus' => $unmetNames ? ['kind' => 'unmet', 'pattern' => $unmetNames[0]] : null];
         }
         $sumW = 0.0;
@@ -96,7 +96,10 @@ class Skills
             $focus = ['kind' => 'climb', 'level' => $rightLevels->max() + 1];
         }
 
-        return ['score' => min(100, $score), 'answers' => $n, 'patterns_met' => $met, 'patterns' => $patternTotal, 'focus' => $focus];
+        // Sprint 17D: a chapter not practised for 21 days offers a refresh session.
+        $stale = $answers->max('at')?->diffInDays($now, true) > 21;
+
+        return ['score' => min(100, $score), 'answers' => $n, 'patterns_met' => $met, 'patterns' => $patternTotal, 'focus' => $focus, 'stale' => $stale];
     }
 
     /** The whole picture for one exam of the student's path. */

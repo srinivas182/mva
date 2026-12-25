@@ -95,6 +95,16 @@ Done (25 Dec 2026):
 - Very short stems (under six words) no longer form a skeleton family.
 - Agreed 25 Dec 2026 and recorded: effort shout-outs (opt-in, top only), batch challenges and badges, Question of the day, college-run sessions and the principal dashboard in Sprint 23; college ID at sign-up in 17D. Guardrail updated in CLAUDE.md.
 
+## Progress — Sprint 17D (daily habit, weekly recap, refresh, AI note, college ID)
+
+Done (25 Dec 2026):
+- **Daily goal**, chosen by the student (10–50 questions a day; default from the minutes chosen at sign-up), on the home screen with today's progress and the last seven days.
+- **Forgiving streak**: a day counts when the goal is met or the student studied 20 minutes. One missed day in any seven is forgiven automatically, so no signal or a busy day never breaks it; today never breaks it before it ends. The card says plainly whether this week's spare day is still there. No shame, ever.
+- **Weekly recap** (Practise → Weekly recap): this week's slips (wrong answers, and right answers given after a hint or as a guess), up to 10, as the same ideas in fresh numbers (a template variant or an unseen question of the same type and level), hardest first so it ends on wins. Nothing to recap: "No slips this week. Brilliant!"
+- **Refresh session**: a chapter not practised for three weeks shows "Refresh this chapter" in My skills, which starts a revision sitting a step below where the student finished.
+- **AI note** under every lesson scene, practice question and flashcard, and once on test results: "Made with AI and checked automatically. It can still make mistakes. Tap Report a problem if something looks wrong."
+- **College ID at sign-up**: HQ can switch on "students enter their college ID" for a college. The class code then asks for the college ID number; one ID links to one account in that college, so HQ knows exactly how many students each college has and seats cannot be shared.
+
 ## Sources
 - Physics Wallah, NEET Rankers Test Series rank predictor (12 Jun 2026): https://store.pw.live/blogs/neet-exams/how-rank-predictor-in-neet-rankers-test-series-works
 - Physics Wallah, JEE Main rank predictor 2026: https://www.pw.live/iit-jee/exams/jee-main-rank-predictor-2026

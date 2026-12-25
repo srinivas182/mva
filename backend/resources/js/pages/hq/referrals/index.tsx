@@ -30,6 +30,7 @@ type PartnerRow = {
     commission_pct: number;
     commission_months: number;
     active: boolean;
+    require_college_id: boolean;
     code: string;
     over_floor: boolean;
     has_payout: boolean;
@@ -101,6 +102,7 @@ function PartnerForm({ p, kinds, max, onDone }: { p?: PartnerRow; kinds: Record<
         commission_pct: p?.commission_pct ?? Math.min(10, max),
         commission_months: p?.commission_months ?? 12,
         active: p?.active ?? true,
+        require_college_id: p?.require_college_id ?? false,
         pan: '',
         upi: '',
         bank_account: '',
@@ -174,6 +176,10 @@ function PartnerForm({ p, kinds, max, onDone }: { p?: PartnerRow; kinds: Record<
             </div>
             <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={d.active} onChange={(e) => form.setData('active', e.target.checked)} /> Code active
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={d.require_college_id} onChange={(e) => form.setData('require_college_id', e.target.checked)} />{' '}
+                Students enter their college ID when they join (one ID, one account)
             </label>
             {Object.values(form.errors).length ? <p className="text-sm text-red-600">{Object.values(form.errors)[0]}</p> : null}
             <div>
