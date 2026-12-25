@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LogoRing } from '@/components/brand';
 import { Button, Card, ErrorText, Lead, Loading, Page } from '@/components/ui';
+import { AiNote } from '@/components/AiNote';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
@@ -196,6 +197,7 @@ export default function Result() {
           </View>
         </Card>
       ) : null}
+      <AiNote />
     </Page>
   );
 }

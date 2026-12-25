@@ -58,7 +58,7 @@ class ReferralController extends Controller
                 ]),
             'partners' => Partner::query()->with('code')->orderBy('name')->get()->map(fn (Partner $p) => [
                 'id' => $p->id, 'name' => $p->name, 'kind' => $p->kind, 'contact_name' => $p->contact_name, 'phone' => $p->phone, 'email' => $p->email,
-                'state' => $p->state, 'commission_pct' => $p->commission_pct, 'commission_months' => $p->commission_months, 'active' => $p->active,
+                'state' => $p->state, 'commission_pct' => $p->commission_pct, 'commission_months' => $p->commission_months, 'active' => $p->active, 'require_college_id' => (bool) $p->require_college_id,
                 'code' => $referrals->codeForPartner($p)->code, 'over_floor' => $p->commission_pct > $max,
                 'has_payout' => ! empty($p->payout), 'students' => Referral::query()->where('referral_code_id', $p->code?->id)->count(),
                 'balance' => $referrals->balance($p),
@@ -90,6 +90,7 @@ class ReferralController extends Controller
             'contact_name' => ['nullable', 'string', 'max:120'], 'phone' => ['nullable', 'string', 'max:16'], 'email' => ['nullable', 'email', 'max:160'],
             'state' => ['nullable', Rule::in(array_keys(config('billing.states')))],
             'commission_pct' => ['required', 'numeric', 'min:0', 'max:'.$max], 'commission_months' => ['required', 'integer', 'between:1,36'], 'active' => ['required', 'boolean'],
+            'require_college_id' => ['sometimes', 'boolean'],
             'pan' => ['nullable', 'regex:/^[A-Z]{5}[0-9]{4}[A-Z]$/'], 'upi' => ['nullable', 'string', 'max:80'],
             'bank_account' => ['nullable', 'string', 'max:30'], 'ifsc' => ['nullable', 'regex:/^[A-Z]{4}0[A-Z0-9]{6}$/'],
         ], ['commission_pct.max' => "That is above the margin floor: at most {$max}% keeps the target margin (Unit economics)."]);

@@ -10,6 +10,7 @@ import { PilotCard } from '@/components/PilotCard';
 import { reportSlow } from '@/lib/reporting';
 import { ExamDayCard } from '@/components/ExamDayCard';
 import { ErrorText, Page } from '@/components/ui';
+import { HabitCard } from '@/components/HabitCard';
 import { t } from '@/i18n/en';
 import { cachePlan, cachedPlan, downloadAhead, flush, listDownloads } from '@/lib/offline';
 import { friendlyTime } from '@/lib/rules';
@@ -190,6 +191,8 @@ export default function Home() {
 
       {error ? <ErrorText>{error}</ErrorText> : null}
       {offline ? <Text style={styles.offline}>{t.home.offline}</Text> : null}
+
+      <HabitCard />
 
       {tip ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/tips')} style={styles.tip}>

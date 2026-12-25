@@ -260,7 +260,7 @@ export interface Doubt {
 /** Sprint 5: practice. Answers, hints and solutions never arrive before the student answers. */
 export type Confidence = 'sure' | 'think' | 'guess';
 export type AnswerType = 'single' | 'multiple' | 'numerical' | 'integer';
-export type PracticeKind = 'practice' | 'revise' | 'mistakes';
+export type PracticeKind = 'practice' | 'revise' | 'mistakes' | 'recap_week';
 export interface PracticeQuestion {
   id: number;
   stem: string;
@@ -329,6 +329,8 @@ export interface SkillChapter {
   patterns_met: number;
   patterns: number;
   focus: SkillFocus | null;
+  /** Sprint 17D: not practised for 21 days: offer a refresh session. */
+  stale: boolean;
 }
 export interface SkillExam {
   exam: { id: number; code: string; name: string; max: number };
@@ -343,6 +345,17 @@ export interface SkillExam {
     reached: boolean;
     best_chapters: { chapter: string; worth: number; focus: SkillFocus | null }[];
   };
+}
+/** Sprint 17D: the student's chosen daily goal and the forgiving streak. */
+export interface Habit {
+  goal: number;
+  goals: number[];
+  today: number;
+  done_today: boolean;
+  streak: number;
+  forgiven: number;
+  spare_day: boolean;
+  week: { day: string; kept: boolean }[];
 }
 export interface SkillsOverview {
   exams: SkillExam[];
@@ -1029,7 +1042,7 @@ export function createApiClient(
     invoices: () => call<{ invoices: Invoice[] }>('GET', '/billing/invoices'),
     invoiceLink: (id: number) => call<{ url: string }>('GET', `/billing/invoices/${id}/link`),
     /** An access code (MVA-XXXX-XXXX) or a friend's or partner's invite code. */
-    redeem: (code: string) =>
+    redeem: (code: string, college_id?: string) =>
       call<{
         redeemed?: { days: number; package: string; until: string };
         invited?: { days: number; from: string; until: string | null };
@@ -1037,7 +1050,7 @@ export function createApiClient(
         group?: { id: number; name: string };
         college?: { college: string; status: 'pending' | 'confirmed' | 'removed'; covered: boolean };
         access: Access;
-      }>('POST', '/billing/redeem', { code }),
+      }>('POST', '/billing/redeem', { code, college_id }),
     /** Sprint 8A: the student's invite code and what it has earned. */
     invite: () => call<{ invite: Invite }>('GET', '/billing/invite'),
     partnerShare: () => call<{ share: PartnerShare | null }>('GET', '/partner-share'),
@@ -1217,6 +1230,8 @@ export function createApiClient(
     /** Sprint 17B: skill score, readiness, predicted range and dream-college goal. */
     skills: () => call<SkillsOverview>('GET', '/skills'),
     setGoal: (target_id: number | null) => call<{ message: string }>('POST', '/skills/goal', { target_id }),
+    habit: () => call<Habit>('GET', '/habit'),
+    setDailyGoal: (goal: number) => call<Habit>('POST', '/habit/goal', { goal }),
     /** Sprint 17A: an expert learner marks an item as checked. */
     looksRight: (r: { kind: ReportKind; id: number; scene_index?: number; card?: number }) =>
       call<{ message: string }>('POST', '/checks', r),

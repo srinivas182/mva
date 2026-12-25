@@ -9,6 +9,7 @@ import { ScenePlayer } from '@/components/lesson/ScenePlayer';
 import type { PlayerEvent, ScenePlayerHandle } from '@/components/lesson/sceneHtml';
 import { Protect } from '@/components/lesson/Protect';
 import { AskTeacher } from '@/components/lesson/AskTeacher';
+import { AiNote } from '@/components/AiNote';
 import { ReportButton } from '@/components/ReportButton';
 import { TryIt } from '@/components/lesson/TryIt';
 import { Watermark } from '@/components/lesson/Watermark';
@@ -276,6 +277,7 @@ export default function LessonScreen() {
         </Text>
       ) : null}
       <ReportButton key={`report-${idx}`} kind="scene" id={lesson.id} sceneIndex={idx} captureView={show3d ? captureView : undefined} />
+      <AiNote />
 
       {scene.checkpoint ? (
         <Card>

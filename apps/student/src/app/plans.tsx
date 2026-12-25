@@ -27,6 +27,7 @@ export default function Plans() {
   const [chosen, setChosen] = useState<number | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [code, setCode] = useState('');
+  const [collegeId, setCollegeId] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -97,7 +98,7 @@ export default function Plans() {
     setBusy('code');
     setError(null);
     try {
-      const r = await api.redeem(code);
+      const r = await api.redeem(code, collegeId.trim() || undefined);
       setAccess(r.access);
       setMessage(
         r.college
@@ -114,7 +115,7 @@ export default function Plans() {
       );
       setCode('');
     } catch (e) {
-      setError(e instanceof ApiError ? (e.field('code') ?? e.message) : t.common.offline);
+      setError(e instanceof ApiError ? (e.field('code') ?? e.field('college_id') ?? e.message) : t.common.offline);
     } finally {
       setBusy(null);
     }
@@ -257,6 +258,15 @@ export default function Plans() {
           style={styles.field}
           value={code}
           onChangeText={setCode}
+        />
+        <TextInput
+          accessibilityLabel={T.collegeId}
+          placeholder={T.collegeId}
+          placeholderTextColor={colors.textMuted}
+          autoCapitalize="characters"
+          style={styles.field}
+          value={collegeId}
+          onChangeText={setCollegeId}
         />
         <Button
           title={T.redeem}

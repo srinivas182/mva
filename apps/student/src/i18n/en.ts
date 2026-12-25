@@ -343,8 +343,23 @@ export const en = {
     focusClimb: (level: number) => `Focus next: you are ready for level ${level}.`,
     types: (met: number, all: number) => `${met} of ${all} question types met`,
     practise: 'Practise this chapter',
+    refresh: 'Refresh this chapter',
+    stale: 'Not practised for 3 weeks. A short refresh keeps it strong.',
     empty: 'Answer a few practice questions and your skill scores appear here.',
   },
+  habit: {
+    title: 'Your daily goal',
+    progress: (done: number, goal: number) => `${done} of ${goal} questions today`,
+    doneToday: 'Goal met today. Lovely work!',
+    streak: (n: number) => (n === 0 ? 'Start a streak today.' : `${n}-day streak`),
+    spare: 'One missed day this week is forgiven, so no signal or a busy day never breaks it.',
+    spareUsed: 'Your spare day this week is used. A few questions today keeps the streak.',
+    change: 'Change goal',
+    perDay: (n: number) => `${n} a day`,
+    recap: 'Weekly recap',
+    recapSub: "This week's slips, as the same ideas in fresh numbers",
+  },
+  aiNote: 'Made with AI and checked automatically. It can still make mistakes. Tap Report a problem if something looks wrong.',
   notebook: {
     showAll: (n: number) => `Show all ${n}`,
     title: 'Mistake notebook',
@@ -1063,6 +1078,7 @@ export const en = {
     endedApp: 'Your access has ended. If you have a code, enter it below. Your notes and progress are saved.',
     code: 'Have a code from a friend, your school or a partner?',
     codePlaceholder: 'Enter the code',
+    collegeId: 'College ID number (if your college asks for it)',
     invited: (days: number, from: string) => `Welcome! ${days} extra free days, thanks to ${from}.`,
     collegeJoined: (college: string, status: string, covered: boolean) =>
       covered

@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\CollegeTarget;
+use App\Services\Learning\Habit;
 use App\Services\Learning\Skills;
 use App\Services\Learning\Tests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /** Sprint 17B: the student's own skill score, readiness, predicted range and dream-college goal. */
 class SkillsController extends Controller
@@ -15,6 +17,20 @@ class SkillsController extends Controller
     public function index(Request $request, Skills $skills): JsonResponse
     {
         return response()->json($skills->overview($request->user()));
+    }
+
+    /** Sprint 17D: the daily goal and the forgiving streak. */
+    public function habit(Request $request, Habit $habit): JsonResponse
+    {
+        return response()->json($habit->summary($request->user()));
+    }
+
+    public function dailyGoal(Request $request, Habit $habit): JsonResponse
+    {
+        $d = $request->validate(['goal' => ['required', 'integer', Rule::in(Habit::GOALS)]]);
+        $request->user()->profile()->update(['daily_goal' => $d['goal']]);
+
+        return response()->json($habit->summary($request->user()->fresh()));
     }
 
     public function goal(Request $request, Tests $tests): JsonResponse

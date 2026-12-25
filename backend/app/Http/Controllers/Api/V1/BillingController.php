@@ -87,7 +87,7 @@ class BillingController extends Controller
 
     public function redeem(Request $request, Codes $codes, Access $access, Referrals $referrals): JsonResponse
     {
-        $data = $request->validate(['code' => ['required', 'string', 'max:30']]);
+        $data = $request->validate(['code' => ['required', 'string', 'max:30'], 'college_id' => ['nullable', 'string', 'max:40']]);
         if (Sponsorships::looksLikeCollege($data['code'])) { // Sprint 11: the college confirms its students
             $c = app(Sponsorships::class)->join($request->user(), $data['code']);
 
@@ -100,7 +100,7 @@ class BillingController extends Controller
         }
         if (Batches::looksLikeBatch($data['code'])) { // Sprint 10A: a class code from a college
             $batches = app(Batches::class);
-            $m = $batches->join($request->user(), $data['code']);
+            $m = $batches->join($request->user(), $data['code'], $data['college_id'] ?? null);
 
             return response()->json(['batch' => collect($batches->forStudent($request->user()))->firstWhere('id', $m->id), 'access' => $access->status($request->user())]);
         }

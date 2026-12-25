@@ -31,7 +31,7 @@ class PracticeController extends Controller
     public function start(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'kind' => ['required', Rule::in(['practice', 'revise', 'mistakes'])],
+            'kind' => ['required', Rule::in(['practice', 'revise', 'mistakes', 'recap_week'])],
             'unit_id' => ['nullable', 'integer', 'exists:units,id'],
             'plan_task_id' => ['nullable', 'integer', 'exists:plan_tasks,id'],
         ]);

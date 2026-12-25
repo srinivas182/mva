@@ -83,14 +83,26 @@ class Batches
     }
 
     /** The student typed a batch code: an invitation they still have to agree to. */
-    public function join(Student $student, string $input): BatchStudent
+    public function join(Student $student, string $input, ?string $collegeId = null): BatchStudent
     {
         $batch = Batch::query()->with('partner')->where('code', self::normalise($input))->first();
         if (! $batch || ! $batch->active || ! $batch->partner?->active) {
             throw ValidationException::withMessages(['code' => 'That class code is not right, or the class is closed. Ask your college for it again.']);
         }
+        // Sprint 17D: the college ID (roll number). One ID, one account in a college, so seats are not shared.
+        $collegeId = $collegeId !== null ? strtoupper(preg_replace('/\s+/', '', $collegeId)) : null;
+        if ($batch->partner->require_college_id && ! $collegeId) {
+            throw ValidationException::withMessages(['college_id' => 'Enter your college ID number (on your college ID card).']);
+        }
+        if ($collegeId && BatchStudent::query()->where('partner_id', $batch->partner_id)->where('college_id', $collegeId)->where('student_id', '!=', $student->id)->exists()) {
+            throw ValidationException::withMessages(['college_id' => 'This college ID is already linked to another account. Ask your college to help.']);
+        }
+        $m = $this->invite($batch, $student, 'code');
+        if ($collegeId) {
+            $m->forceFill(['partner_id' => $batch->partner_id, 'college_id' => $collegeId])->save();
+        }
 
-        return $this->invite($batch, $student, 'code');
+        return $m;
     }
 
     public function invite(Batch $batch, Student $student, string $via): BatchStudent

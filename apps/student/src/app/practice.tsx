@@ -17,6 +17,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { LogoRing } from '@/components/brand';
 import { Ladder } from '@/components/practice/Ladder';
+import { AiNote } from '@/components/AiNote';
 import { ReportButton } from '@/components/ReportButton';
 import { ShareToGroup } from '@/components/ShareToGroup';
 import { Button, Card, ErrorText, Field, Lead, Loading, Page } from '@/components/ui';
@@ -75,7 +76,9 @@ export default function Practice() {
           if (e instanceof ApiError && (e.code === 'practice_not_ready' || e.code === 'nothing_due')) return setBlocked(e.message);
           // No signal: practise from the pack on the phone, if there is one.
           const pack =
-            !(e instanceof ApiError) && params.unit && params.kind !== 'mistakes' ? await loadPracticePack(Number(params.unit)) : null;
+            !(e instanceof ApiError) && params.unit && params.kind !== 'mistakes' && params.kind !== 'recap_week'
+              ? await loadPracticePack(Number(params.unit))
+              : null;
           if (!pack) return setError(e instanceof ApiError ? e.message : t.common.offline);
           const run = new OfflineRun(
             pack,
@@ -378,6 +381,7 @@ export default function Practice() {
         </Card>
       ) : null}
       {result && !offline ? <ReportButton key={q.id} kind="question" id={q.id} /> : null}
+      <AiNote />
       {result && !offline ? <ShareToGroup key={`s${q.id}`} questionId={q.id} /> : null}
       {error ? <ErrorText>{error}</ErrorText> : null}
     </Page>

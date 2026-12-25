@@ -85,12 +85,12 @@ class Practice
             $unit ??= Unit::find($task->unit_id);
             $kind = $task->kind === 'recap' ? 'revise' : $task->kind; // final-week recap is a revision sitting
         }
-        if ($kind !== 'mistakes' && ! $unit) {
+        if (! in_array($kind, ['mistakes', 'recap_week'], true) && ! $unit) {
             throw ValidationException::withMessages(['unit_id' => 'Choose a chapter to practise.']);
         }
 
         $active = PracticeSession::query()->where('student_id', $student->id)->where('status', 'active')->where('kind', $kind)
-            ->when($kind !== 'mistakes', fn ($q) => $q->where('unit_id', $unit->id))->latest('id')->first();
+            ->when(! in_array($kind, ['mistakes', 'recap_week'], true), fn ($q) => $q->where('unit_id', $unit->id))->latest('id')->first();
         if ($active) {
             return $active;
         }
@@ -102,6 +102,15 @@ class Practice
             }
 
             return PracticeSession::create(['student_id' => $student->id, 'status' => 'active', 'kind' => 'mistakes', 'size' => count($queue), 'queue' => $queue, 'level_start' => 1, 'level' => 1, 'level_best' => 1]);
+        }
+
+        if ($kind === 'recap_week') {
+            $queue = $this->recapQueue($student);
+            if (! $queue) {
+                throw new HttpResponseException(response()->json(['message' => 'No slips this week. Brilliant! Try a refresh session on an older chapter instead.', 'code' => 'nothing_to_recap'], 409));
+            }
+
+            return PracticeSession::create(['student_id' => $student->id, 'status' => 'active', 'kind' => 'recap_week', 'size' => count($queue), 'queue' => $queue, 'level_start' => 1, 'level' => 1, 'level_best' => 1]);
         }
 
         if ($this->pool($unit->id)->isEmpty()) {
@@ -182,7 +191,7 @@ class Practice
     private function pick(PracticeSession $s, Collection $attempts): ?Question
     {
         $seen = $attempts->pluck('question_id')->all();
-        if ($s->kind === 'mistakes') {
+        if (in_array($s->kind, ['mistakes', 'recap_week'], true)) {
             $id = collect($s->queue ?? [])->first(fn ($id) => ! in_array($id, $seen, true));
 
             return $id ? Question::find($id) : null;
@@ -242,6 +251,40 @@ class Practice
         ])->first();
 
         return Question::with('pattern')->find($best->id);
+    }
+
+    /**
+     * Sprint 17D: the weekly recap. This week's slips (wrong answers, and right answers given after a hint
+     * or as a guess) come back as the same idea in fresh numbers where possible: a variant of the same
+     * template, or another unseen question of the same type and level. At most 10, hardest first, so the
+     * recap ends on wins.
+     */
+    public function recapQueue(Student $student): array
+    {
+        $slips = PracticeAttempt::query()->with('question')->where('student_id', $student->id)->where('created_at', '>=', now()->subDays(7))
+            ->where('skipped', false)->where(fn ($w) => $w->where('correct', false)->orWhere('hints_used', '>', 0)->orWhere('confidence', 'guess'))
+            ->latest('id')->get()->unique('question_id')->take(10);
+        $seen = PracticeAttempt::query()->where('student_id', $student->id)->pluck('question_id')->all();
+        $queue = [];
+        foreach ($slips as $a) {
+            $q = $a->question;
+            if (! $q) {
+                continue;
+            }
+            $fresh = null;
+            if ($q->template_id && ($t = QuestionTemplate::query()->where('status', 'approved')->find($q->template_id))) {
+                $before = Question::query()->where('template_id', $t->id)->max('id') ?? 0;
+                if (app(Templates::class)->generate($t, 1) > 0) {
+                    $fresh = Question::query()->where('template_id', $t->id)->where('id', '>', $before)->value('id');
+                }
+            }
+            $fresh ??= Question::query()->tap(fn ($x) => Publishing::questions($x))->whereNotIn('id', [...$seen, ...array_column($queue, 'id')])
+                ->where('level', $q->level)->when($q->pattern_id, fn ($x) => $x->where('pattern_id', $q->pattern_id), fn ($x) => $x->where('topic_id', $q->topic_id))
+                ->inRandomOrder()->value('id');
+            $queue[] = ['id' => $fresh ?? $q->id, 'level' => $q->level];
+        }
+
+        return collect($queue)->sortByDesc('level')->pluck('id')->unique()->values()->all();
     }
 
     /**
@@ -387,7 +430,7 @@ class Practice
         $role = in_array($q->id, $steps['easier'] ?? [], true) ? 'easier' : (($steps['back'] ?? null) === $q->id ? 'back' : null);
         if ($role === 'easier' && $attempt->correct) {
             // A stepping stone answered right rebuilds the idea; it never moves the level up.
-        } elseif ($s->kind !== 'mistakes') { // a stepping stone missed too counts towards stepping down
+        } elseif (! in_array($s->kind, ['mistakes', 'recap_week'], true)) { // a stepping stone missed too counts towards stepping down
             $recent = $s->attempts()->orderByDesc('id')->get(['correct']);
             $wrongInARow = $recent->takeWhile(fn ($a) => ! $a->correct)->count();
             $to = self::nextLevel($from, $attempt->correct, $attempt->confidence, $attempt->hints_used, $wrongInARow, (int) $rules['max_level'], (int) $rules['down_after_wrong']);
@@ -468,6 +511,7 @@ class Practice
         $attempts = $s->attempts()->with('question:id,pattern_id')->get();
         $message = match (true) {
             $s->kind === 'mistakes' => __('practice.done.mistakes'),
+            $s->kind === 'recap_week' => __('practice.done.recap'),
             $s->level_best > $s->level_start => __('practice.done.climbed', ['from' => $s->level_start, 'to' => $s->level_best]),
             default => __('practice.done.steady', ['level' => $s->level]),
         };
