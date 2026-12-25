@@ -113,6 +113,46 @@ Done (25 Dec 2026):
 - **Credits in lessons:** CC BY models carry a credit line ("3D model “Animal cell” by AnatoCells, CC BY 4.0 (link). Labels and colours changed by MVA.") shown on the lesson's last scene in the app, and offline too.
 - Agreed 25 Dec 2026 and added to the sprint plan: personal skill score and readiness, stepping-stone questions, question-type map and gentle daily habit (Sprint 17); solve-with-me guided steps (Sprint 18). Guardrail added to CLAUDE.md.
 
+## End-of-sprint review (25 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| Parametric templates: variables, answer formula, misconception distractors, reviewed once | Built: 16A (#72). `TemplatesTest`, `SafeMathTest` |
+| Safe calculator: no AI, no code run | Built: 16A. Unsafe input refused (tested) |
+| Make a template from a checked question (AI proposes, expert approves) | Built: 16A. Offline mode gives a marked starting point |
+| Skeleton fingerprint and family; no repeat within the window | Built: 16B (#73). Practice, tests and mocks (16C). `DedupeTest` |
+| Duplicate check across topics, exams and past papers at scale | Built: 16B. MinHash buckets; `mva:question-index --scan` |
+| Freshness buffer per chapter, level and question type | Built: 16C (#74). `SupplyTest` |
+| Nightly refill 3:10 am: templates first, AI within budget | Built: 16C. HQ → Question supply |
+| Gargi's cheer when a chapter is nearly worked through | Built: 16C. Practice summary, app |
+| Model licences, credits; NC, ND and SA refused | Built: 16D (#75). `ModelLibraryTest` |
+| CI dependency audit failing on #71 | Fixed: 16A. Allow-list with reasons and review dates |
+| Agreed 25 Dec: skill score, stepping stones, question-type map, daily habit | Moved to Sprint 17 (in the sprint plan) |
+| Agreed 25 Dec: solve-with-me guided steps | Moved to Sprint 18 (in the sprint plan) |
+| JEE Advanced keys | Waiting, partly: 2020–2024 both papers and 2025 Paper 1 received; 2025 Paper 2 and 2026 still missing (provisional until then) |
+| NEET 2026 re-exam (21 June) paper and key | Waiting for Srini |
+| 3D models | Arriving: Biology list sent; Chemistry, Physics and Maths lists next |
+
+### Where MVA stands against the leaders
+- **Physics Wallah, Allen and Aakash** sell fixed banks and printed modules, and those run out for students who practise every day. MVA now makes checked fresh variants every night, with answers worked out exactly and the "why it tempts" note kept on every wrong option.
+- **Repeats:** the leaders treat "same question, new numbers" as new. MVA treats it as one family, keeps it to one question at a time, and checks for copies across every topic, exam and past paper.
+- **Supply:** the leaders plan banks per edition. MVA watches what real students have not yet seen and tops up the thin spots, starting with the level just above where students are.
+- **Assets:** MVA records the licence and credit of every 3D model and refuses licences it cannot use.
+
+### Learning lens
+- Students who practise daily never run dry. Each refill brings new numbers for the same skill, so they learn the method, not the answer.
+- The same misconception can come back in a fresh question, so a trap is truly learned rather than remembered.
+- Still open: the personal skill score with "focus here next", stepping-stone questions after a wrong answer (S17), and guided solve-with-me (S18).
+
+### Learner promises
+- **Adaptive toughness:** refill favours the next level up for active students, so a right answer always has a harder fresh question waiting.
+- **Cheering:** Gargi turns a worked-through chapter into a win and promises fresh questions.
+- **Morning and night tips:** unchanged; template variants carry the same "why it tempts" notes that feed the trap tips.
+
+### Tracker
+`docs/sprints/leader-tracker.md` Sprint 16 rows are marked Built, with the end-of-sprint learning-lens note.
+
 ## Sources
 - PW NEET dropper test series (28,000+ PW-curated questions): https://www.pw.live/neet/dropper/test-series/6954b7aace1b36409b47b25a-online
 - PW JEE dropper test series (fixed series counts): https://www.pw.live/iit-jee/dropper/test-series
