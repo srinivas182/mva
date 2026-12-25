@@ -54,6 +54,7 @@ class SteppingTest extends TestCase
         $this->assertNotNull($s->steps['back']);
         $this->assertSame(18, $s->size); // the sitting grows by the stepping stones
 
+        $this->assertSame(['asked' => 1, 'total' => 15], array_intersect_key(app(Practice::class)->step($s->fresh())['progress'], ['asked' => 0, 'total' => 0])); // a side step: the count stays
         [$q1] = $this->answer($s, true);
         $this->assertSame('easier', $q1['step']);
         $this->assertLessThan(3, $q1['level']);

@@ -50,7 +50,14 @@ export default function TopicShow({ topic, linked, suggestions, patterns, pack, 
     const active = runs.some((r) => r.status === 'queued' || r.status === 'running');
     usePoll(4000, {}, { autoStart: active });
 
-    const generate = () => router.post('/hq/generation', { topic_ids: [topic.id], include_pack: true }, { preserveScroll: true });
+    const generate = () => router.post('/hq/generation', { topic_ids: [topic.id], include_pack: true, video_set: true }, { preserveScroll: true });
+    // Sprint 18B: only the video chunks the topic does not have yet.
+    const videoSet = () =>
+        router.post(
+            '/hq/generation',
+            { topic_ids: [topic.id], include_pack: false, video_set: true, levels: [1], per_level: 1 },
+            { preserveScroll: true },
+        );
     const link = (id: number) => router.post(`/hq/topics/${topic.id}/link`, { target_id: id }, { preserveScroll: true });
 
     return (
@@ -63,9 +70,14 @@ export default function TopicShow({ topic, linked, suggestions, patterns, pack, 
             ]}
             description={`${topic.exam.name} · ${topic.subject} · ${topic.unit.title}`}
             actions={
-                <Button onClick={generate} disabled={active}>
-                    {active ? 'Generating…' : patterns.length ? 'Generate more' : 'Generate content'}
-                </Button>
+                <div className="flex gap-2">
+                    <Button variant="outline" onClick={videoSet} disabled={active}>
+                        Make the video set
+                    </Button>
+                    <Button onClick={generate} disabled={active}>
+                        {active ? 'Generating…' : patterns.length ? 'Generate more' : 'Generate content'}
+                    </Button>
+                </div>
             }
         >
             {runs.length > 0 && (

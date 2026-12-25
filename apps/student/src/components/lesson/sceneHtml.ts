@@ -23,7 +23,8 @@ export type PlayerCommand =
   | { type: 'seek'; t: number }
   | { type: 'rays'; id: string; objectDistance: number }
   | { type: 'camera' }
-  | { type: 'view' };
+  | { type: 'view' }
+  | { type: 'rate'; value: number };
 
 export interface ScenePlayerHandle {
   send: (cmd: PlayerCommand) => void;

@@ -15,6 +15,7 @@ use App\Models\Topic;
 use App\Models\Unit;
 use App\Models\VideoHosting;
 use App\Services\Content\Publishing;
+use App\Services\Content\VideoSet;
 use App\Services\Identity\Phone;
 use App\Services\Media\LessonScenes;
 use App\Services\Outcomes\StudyTime;
@@ -38,7 +39,8 @@ class LessonCatalog
         $topics = Topic::query()->where('unit_id', $unit->id)->orderBy('position')->pluck('id');
 
         return Publishing::items(ContentItem::query()->where('type', ContentType::LessonScript))
-            ->whereIn('topic_id', $topics)->with(['group', 'topic.unit.subject'])->orderBy('topic_id')->orderBy('id')->get(); // one query each, not one per lesson
+            ->whereIn('topic_id', $topics)->with(['group', 'topic.unit.subject'])->orderBy('topic_id')->orderBy('id')->get() // one query each, not one per lesson
+            ->sortBy(fn (ContentItem $i) => [$topics->search($i->topic_id), VideoSet::order($i), $i->id])->values(); // Sprint 18B: topic by topic, chunks in order
     }
 
     public function forUnit(Unit $unit, Student $student): array
@@ -51,10 +53,46 @@ class LessonCatalog
 
             return [
                 'id' => $item->id, 'title' => $p['title'], 'minutes' => $p['minutes'], 'scenes' => count($p['scenes']),
+                'chunk' => $p['chunk'], 'chunk_label' => $p['chunk_label'], 'topic' => $p['topic'],
                 'download_bytes' => $p['download']['bytes'], 'has_video' => $p['video'] !== null, 'sample' => $p['sample'],
                 'progress' => $this->progressOf($progress->get($item->id), count($p['scenes'])),
             ];
         })->values()->all();
+    }
+
+    /** Sprint 18B: the topic's video set, in order, so the student can move between chunks. */
+    private function setOf(ContentItem $item): array
+    {
+        if (! $item->topic_id) {
+            return [];
+        }
+
+        return Publishing::items(ContentItem::query()->where('type', ContentType::LessonScript))->where('topic_id', $item->topic_id)->get()
+            ->sortBy(fn (ContentItem $i) => [VideoSet::order($i), $i->id])->values()
+            ->map(fn (ContentItem $i) => [
+                'id' => $i->id, 'chunk' => VideoSet::kindOf($i), 'label' => VideoSet::CHUNKS[VideoSet::kindOf($i)]['label'] ?? 'Lesson',
+                'title' => (string) ($i->body['title'] ?? ''), 'scenes' => count($i->body['scenes'] ?? []),
+            ])->all();
+    }
+
+    /** Sprint 18B: a board scene from lines of working, each line arriving in turn across the narration. */
+    public static function boardScene(array $steps, float $duration): array
+    {
+        $steps = array_values(array_slice(array_filter(array_map('strval', $steps), fn ($x) => trim($x) !== ''), 0, 10));
+        $gap = max(1.0, ($duration - 2) / max(1, count($steps)));
+        $last = count($steps) - 1;
+
+        return [
+            'version' => 1, 'duration' => $duration, 'background' => '#eef3f4', 'camera' => 'front',
+            'objects' => [[
+                'id' => 'board', 'kind' => 'board', 'position' => [0, 1.0, 0], 'width' => 4.4,
+                'steps' => array_map(fn ($text, $k) => array_filter([
+                    't' => round(0.8 + $k * $gap, 2), 'text' => $text,
+                    'math' => (bool) preg_match('/\\\\|\\^|_/', $text) ?: null, 'highlight' => $k === $last ? true : null,
+                ], fn ($v) => $v !== null), $steps, array_keys($steps)),
+            ]],
+            'events' => [],
+        ];
     }
 
     /** Everything the player needs, for streaming or for a download. */
@@ -71,10 +109,16 @@ class LessonCatalog
                 }
             }
 
+            $duration = (float) ($docs->get($i)?->duration ?: LessonScenes::durationFor((string) ($s['narration'] ?? '')));
+            // Sprint 18B: a scene with board steps and no 3D scene yet plays as a board, the steps spread across the narration.
+            if (! $doc && ! empty($s['board_steps'])) {
+                $doc = self::boardScene($s['board_steps'], $duration);
+            }
+
             return [
                 'index' => $i,
                 'narration' => (string) ($s['narration'] ?? ''),
-                'duration' => (float) ($docs->get($i)?->duration ?: LessonScenes::durationFor((string) ($s['narration'] ?? ''))),
+                'duration' => $duration,
                 'doc' => $doc,
                 'checkpoint' => $s['checkpoint_question'] ?? null,
             ];
@@ -103,6 +147,10 @@ class LessonCatalog
         return [
             'id' => $item->id,
             'title' => (string) ($item->body['title'] ?? $item->group?->title ?? 'Lesson'),
+            // Sprint 18B: which part of the topic's video set this is.
+            'chunk' => VideoSet::kindOf($item), 'chunk_label' => VideoSet::CHUNKS[VideoSet::kindOf($item)]['label'] ?? 'Lesson',
+            'topic' => $item->topic?->title,
+            'set' => $this->setOf($item),
             'subject' => $subject,
             'unit_id' => $item->topic?->unit_id,
             'teacher' => ['name' => $teacher['name'], 'label' => "{$teacher['name']}, your AI {$subject} teacher", 'tribute' => $teacher['tribute']],

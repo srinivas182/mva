@@ -717,6 +717,9 @@ export const en = {
     back: 'Back',
   },
   lesson: {
+    videoSet: 'Parts of this topic',
+    slower: 'Slower',
+    normalPace: 'Normal pace',
     loading: 'Opening your lesson…',
     demo: 'Demo lesson: for testing the app, not yet real teaching content.',
     scene: (n: number, total: number) => `Scene ${n} of ${total}`,

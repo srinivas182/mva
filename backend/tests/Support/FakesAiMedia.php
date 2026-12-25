@@ -71,6 +71,15 @@ trait FakesAiMedia
                 'examiner_card' => ['what_gets_asked' => ['Image position'], 'common_traps' => [], 'time_savers' => []],
                 'lesson_script' => [['order' => 1, 'narration' => 'Light enters a lens.', 'visual' => 'Convex lens', 'models_needed' => ['convex lens'], 'checkpoint_question' => null]],
             ]),
+            "{$base}/v1/lessons/chunk" => function (Request $request) {
+                $d = $request->data();
+                $what = $d['pattern']['name'] ?? $d['context']['topic'];
+
+                return Http::response(['kind' => $d['kind'], 'title' => ucfirst($d['kind']).": {$what}", 'scenes' => [
+                    ['order' => 1, 'narration' => "In this {$d['kind']} part we look at {$what}.", 'visual' => 'Board', 'models_needed' => [],
+                        'board_steps' => ['f = +10 cm, u = -30 cm', '\\frac{1}{v} = \\frac{1}{f} + \\frac{1}{u}', 'v = +15 cm'], 'checkpoint_question' => $d['kind'] === 'recap' ? null : 'What is v?'],
+                ]]);
+            },
             "{$base}/v1/generate/questions" => function (Request $request) {
                 $data = $request->data();
                 $questions = [];

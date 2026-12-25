@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\GenerationRun;
 use App\Services\Content\ContentGenerator;
+use App\Services\Content\VideoSet;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -28,6 +29,9 @@ class GenerateTopicContent implements ShouldQueue
         $generator->ensurePatterns($topic, (bool) ($run->options['refresh_patterns'] ?? false));
         if ($run->options['include_pack'] ?? true) {
             $generator->generatePack($topic, $run);
+        }
+        if ($run->options['video_set'] ?? false) {
+            app(VideoSet::class)->generate($topic->fresh(), $run); // Sprint 18B: the six-chunk video set
         }
 
         $patterns = $topic->patterns()->where('is_active', true)->get();

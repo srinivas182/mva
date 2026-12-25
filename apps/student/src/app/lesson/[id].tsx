@@ -3,7 +3,7 @@ import { colors, radius, spacing } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { reportSlow } from '@/lib/reporting';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { RayDiagram2D } from '@/components/lesson/RayDiagram2D';
 import { ScenePlayer } from '@/components/lesson/ScenePlayer';
 import type { PlayerEvent, ScenePlayerHandle } from '@/components/lesson/sceneHtml';
@@ -36,6 +36,7 @@ export default function LessonScreen() {
   const [error, setError] = useState<string | null>(null);
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const [slower, setSlower] = useState(false); // Sprint 18B: a slower pace for students who want more time
   const [mode, setMode] = useState<'3d' | '2d'>('3d');
   const [noGl, setNoGl] = useState(false);
   const [moved, setMoved] = useState<{ idx: number; d: number } | null>(null);
@@ -79,8 +80,9 @@ export default function LessonScreen() {
     if (!lesson || !scene?.doc || !booted.current || !quality) return;
     const models = offlineModels ?? Object.fromEntries(lesson.models.map((m) => [String(m.id), m.url]));
     player.current?.send({ type: 'load', doc: scene.doc, models, autoplay: true, quality });
+    player.current?.send({ type: 'rate', value: slower ? 0.8 : 1 });
     setPlaying(true);
-  }, [lesson, scene, offlineModels, quality]);
+  }, [lesson, scene, offlineModels, quality, slower]);
 
   useEffect(() => {
     loadScene();
@@ -214,6 +216,29 @@ export default function LessonScreen() {
     >
       <Protect />
       {lesson.sample ? <Text style={styles.demo}>{t.lesson.demo}</Text> : null}
+      {lesson.set && lesson.set.length > 1 ? (
+        // Sprint 18B: the topic's video set: short chunks, in order.
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chips}
+          accessibilityLabel={t.lesson.videoSet}
+        >
+          {lesson.set.map((c) => (
+            <Pressable
+              key={c.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: c.id === lesson.id }}
+              onPress={() => c.id !== lesson.id && router.replace({ pathname: '/lesson/[id]', params: { id: String(c.id) } })}
+              style={[styles.chip, c.id === lesson.id && styles.chipOn]}
+            >
+              <Text style={[styles.chipText, c.id === lesson.id && styles.chipTextOn]} numberOfLines={1}>
+                {c.chunk === 'solve' ? c.title : c.label}
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
 
       <View style={styles.stage}>
         {show3d ? (
@@ -263,6 +288,20 @@ export default function LessonScreen() {
         </View>
       ) : null}
       {noGl && scene.doc ? <Lead muted>{t.lesson.noGl}</Lead> : null}
+      {show3d ? (
+        <View style={styles.row}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: slower }}
+            onPress={() => {
+              player.current?.send({ type: 'rate', value: slower ? 1 : 0.8 });
+              setSlower(!slower);
+            }}
+          >
+            <Text style={styles.link}>{slower ? t.lesson.normalPace : t.lesson.slower}</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {lesson.models.some((m) => m.label) && show3d ? <Text style={styles.small}>{t.lesson.aiModel}</Text> : null}
 
       <Card>
@@ -315,6 +354,11 @@ export default function LessonScreen() {
 }
 
 const styles = StyleSheet.create({
+  chips: { gap: 8, paddingVertical: 4 },
+  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: '#D5E3E3', maxWidth: 240 },
+  chipOn: { backgroundColor: colors.primaryDeep, borderColor: colors.primaryDeep },
+  chipText: { color: colors.text, fontFamily: fonts.strong, fontSize: 13 },
+  chipTextOn: { color: '#fff' },
   flex: { flex: 1 },
   center: { alignItems: 'center', gap: spacing.md },
   teacher: { color: colors.gold, fontFamily: fonts.strong, fontSize: 14 },

@@ -38,6 +38,7 @@ class ContentGenerator
             'per_level' => max(1, min(5, (int) ($options['per_level'] ?? 2))),
             'include_pack' => (bool) ($options['include_pack'] ?? true),
             'refresh_patterns' => (bool) ($options['refresh_patterns'] ?? false),
+            'video_set' => (bool) ($options['video_set'] ?? false), // Sprint 18B
         ];
         $run = GenerationRun::create([
             'topic_id' => $topic->id, 'status' => 'queued', 'options' => $options, 'requested_by' => $user?->id,

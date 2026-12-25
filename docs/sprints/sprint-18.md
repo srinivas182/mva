@@ -64,6 +64,16 @@ Done (25 Dec 2026):
 - The student app's embedded scene player was rebuilt, so these scenes play offline too.
 - Screenshot: `docs/sprints/walkthroughs/sprint-18/18a-board-graph-equation.jpg`.
 
+## Progress — Sprint 18B (topic video set, ask on every scene, pace, side steps)
+
+- **Video set per topic.** HQ can make the six short chunks for a topic in one go (exam page: "Video set (6 short chunks)", on by default; topic page: "Make the video set"). Concept, examiner's view, one solve-with-me per active question type (most-asked first), tricks, traps and a 60-second recap. Each chunk is a lesson script with board working, checked like every other lesson; only missing chunks are made.
+- **Plays in order.** The chapter's lessons are sorted by topic, then chunk. Inside a lesson, a row of chips shows the parts of the topic so the student can move between them.
+- **Board scenes from working.** A chunk scene with board steps and no hand-made scene plays as a board that writes the working line by line in time with the voice.
+- **Ask about this scene.** The existing "Ask Kanad" box already sends the lesson and scene, so no second button was added (one way to ask, not two).
+- **Slower pace.** "Slower" plays the scene at 0.8× (back to normal with one tap); the choice carries to the next scene.
+- **Side steps.** Stepping stones after a wrong answer no longer grow the question count: progress shows the planned questions only.
+- Checks: PHP 371 passed; app 32, scene engine 19, AI 74 passed; lint and types clean.
+
 ## Sources
 - Physics Wallah, Yakeen NEET English 2026 batch page: https://www.pw.live/neet/dropper/batches/yakeen-neet-english-2026-319303
 - Physics Wallah, Arjuna NEET 4.0 2026 batch page: https://www.pw.live/neet/class-11/batches/arjuna-neet-4-0-2026-687868

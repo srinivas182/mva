@@ -166,7 +166,9 @@ class Practice
             'question' => self::questionPayload($question) + ['from_notebook' => $returning,
                 // Sprint 17C: "a step back" or "the same idea again".
                 'step' => in_array($question->id, $s->steps['easier'] ?? [], true) ? 'easier' : (($s->steps['back'] ?? null) === $question->id ? 'back' : null)],
-            'progress' => ['asked' => $attempts->count(), 'total' => $s->size, 'level' => $s->level, 'max_level' => (int) $this->rules()['max_level']],
+            // Sprint 18B (walkthrough): stepping stones are a side step, so the count does not grow under the student.
+            'progress' => ['asked' => max(0, $attempts->count() - (int) ($s->summary['stepping_done'] ?? 0)), 'total' => $s->size - (int) ($s->summary['stepping_added'] ?? 0),
+                'level' => $s->level, 'max_level' => (int) $this->rules()['max_level']],
         ];
     }
 
@@ -446,6 +448,9 @@ class Practice
         }
 
         $planned = false;
+        if ($role) {
+            $s->update(['summary' => array_merge($s->summary ?? [], ['stepping_done' => ($s->summary['stepping_done'] ?? 0) + 1])]);
+        }
         if ($role === 'back') {
             $s->update(['steps' => null]);
         } elseif ($role === null && ! $attempt->correct && ! $attempt->skipped && in_array($s->kind, ['practice', 'revise'], true)) {
