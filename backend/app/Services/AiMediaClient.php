@@ -149,6 +149,12 @@ class AiMediaClient
         return $this->post('/v1/lessons/chunk', ['context' => $context, 'kind' => $kind] + $extra, 300);
     }
 
+    /** Sprint 19D: English–Kannada science words for a chapter. */
+    public function glossary(array $payload): array
+    {
+        return $this->post('/v1/glossary/draft', $payload, 120);
+    }
+
     /** Sprint 19B: links between a chapter's topics. */
     public function conceptMap(array $payload): array
     {

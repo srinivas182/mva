@@ -148,6 +148,29 @@ function ChapterPackCards({ pack }: { pack: ChapterPackView }) {
         </View>
       ) : null}
 
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>{t.ncert.title}</Text>
+        <Text style={styles.small}>{pack.ncert.ready ? t.ncert.lead(pack.ncert.lines_asked) : t.ncert.soon}</Text>
+        {pack.ncert.ready ? (
+          <Button
+            title={t.ncert.start}
+            kind="secondary"
+            onPress={() => router.push({ pathname: '/practice', params: { kind: 'ncert', unit: String(pack.chapter.id) } })}
+          />
+        ) : null}
+      </View>
+
+      {pack.glossary > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/glossary', params: { unit: String(pack.chapter.id) } })}
+          style={styles.card}
+        >
+          <Text style={styles.cardTitle}>{t.glossary.title}</Text>
+          <Text style={styles.small}>{t.glossary.open(pack.glossary)}</Text>
+        </Pressable>
+      ) : null}
+
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push({ pathname: '/revision/[unit]', params: { unit: String(pack.chapter.id) } })}

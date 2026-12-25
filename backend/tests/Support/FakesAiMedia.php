@@ -71,6 +71,9 @@ trait FakesAiMedia
                 'examiner_card' => ['what_gets_asked' => ['Image position'], 'common_traps' => [], 'time_savers' => []],
                 'lesson_script' => [['order' => 1, 'narration' => 'Light enters a lens.', 'visual' => 'Convex lens', 'models_needed' => ['convex lens'], 'checkpoint_question' => null]],
             ]),
+            "{$base}/v1/glossary/draft" => Http::response(['terms' => [
+                ['term_en' => 'Focal length', 'term_kn' => 'ನಾಭಿ ದೂರ', 'meaning_en' => 'Distance from the lens to its focus.', 'meaning_kn' => 'ಮಸೂರದಿಂದ ನಾಭಿಯವರೆಗಿನ ದೂರ.', 'example' => 'f = 10 cm'],
+            ]]),
             "{$base}/v1/chapters/concept-map" => function (Request $request) {
                 $ids = array_column($request->data()['topics'], 'id');
 

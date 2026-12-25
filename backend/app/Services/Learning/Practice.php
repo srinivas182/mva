@@ -104,6 +104,16 @@ class Practice
             return PracticeSession::create(['student_id' => $student->id, 'status' => 'active', 'kind' => 'mistakes', 'size' => count($queue), 'queue' => $queue, 'level_start' => 1, 'level' => 1, 'level_best' => 1]);
         }
 
+        if ($kind === 'ncert') {
+            // Sprint 19D: NCERT lines asked before.
+            $queue = app(Ncert::class)->queue($student, $unit);
+            if (! $queue) {
+                throw new HttpResponseException(response()->json(['message' => 'NCERT line practice for this chapter opens once its NCERT lines are tagged. Practise the chapter for now.', 'code' => 'ncert_not_ready'], 409));
+            }
+
+            return PracticeSession::create(['student_id' => $student->id, 'unit_id' => $unit->id, 'status' => 'active', 'kind' => 'ncert', 'size' => count($queue), 'queue' => $queue, 'level_start' => 1, 'level' => 1, 'level_best' => 1]);
+        }
+
         if ($kind === 'recap_week') {
             $queue = $this->recapQueue($student);
             if (! $queue) {
@@ -195,7 +205,7 @@ class Practice
     private function pick(PracticeSession $s, Collection $attempts): ?Question
     {
         $seen = $attempts->pluck('question_id')->all();
-        if (in_array($s->kind, ['mistakes', 'recap_week'], true)) {
+        if (in_array($s->kind, ['mistakes', 'recap_week', 'ncert'], true)) {
             $id = collect($s->queue ?? [])->first(fn ($id) => ! in_array($id, $seen, true));
 
             return $id ? Question::find($id) : null;
@@ -438,7 +448,7 @@ class Practice
         $role = in_array($q->id, $steps['easier'] ?? [], true) ? 'easier' : (($steps['back'] ?? null) === $q->id ? 'back' : null);
         if ($role === 'easier' && $attempt->correct) {
             // A stepping stone answered right rebuilds the idea; it never moves the level up.
-        } elseif (! in_array($s->kind, ['mistakes', 'recap_week'], true)) { // a stepping stone missed too counts towards stepping down
+        } elseif (! in_array($s->kind, ['mistakes', 'recap_week', 'ncert'], true)) { // a stepping stone missed too counts towards stepping down
             $recent = $s->attempts()->orderByDesc('id')->get(['correct']);
             $wrongInARow = $recent->takeWhile(fn ($a) => ! $a->correct)->count();
             $to = self::nextLevel($from, $attempt->correct, $attempt->confidence, $attempt->hints_used, $wrongInARow, (int) $rules['max_level'], (int) $rules['down_after_wrong']);
@@ -509,6 +519,7 @@ class Practice
             ])->values()->all() : [],
             'solution' => array_values($q->solution_steps ?? []),
             'concept' => $q->concept,
+            'ncert' => Ncert::refFor($q), // Sprint 19D: "Read in your NCERT: page, lines" (never the text)
             'credit' => Contributing::publicCredit($q->contributor_id), // Sprint 13: "Question by …" when the contributor chose it
         ];
     }

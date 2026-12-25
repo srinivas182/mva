@@ -113,6 +113,19 @@ From the sprint plan (S19, Scale), with the agreements of 25 Dec 2026:
   Every wrong option has its tempting reason, the right option is rotated across A–D, and each topic has a pack. With the Physics demo, a NEET mini mock can now be built, so Asha's mock is walked in the S19 end review.
 - Checks: `RevisionTest`; PHP suite and app tests pass; lint and types clean.
 
+## Progress — Sprint 19D (NCERT line-by-line, English–Kannada glossary)
+
+- **NCERT references, never text.** A question or past question can carry its NCERT reference: book (the 13 Class 11–12 books, `config/ncert.php`), chapter, page and lines. Reviewers set and approve it on the question's review page; AI suggestions appear as "Suggested by AI" with an Approve button. Feedback after an answer shows "Read it in your NCERT: Class 12 Physics Part I, chapter 9, page 214, lines 8–14".
+- **NCERT lines asked before.** A chapter pack card and a practice kind, `ncert`, that serves questions whose NCERT lines overlap lines past papers already asked: most-asked lines first, easier levels first within a line, questions already answered right skipped. Until the lines are tagged, the card says so and the practice answers kindly (`ncert_not_ready`).
+- **Tagging waits for the NCERT PDFs.** When the zip arrives, the books stay in the workspace only (never committed). Page and line numbers are worked out there, and AI suggestions go to reviewers.
+- **English–Kannada glossary.** HQ → Glossary: AI drafts 20 terms per chapter, giving:
+  - the Kannada term as in Karnataka textbooks
+  - a meaning in simple English and in simple Kannada
+  - an example
+
+  An expert edits and approves each term, and drafting again skips terms already there. Students see approved terms only: in the chapter pack ("Science words: English and Kannada") and on a glossary screen with search in either language. Tap-any-term inside lessons comes in S24.
+- Checks: `NcertGlossaryTest`; AI glossary tests; PHP, AI and app suites pass; lint and types clean.
+
 ## Sources
 - PW mind maps: https://www.pw.live/neet/exams/neet-physics-mind-maps, https://www.pw.live/neet/exams/biology-mind-maps, https://www.pw.live/neet/exams/work-energy-and-power-neet-mindmaps
 - PW NCERT Punch: https://store.pw.live/blogs/neet-exams/how-ncert-objective-punch-chemistry-book-covers-every-ncert-line-as-an-mcq

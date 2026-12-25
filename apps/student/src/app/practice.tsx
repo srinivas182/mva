@@ -76,10 +76,14 @@ export default function Practice() {
           show(s.next);
         },
         async (e) => {
-          if (e instanceof ApiError && (e.code === 'practice_not_ready' || e.code === 'nothing_due')) return setBlocked(e.message);
+          if (
+            e instanceof ApiError &&
+            (e.code === 'practice_not_ready' || e.code === 'nothing_due' || e.code === 'ncert_not_ready' || e.code === 'nothing_to_recap')
+          )
+            return setBlocked(e.message);
           // No signal: practise from the pack on the phone, if there is one.
           const pack =
-            !(e instanceof ApiError) && params.unit && params.kind !== 'mistakes' && params.kind !== 'recap_week'
+            !(e instanceof ApiError) && params.unit && params.kind !== 'mistakes' && params.kind !== 'recap_week' && params.kind !== 'ncert'
               ? await loadPracticePack(Number(params.unit))
               : null;
           if (!pack) return setError(e instanceof ApiError ? e.message : t.common.offline);
@@ -241,7 +245,7 @@ export default function Practice() {
           title={P.label(state.session.chapter, state.session.kind)}
           onClose={stop}
           busy={busy}
-          right={state.session.kind === 'mistakes' ? null : <Ladder level={level} max={p.max_level} />}
+          right={state.session.kind === 'mistakes' || state.session.kind === 'ncert' ? null : <Ladder level={level} max={p.max_level} />}
           count={P.of(Math.min(p.asked + 1, p.total), p.total)}
           progress={(p.asked + (result ? 1 : 0)) / p.total}
         />
@@ -499,6 +503,12 @@ function Feedback({
           ))}
         </View>
       )}
+      {result.ncert ? (
+        <Card>
+          <Text style={styles.sectionTitle}>{P.ncert}</Text>
+          <Text style={styles.solutionText}>{result.ncert.label}</Text>
+        </Card>
+      ) : null}
       {guided ? (
         <GuidedSolve steps={result.solution} concept={result.concept} api={api} attemptId={result.attempt_id ?? null} online={online} />
       ) : null}

@@ -274,6 +274,7 @@ export const en = {
     whyNot: (label: string) => `Why not ${label}?`,
     yourChoice: 'Your choice',
     solution: 'Worked solution',
+    ncert: 'Read it in your NCERT',
     scene: {
       show: 'See it',
       hide: 'Hide the scene',
@@ -838,6 +839,20 @@ export const en = {
     testLead: '30 fresh questions across all these chapters, about 40 minutes.',
     testDone: (score: number, max: number) => `Last time: ${score} of ${max}. A new test always has fresh questions.`,
     testStart: 'Start the part test',
+  },
+  ncert: {
+    title: 'NCERT lines asked before',
+    lead: (n: number) => `${n} NCERT lines from this chapter were asked in past papers. Practise questions on exactly those lines.`,
+    soon: "NCERT line practice opens once this chapter's NCERT lines are tagged.",
+    start: 'Practise NCERT lines',
+  },
+  glossary: {
+    title: 'Science words: English and Kannada',
+    lead: 'Every important word in both languages, with a simple meaning. Checked by a teacher.',
+    open: (n: number) => `${n} words in this chapter`,
+    search: 'Search a word in English or Kannada',
+    empty: 'No words yet for this. Teachers are adding them.',
+    example: (x: string) => `Example: ${x}`,
   },
   chapterPack: {
     topics: 'Topics',

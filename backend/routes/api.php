@@ -116,6 +116,7 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.pa
     Route::get('units/{unit}/topics', [PackController::class, 'unit'])->name('unit');
     Route::get('units/{unit}/pack', [PackController::class, 'chapter'])->name('chapter');
     Route::get('units/{unit}/revision', [PackController::class, 'revision'])->name('revision');
+    Route::get('glossary', [PackController::class, 'glossary'])->name('glossary');
     Route::get('topics/{topic}/pack', [PackController::class, 'show'])->name('show');
     Route::post('topics/{topic}/pack/done', [PackController::class, 'done'])->middleware('throttle:task-done')->name('done');
 });

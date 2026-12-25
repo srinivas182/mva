@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\GlossaryTerm;
 use App\Models\Student;
 use App\Models\Topic;
 use App\Models\Unit;
@@ -54,6 +55,19 @@ class PackController extends Controller
 
         return Pdf::loadView('packs.cheatsheet', $data)->setPaper('a4')->setOption(['isRemoteEnabled' => false, 'isFontSubsettingEnabled' => true])
             ->download('MVA cheat sheet - '.Str::slug($unit->title).'.pdf');
+    }
+
+    /** Sprint 19D: approved English–Kannada science words, for a chapter or a search across chapters. */
+    public function glossary(Request $request): JsonResponse
+    {
+        $d = $request->validate(['unit_id' => ['nullable', 'integer', 'exists:units,id'], 'q' => ['nullable', 'string', 'max:60']]);
+        $terms = GlossaryTerm::query()->where('status', 'approved')
+            ->when($d['unit_id'] ?? null, fn ($q, $u) => $q->where('unit_id', $u))
+            ->when($d['q'] ?? null, fn ($q, $t) => $q->where(fn ($w) => $w->where('term_en', 'like', "%{$t}%")->orWhere('term_kn', 'like', "%{$t}%")))
+            ->with('unit:id,title')->orderBy('term_en')->limit(200)->get()
+            ->map(fn (GlossaryTerm $g) => $g->only(['id', 'term_en', 'term_kn', 'meaning_en', 'meaning_kn', 'example']) + ['chapter' => $g->unit?->title]);
+
+        return response()->json(['terms' => $terms]);
     }
 
     /** Sprint 19C: the revision pack for the part of the syllabus this chapter belongs to. */

@@ -12,6 +12,7 @@ use App\Http\Controllers\Hq\ExamChecklistController;
 use App\Http\Controllers\Hq\ExamController;
 use App\Http\Controllers\Hq\ExamDayController;
 use App\Http\Controllers\Hq\GenerationController;
+use App\Http\Controllers\Hq\GlossaryController;
 use App\Http\Controllers\Hq\GroupController;
 use App\Http\Controllers\Hq\IntegrationController;
 use App\Http\Controllers\Hq\ItemsController;
@@ -46,6 +47,7 @@ use App\Http\Controllers\Media\VideoTestController;
 use App\Http\Controllers\ParentConsentController;
 use App\Http\Controllers\PlayTestController;
 use App\Http\Controllers\Review\DoubtQueueController;
+use App\Http\Controllers\Review\NcertController;
 use App\Http\Controllers\Review\ReviewController;
 use App\Http\Controllers\Review\TemplateController;
 use Illuminate\Support\Facades\Route;
@@ -85,6 +87,10 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-conten
     Route::post('questions/{question}/decision', [ReviewController::class, 'decideQuestion'])->name('questions.decide');
     Route::put('questions/{question}', [ReviewController::class, 'updateQuestion'])->name('questions.update');
     Route::post('questions/{question}/scene', [ReviewController::class, 'questionScene'])->name('questions.scene');
+    // Sprint 19D: NCERT references (page and lines, never the text).
+    Route::post('questions/{question}/ncert', [NcertController::class, 'store'])->name('questions.ncert');
+    Route::post('ncert/{ref}/approve', [NcertController::class, 'approve'])->name('ncert.approve');
+    Route::delete('ncert/{ref}', [NcertController::class, 'destroy'])->name('ncert.destroy');
     Route::get('items/{item}', [ReviewController::class, 'showItem'])->name('items.show');
     Route::post('items/{item}/decision', [ReviewController::class, 'decideItem'])->name('items.decide');
     Route::put('items/{item}', [ReviewController::class, 'updateItem'])->name('items.update');
@@ -217,6 +223,11 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
 
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
     Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
+    // Sprint 19D: English–Kannada glossary.
+    Route::get('glossary', [GlossaryController::class, 'index'])->name('glossary.index');
+    Route::post('glossary/units/{unit}/draft', [GlossaryController::class, 'draft'])->middleware(['feature:content_ai', 'throttle:10,1'])->name('glossary.draft');
+    Route::put('glossary/{term}', [GlossaryController::class, 'update'])->name('glossary.update');
+    Route::delete('glossary/{term}', [GlossaryController::class, 'destroy'])->name('glossary.destroy');
     // Sprint 18D: the improvement promise.
     Route::get('promise', [PromiseController::class, 'index'])->name('promise.index');
     Route::post('promise/rules', [PromiseController::class, 'rules'])->name('promise.rules');
