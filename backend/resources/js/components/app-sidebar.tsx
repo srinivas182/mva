@@ -15,6 +15,7 @@ import {
     Flag,
     FlagTriangleRight,
     FlaskConical,
+    Gauge,
     Globe,
     GraduationCap,
     HandHeart,
@@ -75,6 +76,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Exam checklist', url: '/hq/exam-checklist', icon: ListChecks });
     if (can?.manage) items.push({ title: 'Outcomes', url: '/hq/outcomes', icon: TrendingUp });
     if (can?.manage) items.push({ title: 'Question supply', url: '/hq/supply', icon: Layers });
+    if (can?.manage) items.push({ title: 'Question quality', url: '/hq/items', icon: Gauge });
     if (can?.manage) items.push({ title: 'Pilots', url: '/hq/pilots', icon: FlaskConical });
     if (can?.manage) items.push({ title: 'System health', url: '/hq/system', icon: Activity });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });

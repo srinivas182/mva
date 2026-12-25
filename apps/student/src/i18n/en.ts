@@ -601,6 +601,8 @@ export const en = {
   },
   report: {
     open: 'Report a problem',
+    looksRight: 'Looks right',
+    checked: 'Marked as checked',
     title: 'What is wrong?',
     lead: 'Our team checks every report and fixes it. Thank you for helping every student.',
     viewNote: 'If the 3D looks wrong or unclear, we also send a small picture of what you see now, so the expert sees it too.',

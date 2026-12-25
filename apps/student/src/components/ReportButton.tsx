@@ -34,7 +34,8 @@ export function ReportButton({
   /** Sprint 13D: a 3D scene sends what the student was looking at (camera, moment and a small picture). */
   captureView?: () => Promise<{ view: ReportView; image: string | null } | null>;
 }) {
-  const { api } = useSession();
+  const { api, student } = useSession();
+  const [checked, setChecked] = useState(false);
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [note, setNote] = useState('');
@@ -69,11 +70,32 @@ export function ReportButton({
 
   if (done) return <Text style={styles.sent}>{R.sent}</Text>;
 
+  async function looksRight() {
+    try {
+      await api.looksRight({ kind, id, scene_index: sceneIndex, card });
+      setChecked(true);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : t.common.offline);
+    }
+  }
+
   return (
     <>
-      <Pressable accessibilityRole="button" onPress={() => setOpen(true)} style={styles.link} hitSlop={8}>
-        <Text style={styles.linkText}>{R.open}</Text>
-      </Pressable>
+      <View style={styles.actions}>
+        {student?.expert ? (
+          checked ? (
+            <Text style={styles.sent}>{R.checked}</Text>
+          ) : (
+            <Pressable accessibilityRole="button" onPress={looksRight} style={styles.link} hitSlop={8}>
+              <Text style={[styles.linkText, styles.looksRight]}>{R.looksRight}</Text>
+            </Pressable>
+          )
+        ) : null}
+        <Pressable accessibilityRole="button" onPress={() => setOpen(true)} style={styles.link} hitSlop={8}>
+          <Text style={styles.linkText}>{R.open}</Text>
+        </Pressable>
+      </View>
+      {error && !open ? <Text style={styles.error}>{error}</Text> : null}
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <View style={styles.backdrop}>
           <View style={styles.sheet} accessibilityViewIsModal>
@@ -129,6 +151,8 @@ export function ReportButton({
 
 const styles = StyleSheet.create({
   link: { alignSelf: 'flex-start', paddingVertical: 6 },
+  actions: { flexDirection: 'row', gap: 18, alignItems: 'center' },
+  looksRight: { color: colors.primary },
   linkText: { color: colors.textMuted, fontFamily: fonts.strong, fontSize: 13, textDecorationLine: 'underline' },
   sent: { color: colors.primary, fontFamily: fonts.bodyBold, fontSize: 13 },
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(7,26,36,0.45)' },

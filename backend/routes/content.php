@@ -14,6 +14,7 @@ use App\Http\Controllers\Hq\ExamDayController;
 use App\Http\Controllers\Hq\GenerationController;
 use App\Http\Controllers\Hq\GroupController;
 use App\Http\Controllers\Hq\IntegrationController;
+use App\Http\Controllers\Hq\ItemsController;
 use App\Http\Controllers\Hq\MentorController;
 use App\Http\Controllers\Hq\MisuseController;
 use App\Http\Controllers\Hq\OutcomeController;
@@ -212,6 +213,13 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
 
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
     Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
+    // Sprint 17A: question quality (item analytics, lesson quality, expert learners).
+    Route::get('items', [ItemsController::class, 'index'])->name('items.index');
+    Route::post('items/rules', [ItemsController::class, 'rules'])->name('items.rules');
+    Route::post('items/run', [ItemsController::class, 'run'])->middleware('throttle:3,10')->name('items.run');
+    Route::post('items/{question}/restore', [ItemsController::class, 'restore'])->name('items.restore');
+    Route::post('items/experts', [ItemsController::class, 'addExpert'])->name('items.experts.add');
+    Route::delete('items/experts/{student}', [ItemsController::class, 'removeExpert'])->name('items.experts.remove');
     // Sprint 16C: question supply (freshness buffer and nightly refill).
     Route::get('supply', [SupplyController::class, 'index'])->name('supply.index');
     Route::post('supply/rules', [SupplyController::class, 'rules'])->name('supply.rules');

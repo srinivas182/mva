@@ -13,6 +13,7 @@ type Item = {
     edit_url: string | null;
     paused: boolean;
     students: number;
+    expert: boolean;
     reasons: Record<string, number>;
     notes: string[];
     first_at: string | null;
@@ -119,6 +120,7 @@ export default function Reports({
                                 <Badge variant="secondary">{KINDS[i.kind ?? ''] ?? 'Item'}</Badge>
                                 {i.paused ? <Badge variant="destructive">Hidden from students</Badge> : null}
                                 <span className="text-muted-foreground text-xs">
+                                    {i.expert ? <strong className="text-amber-700">Expert report · </strong> : null}
                                     {i.students} student{i.students === 1 ? '' : 's'} · first {i.first_at}
                                 </span>
                             </div>

@@ -102,6 +102,7 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.pr
 // "Report a problem" (Sprint 5E): from students and experts using the app.
 Route::middleware(['auth:sanctum', 'student:consented'])->name('api.reports.')->group(function () {
     Route::post('reports', [ReportController::class, 'store'])->middleware('throttle:report')->name('store');
+    Route::post('checks', [ReportController::class, 'looksRight'])->middleware('throttle:60,1')->name('checks'); // Sprint 17A
     Route::get('reports', [ReportController::class, 'index'])->name('index');
 });
 // Tests and mocks (Sprint 6).

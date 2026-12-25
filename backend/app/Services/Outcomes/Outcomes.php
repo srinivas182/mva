@@ -58,6 +58,7 @@ class Outcomes
         } else { // Sprint 15D: demo pilot students never count in real outcomes
             $q->whereNotIn('student_id', PilotStudent::query()->whereIn('pilot_id', Pilot::query()->where('demo', true)->select('id'))->select('student_id'));
         }
+        $q->whereNotIn('student_id', Student::query()->where('expert_reviewer', true)->select('id')); // Sprint 17A: experts are not students
 
         return $q->pluck('student_id');
     }
