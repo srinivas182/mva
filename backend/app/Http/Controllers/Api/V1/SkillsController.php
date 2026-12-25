@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\CollegeTarget;
 use App\Services\Learning\Habit;
+use App\Services\Learning\ImprovementPromise;
 use App\Services\Learning\Skills;
 use App\Services\Learning\Tests;
 use Illuminate\Http\JsonResponse;
@@ -17,6 +18,20 @@ class SkillsController extends Controller
     public function index(Request $request, Skills $skills): JsonResponse
     {
         return response()->json($skills->overview($request->user()));
+    }
+
+    /** Sprint 18D: the improvement promise — progress, and the claim when it is due. */
+    public function promise(Request $request, ImprovementPromise $promise): JsonResponse
+    {
+        return response()->json($promise->status($request->user()));
+    }
+
+    public function claimPromise(Request $request, ImprovementPromise $promise): JsonResponse
+    {
+        $claim = $promise->claim($request->user());
+        abort_unless($claim, 422, __('skills.promise.not_due'));
+
+        return response()->json(['ok' => true, 'message' => __('skills.promise.granted'), 'claim' => $claim->only(['id', 'review_status', 'created_at'])]);
     }
 
     /** Sprint 17D: the daily goal and the forgiving streak. */

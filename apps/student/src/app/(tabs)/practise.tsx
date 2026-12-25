@@ -57,6 +57,10 @@ export default function Practise() {
             <Text style={styles.title}>{t.habit.recap}</Text>
             <Text style={styles.small}>{t.habit.recapSub}</Text>
           </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/drills')} style={styles.tile}>
+            <Text style={styles.title}>{t.drills.tile}</Text>
+            <Text style={styles.small}>{t.drills.tileSub}</Text>
+          </Pressable>
           <Pressable accessibilityRole="button" onPress={() => router.push('/skills')} style={styles.tile}>
             <Text style={styles.title}>{t.skills.tile}</Text>
             <Text style={styles.small}>{t.skills.tileSub}</Text>

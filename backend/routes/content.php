@@ -24,6 +24,7 @@ use App\Http\Controllers\Hq\PatternCatalogueController;
 use App\Http\Controllers\Hq\PayoutController;
 use App\Http\Controllers\Hq\PilotController;
 use App\Http\Controllers\Hq\PlannerController;
+use App\Http\Controllers\Hq\PromiseController;
 use App\Http\Controllers\Hq\ReferralController as HqReferralController;
 use App\Http\Controllers\Hq\ReportController;
 use App\Http\Controllers\Hq\SiteBuilderController;
@@ -82,6 +83,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-conten
     Route::get('questions/{question}', [ReviewController::class, 'showQuestion'])->name('questions.show');
     Route::post('questions/{question}/decision', [ReviewController::class, 'decideQuestion'])->name('questions.decide');
     Route::put('questions/{question}', [ReviewController::class, 'updateQuestion'])->name('questions.update');
+    Route::post('questions/{question}/scene', [ReviewController::class, 'questionScene'])->name('questions.scene');
     Route::get('items/{item}', [ReviewController::class, 'showItem'])->name('items.show');
     Route::post('items/{item}/decision', [ReviewController::class, 'decideItem'])->name('items.decide');
     Route::put('items/{item}', [ReviewController::class, 'updateItem'])->name('items.update');
@@ -214,6 +216,10 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
 
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
     Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
+    // Sprint 18D: the improvement promise.
+    Route::get('promise', [PromiseController::class, 'index'])->name('promise.index');
+    Route::post('promise/rules', [PromiseController::class, 'rules'])->name('promise.rules');
+    Route::post('promise/{claim}/review', [PromiseController::class, 'review'])->name('promise.review');
     // Sprint 17B: dream-college goals.
     Route::get('targets', [TargetsController::class, 'index'])->name('targets.index');
     Route::post('targets', [TargetsController::class, 'store'])->name('targets.store');

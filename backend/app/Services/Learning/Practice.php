@@ -187,6 +187,8 @@ class Practice
             'demo' => $q->source === 'demo',
             // Sprint 13: a contributor's figure (a signed link that lasts longer than an offline pack).
             'figure_url' => $q->figure_path ? URL::temporarySignedRoute('figures.show', now()->addDays(8), ['question' => $q->id]) : null,
+            // Sprint 18D: a problem scene to see the situation before solving (no 3D model files, so it works offline too).
+            'scene' => $q->scene ?: null,
         ];
     }
 

@@ -24,6 +24,12 @@ return [
         'mistakes' => 'You worked through your notebook. Every fixed mistake is a mark saved in the exam.',
     ],
     // Sprint 18C: guided solve and "explain it back".
+    // Sprint 18D: thinking drills.
+    'drills' => [
+        'trap_prompt' => 'A student chose :label (:text). What trap did they fall into?',
+        'trap_explain' => 'The right answer is :label (:text). Every wrong option here hides a trap: now you know them all.',
+        'type_prompt' => 'Be the examiner: which question type is this?',
+    ],
     'explain' => [
         'unchecked' => 'Thanks for explaining it in your own words.',
         'compare' => 'Compare what you wrote with the steps above, line by line.',

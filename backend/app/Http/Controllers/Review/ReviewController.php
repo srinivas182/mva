@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Review;
 
 use App\Enums\ReviewStatus;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\ContentItem;
 use App\Models\Exam;
 use App\Models\LessonVideo;
 use App\Models\Question;
 use App\Models\User;
 use App\Services\Content\ReviewService;
+use App\Services\Media\SceneValidator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -84,7 +86,7 @@ class ReviewController extends Controller
         return Inertia::render('review/question', [
             'question' => $question->only([
                 'id', 'level', 'answer_type', 'stem', 'options', 'numerical_answer', 'tolerance', 'hints', 'solution_steps',
-                'concept', 'estimated_seconds', 'flagged', 'checks', 'version', 'provider',
+                'concept', 'estimated_seconds', 'flagged', 'checks', 'version', 'provider', 'scene',
             ]) + [
                 'status' => $question->status->value,
                 'exam' => $question->topic->unit->subject->exam->name, 'subject' => $question->topic->unit->subject->name,
@@ -127,6 +129,26 @@ class ReviewController extends Controller
         $review->decide($request->user(), $item, ReviewStatus::from($data['decision']), $data['comment'] ?? null);
 
         return $this->afterDecision($request, 'review.items.show', $this->nextId(ContentItem::class, $item->id));
+    }
+
+    /** Sprint 18D: attach (or remove) a problem scene. Only model-free kinds, so it plays offline. */
+    public function questionScene(Request $request, Question $question, SceneValidator $validator): RedirectResponse
+    {
+        $raw = $request->validate(['scene' => ['nullable', 'string', 'max:60000']])['scene'] ?? null;
+        $doc = $raw ? json_decode($raw, true) : null;
+        if ($raw) {
+            $errors = is_array($doc) ? $validator->validate($doc) : ['The scene is not valid JSON.'];
+            if (is_array($doc) && collect($doc['objects'] ?? [])->contains(fn ($o) => ($o['kind'] ?? null) === 'model')) {
+                $errors[] = 'Problem scenes cannot use 3D model files; use rays, board, graph, equation or slide.';
+            }
+            if ($errors) {
+                return back()->withErrors(['scene' => implode(' ', $errors)]);
+            }
+        }
+        $question->update(['scene' => $doc]);
+        AuditLog::record($doc ? 'question.scene_set' : 'question.scene_removed', $question, [], 'user', $request->user()->id);
+
+        return back()->with('success', $doc ? 'Problem scene saved.' : 'Problem scene removed.');
     }
 
     public function updateQuestion(Request $request, Question $question, ReviewService $review): RedirectResponse

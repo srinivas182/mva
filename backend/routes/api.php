@@ -91,6 +91,7 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.pr
     Route::post('practice/sessions/{session}/hint', [PracticeController::class, 'hint'])->middleware('throttle:practice-hint')->name('hint');
     Route::post('practice/sessions/{session}/answers', [PracticeController::class, 'answer'])->middleware('throttle:practice-answer')->name('answer');
     Route::post('practice/sessions/{session}/stop', [PracticeController::class, 'stop'])->name('stop');
+    Route::get('practice/drills', [PracticeController::class, 'drills'])->middleware('throttle:practice-pack')->name('drills');
     Route::post('practice/attempts/{attempt}/explain', [PracticeController::class, 'explain'])->middleware('throttle:explain-back')->name('explain');
     Route::post('practice/attempts/{attempt}/cause', [PracticeController::class, 'cause'])->middleware('throttle:practice-answer')->name('cause');
     Route::get('units/{unit}/practice-pack', [PracticeController::class, 'pack'])->middleware('throttle:practice-pack')->name('pack');
@@ -109,6 +110,12 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.reports.')->
 });
 // Tests and mocks (Sprint 6).
 // Sprint 17B: skill score, readiness and dream-college goal.
+// Sprint 18D: the improvement promise works even when access has run out (that is when it matters).
+Route::middleware(['auth:sanctum', 'student:consented'])->name('api.promise.')->group(function () {
+    Route::get('promise', [SkillsController::class, 'promise'])->name('show');
+    Route::post('promise/claim', [SkillsController::class, 'claimPromise'])->middleware('throttle:redeem')->name('claim');
+});
+
 Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.skills.')->group(function () {
     Route::get('skills', [SkillsController::class, 'index'])->name('index');
     Route::post('skills/goal', [SkillsController::class, 'goal'])->name('goal');

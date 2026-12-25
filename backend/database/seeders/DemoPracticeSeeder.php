@@ -64,6 +64,8 @@ class DemoPracticeSeeder extends Seeder
                 'stem' => $q['stem'], 'options' => $options ?: null, 'numerical_answer' => $q['value'] ?? null, 'tolerance' => isset($q['value']) ? 0.1 : null,
                 'hints' => $q['hints'], 'solution_steps' => $q['solution'], 'concept' => $q['concept'], 'estimated_seconds' => 30 + $q['level'] * 30,
                 'status' => ReviewStatus::Approved, 'source' => 'demo',
+                // Sprint 18D: a problem scene on lens-position questions ("see it" before solving).
+                'scene' => isset($q['scene']) ? self::raysScene(...$q['scene']) : null,
             ]);
         }
 
@@ -111,7 +113,7 @@ class DemoPracticeSeeder extends Seeder
                 'options' => ['A' => ['at 2f, real, inverted, same size', true], 'B' => ['at f, real and very small', 'That happens when the object is very far away.'], 'C' => ['beyond 2f, real and magnified', 'That happens when the object is between f and 2f.'], 'D' => ['virtual, upright and magnified', 'That happens only when the object is inside f.']],
                 'hints' => ['Try the lens formula with u = −2f.', '1/v = 1/f − 1/(2f).'], 'solution' => ['1/v = 1/f + 1/u = 1/f − 1/(2f) = 1/(2f), so v = 2f.', 'm = v/u = 2f/(−2f) = −1: inverted, same size, and real.'], 'concept' => 'Object at 2f → image at 2f'],
             // L2
-            ['level' => 2, 'pattern' => 'image_position', 'type' => 'numerical', 'stem' => 'A convex lens has focal length 10 cm. An object is 30 cm in front of it. How far from the lens is the image, in cm?', 'value' => 15,
+            ['level' => 2, 'pattern' => 'image_position', 'type' => 'numerical', 'stem' => 'A convex lens has focal length 10 cm. An object is 30 cm in front of it. How far from the lens is the image, in cm?', 'value' => 15, 'scene' => [10, 30],
                 'hints' => ['u = −30 cm, f = +10 cm.', '1/v = 1/f + 1/u.'], 'solution' => ['1/v = 1/10 + 1/(−30) = 3/30 − 1/30 = 2/30.', 'v = 15 cm, on the other side of the lens.'], 'concept' => 'Lens formula'],
             ['level' => 2, 'pattern' => 'magnification', 'type' => 'single', 'stem' => 'For the same lens (f = 10 cm, object at 30 cm, image at 15 cm), the magnification is:',
                 'options' => ['A' => ['−0.5', true], 'B' => ['+0.5', 'The sign of u was dropped. A real image from a lens is inverted, so m is negative.'], 'C' => ['−2', 'This is u/v. Magnification is v/u.'], 'D' => ['+2', 'This is u/v with the sign dropped.']],
@@ -173,5 +175,16 @@ class DemoPracticeSeeder extends Seeder
             ['level' => 5, 'pattern' => 'moving_object', 'type' => 'integer', 'stem' => 'A convex lens has focal length 10 cm. What is the least possible distance, in cm, between an object and its real image?', 'value' => 40,
                 'hints' => ['The distance is |u| + v; find where it is smallest.', 'It happens when the object is at 2f.'], 'solution' => ['|u| + v is least when |u| = v = 2f.', 'Least distance = 4f = 40 cm.'], 'concept' => 'Least object–image distance = 4f'],
         ];
+    }
+
+    /** Sprint 18D: a model-free problem scene — rays through a lens, with the givens on a board. */
+    public static function raysScene(float $f, float $u): array
+    {
+        return ['version' => 1, 'duration' => 10, 'background' => '#eef3f4', 'camera' => 'front', 'objects' => [
+            ['id' => 'rays', 'kind' => 'rays', 'optic' => 'convex_lens', 'focalLength' => $f, 'objectDistance' => $u, 'objectHeight' => 3, 'position' => [0, 0, 0]],
+            ['id' => 'given', 'kind' => 'board', 'title' => 'Given', 'width' => 3, 'position' => [-3.2, 1.6, -1], 'steps' => [
+                ['t' => 0.5, 'text' => "f = +{$f} cm"], ['t' => 1.5, 'text' => "u = -{$u} cm"], ['t' => 2.5, 'text' => 'v = ?', 'highlight' => true],
+            ]],
+        ], 'events' => []];
     }
 }

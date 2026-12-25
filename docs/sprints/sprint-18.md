@@ -81,6 +81,20 @@ Done (25 Dec 2026):
 - **Safe and bounded.** The student's text is fenced in the prompt and never read as instructions. 20 checks per student per day (HQ setting `explain.rules`) and 10 per minute; past the cap, or if the AI is down, the student still gets a warm reply and the steps to compare with. Each explanation is kept (`explain_backs`) for item quality work. It is not shown to lecturers in this sprint.
 - Checks: PHP 373 passed; AI 77 passed; app 32 passed; lint and types clean.
 
+## Progress — Sprint 18D (spot the trap, be the examiner, problem scenes, improvement promise)
+
+- **Spot the trap.** "A student chose B (…). What trap did they fall into?" The choices are the tempting reasons behind each wrong option, so one card teaches every trap in the question.
+- **Be the examiner.** "Which question type is this?" The choices are real question types from the same chapters. Naming the type in ten seconds is half the solve.
+- **Drills screen.** A new Practise tile, "Spot the trap", opens eight quick cards from the chapters practised in the last 30 days (one card per question, both kinds mixed). Feedback is instant and nothing is scored or ranked.
+- **Problem scenes ("See it").** A question can carry a short scene to watch before solving: rays through a lens, the givens on a board, a graph or an equation. These scenes use no model files, so they play offline from the practice pack. Reviewers paste or clear the scene on the review page; it is checked by the scene validator, and model objects are refused. The demo lens question has one.
+- **Improvement promise.** My skills shows "Our promise to you": weeks on plan (5 kept days in each 7-day block, counted back from yesterday) and this week's days. After 6 weeks on plan, if readiness for an exam on the student's path has not risen since the start, the student taps "Claim my free month". The free month is added straight away (after any access they already have), and the claim goes to HQ → Improvement promise for a mentor review. The student sees when the review is done.
+  - It works even when access has run out.
+  - One claim per 90 days.
+  - The rules can be changed in HQ.
+  - Everything is audit-logged.
+- **Moved to Sprint 19 (topic, chapter and unit packs):** the bigger demo bank. Chemistry and Biology demo chapters come with the pack work, so the walkthrough uses the full pack shape.
+- Checks: PHP 378 passed; app 32 passed; lint and types clean.
+
 ## Sources
 - Physics Wallah, Yakeen NEET English 2026 batch page: https://www.pw.live/neet/dropper/batches/yakeen-neet-english-2026-319303
 - Physics Wallah, Arjuna NEET 4.0 2026 batch page: https://www.pw.live/neet/class-11/batches/arjuna-neet-4-0-2026-687868
