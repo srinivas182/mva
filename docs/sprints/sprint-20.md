@@ -1,0 +1,60 @@
+# Sprint 20 — Exact exam screens, five exam-day rehearsals, calm routine, JEE Main track, doubts to lecturers
+
+Status: **start review posted 25 Dec 2026**. Srini's standing instruction ("continue with sprint 20, proceed one after other automatically", 25 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
+
+## Start-of-sprint review
+
+### Requirement
+From the sprint plan (S20, Scale), with the agreements of 25 Dec 2026:
+- **The exact NTA computer-test screen for mocks**, five exam-day rehearsals, and a breathing routine with a first-10-minutes plan.
+- **JEE Main track:** Maths pipeline, numerical answers, JEE Main mock layout.
+- **Doubt escalation to lecturers.**
+- **Carried from S19:** video solutions for past-paper questions.
+
+### What the leaders do (checked 25 Dec 2026)
+- **NTA itself:**
+  - **NEET UG is not a computer test.** It is pen-and-paper with an OMR sheet, in one shift from 2:00 to 5:00 PM (the June 2026 re-exam ran to 5:15 PM). The gate closes at 1:30 PM.
+  - **JEE Main is a computer-based test (CBT).** The timer runs on the server, top right. Clicking a palette number does not save the answer; Save & Next saves it; Mark for Review flags it. NTA publishes a sample mock on nta.ac.in. The keyboard is disabled and answers are given with the mouse.
+- **PW and the test-series sites** publish CBT tips (palette colours, Save & Next versus Mark for Review). Vedantu's JEE Main mocks copy NTA's general instructions and palette legend (Answered, Not Answered, Not Visited, To be reviewed, Answered & Marked for Review).
+- **Allen and Aakash** run All-India test series at fixed times, mostly at their own centres or online.
+
+### Their gaps
+- **Copies of the CBT are close but not exact:** buttons, palette shapes and the language view differ, so the first real screen still surprises the student. Most "NEET mocks" are on a screen, although NEET is pen-and-paper.
+- **Rehearsals are just more mocks:** nothing practises the whole day (reporting time, gate closing, the 2 PM start, a water and food plan, what to do in the first 10 minutes).
+- **Exam nerves are left to the student:** no breathing routine and no plan for the opening minutes.
+- **A doubt that the app cannot settle goes to an anonymous expert,** never to the student's own college lecturer.
+- **Past-paper solutions are PDFs or long recorded videos.**
+
+### Our recommendations
+| For whom | What we build |
+| --- | --- |
+| JEE students | **The exact NTA CBT screen (20A).** All seven NTA buttons: Save & Next, Save & Mark for Review, Clear Response, Mark for Review & Next, Back, Next, Submit. The palette on the right with NTA's shapes and colours, the countdown timer top right, the candidate name and roll-number strip, and the question-paper language view (English / Hindi for JEE Main, as NTA offers). The general instructions page, then the paper-specific page. "Practise with the mouse": on a laptop the keyboard is ignored, as in the hall. One shared exam component, driven by the exam's blueprint, so every exam gets it without one-off screens |
+| NEET students | **NEET stays pen-and-paper (20A).** NEET mocks and rehearsals use MVA's OMR mode (printed paper and OMR sheet, scored with the phone camera; built in S14), with NEET's timing. The CBT screen is offered for NEET only as "practise on screen" |
+| Students | **Five exam-day rehearsals (20B).** Planned in the last eight weeks before the student's exam:<br>- at the real time (NEET 2:00–5:00 PM; JEE Main in its shift)<br>- each a full paper in the real format (OMR for NEET, CBT for JEE)<br>- the whole day practised: wake time, meals, reporting and gate times, the kit list<br>- a short debrief after each one: time per section, the first 10 minutes, where marks leaked<br><br>Each rehearsal builds on the last one's debrief |
+| Students | **Calm routine and first-10-minutes plan (20B).** A two-minute guided breathing screen (box breathing, animated in brand colours, with a voice) before every mock and rehearsal and on exam morning. The first-10-minutes plan is the student's own: which section first, the skip rule (more than 2 minutes means mark and move on), and a quick scan for easy marks. It is practised in every rehearsal and printed on the exam-day checklist |
+| JEE students | **JEE Main track (20C).** A demo Maths chapter in the full pack shape with Bhaskara. Numerical-answer questions with the on-screen keypad and tolerance. The JEE Main mock checked against NTA's layout (Physics, Chemistry, Maths; MCQ plus numerical sections). Template variants for numerical questions |
+| Students | **Past-paper video solutions (20C).** Every tagged past question can get a short solve-with-me board video (made with the 18B chunk engine), shown from the past-paper library and after a mock |
+| Students, lecturers | **Doubts to the student's own lecturer (20D).** When the AI teacher is unsure, or the student is not satisfied, a student in a college batch can send the doubt to that batch's subject lecturer. The lecturer answers in the portal, and the student sees the lecturer's name on the answer. Unanswered doubts go to MVA experts after 24 hours. Wellbeing data is never shared |
+
+### Learning lens
+- Rehearsals train the hardest scenario of all, the real day, including nerves, timing and the paper's toughest questions under pressure.
+- JEE students learn numerical-answer questions and the Save versus Mark-for-Review habits that cost marks.
+- Past-paper video solutions show exactly how real exam questions are solved, question type by question type.
+- Still to come: JEE Advanced formats (S21); counselling and certificates (S22).
+
+### Learner promises
+- **Adaptive toughness:** rehearsal papers follow the readiness-based level mix up to L5 for NEET and L7 for JEE. Each debrief sets the focus for the next rehearsal.
+- **Cheering:** after every rehearsal Gargi names what went better than last time, and a tough rehearsal gets a calm plan, never blame.
+- **Morning and night tips:** the night before a rehearsal there is a kit and sleep reminder. On rehearsal morning, the breathing routine and the first-10-minutes plan.
+
+### Proposed sub-sprints
+- **20A** The exact NTA CBT screen (JEE) and NEET's pen-and-paper path
+- **20B** Five exam-day rehearsals, breathing routine, first-10-minutes plan
+- **20C** JEE Main track (Maths demo chapter, numerical answers, layout check) and past-paper video solutions
+- **20D** Doubt escalation to the student's own lecturer
+- **20E** End review with learner walkthrough and gap scorecard
+
+## Sources
+- NEET UG 2026 mode and timing: https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/05/20260502723960769.pdf, https://www.pw.live/neet/exams/neet-2026-exam-date-and-shift-timing-details, https://www.pw.live/news/neet-ug-re-exam-2026-timing, https://www.shiksha.com/news/medicine-health-sciences-neet-ug-2026-live-updates-exam-timings-dress-code-permissible-prohibited-items-guidelines-by-nta-blogId-228849
+- NTA CBT instructions: https://assets.collegedunia.com/public/image/CUET_UG_2025_CBT_Guidelines_d56f5fd7786f3ac86475a8e3da67c03b.pdf, https://www.collegedekho.com/amp/articles/jee-main-online-test-instructions-cbt-process-guidelines/, https://careers360.com/question-if-i-click-on-an-option-in-jee-main-but-donot-click-on-save-and-next-is-the-answer-still-counted-in-the-final-score-in-jee-mains
+- CBT tips and copies: https://www.pw.live/iit-jee/exams/jee-main-2026-online-exam-tips, https://www.vedantu.com/test/PUBLIC/5dbd807c59ea005224cca97e

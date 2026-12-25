@@ -207,3 +207,12 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | English-only revision material | Kannada-medium students translate alone | English–Kannada glossary per chapter, approved by experts | Built |
 | Repeater batches repeat the course | No plan from last year's gaps | Repeater track: compressed cycle, weak chapters first, more mocks | Built |
 
+
+## Sprint 20
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Test series copy NTA's CBT; most "NEET mocks" are on screen | Not exact; NEET is pen-and-paper | Exact NTA CBT for JEE (all seven buttons, palette, language view, instructions); NEET rehearsals in OMR mode | Planned |
+| All-India test series at fixed times | Rehearse the paper, not the day | Five exam-day rehearsals at the real time, whole-day plan, debrief | Planned |
+| Nerves left to the student | No routine for the opening minutes | Two-minute breathing routine, own first-10-minutes plan | Planned |
+| Doubts to anonymous experts | Not the student's own lecturer | Doubts escalate to the batch lecturer, then MVA experts | Planned |
+| PDF or long-video past-paper solutions | Hard to follow on a phone | Short solve-with-me board video per past question | Planned |
