@@ -187,6 +187,7 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | 16 | 4.3 | 8.3 | – (walkthroughs start in S17) |
 | 17 | 4.5 | 7.8 | 9.0 (7.0 before fixes) |
 | 18 | 3.8 | 7.5 | 9.0 (7.3 before fixes) |
+| 19 | 3.8 | 7.2 | 9.0 (8.1 before fixes) |
 
 ## Sprint 18
 | Leaders do | Their gap | Our recommendation | Status |
@@ -200,9 +201,9 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 ## Sprint 19
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
-| PW: free chapter-wise mind maps (PDF) | Static: no questions, not personal | Topic and chapter packs that end in questions; a concept map in the student's own skill colours; branded notes and cheat-sheet PDFs | Planned |
-| Allen NCR, PW NCERT Punch, Aakash advice: NCERT line-by-line questions | A separate book; no jump from a missed question to the NCERT line | NCERT page-and-line references on questions; "NCERT lines asked before" practice | Planned (tagging waits for the NCERT PDFs) |
-| Aakash 20-year PYQs, SATHEE: chapter-wise trend tables | Printed tables, not tied to the student's weak question types | Past-paper analysis worked out from tagged questions and matched to the student's skill score | Planned |
-| English-only revision material | Kannada-medium students translate alone | English–Kannada glossary per chapter, approved by experts | Planned |
-| Repeater batches repeat the course | No plan from last year's gaps | Repeater track: compressed cycle, weak chapters first, more mocks | Planned |
+| PW: free chapter-wise mind maps (PDF) | Static: no questions, not personal | Topic and chapter packs that end in questions; a concept map in the student's own skill colours; branded notes and cheat-sheet PDFs | Built |
+| Allen NCR, PW NCERT Punch, Aakash advice: NCERT line-by-line questions | A separate book; no jump from a missed question to the NCERT line | NCERT page-and-line references on questions; "NCERT lines asked before" practice | Built (books received 25 Dec; tagging next) |
+| Aakash 20-year PYQs, SATHEE: chapter-wise trend tables | Printed tables, not tied to the student's weak question types | Past-paper analysis worked out from tagged questions and matched to the student's skill score | Built |
+| English-only revision material | Kannada-medium students translate alone | English–Kannada glossary per chapter, approved by experts | Built |
+| Repeater batches repeat the course | No plan from last year's gaps | Repeater track: compressed cycle, weak chapters first, more mocks | Built |
 

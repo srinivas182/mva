@@ -234,7 +234,7 @@ export interface RevisionPackView {
   notebook: number;
   most_asked: { name: string; asked: number; chapter: string; you: 'not_met' | 'practising' | 'strong' }[];
   pdf_url: string | null;
-  test: { last: { id: number; status: string; score: number | null; max: number | null } | null };
+  test: { ready: boolean; last: { id: number; status: string; score: number | null; max: number | null } | null };
 }
 
 /** Sprint 19B: the chapter pack. */
