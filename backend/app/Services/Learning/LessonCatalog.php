@@ -95,6 +95,7 @@ class LessonCatalog
             'id' => $m->id, 'bytes' => (int) ($m->optimised_bytes ?: $m->original_bytes),
             'url' => URL::temporarySignedRoute('api.lessons.model', now()->addHours(12), ['model' => $m->id]),
             'label' => str_contains((string) $m->source, 'ai') ? 'AI-generated 3D illustration' : null,
+            'credit' => $m->creditLine(), // Sprint 16D: CC BY credits shown in the lesson
         ])->values()->all();
         $json = strlen((string) json_encode($scenes));
         $seconds = array_sum(array_column($scenes, 'duration'));

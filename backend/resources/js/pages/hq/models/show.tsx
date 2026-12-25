@@ -2,7 +2,9 @@ import { ModelPreview } from '@/components/content/model-viewer';
 import { BudgetMeter, bytes, ModelStatus } from '@/components/content/models';
 import { Page, Section, Textarea } from '@/components/content/ui';
 import { Button } from '@/components/ui/button';
-import { router, usePoll } from '@inertiajs/react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { router, useForm, usePoll } from '@inertiajs/react';
 import { AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 
@@ -18,6 +20,10 @@ type Props = {
         label: string;
         triangles: number | null;
         max_texture: number | null;
+        licence: string | null;
+        credit: string | null;
+        source_url: string | null;
+        licence_problem: string | null;
         original_bytes: number;
         optimised_bytes: number | null;
         prompt: string | null;
@@ -53,6 +59,75 @@ const VERDICT: Record<string, { label: string; className: string }> = {
     wrong: { label: 'Looks wrong', className: 'text-rose-700' },
     not_checked: { label: 'Not checked', className: 'text-muted-foreground' },
 };
+
+export const LICENCES: Record<string, string> = {
+    cc0: 'CC0 (public domain dedication)',
+    public_domain: 'Public domain',
+    cc_by_4: 'CC BY 4.0',
+    cc_by_3: 'CC BY 3.0',
+    purchased: 'Bought or generated under our licence (CGTrader)',
+    own: 'Made by MVA',
+};
+
+/** Sprint 16D: where the model came from, its licence and the credit shown in lessons. */
+function Licence({ model, canEdit }: { model: Props['model']; canEdit: boolean }) {
+    const form = useForm({ licence: model.licence ?? '', credit: model.credit ?? '', source_url: model.source_url ?? '' });
+    return (
+        <Section
+            title="Licence and credit"
+            description="Only CC0, public domain, CC BY or our own CGTrader models. NonCommercial, NoDerivatives and ShareAlike models cannot be used. CC BY credits appear in every lesson that uses the model."
+        >
+            {model.licence_problem ? <p className="mb-3 text-sm text-amber-700">{model.licence_problem}</p> : null}
+            <form
+                className="grid gap-3"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.put(`/models/${model.id}/licence`, { preserveScroll: true });
+                }}
+            >
+                <div className="grid gap-1">
+                    <Label htmlFor="licence">Licence</Label>
+                    <select
+                        id="licence"
+                        disabled={!canEdit}
+                        className="h-9 rounded-md border px-2 text-sm"
+                        value={form.data.licence}
+                        onChange={(e) => form.setData('licence', e.target.value)}
+                    >
+                        <option value="">Choose…</option>
+                        {Object.entries(LICENCES).map(([k, v]) => (
+                            <option key={k} value={k}>
+                                {v}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div className="grid gap-1">
+                    <Label htmlFor="credit">Author (as the source page shows it)</Label>
+                    <Input id="credit" disabled={!canEdit} value={form.data.credit} onChange={(e) => form.setData('credit', e.target.value)} />
+                </div>
+                <div className="grid gap-1">
+                    <Label htmlFor="source_url">Page it came from</Label>
+                    <Input
+                        id="source_url"
+                        disabled={!canEdit}
+                        placeholder="https://sketchfab.com/3d-models/…"
+                        value={form.data.source_url}
+                        onChange={(e) => form.setData('source_url', e.target.value)}
+                    />
+                </div>
+                {Object.values(form.errors)[0] ? <p className="text-sm text-rose-600">{Object.values(form.errors)[0]}</p> : null}
+                {canEdit ? (
+                    <div>
+                        <Button type="submit" variant="outline" disabled={form.processing || !form.isDirty}>
+                            Save licence
+                        </Button>
+                    </div>
+                ) : null}
+            </form>
+        </Section>
+    );
+}
 
 function LookCheck({ check }: { check: { verdict: string; notes: string; issues: string[] } }) {
     const v = VERDICT[check.verdict] ?? VERDICT.not_checked;
@@ -181,6 +256,8 @@ export default function ModelShow({ model, canReview }: Props) {
                         </Section>
                     )}
 
+                    <Licence model={model} canEdit={canReview} />
+
                     <Section
                         title="Decision"
                         description={model.high_risk ? 'Anatomy or fine detail: a subject expert must approve this model.' : undefined}
@@ -198,7 +275,9 @@ export default function ModelShow({ model, canReview }: Props) {
                                     value={note}
                                     onChange={(e) => setNote(e.target.value)}
                                 />
-                                {(errors.note || errors.model) && <p className="text-sm text-rose-600">{errors.note ?? errors.model}</p>}
+                                {(errors.note || errors.model || errors.licence) && (
+                                    <p className="text-sm text-rose-600">{errors.note ?? errors.model ?? errors.licence}</p>
+                                )}
                                 <div className="flex gap-2">
                                     <Button
                                         className="bg-emerald-600 hover:bg-emerald-700"

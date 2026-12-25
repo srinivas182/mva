@@ -133,6 +133,9 @@ class ModelLibrary
                 'status' => 'processing',
                 'high_risk' => (bool) ($data['high_risk'] ?? $request?->high_risk ?? false),
                 'uploaded_by' => $user->id,
+                'source_url' => $data['source_url'] ?? null,
+                'licence' => $data['licence'] ?? (str_starts_with((string) ($data['source'] ?? 'cgtrader_ai'), 'cgtrader') ? 'purchased' : null),
+                'credit' => $data['credit'] ?? null,
             ]);
             if ($request) {
                 $request->update([
@@ -165,6 +168,9 @@ class ModelLibrary
         }
         if ($approve && $asset->status === 'needs_fix') {
             throw ValidationException::withMessages(['model' => 'The model is over the phone budget. Upload a lighter version first.']);
+        }
+        if ($approve && ($problem = $asset->licenceProblem())) {
+            throw ValidationException::withMessages(['licence' => $problem]);
         }
         if (! $approve && trim((string) $note) === '') {
             throw ValidationException::withMessages(['note' => 'Say what is wrong so the prompt can be improved.']);

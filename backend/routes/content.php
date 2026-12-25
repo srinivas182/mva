@@ -121,6 +121,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-conten
     Route::get('{model}/file', [ModelLibraryController::class, 'file'])->name('file');
     Route::get('{model}/preview/{view}', [ModelLibraryController::class, 'preview'])->whereIn('view', ['front', 'side', 'top', 'three_quarter'])->name('preview');
     Route::post('{model}/review', [ModelLibraryController::class, 'review'])->name('review');
+    Route::put('{model}/licence', [ModelLibraryController::class, 'licence'])->name('licence'); // Sprint 16D
 });
 
 /*

@@ -43,12 +43,26 @@ const TABS = [
 export default function Models({ filters, models, subjects, counts, quota, canUpload, requests }: Props) {
     usePoll(3000, { only: ['models', 'counts'] }, { autoStart: models.some((m) => m.status === 'processing') });
     const [open, setOpen] = useState(false);
-    const form = useForm<{ file: File | null; name: string; subject: string; tags: string; source: string; high_risk: boolean; request_id: string }>({
+    const form = useForm<{
+        file: File | null;
+        name: string;
+        subject: string;
+        tags: string;
+        source: string;
+        high_risk: boolean;
+        request_id: string;
+        licence: string;
+        credit: string;
+        source_url: string;
+    }>({
         file: null,
         name: '',
         subject: '',
         tags: '',
         source: 'cgtrader_ai',
+        licence: '',
+        credit: '',
+        source_url: '',
         high_risk: false,
         request_id: '',
     });
@@ -130,9 +144,48 @@ export default function Models({ filters, models, subjects, counts, quota, canUp
                             <select id="source" className={select} value={form.data.source} onChange={(e) => form.setData('source', e.target.value)}>
                                 <option value="cgtrader_ai">CGTrader AI (counts towards the monthly allowance)</option>
                                 <option value="cgtrader_library">CGTrader library download</option>
+                                <option value="open_library">Free library (NIH 3D, Smithsonian, NASA, Sketchfab CC0 / CC BY)</option>
                                 <option value="other">Other</option>
                             </select>
                         </div>
+                        {form.data.source === 'open_library' || form.data.source === 'other' ? (
+                            <>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="licence">Licence</Label>
+                                    <select
+                                        id="licence"
+                                        className={select}
+                                        value={form.data.licence}
+                                        onChange={(e) => form.setData('licence', e.target.value)}
+                                    >
+                                        <option value="">Choose…</option>
+                                        <option value="cc0">CC0</option>
+                                        <option value="public_domain">Public domain</option>
+                                        <option value="cc_by_4">CC BY 4.0</option>
+                                        <option value="cc_by_3">CC BY 3.0</option>
+                                        <option value="own">Made by MVA</option>
+                                    </select>
+                                    <p className="text-muted-foreground text-xs">
+                                        NonCommercial, NoDerivatives and ShareAlike models cannot be used.
+                                    </p>
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="credit">Author</Label>
+                                    <Input id="credit" value={form.data.credit} onChange={(e) => form.setData('credit', e.target.value)} />
+                                    <InputError message={form.errors.credit} />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="source_url">Page it came from</Label>
+                                    <Input
+                                        id="source_url"
+                                        value={form.data.source_url}
+                                        onChange={(e) => form.setData('source_url', e.target.value)}
+                                        placeholder="https://"
+                                    />
+                                    <InputError message={form.errors.source_url} />
+                                </div>
+                            </>
+                        ) : null}
                         <div className="grid gap-2">
                             <Label htmlFor="tags">Tags</Label>
                             <Input

@@ -197,7 +197,8 @@ export interface Lesson {
   teacher: { name: string; label: string; tribute: string };
   minutes: number;
   scenes: LessonScene[];
-  models: { id: number; bytes: number; url: string; label: string | null }[];
+  /** credit: Sprint 16D CC BY credit line, shown in the lesson. */
+  models: { id: number; bytes: number; url: string; label: string | null; credit?: string | null }[];
   video: ({ provider: string } & Record<string, unknown>) | null;
   download: { bytes: number; version: number };
   /** Demo content: always labelled in the app. */
