@@ -56,6 +56,24 @@ export default function Tips() {
               {line}
             </Text>
           ))}
+          {tip.data?.recap_lesson_id ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: String(tip.data!.recap_lesson_id) } })}
+              style={styles.open}
+            >
+              <Text style={styles.openText}>{T.watchRecap}</Text>
+            </Pressable>
+          ) : null}
+          {tip.data?.traps_lesson_id ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: String(tip.data!.traps_lesson_id) } })}
+              style={styles.open}
+            >
+              <Text style={styles.openText}>{T.watchTraps}</Text>
+            </Pressable>
+          ) : null}
           {tip.data?.task_id ? (
             <Pressable accessibilityRole="button" onPress={() => router.push('/home')} style={styles.open}>
               <Text style={styles.openText}>{T.open}</Text>

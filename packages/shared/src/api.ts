@@ -226,6 +226,17 @@ export interface LessonSummary {
   topic?: string | null;
 }
 
+/** Sprint 19C: the revision pack for a part of the syllabus. */
+export interface RevisionPackView {
+  title: string;
+  unit_id: number;
+  chapters: { id: number; title: string; cheat_sheet: boolean; notebook: number }[];
+  notebook: number;
+  most_asked: { name: string; asked: number; chapter: string; you: 'not_met' | 'practising' | 'strong' }[];
+  pdf_url: string | null;
+  test: { last: { id: number; status: string; score: number | null; max: number | null } | null };
+}
+
 /** Sprint 19B: the chapter pack. */
 export type MapState = 'new' | 'building' | 'good' | 'strong';
 export interface ChapterPackView {
@@ -571,7 +582,7 @@ export interface PackChanges {
 }
 
 /** Sprint 6: tests and mocks in the real exam pattern. Answers never arrive before submitting. */
-export type TestKind = 'chapter' | 'topic' | 'weekly' | 'mini_mock' | 'mock';
+export type TestKind = 'chapter' | 'topic' | 'part' | 'weekly' | 'mini_mock' | 'mock';
 export interface TestQuestion {
   id: number;
   position: number;
@@ -751,7 +762,7 @@ export interface Tip {
   slot: 'morning' | 'night';
   title: string;
   lines: string[];
-  data: { task_id?: number | null; unit_id?: number | null; mistake_id?: number } | null;
+  data: { task_id?: number | null; unit_id?: number | null; mistake_id?: number; recap_lesson_id?: number; traps_lesson_id?: number } | null;
   read: boolean;
   at: string | null;
 }
@@ -1217,6 +1228,7 @@ export function createApiClient(
     completeTask: (taskId: number) => call<PlanDay>('POST', `/plan/tasks/${taskId}/done`),
     /** Sprint 19A: topic packs. */
     unitTopics: (unitId: number) => call<{ chapter: string; topics: { id: number; title: string; progress: PackProgress }[] }>('GET', `/units/${unitId}/topics`),
+    revisionPack: (unitId: number) => call<RevisionPackView>('GET', `/units/${unitId}/revision`),
     chapterPack: (unitId: number) => call<ChapterPackView>('GET', `/units/${unitId}/pack`),
     topicPack: (topicId: number) => call<TopicPackView>('GET', `/topics/${topicId}/pack`),
     packDone: (topicId: number, item: PackReadItem) => call<{ ok: true; progress: PackProgress }>('POST', `/topics/${topicId}/pack/done`, { item }),

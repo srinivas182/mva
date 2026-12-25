@@ -4,6 +4,7 @@ namespace App\Services\Learning;
 
 use App\Enums\ContentType;
 use App\Models\AppSetting;
+use App\Models\ContentItem;
 use App\Models\Encouragement;
 use App\Models\Mistake;
 use App\Models\PlanTask;
@@ -12,13 +13,17 @@ use App\Models\PushToken;
 use App\Models\Student;
 use App\Models\StudentProfile;
 use App\Models\Tip;
+use App\Models\Topic;
 use App\Models\Unit;
 use App\Models\WellbeingCheckin;
 use App\Services\College\Faculty;
+use App\Services\Content\Publishing;
+use App\Services\Content\VideoSet;
 use App\Services\Exams\ExamChecklist;
 use App\Services\Exams\ExamDays;
 use App\Services\Messaging\Messenger;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -142,6 +147,12 @@ class Tips
             $data['batch_trap_id'] = $trap->id;
         }
 
+        // Sprint 19C: the day's biggest miss, linked to its topic's 60-second recap and traps chunk.
+        if ($miss = $this->biggestMiss($student, $from)) {
+            $lines[] = __('tips.miss_recap', ['topic' => $miss['topic']]);
+            $data += array_filter(['recap_lesson_id' => $miss['recap'], 'traps_lesson_id' => $miss['traps']]);
+        }
+
         $tomorrow = $day->addDay();
         $test = PlanTask::query()->where('student_id', $student->id)->where('kind', 'test')->where('status', 'planned')->whereDate('day', $tomorrow->toDateString())->first();
         $mistake = Mistake::query()->with('question:id,stem')->where('student_id', $student->id)->where('status', 'open')
@@ -177,6 +188,26 @@ class Tips
         $name = $this->firstName($student);
 
         return [$name ? __('tips.night_title', ['name' => $name]) : __('tips.night_title_plain'), $lines, $data];
+    }
+
+    /** Sprint 19C: the topic with the most wrong answers today that has a recap or traps chunk to watch. */
+    private function biggestMiss(Student $student, CarbonInterface $from): ?array
+    {
+        $topics = PracticeAttempt::query()->join('questions', 'questions.id', '=', 'practice_attempts.question_id')
+            ->where('practice_attempts.student_id', $student->id)->where('practice_attempts.correct', false)
+            ->whereBetween('practice_attempts.created_at', [$from, $from->copy()->addDay()])
+            ->selectRaw('questions.topic_id as t, count(*) as n')->groupBy('questions.topic_id')->orderByDesc('n')->limit(3)->pluck('t');
+        foreach ($topics as $topicId) {
+            $chunks = Publishing::items(ContentItem::query()->where('type', ContentType::LessonScript))->where('topic_id', $topicId)->get()
+                ->groupBy(fn (ContentItem $i) => VideoSet::kindOf($i));
+            $recap = $chunks->get('recap')?->first()?->id;
+            $traps = $chunks->get('traps')?->first()?->id;
+            if ($recap || $traps) {
+                return ['topic' => (string) Topic::query()->whereKey($topicId)->value('title'), 'recap' => $recap, 'traps' => $traps];
+            }
+        }
+
+        return null;
     }
 
     /**

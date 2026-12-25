@@ -7,6 +7,7 @@ use App\Models\Student;
 use App\Models\Topic;
 use App\Models\Unit;
 use App\Services\Learning\ChapterPack;
+use App\Services\Learning\Revision;
 use App\Services\Learning\TopicPack;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -53,6 +54,22 @@ class PackController extends Controller
 
         return Pdf::loadView('packs.cheatsheet', $data)->setPaper('a4')->setOption(['isRemoteEnabled' => false, 'isFontSubsettingEnabled' => true])
             ->download('MVA cheat sheet - '.Str::slug($unit->title).'.pdf');
+    }
+
+    /** Sprint 19C: the revision pack for the part of the syllabus this chapter belongs to. */
+    public function revision(Request $request, Unit $unit, Revision $revision): JsonResponse
+    {
+        return response()->json($revision->forUnit($unit, $request->user()));
+    }
+
+    public function revisionPdf(Unit $unit, Student $student, Revision $revision): Response
+    {
+        $data = $revision->pdfData($unit, $student);
+        abort_if($data['sheets'] === [], 404);
+        File::ensureDirectoryExists(storage_path('fonts'));
+
+        return Pdf::loadView('packs.revision', $data)->setPaper('a4')->setOption(['isRemoteEnabled' => false, 'isFontSubsettingEnabled' => true])
+            ->download('MVA revision pack - '.Str::slug($data['title']).'.pdf');
     }
 
     /** Signed link (from the pack) so the phone's browser or downloader can fetch it without the app's token. */

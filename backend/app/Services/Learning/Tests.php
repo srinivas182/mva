@@ -40,7 +40,7 @@ use Illuminate\Validation\ValidationException;
  */
 class Tests
 {
-    public const KINDS = ['chapter', 'topic', 'weekly', 'mini_mock', 'mock'];
+    public const KINDS = ['chapter', 'topic', 'part', 'weekly', 'mini_mock', 'mock'];
 
     public const TRACK_EXAM = ['neet' => 'neet-ug', 'jee' => 'jee-main'];
 
@@ -103,6 +103,22 @@ class Tests
                 'minutes' => max(10, (int) round($bp['minutes'] * $scale)),
                 'marking' => $bp['marking'],
                 'parts' => $parts,
+            ];
+        }
+
+        if ($kind === 'part') {
+            // Sprint 19C: thirty fresh questions across the chapters of a revision pack.
+            if (! $unit) {
+                throw ValidationException::withMessages(['unit_id' => 'Choose a chapter of the part.']);
+            }
+            $revision = app(Revision::class);
+            $units = $revision->units($unit)->pluck('id')->all();
+
+            return [
+                'title' => 'Part test · '.$revision->title($unit),
+                'minutes' => (int) $plan['part']['minutes'],
+                'marking' => $bp['marking'],
+                'parts' => $this->split($this->sectionFor($exam, $unit), (int) $plan['part']['questions'], $units, $revision->title($unit)),
             ];
         }
 
@@ -224,7 +240,8 @@ class Tests
         abort_unless($this->exams($student)->contains('id', $exam->id), 422, 'Choose this exam in your profile first.');
         $open = $fresh ? null : TestAttempt::query()->where('student_id', $student->id)->where('status', 'in_progress')->where('kind', $kind)->where('exam_id', $exam->id)
             ->when($kind === 'chapter', fn ($q) => $q->where('unit_id', $unit?->id))
-            ->when($kind === 'topic', fn ($q) => $q->where('topic_id', $topic?->id))->latest('id')->first();
+            ->when($kind === 'topic', fn ($q) => $q->where('topic_id', $topic?->id))
+            ->when($kind === 'part' && $unit, fn ($q) => $q->where('title', 'Part test · '.app(Revision::class)->title($unit)))->latest('id')->first();
         if ($open) {
             return $open;
         }
@@ -239,7 +256,7 @@ class Tests
         }
 
         // Sprint 17C: mocks start at real exam difficulty and go slightly above it as readiness grows.
-        $this->readiness = in_array($kind, ['chapter', 'topic'], true) ? null : app(Skills::class)->forExam($student, $exam)['readiness'];
+        $this->readiness = in_array($kind, ['chapter', 'topic', 'part'], true) ? null : app(Skills::class)->forExam($student, $exam)['readiness'];
         $sections = [];
         $taken = [];
         foreach ($layout['parts'] as $part) {
