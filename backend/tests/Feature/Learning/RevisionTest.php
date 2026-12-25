@@ -13,6 +13,7 @@ use App\Models\Student;
 use App\Models\TestAttempt;
 use App\Models\Tip;
 use App\Models\Topic;
+use App\Models\TopicGroup;
 use App\Models\Unit;
 use App\Services\Learning\Tips;
 use Carbon\CarbonImmutable;
@@ -70,7 +71,7 @@ class RevisionTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-12-14 20:00', 'Asia/Kolkata'));
         $unit = $this->units['Physics'];
         $topic = $unit->topics()->first();
-        $group = \App\Models\TopicGroup::create(['subject' => 'Physics', 'title' => 'T']);
+        $group = TopicGroup::create(['subject' => 'Physics', 'title' => 'T']);
         $make = fn (string $chunk) => ContentItem::create(['topic_group_id' => $group->id, 'topic_id' => $topic->id, 'type' => ContentType::LessonScript, 'status' => ReviewStatus::Approved, 'body' => ['chunk' => $chunk, 'title' => $chunk, 'scenes' => [['order' => 1, 'narration' => 'x']]]]);
         $recap = $make('recap');
         $traps = $make('traps');
