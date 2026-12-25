@@ -32,7 +32,8 @@ Exam-mastery platform for NEET UG, JEE Main and JEE Advanced (students choose NE
 
 ## Product guardrails
 - Publishing (decided 13 Dec 2026): content reaches students once it passes the automatic checks; HQ can switch on expert approval before publishing (HQ → Student reports). Content that fails a check always waits for HQ. Every question, lesson scene, flashcard and examiner card has "Report a problem"; repeated reports hide the item until it is fixed.
-- English only at launch; all strings externalised.
+- Languages (decided 25 Dec 2026): Kannada and English at launch; HQ can add more languages later and generate content in them. All strings externalised. Exam papers stay bilingual as NTA prints them (English is final); JEE Advanced practice stays in English.
+- Competitive exams only (25 Dec 2026): no board-exam track.
 - Wellbeing/counselling data never visible to lecturers, partners or parents (safety emergencies excepted).
 - No rank leaderboards or pressure messages.
 - Reading level is advice only; it is never marked or counted as a failed check.

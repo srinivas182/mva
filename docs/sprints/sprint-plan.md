@@ -23,13 +23,13 @@ Every sprint starts and ends with the leader review (see `CLAUDE.md`).
 | S15 | Pilot | Pilot hardening; outcome dashboards; pilot analysis. **Gate 3** |
 | S16 | Scale | Parametric templates; background question refresh; freshness buffer; dedupe at scale |
 | S17 | Scale | Item analytics and calibration; lesson quality scores; predicted score with normalisation |
-| S18 | Scale | Examiner exercises; explain-it-back; improvement promise; 3D problem scenes |
-| S19 | Scale | Past-paper library with video solutions; board exam track; repeater track |
+| S18 | Scale | Examiner exercises; explain-it-back; improvement promise; 3D problem scenes; per-topic video set (concept, examiner, solve-with-me per pattern, tricks, traps, recap) with slides, whiteboard, equation and graph scenes |
+| S19 | Scale | Past-paper library with video solutions; repeater track (board exam track dropped 25 Dec 2026: competitive exams only) |
 | S20 | Scale | JEE Main track: Maths pipeline, numerical answers, JEE Main mock layout; doubt escalation to lecturers |
 | S21 | Scale | JEE Advanced: multiple-correct, paragraph, matrix match, integer/numerical formats with partial marking; Advanced paper mocks |
 | S22 | Scale | After-results guide and college predictor; scholarship finder; talent search with light proctoring; scholarship seats (CSR impact reports moved to S11) |
-| S23 | Scale | Alumni mentors; shared-tablet mode; optional live doubt sessions |
-| S24 | Scale | iOS public release; second-language readiness; accessibility audit |
+| S23 | Scale | Alumni mentors; shared-tablet mode; optional live doubt sessions (lecturer's own Meet or Zoom link, agreed 25 Dec 2026) |
+| S24 | Scale | Kannada alongside English (decided 25 Dec 2026) and HQ-added languages; iOS build ready (store release when the Apple account exists); accessibility audit |
 | S25 | Scale | Load testing, security audit, DPDP review, release v1.0 |
 
 Content production (expert review, 3D models at about 100 a month) starts after the full platform is built and deployed (decision 13 Dec 2026). **Gate 1** (two finished pilot chapters judged by Srini and the experts) therefore moves to just before the pilot; all sprints until then are built and tested with clearly marked demo content.

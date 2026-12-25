@@ -162,3 +162,11 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 | Dropouts found through refunds (PW dropouts up 58% in FY25) | Drifting students are noticed late | Early warning to mentors and lecturers after 4 quiet days or a halving of minutes, alongside Gargi | Built |
 | Outcomes judged after the fact | No pre-registered pilot | Pilot kit with success criteria locked before start, feedback forms, optional comparison group, PDF report | Built |
 | Network, low-end phone and offline failures are invisible | Rural failures go unmeasured | System health page, crash and slow-screen reports, backup drill, sync retries and conflict tests | Built |
+
+## Sprint 16
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| PW: fixed, faculty-curated banks (28,000+ questions in a series); Allen and Aakash: fixed modules and papers | Banks run out for daily practisers, and answers get shared | Parametric templates: checked variants with fresh numbers, answers computed exactly, misconception distractors kept | Planned |
+| Repeats judged by eye | Same skeleton, new numbers counted as "new" | Skeleton fingerprint and template family; no family or skeleton repeat within 60 days for a student | Planned |
+| Banks planned per edition | No signal when a chapter runs thin for real students | Freshness buffer per chapter, level and question type; nightly refill, templates first, AI within budget | Planned |
+| Web assets with unclear licences | Legal risk for 3D and visual assets | Model licences recorded; NC, ND and SA refused; CC BY credits shown | Planned |
