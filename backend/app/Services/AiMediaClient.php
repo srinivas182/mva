@@ -149,6 +149,12 @@ class AiMediaClient
         return $this->post('/v1/lessons/chunk', ['context' => $context, 'kind' => $kind] + $extra, 300);
     }
 
+    /** Sprint 18C: kind check of a student's own explanation (got_it / almost / not_yet). */
+    public function explainBack(array $payload): array
+    {
+        return $this->post('/v1/check/explain', $payload, 30);
+    }
+
     public function questions(array $context, array $pattern, int $level, int $count, array $avoidStems): array
     {
         return $this->post('/v1/generate/questions', [

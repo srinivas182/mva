@@ -23,6 +23,15 @@ return [
         'steady' => 'You stayed with level :level today. Steady practice is how it sticks.',
         'mistakes' => 'You worked through your notebook. Every fixed mistake is a mark saved in the exam.',
     ],
+    // Sprint 18C: guided solve and "explain it back".
+    'explain' => [
+        'unchecked' => 'Thanks for explaining it in your own words.',
+        'compare' => 'Compare what you wrote with the steps above, line by line.',
+        'cheer_got_it' => 'Gargi: You can teach this now. That is real understanding.',
+        'cheer_almost' => 'Gargi: So close. Add the missing piece and it is yours.',
+        'cheer_not_yet' => 'Gargi: Saying it out loud is how it sticks. One more look and try again.',
+        'cheer_unchecked' => 'Gargi: Explaining it back is the fastest way to remember it.',
+    ],
     'causes' => [
         'concept' => 'I did not know the idea',
         'formula' => 'I used the wrong formula',

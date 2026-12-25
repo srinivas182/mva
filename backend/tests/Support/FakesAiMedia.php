@@ -71,6 +71,13 @@ trait FakesAiMedia
                 'examiner_card' => ['what_gets_asked' => ['Image position'], 'common_traps' => [], 'time_savers' => []],
                 'lesson_script' => [['order' => 1, 'narration' => 'Light enters a lens.', 'visual' => 'Convex lens', 'models_needed' => ['convex lens'], 'checkpoint_question' => null]],
             ]),
+            "{$base}/v1/check/explain" => function (Request $request) {
+                $good = str_contains(strtolower($request->data()['explanation']), 'formula');
+
+                return Http::response($good
+                    ? ['verdict' => 'got_it', 'got' => 'You named the lens formula.', 'missing' => null, 'nudge' => 'Try one more.']
+                    : ['verdict' => 'not_yet', 'got' => 'Thanks for trying.', 'missing' => 'Name the rule you use first.', 'nudge' => 'Watch the steps again.']);
+            },
             "{$base}/v1/lessons/chunk" => function (Request $request) {
                 $d = $request->data();
                 $what = $d['pattern']['name'] ?? $d['context']['topic'];

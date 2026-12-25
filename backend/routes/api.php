@@ -91,6 +91,7 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.pr
     Route::post('practice/sessions/{session}/hint', [PracticeController::class, 'hint'])->middleware('throttle:practice-hint')->name('hint');
     Route::post('practice/sessions/{session}/answers', [PracticeController::class, 'answer'])->middleware('throttle:practice-answer')->name('answer');
     Route::post('practice/sessions/{session}/stop', [PracticeController::class, 'stop'])->name('stop');
+    Route::post('practice/attempts/{attempt}/explain', [PracticeController::class, 'explain'])->middleware('throttle:explain-back')->name('explain');
     Route::post('practice/attempts/{attempt}/cause', [PracticeController::class, 'cause'])->middleware('throttle:practice-answer')->name('cause');
     Route::get('units/{unit}/practice-pack', [PracticeController::class, 'pack'])->middleware('throttle:practice-pack')->name('pack');
     Route::post('units/{unit}/practice-pack/changes', [PracticeController::class, 'packChanges'])->middleware('throttle:practice-pack')->name('pack.changes');
