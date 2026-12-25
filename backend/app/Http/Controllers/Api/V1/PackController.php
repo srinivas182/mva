@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Student;
 use App\Models\Topic;
 use App\Models\Unit;
+use App\Services\Learning\ChapterPack;
 use App\Services\Learning\TopicPack;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -36,6 +37,22 @@ class PackController extends Controller
         $this->packs->markDone($request->user(), $topic, $item);
 
         return response()->json(['ok' => true, 'progress' => $this->packs->progress($topic, $request->user())]);
+    }
+
+    /** Sprint 19B: the chapter pack. */
+    public function chapter(Request $request, Unit $unit, ChapterPack $chapters): JsonResponse
+    {
+        return response()->json($chapters->forUnit($unit, $request->user()));
+    }
+
+    public function cheatSheetPdf(Unit $unit, Student $student, ChapterPack $chapters): Response
+    {
+        $data = $chapters->pdfData($unit, $student);
+        abort_unless($data['ready'], 404);
+        File::ensureDirectoryExists(storage_path('fonts'));
+
+        return Pdf::loadView('packs.cheatsheet', $data)->setPaper('a4')->setOption(['isRemoteEnabled' => false, 'isFontSubsettingEnabled' => true])
+            ->download('MVA cheat sheet - '.Str::slug($unit->title).'.pdf');
     }
 
     /** Signed link (from the pack) so the phone's browser or downloader can fetch it without the app's token. */

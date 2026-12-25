@@ -226,6 +226,17 @@ export interface LessonSummary {
   topic?: string | null;
 }
 
+/** Sprint 19B: the chapter pack. */
+export type MapState = 'new' | 'building' | 'good' | 'strong';
+export interface ChapterPackView {
+  chapter: { id: number; title: string; subject: string | null };
+  cheat_sheet: { ready: boolean; pdf_url: string; sections: { topic: string; formulas?: string[]; asked?: string; tip?: string; trap?: string }[] };
+  map: { nodes: { id: number; label: string; state: MapState; answered: number }[]; links: { source: number; target: number; label: string }[]; weakest: number | null };
+  past_papers: { total: number; years: { year: number; questions: number }[]; types: { name: string; asked: number; years: number[]; you: 'not_met' | 'practising' | 'strong' }[] };
+  recaps: LessonSummary[];
+  test: { last: { id: number; status: string; score: number | null; max: number | null } | null };
+}
+
 /** Sprint 19A: the topic pack. */
 export type PackReadItem = 'notes' | 'formulas' | 'traps' | 'examiner' | 'tips';
 export interface PackProgress {
@@ -1206,6 +1217,7 @@ export function createApiClient(
     completeTask: (taskId: number) => call<PlanDay>('POST', `/plan/tasks/${taskId}/done`),
     /** Sprint 19A: topic packs. */
     unitTopics: (unitId: number) => call<{ chapter: string; topics: { id: number; title: string; progress: PackProgress }[] }>('GET', `/units/${unitId}/topics`),
+    chapterPack: (unitId: number) => call<ChapterPackView>('GET', `/units/${unitId}/pack`),
     topicPack: (topicId: number) => call<TopicPackView>('GET', `/topics/${topicId}/pack`),
     packDone: (topicId: number, item: PackReadItem) => call<{ ok: true; progress: PackProgress }>('POST', `/topics/${topicId}/pack/done`, { item }),
     unitLessons: (unitId: number) =>

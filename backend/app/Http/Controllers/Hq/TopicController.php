@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Topic;
 use App\Services\Content\ContentGenerator;
 use App\Services\Content\TopicLinker;
+use App\Services\Learning\ChapterPack;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -79,5 +80,13 @@ class TopicController extends Controller
         $linker->unlink($topic);
 
         return back()->with('success', 'Topic unlinked. It will get its own lessons.');
+    }
+
+    /** Sprint 19B: drafts the chapter's concept map (links between its topics); only valid links are kept. */
+    public function conceptMap(Topic $topic, ChapterPack $chapters): RedirectResponse
+    {
+        $map = $chapters->makeMap($topic->unit);
+
+        return back()->with('success', 'Concept map made for '.$topic->unit->title.' with '.count($map->links).' links. Students see it in the chapter pack.');
     }
 }
