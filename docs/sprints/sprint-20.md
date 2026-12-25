@@ -109,3 +109,19 @@ From the sprint plan (S20, Scale), with the agreements of 25 Dec 2026:
 - **Box breathing** (in 4, hold 4, out 4, hold 4; two minutes, gold dot round a teal box, voice on or off, reduce-motion respected): before every rehearsal and from the mock instructions page; `/calm` screen.
 - **Tips:** the night before a rehearsal, kit and sleep; the morning of it, breathing and the plan.
 - Screens: `walkthroughs/sprint-20/b-rehearsals.png`, `b-calm.png`. Checks: backend 397 tests, app types, lint and tests pass.
+
+## Progress — colourful scenes (Srini, 25 Dec 2026, #102)
+
+- Deep-ink to teal stage instead of pale grey (older scenes mapped automatically). Thick coloured ray lines, bold white labels, graphs on dark panels, slides with a teal header, boards and equations framed in gold. Every colour passes WCAG AA on the stage (unit test). Each lesson chunk has its own accent. Before and after: `docs/design/lesson-colour-before-after.png`.
+
+## Progress — Sprint 20C (JEE Main track and past-paper video solutions)
+
+- **JEE Main layout checked against NTA's current pattern:** 75 questions, Physics, Chemistry and Mathematics each with 20 MCQs (Section A) and 5 numerical-value questions (Section B), all compulsory, +4 / −1 in both sections, 3 hours. The blueprint already matched; no change needed.
+- **Demo Maths chapter with Bhaskara** (Quadratic equations: roots and coefficients): 11 choice questions with the tempting reason behind every wrong option, and 6 numerical-answer questions, across all seven levels (L7: discriminant, f(k) and the vertex together), plus the full topic pack. Numerical answers use the on-screen keypad and the question's tolerance (checked in the test).
+- **Template variants for numerical questions** already come from the question templates (Sprint 17, fresh papers); the Maths chapter's numerical patterns are ready to be made into templates in HQ.
+- **Past-paper video solutions:**
+  - HQ → past paper → "Write MVA solutions": MVA writes its own worked solution for every tagged question with NTA's key (never a coaching solution). A solution whose last line does not match the key waits for HQ, who can fix and approve it.
+  - Students: each chapter lists its real past questions (exam, year, number). They try a question, reveal NTA's key, and watch it solved: the question, the working line by line on the board, then the trap. Each video carries the AI note.
+  - After any test: "Watch it solved" on every reviewed question. The trap shown is the reason the student's own wrong choice looked right.
+  - No AI cost to play: the board video is built from the solution steps.
+- Screens: `walkthroughs/sprint-20/c-past-questions.png`, `c-solve-video-question.png`, `c-solve-video-board.png`. Checks: backend 399 tests, AI service, app types, lint and tests pass.

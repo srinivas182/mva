@@ -592,6 +592,23 @@ export const en = {
       timing: 'At the centre',
     } as Record<string, string>,
   },
+  // Sprint 20C: solve-with-me videos and real past questions.
+  solveVideo: {
+    watch: 'Watch it solved',
+    title: (teacher: string, title: string) => `${teacher} · ${title}`,
+    loading: 'Getting the video ready…',
+    close: 'Close',
+    replay: 'Replay',
+    next: 'Next',
+    done: 'Done',
+    pastTitle: 'Real past questions',
+    pastLead: 'Questions NTA actually asked from this chapter. Try each one, then watch it solved.',
+    pastNone: 'No past questions are tagged to this chapter yet.',
+    pastMeta: (exam: string, year: number, n: number) => `${exam} ${year} · Q${n}`,
+    showAnswer: 'Show answer',
+    answer: (a: string) => `NTA key: ${a}`,
+    noVideo: 'Solution video coming soon',
+  },
   // Sprint 20B: box breathing before mocks and rehearsals, and the five exam-day rehearsals.
   calm: {
     title: 'Two minutes of calm',

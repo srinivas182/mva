@@ -87,6 +87,7 @@ from app.models3d import Inspection, ModelError, inspect_glb, optimise, optimise
 from app.omr import ReadResult, SheetsRequest
 from app.omr import read as omr_read
 from app.omr import sheets_pdf as omr_sheets_pdf
+from app.past_solutions import PastSolution, PastSolveRequest, make_past_solution
 from app.render3d import renderer_available, turntable
 from app.scenes import LookCheckRequest, LookCheckResult, SceneDocOut, SceneDraftRequest, ai_draft, look_check
 from app.syllabus import SyllabusTree, parse_pdf, pdf_to_pages
@@ -234,6 +235,12 @@ def lesson_chunk(req: ChunkRequest, llm: LLMDep) -> Chunk:
 def glossary_draft(req: GlossaryRequest, llm: LLMDep) -> Glossary:
     """Sprint 19D: English–Kannada science words for a chapter (experts approve each)."""
     return _run(lambda: make_glossary(llm, req))
+
+
+@app.post("/v1/past/solve", response_model=PastSolution)
+def past_solve(req: PastSolveRequest, llm: LLMDep) -> PastSolution:
+    """Sprint 20C: MVA's own worked solution for a past-paper question, checked against NTA's key."""
+    return _run(lambda: make_past_solution(llm, req))
 
 
 @app.post("/v1/chapters/concept-map", response_model=ConceptMap)

@@ -161,6 +161,12 @@ class AiMediaClient
         return $this->post('/v1/chapters/concept-map', $payload, 60);
     }
 
+    /** Sprint 20C: MVA's own worked solution for a past-paper question, checked against NTA's key. */
+    public function pastSolve(array $payload): array
+    {
+        return $this->post('/v1/past/solve', $payload, 60);
+    }
+
     /** Sprint 18C: kind check of a student's own explanation (got_it / almost / not_yet). */
     public function explainBack(array $payload): array
     {

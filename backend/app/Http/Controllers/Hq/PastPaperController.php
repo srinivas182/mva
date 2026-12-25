@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Hq;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\ExtractPastPaper;
+use App\Jobs\SolvePastQuestion;
 use App\Jobs\TagPastQuestion;
 use App\Models\Exam;
 use App\Models\PastPaper;
 use App\Models\PastQuestion;
 use App\Models\Topic;
+use App\Services\Content\PastSolutions;
 use App\Services\Content\PatternStats;
 use App\Support\Levels;
 use Illuminate\Http\RedirectResponse;
@@ -68,6 +70,7 @@ class PastPaperController extends Controller
                 'topic_id' => $q->topic_id, 'topic' => $q->topic ? "{$q->topic->unit->title} › {$q->topic->title}" : null,
                 'pattern' => $q->pattern_name, 'difficulty' => $q->difficulty, 'needs_review' => $q->needs_review,
                 'review_reason' => $q->review_reason, 'tagged_by' => $q->tagged_by,
+                'solution_steps' => $q->solution_steps, 'solution_trap' => $q->solution_trap, 'solution_status' => $q->solution_status,
             ]),
             'topics' => $topics,
         ]);
@@ -101,6 +104,26 @@ class PastPaperController extends Controller
         ]);
 
         return back()->with('success', "Question {$pastQuestion->number} saved.");
+    }
+
+    /** Sprint 20C: MVA writes its own worked solution for every tagged question with a key. */
+    public function solve(PastPaper $pastPaper, PastSolutions $solutions): RedirectResponse
+    {
+        $ids = $solutions->pending($pastPaper);
+        foreach ($ids as $id) {
+            SolvePastQuestion::dispatch($id);
+        }
+
+        return back()->with('success', $ids->isEmpty() ? 'Every question with a key already has a solution.' : "Writing solutions for {$ids->count()} questions. Any that disagree with the key wait for you here.");
+    }
+
+    /** Sprint 20C: HQ corrects and approves a solution (one that disagreed with the key, or any other). */
+    public function approveSolution(Request $request, PastQuestion $pastQuestion, PastSolutions $solutions): RedirectResponse
+    {
+        $d = $request->validate(['steps' => ['required', 'array', 'min:2', 'max:8'], 'steps.*' => ['required', 'string', 'max:160'], 'trap' => ['nullable', 'string', 'max:300']]);
+        $solutions->approve($pastQuestion, $d['steps'], $d['trap'] ?? null, (int) $request->user()->id);
+
+        return back()->with('success', "Solution for question {$pastQuestion->number} approved.");
     }
 
     public function retag(PastPaper $pastPaper): RedirectResponse

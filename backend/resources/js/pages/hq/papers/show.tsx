@@ -18,6 +18,9 @@ type Q = {
     needs_review: boolean;
     review_reason: string | null;
     tagged_by: string | null;
+    solution_steps: string[] | null;
+    solution_trap: string | null;
+    solution_status: 'ready' | 'needs_review' | null;
 };
 type Props = {
     paper: { id: number; exam: string; exam_id: number; year: number; session: string; status: string; error: string | null };
@@ -66,6 +69,7 @@ function QuestionRow({ q, topics }: { q: Q; topics: Props['topics'] }) {
                             <AlertTriangle className="size-3" /> {q.review_reason}
                         </div>
                     )}
+                    <SolutionBox q={q} />
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => setEdit(!edit)}>
                     {edit ? 'Close' : 'Edit'}
@@ -125,6 +129,50 @@ function QuestionRow({ q, topics }: { q: Q; topics: Props['topics'] }) {
     );
 }
 
+/** Sprint 20C: MVA's own worked solution, shown to students as a solve-with-me board video once ready. */
+function SolutionBox({ q }: { q: Q }) {
+    const [open, setOpen] = useState(q.solution_status === 'needs_review');
+    const [steps, setSteps] = useState((q.solution_steps ?? []).join('\n'));
+    const [trap, setTrap] = useState(q.solution_trap ?? '');
+    if (!q.solution_status) return null;
+    const approve = () =>
+        router.put(
+            `/hq/past-questions/${q.id}/solution`,
+            {
+                steps: steps
+                    .split('\n')
+                    .map((s) => s.trim())
+                    .filter(Boolean),
+                trap: trap || null,
+            },
+            { preserveScroll: true },
+        );
+    return (
+        <div className="mt-2 text-xs">
+            <button type="button" className="font-medium underline" onClick={() => setOpen(!open)}>
+                {q.solution_status === 'ready' ? 'Solution video ready' : 'Solution disagrees with the key: check it'}
+            </button>
+            {open && (
+                <div className="bg-muted/40 mt-2 grid gap-2 rounded-lg p-3">
+                    <label className="grid gap-1">
+                        <span>Board lines (one step per line; the last gives the answer)</span>
+                        <Textarea rows={5} value={steps} onChange={(e) => setSteps(e.target.value)} />
+                    </label>
+                    <label className="grid gap-1">
+                        <span>The trap (one line)</span>
+                        <Input value={trap} onChange={(e) => setTrap(e.target.value)} />
+                    </label>
+                    <div>
+                        <Button size="sm" onClick={approve}>
+                            Approve solution
+                        </Button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
 export default function PaperShow({ paper, questions, topics }: Props) {
     const [onlyReview, setOnlyReview] = useState(false);
     const shown = onlyReview ? questions.filter((q) => q.needs_review || !q.topic_id) : questions;
@@ -145,6 +193,9 @@ export default function PaperShow({ paper, questions, topics }: Props) {
                     </Button>
                     <Button variant="outline" onClick={() => router.post(`/hq/papers/${paper.id}/retag`, {}, { preserveScroll: true })}>
                         Tag again
+                    </Button>
+                    <Button variant="outline" onClick={() => router.post(`/hq/papers/${paper.id}/solve`, {}, { preserveScroll: true })}>
+                        Write MVA solutions
                     </Button>
                 </>
             }
