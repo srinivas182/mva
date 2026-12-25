@@ -359,6 +359,9 @@ export interface Doubt {
   checking: boolean;
   helpful: boolean | null;
   expert_answer: string | null;
+  /** Sprint 20D: the student's own lecturer is named; experts are not. */
+  answered_by?: { role: 'lecturer' | 'expert'; name: string | null } | null;
+  with?: 'lecturer' | 'expert' | null;
   expert_at: string | null;
   asked_at: string | null;
 }

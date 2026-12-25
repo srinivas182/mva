@@ -167,6 +167,8 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:mentor'])->pr
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:faculty'])->prefix('faculty')->name('faculty.')->controller(App\Http\Controllers\Faculty\PortalController::class)->group(function () {
     Route::get('/', 'index')->name('index');
     Route::get('batches/{batch}', 'batch')->name('batch');
+    Route::get('doubts', 'doubts')->name('doubts'); // Sprint 20D
+    Route::post('doubts/{doubt}/answer', 'answerDoubt')->middleware('throttle:30,1')->name('doubts.answer');
     Route::get('batches/{batch}/students/{student}', 'student')->name('student');
     Route::post('batches/{batch}/alerts/{alert}/done', 'alertDone')->name('alert.done'); // Sprint 15B
     Route::post('pilots/{pilot}/feedback', 'pilotFeedback')->middleware('throttle:10,1')->name('pilot.feedback'); // Sprint 15C

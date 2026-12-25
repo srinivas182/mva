@@ -81,8 +81,32 @@ class Doubts
     public function answerAsExpert(Doubt $doubt, User $expert, string $answer): Doubt
     {
         abort_if($doubt->status === 'private' || $doubt->kind !== 'study', 404);
-        $doubt->update(['expert_answer' => $answer, 'expert_id' => $expert->id, 'expert_at' => now(), 'status' => 'expert_answered']);
+        $doubt->update(['expert_answer' => $answer, 'expert_id' => $expert->id, 'expert_at' => now(), 'status' => 'expert_answered', 'answered_by_role' => 'expert']);
 
         return $doubt;
+    }
+
+    /** Sprint 20D: the student's own lecturer answers a doubt sent to them (even after it reached experts). */
+    public function answerAsLecturer(Doubt $doubt, User $lecturer, string $answer): Doubt
+    {
+        abort_unless($doubt->lecturer_id === $lecturer->id && $doubt->kind === 'study' && $doubt->status === 'flagged', 404);
+        $doubt->update(['expert_answer' => $answer, 'expert_id' => $lecturer->id, 'expert_at' => now(), 'status' => 'expert_answered', 'answered_by_role' => 'lecturer']);
+
+        return $doubt;
+    }
+
+    /** Sprint 20D: doubts sent to this lecturer, waiting first, with the student's first name (their own student). */
+    public function forLecturer(User $lecturer): array
+    {
+        $rows = Doubt::query()->with('student:id,name', 'lesson:id,body', 'batch:id,name')->where('lecturer_id', $lecturer->id)->where('kind', 'study')
+            ->whereIn('status', ['flagged', 'expert_answered'])->latest('id')->limit(100)->get();
+
+        return $rows->map(fn (Doubt $d) => [
+            'id' => $d->id, 'student' => trim(explode(' ', (string) $d->student?->name)[0]), 'batch' => $d->batch?->name, 'subject' => $d->subject,
+            'question' => $d->question, 'ai_answer' => $d->answer, 'reason' => $d->flag_reason, 'lesson' => $d->lesson?->body['title'] ?? null,
+            'asked' => $d->created_at?->diffForHumans(), 'waiting' => $d->status === 'flagged',
+            'experts_from' => $d->status === 'flagged' ? ($d->withLecturer() ? $d->lecturer_until->diffForHumans() : 'now') : null,
+            'answer' => $d->status === 'expert_answered' ? $d->expert_answer : null, 'answered_by' => $d->answered_by_role,
+        ])->sortByDesc('waiting')->values()->all();
     }
 }

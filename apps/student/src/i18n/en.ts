@@ -896,6 +896,8 @@ export const en = {
     checking: 'A subject expert will also check this answer. You will see it here.',
     thanks: 'Thank you. That helps us teach better.',
     expert: 'Subject expert',
+    lecturer: (name: string | null) => (name ? `Your lecturer, ${name}` : 'Your lecturer'),
+    checkingLecturer: 'Your lecturer will look at this. If they cannot reply within a day, an MVA subject expert will.',
     askOffline: 'Asking needs the internet. Note your doubt and ask when you are back online.',
     earlier: 'Your doubts in this lesson',
   },

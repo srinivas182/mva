@@ -8,6 +8,7 @@ use App\Models\BatchFocus;
 use App\Models\BatchTest;
 use App\Models\BatchTrap;
 use App\Models\CounsellorReferral;
+use App\Models\Doubt;
 use App\Models\Exam;
 use App\Models\OmrSheet;
 use App\Models\Pilot;
@@ -21,6 +22,7 @@ use App\Services\College\Faculty;
 use App\Services\College\Mentors;
 use App\Services\Exams\ExamDays;
 use App\Services\Exams\PaperTests;
+use App\Services\Learning\Doubts;
 use App\Services\Outcomes\EarlyWarning;
 use App\Services\Pilots\Pilots;
 use Carbon\CarbonImmutable;
@@ -75,7 +77,22 @@ class PortalController extends Controller
             'examDay' => app(ExamDays::class)->forBatch($batch), // Sprint 14C: totals only
             'alerts' => app(EarlyWarning::class)->openFor($batch->activeStudentIds()), // Sprint 15B
             'pilotFeedback' => app(Pilots::class)->forLecturer($request->user()), // Sprint 15C
+            'doubtsWaiting' => Doubt::query()->where('lecturer_id', $request->user()->id)->where('status', 'flagged')->count(), // Sprint 20D
         ]);
+    }
+
+    /** Sprint 20D: doubts the AI teacher was unsure of, from this lecturer's own students. */
+    public function doubts(Request $request, Doubts $doubts): Response
+    {
+        return Inertia::render('faculty/doubts', ['doubts' => $doubts->forLecturer($request->user())]);
+    }
+
+    public function answerDoubt(Request $request, Doubt $doubt, Doubts $doubts): RedirectResponse
+    {
+        $d = $request->validate(['answer' => ['required', 'string', 'min:5', 'max:4000']]);
+        $doubts->answerAsLecturer($doubt, $request->user(), trim($d['answer']));
+
+        return back()->with('success', 'Answer sent. Your student sees it with your name.');
     }
 
     /** Sprint 15C: a lecturer's three-question pilot feedback. */
