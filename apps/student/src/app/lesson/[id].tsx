@@ -3,7 +3,7 @@ import { colors, radius, spacing } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { reportSlow } from '@/lib/reporting';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { RayDiagram2D } from '@/components/lesson/RayDiagram2D';
 import { ScenePlayer } from '@/components/lesson/ScenePlayer';
 import type { PlayerEvent, ScenePlayerHandle } from '@/components/lesson/sceneHtml';
@@ -29,6 +29,8 @@ import { lensIn } from '@/lib/tryit';
  * Screenshots and recording are blocked on phones; a moving watermark shows the masked number.
  */
 export default function LessonScreen() {
+  const { width } = useWindowDimensions();
+  const stageHeight = width >= 1200 ? 460 : width >= 900 ? 400 : 250;
   const { id } = useLocalSearchParams<{ id: string }>();
   const { api } = useSession();
   const [lesson, setLesson] = useState<Lesson | null>(null);
@@ -252,7 +254,7 @@ export default function LessonScreen() {
         </ScrollView>
       ) : null}
 
-      <View style={styles.stage}>
+      <View style={[styles.stage, { height: stageHeight }]}>
         {show3d ? (
           <ScenePlayer ref={player} onEvent={onEvent} />
         ) : lens ? (
@@ -269,13 +271,7 @@ export default function LessonScreen() {
           </View>
         )}
         <Watermark text={lesson.watermark} />
-        {show3d && captions ? (
-          <View style={styles.caption} pointerEvents="none">
-            <Text style={styles.captionText} numberOfLines={3}>
-              {scene.narration}
-            </Text>
-          </View>
-        ) : null}
+
         {scene.doc ? (
           <View style={styles.toggle}>
             {(['3d', '2d'] as const).map((m) => (
@@ -292,6 +288,12 @@ export default function LessonScreen() {
         ) : null}
       </View>
 
+      {/* Captions sit under the scene, never over it (walkthrough, 25 Dec 2026). */}
+      {show3d && captions ? (
+        <View style={styles.caption}>
+          <Text style={styles.captionText}>{scene.narration}</Text>
+        </View>
+      ) : null}
       {show3d ? (
         <View style={styles.playerBar}>
           <Pressable
@@ -349,9 +351,11 @@ export default function LessonScreen() {
       {noGl && scene.doc ? <Lead muted>{t.lesson.noGl}</Lead> : null}
       {lesson.models.some((m) => m.label) && show3d ? <Text style={styles.small}>{t.lesson.aiModel}</Text> : null}
 
-      <Card>
-        <Lead>{scene.narration}</Lead>
-      </Card>
+      {show3d && captions ? null : (
+        <Card>
+          <Lead>{scene.narration}</Lead>
+        </Card>
+      )}
       {idx === lesson.scenes.length - 1 && lesson.models.some((m) => m.credit) ? (
         <Text style={styles.small}>
           {lesson.models
@@ -444,7 +448,7 @@ const styles = StyleSheet.create({
   chipBtnOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipBtnText: { color: colors.text, fontFamily: fonts.strong, fontSize: 12 },
   chipBtnTextOn: { color: '#fff' },
-  caption: { position: 'absolute', left: 10, right: 10, bottom: 10, backgroundColor: 'rgba(7,26,36,0.78)', borderRadius: 8, padding: 8 },
+  caption: { backgroundColor: colors.primaryDeep, borderRadius: 10, padding: 10, marginTop: 6 },
   captionText: { color: '#fff', fontFamily: fonts.body, fontSize: 13, lineHeight: 18, textAlign: 'center' },
   sheetWrap: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(7,26,36,0.45)' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, maxHeight: '85%' },
