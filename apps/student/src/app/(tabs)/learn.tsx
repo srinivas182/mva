@@ -8,7 +8,7 @@ import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
 
-/** Where the student stands in each chapter (Sprint 6 mastery): never a score. */
+/** Where the student stands in each chapter (Sprint 6 mastery), with the chapter's score out of 10 (Sprint 20E). */
 const PILL: Record<ChapterRow['mastery'], { bg: string; fg: string }> = {
   mastered: { bg: '#0E6B73', fg: '#FFFFFF' },
   strong: { bg: '#E3F7E8', fg: '#1E7A43' },
@@ -79,9 +79,20 @@ export default function Learn() {
                   <View style={styles.flex}>
                     <Text style={styles.title}>{c.title}</Text>
                     <Text style={styles.small}>{c.lesson_done ? t.learn.lessonDone : open ? t.learn.lessonReady : t.learn.lessonSoon}</Text>
+                    <View style={[styles.pill, { backgroundColor: PILL[c.mastery].bg }]}>
+                      <Text style={[styles.pillText, { color: PILL[c.mastery].fg }]}>{t.mastery[c.mastery]}</Text>
+                    </View>
                   </View>
-                  <View style={[styles.pill, { backgroundColor: PILL[c.mastery].bg }]}>
-                    <Text style={[styles.pillText, { color: PILL[c.mastery].fg }]}>{t.mastery[c.mastery]}</Text>
+                  {/* Sprint 20E: the chapter's score out of 10, never compared with anyone, and a clear way in. */}
+                  <View style={styles.side}>
+                    {c.score10 !== null && c.score10 !== undefined ? (
+                      <Text style={styles.score} accessibilityLabel={t.learn.scoreA11y(c.score10)}>
+                        {c.score10.toFixed(1)}
+                        <Text style={styles.outOf}>/10</Text>
+                      </Text>
+                    ) : null}
+                    {c.score10 !== null && c.score10 !== undefined ? <Text style={styles.scoreLabel}>{t.learn.chapterScore}</Text> : null}
+                    <Text style={styles.open}>{t.learn.openChapter}</Text>
                   </View>
                 </Pressable>
               );
@@ -105,6 +116,11 @@ const styles = StyleSheet.create({
   },
   title: { color: colors.text, fontFamily: fonts.heading, fontSize: 15 },
   small: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
-  pill: { borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
+  pill: { alignSelf: 'flex-start', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4, marginTop: 4 },
+  side: { alignItems: 'flex-end', gap: 4 },
+  score: { color: colors.primary, fontFamily: fonts.heading, fontSize: 22 },
+  outOf: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
+  open: { color: colors.primary, fontFamily: fonts.bodyBold, fontSize: 13 },
+  scoreLabel: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 11, marginTop: -4 },
   pillText: { fontFamily: fonts.strong, fontSize: 12 },
 });

@@ -29,7 +29,7 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 | Time pressure and exam screen | NTA computer-based screen with all five palette states, timer, +4/−1 (S6) | Built |
 | Pen-and-paper (OMR) exam day | OMR mode with camera scoring, Mayura Exam Day, readiness report with bubbling slips | Built (S14); field test with real phones before launch |
 | Hands-on concept handling | 3D scenes the student turns, "now you try" steps (S4) | Built for the lens chapter; more chapters as content is produced |
-| Explaining in own words | Explain-it-back | Planned, S18 |
+| Explaining in own words | Explain-it-back | Built, S18 |
 | Thinking like the paper setter | Examiner card per chapter (S1, S5); examiner exercises | Card built; exercises in S18 |
 | Learning with others | Group challenges (same questions, group result, no ranks) (S10) | Built |
 | Low days and stress | Gargi's kind replan (S4), automatic encouragement and light days (S12), Saathi and counsellors (S12) | Built |
@@ -188,6 +188,7 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | 17 | 4.5 | 7.8 | 9.0 (7.0 before fixes) |
 | 18 | 3.8 | 7.5 | 9.0 (7.3 before fixes) |
 | 19 | 3.8 | 7.2 | 9.0 (8.1 before fixes) |
+| 20 | 4.5 | 8.0 | 9.0 (7.1 before fixes) |
 
 ## Sprint 18
 | Leaders do | Their gap | Our recommendation | Status |
@@ -211,8 +212,8 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 ## Sprint 20
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
-| Test series copy NTA's CBT; most "NEET mocks" are on screen | Not exact; NEET is pen-and-paper | Exact NTA CBT for JEE (all seven buttons, palette, language view, instructions); NEET rehearsals in OMR mode | Planned |
-| All-India test series at fixed times | Rehearse the paper, not the day | Five exam-day rehearsals at the real time, whole-day plan, debrief | Planned |
-| Nerves left to the student | No routine for the opening minutes | Two-minute breathing routine, own first-10-minutes plan | Planned |
-| Doubts to anonymous experts | Not the student's own lecturer | Doubts escalate to the batch lecturer, then MVA experts | Planned |
-| PDF or long-video past-paper solutions | Hard to follow on a phone | Short solve-with-me board video per past question | Planned |
+| Test series copy NTA's CBT; most "NEET mocks" are on screen | Not exact; NEET is pen-and-paper | Exact NTA CBT for JEE (all seven buttons, palette, language view, instructions); NEET rehearsals in OMR mode | Built (Hindi/Kannada question view moved to S24) |
+| All-India test series at fixed times | Rehearse the paper, not the day | Five exam-day rehearsals at the real time, whole-day plan, debrief | Built |
+| Nerves left to the student | No routine for the opening minutes | Two-minute breathing routine, own first-10-minutes plan | Built |
+| Doubts to anonymous experts | Not the student's own lecturer | Doubts escalate to the batch lecturer, then MVA experts | Built |
+| PDF or long-video past-paper solutions | Hard to follow on a phone | Short solve-with-me board video per past question | Built (also for every test question) |

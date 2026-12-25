@@ -38,7 +38,7 @@ class SolveVideoController extends Controller
         $teacher = PastSolutions::TEACHERS[$question->topic?->unit?->subject?->name ?? ''] ?? 'Gargi';
         // The trap is the reason the student's own wrong choice looked right, when there is one.
         $chosen = $response->answer['value'] ?? null;
-        $trap = is_string($chosen) ? collect($question->options ?? [])->firstWhere('label', $chosen)['why_tempting'] ?? null : null;
+        $trap = is_string($chosen) ? (collect($question->options ?? [])->firstWhere('label', $chosen)['why_tempting'] ?? collect($question->options ?? [])->firstWhere('label', $chosen)['why_not'] ?? null) : null;
         $options = collect($question->options ?? [])->pluck('text')->all();
 
         return response()->json([
