@@ -1,8 +1,9 @@
 /** Structural checks for scene files saved by the builder or drafted by AI. */
+import { exprProblem } from './teach.ts';
 import type { SceneDoc } from './types.ts';
 
-const KINDS = ['model', 'label', 'arrow', 'text', 'rays'];
-const ACTIONS = ['show', 'hide', 'move', 'rotate', 'highlight', 'explode', 'camera'];
+const KINDS = ['model', 'label', 'arrow', 'text', 'rays', 'board', 'slide', 'equation', 'graph'];
+const ACTIONS = ['show', 'hide', 'move', 'rotate', 'highlight', 'explode', 'camera', 'set'];
 const PRESETS = ['front', 'side', 'top', 'three_quarter', 'close_up', 'orbit'];
 const OPTICS = ['convex_lens', 'concave_lens', 'concave_mirror', 'convex_mirror'];
 
@@ -27,12 +28,31 @@ export function validateScene(doc: unknown): string[] {
         if (o.kind === 'arrow' && !(isVec3(o.from) && isVec3(o.to))) errors.push(`Arrow "${o.id}" needs start and end points.`);
         if (o.kind === 'rays' && !(OPTICS.includes(o.optic) && o.focalLength > 0 && o.objectDistance > 0 && o.objectHeight > 0))
             errors.push(`Ray diagram "${o.id}" needs an optic, focal length, object distance and height.`);
+        // Sprint 18A: teaching scenes.
+        const timed = (items: unknown) => Array.isArray(items) && items.length > 0 && items.every((x) => x && typeof x.text === 'string' && x.text.trim() && x.t >= 0 && x.t <= d.duration);
+        if (o.kind === 'board' && !(isVec3(o.position) && o.width > 0 && timed(o.steps)))
+            errors.push(`Board "${o.id}" needs a position, a width and steps with text and times inside the scene.`);
+        if (o.kind === 'slide' && !(isVec3(o.position) && o.width > 0 && o.title?.trim() && timed(o.bullets)))
+            errors.push(`Slide "${o.id}" needs a position, a width, a title and bullets with times inside the scene.`);
+        if (o.kind === 'equation' && !(isVec3(o.position) && o.tex?.trim() && o.size > 0)) errors.push(`Equation "${o.id}" needs a position, a formula and a size.`);
+        if (o.kind === 'graph') {
+            const ok = isVec3(o.position) && o.width > 0 && o.height > 0 && Array.isArray(o.x) && o.x[1] > o.x[0] && Array.isArray(o.y) && o.y[1] > o.y[0] && o.expr?.trim();
+            if (!ok) errors.push(`Graph "${o.id}" needs a position, a size, x and y ranges and a formula.`);
+            else {
+                const problem = exprProblem(o.expr, o.param ? { [o.param.name]: o.param.value } : {});
+                if (problem) errors.push(`Graph "${o.id}": ${problem}.`);
+            }
+        }
     }
     for (const e of d.events ?? []) {
         if (!ACTIONS.includes(e?.action)) errors.push(`Event at ${e?.t}s has an unknown action.`);
         if (!(e.t >= 0 && e.t <= d.duration)) errors.push(`Event "${e.action}" at ${e.t}s is outside the scene.`);
         if (e.action === 'camera' ? !PRESETS.includes(e.preset ?? '') : !ids.has(e.target ?? '')) errors.push(`Event "${e.action}" at ${e.t}s points at nothing.`);
         if ((e.action === 'move' || e.action === 'rotate') && !isVec3(e.to)) errors.push(`Event "${e.action}" at ${e.t}s needs a target value.`);
+        if (e.action === 'set') {
+            const g = d.objects.find((o) => o.id === e.target);
+            if (!(g?.kind === 'graph' && g.param && typeof e.value === 'number' && Number.isFinite(e.value))) errors.push(`Event "set" at ${e.t}s needs a graph with a parameter and a value.`);
+        }
     }
     return errors;
 }

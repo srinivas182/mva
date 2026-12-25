@@ -66,9 +66,53 @@ export interface RaysObject extends Base {
     position: Vec3;
 }
 
-export type SceneObject = ModelObject | LabelObject | ArrowObject | TextObject | RaysObject;
+/** Sprint 18A: a board where the working appears step by step, in time with the voice. */
+export interface BoardObject extends Base {
+    kind: 'board';
+    position: Vec3;
+    /** Width in scene units (height follows the steps). */
+    width: number;
+    title?: string;
+    /** Each step appears at its time t. math: TeX-like (x^2, v_0, \frac{a}{b}, \lambda). */
+    steps: { t: number; text: string; math?: boolean; highlight?: boolean }[];
+}
 
-export type EventAction = 'show' | 'hide' | 'move' | 'rotate' | 'highlight' | 'explode' | 'camera';
+/** Sprint 18A: a slide: a title and bullets that appear one by one. */
+export interface SlideObject extends Base {
+    kind: 'slide';
+    position: Vec3;
+    width: number;
+    title: string;
+    bullets: { t: number; text: string }[];
+}
+
+/** Sprint 18A: one typeset formula, e.g. \frac{1}{v} - \frac{1}{u} = \frac{1}{f}. */
+export interface EquationObject extends Base {
+    kind: 'equation';
+    position: Vec3;
+    tex: string;
+    size: number;
+}
+
+/** Sprint 18A: a graph of y = f(x) that can change with one parameter (a "set" event moves it). */
+export interface GraphObject extends Base {
+    kind: 'graph';
+    position: Vec3;
+    width: number;
+    height: number;
+    x: [number, number];
+    y: [number, number];
+    /** In x and the parameter, e.g. "k*x^2" or "sin(x)". */
+    expr: string;
+    param?: { name: string; value: number; label?: string };
+    xLabel?: string;
+    yLabel?: string;
+    points?: { x: number; y: number; label?: string }[];
+}
+
+export type SceneObject = ModelObject | LabelObject | ArrowObject | TextObject | RaysObject | BoardObject | SlideObject | EquationObject | GraphObject;
+
+export type EventAction = 'show' | 'hide' | 'move' | 'rotate' | 'highlight' | 'explode' | 'camera' | 'set';
 
 export interface SceneEvent {
     /** Seconds from the start of the scene. */
@@ -84,6 +128,8 @@ export interface SceneEvent {
     color?: string | null;
     /** explode: 0 (closed) to 1 (fully apart). */
     amount?: number;
+    /** set (graph): the parameter's new value. */
+    value?: number;
     /** camera: preset to move to. */
     preset?: CameraPreset;
     /** Seconds the change takes; default 1. */

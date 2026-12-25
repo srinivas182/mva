@@ -42,7 +42,7 @@ type Props = {
 };
 
 const CAMERAS: CameraPreset[] = ['front', 'side', 'top', 'three_quarter', 'close_up', 'orbit'];
-const ACTIONS: EventAction[] = ['show', 'hide', 'move', 'rotate', 'highlight', 'explode', 'camera'];
+const ACTIONS: EventAction[] = ['show', 'hide', 'move', 'rotate', 'highlight', 'explode', 'camera', 'set'];
 const select = 'border-input h-8 rounded-md border bg-white px-2 text-sm';
 const num = 'h-8 w-full rounded-md border border-input bg-white px-2 text-sm tabular-nums';
 const STATUS: Record<string, string> = { draft: 'draft', in_review: 'in_review', changes_requested: 'changes_requested', approved: 'approved' };
@@ -51,7 +51,32 @@ const uid = (p: string, doc: SceneDoc) => {
     while (doc.objects.some((o) => o.id === `${p}-${i}`)) i++;
     return `${p}-${i}`;
 };
-const nameOf = (o: SceneObject) => o.name ?? (o.kind === 'label' || o.kind === 'text' ? o.text : o.kind === 'rays' ? 'Ray diagram' : o.id);
+const nameOf = (o: SceneObject) =>
+    o.name ??
+    (o.kind === 'label' || o.kind === 'text'
+        ? o.text
+        : o.kind === 'rays'
+          ? 'Ray diagram'
+          : o.kind === 'board' || o.kind === 'slide'
+            ? (o.title ?? o.kind)
+            : o.kind === 'equation'
+              ? o.tex
+              : o.kind === 'graph'
+                ? `Graph: y = ${o.expr}`
+                : o.id);
+
+/** Sprint 18A: board steps and slide bullets edited as lines "seconds | text". */
+const toLines = (items: { t: number; text: string }[]) => items.map((x) => `${x.t} | ${x.text}`).join('\n');
+const fromLines = (text: string) =>
+    text
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .map((l) => {
+            const [t, ...rest] = l.split('|');
+            const body = rest.join('|').trim();
+            return { t: Math.max(0, Number(t) || 0), text: body, math: /\\|\^|_/.test(body) || undefined };
+        });
 
 function Vec({ value, onChange, step = 0.1, disabled }: { value: Vec3; onChange: (v: Vec3) => void; step?: number; disabled?: boolean }) {
     return (
@@ -396,6 +421,17 @@ export default function Builder({ lesson, index, script, scene, library, canEdit
                                                     />
                                                 </div>
                                             )}
+                                            {e.action === 'set' && (
+                                                <input
+                                                    type="number"
+                                                    step="any"
+                                                    className={num}
+                                                    value={e.value ?? ''}
+                                                    disabled={!editable}
+                                                    onChange={(ev) => updateEvent(i, { value: Number(ev.target.value) })}
+                                                    aria-label="Graph value"
+                                                />
+                                            )}
                                             {e.action === 'explode' && (
                                                 <input
                                                     type="range"
@@ -551,6 +587,74 @@ export default function Builder({ lesson, index, script, scene, library, canEdit
                                 >
                                     Ray diagram
                                 </Button>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() =>
+                                        addObject({
+                                            id: uid('board', doc),
+                                            kind: 'board',
+                                            position: [-1.8, 1.4, 0],
+                                            width: 3.5,
+                                            title: 'Working',
+                                            steps: [{ t: 1, text: 'Write the first step' }],
+                                        })
+                                    }
+                                >
+                                    Board
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() =>
+                                        addObject({
+                                            id: uid('slide', doc),
+                                            kind: 'slide',
+                                            position: [0, 1.4, 0],
+                                            width: 4,
+                                            title: 'Key idea',
+                                            bullets: [{ t: 1, text: 'First point' }],
+                                        })
+                                    }
+                                >
+                                    Slide
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() =>
+                                        addObject({
+                                            id: uid('equation', doc),
+                                            kind: 'equation',
+                                            position: [0, 2.2, 0],
+                                            tex: '\\frac{1}{v} - \\frac{1}{u} = \\frac{1}{f}',
+                                            size: 1,
+                                        })
+                                    }
+                                >
+                                    Equation
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() =>
+                                        addObject({
+                                            id: uid('graph', doc),
+                                            kind: 'graph',
+                                            position: [1.8, 1, 0],
+                                            width: 3,
+                                            height: 2,
+                                            x: [0, 5],
+                                            y: [0, 25],
+                                            expr: 'k*x^2',
+                                            param: { name: 'k', value: 1 },
+                                            xLabel: 'x',
+                                            yLabel: 'y',
+                                        })
+                                    }
+                                >
+                                    Graph
+                                </Button>
                             </div>
                         )}
                     </Section>
@@ -673,6 +777,126 @@ export default function Builder({ lesson, index, script, scene, library, canEdit
                                                 onChange={(e) => updateObject(sel.id, { color: e.target.value })}
                                             />
                                         </Field>
+                                    </>
+                                )}
+                                {(sel.kind === 'board' || sel.kind === 'slide') && (
+                                    <>
+                                        <Field label="Title">
+                                            <Input
+                                                value={sel.title ?? ''}
+                                                disabled={!editable}
+                                                onChange={(e) => updateObject(sel.id, { title: e.target.value })}
+                                            />
+                                        </Field>
+                                        <Field
+                                            label={
+                                                sel.kind === 'board'
+                                                    ? 'Steps: one per line, "seconds | text" (x^2, v_0, \\frac{a}{b})'
+                                                    : 'Bullets: one per line, "seconds | text"'
+                                            }
+                                        >
+                                            <Textarea
+                                                rows={6}
+                                                disabled={!editable}
+                                                defaultValue={toLines(sel.kind === 'board' ? sel.steps : sel.bullets)}
+                                                onBlur={(e) =>
+                                                    updateObject(
+                                                        sel.id,
+                                                        sel.kind === 'board'
+                                                            ? { steps: fromLines(e.target.value) }
+                                                            : { bullets: fromLines(e.target.value).map(({ t, text }) => ({ t, text })) },
+                                                    )
+                                                }
+                                            />
+                                        </Field>
+                                        <Field label="Width">
+                                            <input
+                                                type="number"
+                                                min={1}
+                                                step={0.5}
+                                                className={num}
+                                                value={sel.width}
+                                                disabled={!editable}
+                                                onChange={(e) => updateObject(sel.id, { width: Number(e.target.value) })}
+                                            />
+                                        </Field>
+                                    </>
+                                )}
+                                {sel.kind === 'equation' && (
+                                    <>
+                                        <Field label="Formula (x^2, v_0, \\frac{a}{b}, \\lambda)">
+                                            <Input
+                                                value={sel.tex}
+                                                disabled={!editable}
+                                                onChange={(e) => updateObject(sel.id, { tex: e.target.value })}
+                                            />
+                                        </Field>
+                                        <Field label="Size">
+                                            <input
+                                                type="number"
+                                                min={0.3}
+                                                step={0.1}
+                                                className={num}
+                                                value={sel.size}
+                                                disabled={!editable}
+                                                onChange={(e) => updateObject(sel.id, { size: Number(e.target.value) })}
+                                            />
+                                        </Field>
+                                    </>
+                                )}
+                                {sel.kind === 'graph' && (
+                                    <>
+                                        <Field label="y = (in x and the parameter)">
+                                            <Input
+                                                value={sel.expr}
+                                                disabled={!editable}
+                                                onChange={(e) => updateObject(sel.id, { expr: e.target.value })}
+                                            />
+                                        </Field>
+                                        <div className="grid grid-cols-4 gap-2">
+                                            {(['x0', 'x1', 'y0', 'y1'] as const).map((k) => (
+                                                <Field key={k} label={{ x0: 'x from', x1: 'x to', y0: 'y from', y1: 'y to' }[k]}>
+                                                    <input
+                                                        type="number"
+                                                        className={num}
+                                                        disabled={!editable}
+                                                        value={k[0] === 'x' ? sel.x[Number(k[1])] : sel.y[Number(k[1])]}
+                                                        onChange={(e) => {
+                                                            const axis = k[0] === 'x' ? [...sel.x] : [...sel.y];
+                                                            axis[Number(k[1])] = Number(e.target.value);
+                                                            updateObject(sel.id, { [k[0]]: axis as [number, number] });
+                                                        }}
+                                                    />
+                                                </Field>
+                                            ))}
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <Field label="Parameter name">
+                                                <Input
+                                                    value={sel.param?.name ?? ''}
+                                                    disabled={!editable}
+                                                    onChange={(e) =>
+                                                        updateObject(sel.id, {
+                                                            param: e.target.value
+                                                                ? { name: e.target.value, value: sel.param?.value ?? 1 }
+                                                                : undefined,
+                                                        })
+                                                    }
+                                                />
+                                            </Field>
+                                            <Field label="Starting value">
+                                                <input
+                                                    type="number"
+                                                    step="any"
+                                                    className={num}
+                                                    disabled={!editable || !sel.param}
+                                                    value={sel.param?.value ?? ''}
+                                                    onChange={(e) =>
+                                                        sel.param && updateObject(sel.id, { param: { ...sel.param, value: Number(e.target.value) } })
+                                                    }
+                                                />
+                                            </Field>
+                                        </div>
                                     </>
                                 )}
                                 {sel.kind === 'rays' && (
