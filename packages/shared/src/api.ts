@@ -226,6 +226,27 @@ export interface LessonSummary {
   topic?: string | null;
 }
 
+/** Sprint 19A: the topic pack. */
+export type PackReadItem = 'notes' | 'formulas' | 'traps' | 'examiner' | 'tips';
+export interface PackProgress {
+  done: number;
+  total: number;
+}
+export interface TopicPackView {
+  topic: { id: number; title: string; unit_id: number; chapter: string };
+  sample: boolean;
+  videos: LessonSummary[];
+  notes: { id: number; done: boolean; markdown: string; pdf_url: string } | null;
+  formulas: { id: number; done: boolean; items: string[] } | null;
+  traps: { id: number; done: boolean; items: { trap: string; why_students_fall?: string; how_to_avoid?: string }[] } | null;
+  examiner: { id: number; done: boolean; card: { what_gets_asked: string[]; common_traps: string[]; time_savers: string[] } } | null;
+  tips: { id: number; done: boolean; items: string[] } | null;
+  flashcards: { id: number; count: number } | null;
+  practice: { level: number; levels: { level: number; questions: number }[] };
+  test: { ready: boolean; last: { id: number; status: string; score: number | null; max: number | null } | null };
+  progress: PackProgress;
+}
+
 /** Sprint 18D: the improvement promise — 5 days a week for 6 weeks; no rise means a free month and a mentor review. */
 export interface PromiseStatus {
   weeks_needed: number;
@@ -539,7 +560,7 @@ export interface PackChanges {
 }
 
 /** Sprint 6: tests and mocks in the real exam pattern. Answers never arrive before submitting. */
-export type TestKind = 'chapter' | 'weekly' | 'mini_mock' | 'mock';
+export type TestKind = 'chapter' | 'topic' | 'weekly' | 'mini_mock' | 'mock';
 export interface TestQuestion {
   id: number;
   position: number;
@@ -1183,6 +1204,10 @@ export function createApiClient(
     planChapters: () => call<{ subjects: { subject: string; chapters: ChapterRow[] }[] }>('GET', '/plan/chapters'),
     planWeek: () => call<{ days: { date: string; tasks: PlanTask[] }[] }>('GET', '/plan/week'),
     completeTask: (taskId: number) => call<PlanDay>('POST', `/plan/tasks/${taskId}/done`),
+    /** Sprint 19A: topic packs. */
+    unitTopics: (unitId: number) => call<{ chapter: string; topics: { id: number; title: string; progress: PackProgress }[] }>('GET', `/units/${unitId}/topics`),
+    topicPack: (topicId: number) => call<TopicPackView>('GET', `/topics/${topicId}/pack`),
+    packDone: (topicId: number, item: PackReadItem) => call<{ ok: true; progress: PackProgress }>('POST', `/topics/${topicId}/pack/done`, { item }),
     unitLessons: (unitId: number) =>
       call<{ unit: { id: number; title: string }; lessons: LessonSummary[] }>('GET', `/units/${unitId}/lessons`),
     lesson: (id: number, download = false) => call<{ lesson: Lesson }>('GET', `/lessons/${id}${download ? '?download=1' : ''}`),
@@ -1252,7 +1277,7 @@ export function createApiClient(
     confirmPaper: (id: number, answers: Record<number, string | string[] | number | null>) =>
       call<{ test_id: number; score: number; max_score: number }>('POST', `/paper-tests/${id}/confirm`, { answers }),
     /** Starts or resumes. A 409 ApiError: "not_enough_questions" (with coverage) or "weekly_not_ready". */
-    startTest: (p: { kind: TestKind; exam_id?: number; unit_id?: number; plan_task_id?: number }) =>
+    startTest: (p: { kind: TestKind; exam_id?: number; unit_id?: number; topic_id?: number; plan_task_id?: number }) =>
       call<{ test: TestPaper }>('POST', '/tests', p),
     test: (id: number) => call<{ test: TestPaper; analysis?: TestAnalysis; score?: number }>('GET', `/tests/${id}`),
     saveTest: (id: number, responses: TestResponseState[]) =>

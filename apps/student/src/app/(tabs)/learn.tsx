@@ -72,8 +72,8 @@ export default function Learn() {
                 <Pressable
                   key={c.unit_id}
                   accessibilityRole="button"
-                  disabled={!open}
-                  onPress={() => c.lesson_id && router.push({ pathname: '/lesson/[id]', params: { id: String(c.lesson_id) } })}
+                  // Sprint 19A: a chapter opens its topics and their packs.
+                  onPress={() => router.push({ pathname: '/chapter/[id]', params: { id: String(c.unit_id) } })}
                   style={styles.row}
                 >
                   <View style={styles.flex}>

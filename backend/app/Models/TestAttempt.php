@@ -12,7 +12,7 @@ class TestAttempt extends Model
 {
     protected $fillable = [
         'batch_test_id', 'exam_day_id',
-        'student_id', 'exam_id', 'kind', 'unit_id', 'plan_task_id', 'title', 'paper', 'minutes', 'started_at', 'deadline_at',
+        'student_id', 'exam_id', 'kind', 'unit_id', 'topic_id', 'plan_task_id', 'title', 'paper', 'minutes', 'started_at', 'deadline_at',
         'submitted_at', 'late', 'status', 'score', 'max_score', 'analysis',
     ];
 

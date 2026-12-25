@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\ExamDayController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\OnboardingController;
+use App\Http\Controllers\Api\V1\PackController;
 use App\Http\Controllers\Api\V1\PaperTestController;
 use App\Http\Controllers\Api\V1\ParentShareController;
 use App\Http\Controllers\Api\V1\PartnerShareController;
@@ -110,6 +111,14 @@ Route::middleware(['auth:sanctum', 'student:consented'])->name('api.reports.')->
 });
 // Tests and mocks (Sprint 6).
 // Sprint 17B: skill score, readiness and dream-college goal.
+// Sprint 19A: topic packs.
+Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.packs.')->group(function () {
+    Route::get('units/{unit}/topics', [PackController::class, 'unit'])->name('unit');
+    Route::get('topics/{topic}/pack', [PackController::class, 'show'])->name('show');
+    Route::post('topics/{topic}/pack/done', [PackController::class, 'done'])->middleware('throttle:task-done')->name('done');
+});
+Route::get('topics/{topic}/notes/{student}.pdf', [PackController::class, 'notesPdf'])->middleware(['signed', 'throttle:20,1'])->name('topics.notes.pdf');
+
 // Sprint 18D: the improvement promise works even when access has run out (that is when it matters).
 Route::middleware(['auth:sanctum', 'student:consented'])->name('api.promise.')->group(function () {
     Route::get('promise', [SkillsController::class, 'promise'])->name('show');
