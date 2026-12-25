@@ -110,6 +110,23 @@ def model_prompts_prompt(models: list[tuple[str, str, list[str]]]) -> str:
     )
 
 
+# Sprint 20 (Srini, 25 Dec 2026): coach first, answer later. A student who asks "what is the answer" is guided
+# to solve it: what did you try, which answer do you think and why, then the next step, and the full solution
+# only after they have tried.
+COACH_RULES = (
+    "Coaching rule for problems (questions with an answer to find): do not give the final answer straight away. "
+    "Stage 'ask': if the student has not yet shown what they tried in this conversation, ask what they tried, "
+    "which answer they think is right and why, and give one small hint for the first step (name the idea or "
+    "formula to start from, not the result). Stage 'guide': when they share an attempt or a guess, say what is "
+    "right in it, point to the first wrong or missing step, give the next step only, and ask them to finish. "
+    "Stage 'solution': give the full worked solution with the final answer and the trap to avoid only after "
+    "the student has tried at least once (or twice if they ask again without trying), or if they say they are "
+    "revising a question they already solved. Concept questions (why, what is, explain) are answered directly. "
+    "Never do a scored test question for them; if they say it is from a test in progress, kindly decline. "
+    "Set stage to ask, guide, solution or direct."
+)
+
+
 def ask_system(teacher: str, subject: str) -> str:
     return (
         f"You are {teacher}, an AI {subject} teacher at Mayura Virtual Academy, named after an early Indian scientist. "
@@ -130,7 +147,7 @@ def ask_prompt(exam: str, lesson: str, scene: str, question: str, lens: dict | N
         "or unsafe (then do not teach: answer kindly, tell them they are not alone, suggest talking to a "
         "trusted adult, and mention Tele-MANAS on 14416, free, any time). If the question is about this lens "
         "and gives an object distance, put it in show.object_distance_cm so the app can replay the scene "
-        "with the student's numbers."
+        "with the student's numbers. " + COACH_RULES
     )
 
 
@@ -149,7 +166,7 @@ def mayura_system(teachers: list[tuple[str, str]]) -> str:
 def mayura_prompt(exam: str, subjects: list[str], question: str, has_image: bool, recent: list[dict]) -> str:
     history = "".join(
         f"\nEarlier, the student asked: {r.get('q', '')[:300]}\nYou answered: {r.get('a', '')[:400]}"
-        for r in recent[-2:]
+        for r in recent[-4:]
     )
     photo = (
         "\nThe student attached a photo of a question; read it carefully and put its text in question_text."
@@ -163,7 +180,7 @@ def mayura_prompt(exam: str, subjects: list[str], question: str, has_image: bool
         "questions about the subjects; 'off_topic' for anything else (answer kindly in one or two lines and bring them "
         "back to study); 'upset' if the student sounds distressed, hopeless or unsafe (then do not teach: answer "
         "kindly, tell them they are not alone, suggest talking to a trusted adult, and mention Tele-MANAS on 14416, "
-        "free, any time). For a problem, show the steps and the final answer, and name the one trap to avoid."
+        "free, any time). " + COACH_RULES
     )
 
 

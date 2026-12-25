@@ -367,12 +367,25 @@ def ask_mayura(llm: LLM, req: MayuraRequest) -> MayuraResponse:
             )
         guess = next((s for s in subjects for w in _SUBJECT_WORDS.get(s, ()) if w in q), subjects[0])
         teacher = next(t.teacher for t in req.teachers if t.subject == guess)
+        # Sprint 20 coaching rule, offline: a problem first gets "what did you try?", then a next step.
+        problem = any(w in q for w in ("answer", "solve", "find", "calculate", "how many", "value")) or any(
+            c.isdigit() for c in q
+        )
+        stage = ("guide" if req.recent else "ask") if problem else "direct"
+        answer = {
+            "ask": f"[Sample from {teacher}, an AI teacher] Let's solve it together. What did you try so far? "
+            "Which answer do you think is right, and why? Hint: start from the formula that links what is given.",
+            "guide": f"[Sample from {teacher}, an AI teacher] Good start. Check your second step, "
+            "then try the next one and tell me what you get.",
+            "direct": f"[Sample answer from {teacher}, an AI teacher, while the AI is offline] Step by step.",
+        }[stage]
         return MayuraResponse(
             subject=guess,
             question_text="[Sample: the photo would be read here]" if req.image_base64 else "",
-            answer=f"[Sample answer from {teacher}, an AI teacher, while the AI is not connected] Step by step.",
+            answer=answer,
             confidence=0.4 if "not sure" in q else 0.9,
             kind="study",
+            stage=stage,
         )
     images = [(req.image_type, req.image_base64)] if req.image_base64 and req.image_type else None
     out = llm.json(

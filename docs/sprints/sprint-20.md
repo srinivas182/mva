@@ -76,6 +76,25 @@ From the sprint plan (S20, Scale), with the agreements of 25 Dec 2026:
   - Hindi question view: it waits for Hindi or Kannada question text (S24).
 - Checks: app types, lint and tests pass.
 
+## Progress — Sprint 20A follow-up (Srini, 25 Dec 2026: Ask at the top, coach first, video on a phone)
+
+- **Ask at the top.** The floating Ask Mayura button is gone (it covered content). Every tab now shows "Ask" at the top right, Today beside the logo. Lessons have "Ask" at the top that opens a sheet to ask that lesson's AI teacher about the scene on screen.
+- **Coach first (new guardrail, in CLAUDE.md).** When a student asks for the answer to a problem, Mayura and the lesson teachers coach in stages:
+  - first, ask what they tried and which answer they think and why, with a small hint for the first step
+  - then confirm what is right, point to the wrong step and give only the next step
+  - the full worked solution and the trap come only after the student has tried
+  - concept questions are answered directly, and scored test questions in progress are declined
+
+  The response carries the stage (ask, guide, solution, direct). The last four turns are sent so the teacher remembers the attempt. Tests: `test_coaching.py`.
+- **A phone-first lesson player.** Under the scene:
+  - a big play/pause button
+  - a progress bar you can tap to jump, with the time
+  - 0.8× pace
+  - captions (CC) shown on the scene
+
+  The stage is shorter, so the controls sit above the fold. "Touch and drag to turn" shows only on scenes with 3D models or rays (carried from S18).
+- Checks: PHP, AI (83) and app suites pass; lint and types clean.
+
 ## Sources
 - NEET UG 2026 mode and timing: https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/05/20260502723960769.pdf, https://www.pw.live/neet/exams/neet-2026-exam-date-and-shift-timing-details, https://www.pw.live/news/neet-ug-re-exam-2026-timing, https://www.shiksha.com/news/medicine-health-sciences-neet-ug-2026-live-updates-exam-timings-dress-code-permissible-prohibited-items-guidelines-by-nta-blogId-228849
 - NTA CBT instructions: https://assets.collegedunia.com/public/image/CUET_UG_2025_CBT_Guidelines_d56f5fd7786f3ac86475a8e3da67c03b.pdf, https://www.collegedekho.com/amp/articles/jee-main-online-test-instructions-cbt-process-guidelines/, https://careers360.com/question-if-i-click-on-an-option-in-jee-main-but-donot-click-on-save-and-next-is-the-answer-still-counted-in-the-final-score-in-jee-mains

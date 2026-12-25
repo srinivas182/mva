@@ -3,7 +3,7 @@ import { colors, radius, spacing } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { reportSlow } from '@/lib/reporting';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { RayDiagram2D } from '@/components/lesson/RayDiagram2D';
 import { ScenePlayer } from '@/components/lesson/ScenePlayer';
 import type { PlayerEvent, ScenePlayerHandle } from '@/components/lesson/sceneHtml';
@@ -36,6 +36,11 @@ export default function LessonScreen() {
   const [error, setError] = useState<string | null>(null);
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
+  // Sprint 20: a phone-first player bar (progress, play/pause, pace, captions) and Ask at the top.
+  const [time, setTime] = useState<{ t: number; d: number }>({ t: 0, d: 0 });
+  const [captions, setCaptions] = useState(true);
+  const [asking, setAsking] = useState(false);
+  const trackWidth = useRef(0);
   const [slower, setSlower] = useState(false); // Sprint 18B: a slower pace for students who want more time
   const [mode, setMode] = useState<'3d' | '2d'>('3d');
   const [noGl, setNoGl] = useState(false);
@@ -117,7 +122,9 @@ export default function LessonScreen() {
       if (e.type === 'boot') {
         booted.current = true;
         loadScene();
-      } else if (e.type === 'end') setPlaying(false);
+      } else if (e.type === 'time') setTime({ t: e.t, d: e.duration });
+      else if (e.type === 'ready') setTime({ t: 0, d: e.duration });
+      else if (e.type === 'end') setPlaying(false);
       else if (e.type === 'nogl') setNoGl(true);
       else if (e.type === 'quality') setSettings({ steppedDown: true }).catch(() => undefined); // next lessons start light
     },
@@ -185,6 +192,11 @@ export default function LessonScreen() {
 
   return (
     <Screen
+      action={
+        <Pressable accessibilityRole="button" onPress={() => setAsking(true)} hitSlop={8} style={styles.askTop}>
+          <Text style={styles.askTopText}>{t.lesson.askTop(lesson.teacher.name)}</Text>
+        </Pressable>
+      }
       hero={
         <>
           <Text style={styles.teacher}>{lesson.teacher.label}</Text>
@@ -257,6 +269,13 @@ export default function LessonScreen() {
           </View>
         )}
         <Watermark text={lesson.watermark} />
+        {show3d && captions ? (
+          <View style={styles.caption} pointerEvents="none">
+            <Text style={styles.captionText} numberOfLines={3}>
+              {scene.narration}
+            </Text>
+          </View>
+        ) : null}
         {scene.doc ? (
           <View style={styles.toggle}>
             {(['3d', '2d'] as const).map((m) => (
@@ -274,22 +293,34 @@ export default function LessonScreen() {
       </View>
 
       {show3d ? (
-        <View style={styles.row}>
-          <Text style={styles.small}>{t.lesson.turn}</Text>
+        <View style={styles.playerBar}>
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={playing ? t.lesson.pause : t.lesson.replay}
             onPress={() => {
               player.current?.send({ type: playing ? 'pause' : 'play' });
               setPlaying(!playing);
             }}
+            style={styles.playBtn}
           >
-            <Text style={styles.link}>{playing ? t.lesson.pause : t.lesson.replay}</Text>
+            <Text style={styles.playIcon}>{playing ? '❚❚' : '▶'}</Text>
           </Pressable>
-        </View>
-      ) : null}
-      {noGl && scene.doc ? <Lead muted>{t.lesson.noGl}</Lead> : null}
-      {show3d ? (
-        <View style={styles.row}>
+          <Pressable
+            accessibilityRole="adjustable"
+            accessibilityLabel={t.lesson.progressA11y(Math.round(time.t), Math.round(time.d))}
+            onLayout={(ev) => (trackWidth.current = ev.nativeEvent.layout.width)}
+            onPress={(ev) => {
+              if (time.d && trackWidth.current)
+                player.current?.send({ type: 'seek', t: (ev.nativeEvent.locationX / trackWidth.current) * time.d });
+            }}
+            hitSlop={{ top: 14, bottom: 14 }}
+            style={styles.track}
+          >
+            <View style={[styles.trackFill, { width: `${time.d ? Math.min(100, (time.t / time.d) * 100) : 0}%` }]} />
+          </Pressable>
+          <Text style={styles.timeText}>
+            {clock(time.t)} / {clock(time.d)}
+          </Text>
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ selected: slower }}
@@ -297,11 +328,25 @@ export default function LessonScreen() {
               player.current?.send({ type: 'rate', value: slower ? 1 : 0.8 });
               setSlower(!slower);
             }}
+            style={[styles.chipBtn, slower && styles.chipBtnOn]}
           >
-            <Text style={styles.link}>{slower ? t.lesson.normalPace : t.lesson.slower}</Text>
+            <Text style={[styles.chipBtnText, slower && styles.chipBtnTextOn]}>0.8×</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.lesson.captions}
+            accessibilityState={{ selected: captions }}
+            onPress={() => setCaptions(!captions)}
+            style={[styles.chipBtn, captions && styles.chipBtnOn]}
+          >
+            <Text style={[styles.chipBtnText, captions && styles.chipBtnTextOn]}>CC</Text>
           </Pressable>
         </View>
       ) : null}
+      {show3d && scene.doc?.objects.some((o) => o.kind === 'model' || o.kind === 'rays') ? (
+        <Text style={styles.small}>{t.lesson.turn}</Text>
+      ) : null}
+      {noGl && scene.doc ? <Lead muted>{t.lesson.noGl}</Lead> : null}
       {lesson.models.some((m) => m.label) && show3d ? <Text style={styles.small}>{t.lesson.aiModel}</Text> : null}
 
       <Card>
@@ -324,6 +369,27 @@ export default function LessonScreen() {
           <Lead>{scene.checkpoint}</Lead>
         </Card>
       ) : null}
+
+      <Modal visible={asking} animationType="slide" transparent onRequestClose={() => setAsking(false)}>
+        <View style={styles.sheetWrap}>
+          <View style={styles.sheet}>
+            <Pressable accessibilityRole="button" onPress={() => setAsking(false)} style={styles.sheetClose}>
+              <Text style={styles.link}>{t.lesson.closeAsk}</Text>
+            </Pressable>
+            <AskTeacher
+              api={api}
+              lessonId={lesson.id}
+              sceneIndex={idx}
+              teacher={lesson.teacher.name}
+              startOpen
+              onShow={(show) => {
+                setAsking(false);
+                if (lens && show.object === lens.id) move(show.object_distance_cm);
+              }}
+            />
+          </View>
+        </View>
+      </Modal>
 
       <AskTeacher
         api={api}
@@ -360,7 +426,29 @@ function chipLabel(set: NonNullable<Lesson['set']>, c: NonNullable<Lesson['set']
   return solves.length > 1 ? `${c.label} ${solves.indexOf(c) + 1}` : c.label;
 }
 
+function clock(sec: number): string {
+  const s = Math.max(0, Math.round(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
 const styles = StyleSheet.create({
+  askTop: { backgroundColor: colors.gold, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 9 },
+  askTopText: { color: colors.primaryDeep, fontFamily: fonts.strong, fontSize: 14 },
+  playerBar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  playBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primaryDeep, alignItems: 'center', justifyContent: 'center' },
+  playIcon: { color: '#fff', fontSize: 15, fontFamily: fonts.strong },
+  track: { flex: 1, height: 8, borderRadius: 4, backgroundColor: '#D5E3E3', overflow: 'hidden' },
+  trackFill: { height: 8, backgroundColor: colors.primary },
+  timeText: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 12, minWidth: 66, textAlign: 'center' },
+  chipBtn: { borderWidth: 1, borderColor: '#B9C9CC', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 6 },
+  chipBtnOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipBtnText: { color: colors.text, fontFamily: fonts.strong, fontSize: 12 },
+  chipBtnTextOn: { color: '#fff' },
+  caption: { position: 'absolute', left: 10, right: 10, bottom: 10, backgroundColor: 'rgba(7,26,36,0.78)', borderRadius: 8, padding: 8 },
+  captionText: { color: '#fff', fontFamily: fonts.body, fontSize: 13, lineHeight: 18, textAlign: 'center' },
+  sheetWrap: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(7,26,36,0.45)' },
+  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, maxHeight: '85%' },
+  sheetClose: { alignSelf: 'flex-end', paddingVertical: 4 },
   chips: { gap: 8, paddingVertical: 4 },
   chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: '#D5E3E3', maxWidth: 240 },
   chipOn: { backgroundColor: colors.primaryDeep, borderColor: colors.primaryDeep },
@@ -377,7 +465,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyBold,
     fontSize: 13,
   },
-  stage: { height: 300, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#eef3f4' },
+  stage: { height: 250, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#eef3f4' },
   flat: { flex: 1, justifyContent: 'center', padding: spacing.md },
   captionStage: { backgroundColor: colors.primaryDeep, padding: spacing.xl },
   captionBig: { color: '#fff', fontFamily: fonts.heading, fontSize: 20, lineHeight: 28 },

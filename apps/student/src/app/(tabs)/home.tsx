@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { AskPill } from '@/components/AskPill';
 import { LogoMark } from '@/components/brand';
 import { CountdownCard } from '@/components/CountdownCard';
 import { PilotCard } from '@/components/PilotCard';
@@ -190,7 +191,10 @@ export default function Home() {
             {t.home.hello(student?.name ?? null)}
           </Text>
         </View>
-        <LogoMark width={48} />
+        <View style={styles.topRight}>
+          <AskPill dark={false} />
+          <LogoMark width={40} />
+        </View>
       </View>
 
       {error ? <ErrorText>{error}</ErrorText> : null}
@@ -339,6 +343,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  topRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   flex: { flex: 1, minWidth: 0 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 8 },
   date: { color: colors.textMuted, fontFamily: fonts.strong, fontSize: 13 },

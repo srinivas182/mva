@@ -17,14 +17,17 @@ export function AskTeacher({
   sceneIndex,
   teacher,
   onShow,
+  startOpen = false,
 }: {
   api: ApiClient;
   lessonId: number;
   sceneIndex: number;
   teacher: string;
   onShow: (show: NonNullable<Doubt['show']>) => void;
+  /** Sprint 20: opened from the Ask button at the top of the lesson. */
+  startOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -1,3 +1,4 @@
+import { AskPill } from '@/components/AskPill';
 import { type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -32,7 +33,7 @@ export function Screen({
   footer?: ReactNode;
   hero?: ReactNode;
   action?: ReactNode;
-  /** On a tab: leaves room under the content for the Ask Mayura button. */
+  /** On a tab: shows Ask Mayura at the top (Sprint 20). */
   tabbed?: boolean;
 }) {
   return (
@@ -42,7 +43,7 @@ export function Screen({
           <View style={styles.column}>
             <View style={styles.headerBar}>
               <Wordmark />
-              {action}
+              {action ?? (tabbed ? <AskPill /> : null)}
             </View>
             {hero ? <View style={styles.hero}>{hero}</View> : null}
           </View>
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
   dark: { backgroundColor: colors.primaryDeep },
   grow: { flexGrow: 1 },
   pageScroll: { flexGrow: 1 },
-  tabbed: { paddingBottom: 88 },
+  tabbed: { paddingBottom: 24 },
   band: {
     backgroundColor: colors.primaryDeep,
     paddingHorizontal: 22,

@@ -47,7 +47,7 @@ class AskMayura
         }
         $teachers = $this->teachers($student);
         $recent = Doubt::query()->where('student_id', $student->id)->where('source', 'mayura')->where('kind', 'study')
-            ->where('created_at', '>=', now()->subMinutes(30))->latest('id')->limit(2)->get()->reverse()
+            ->where('created_at', '>=', now()->subMinutes(30))->latest('id')->limit(4)->get()->reverse()
             ->map(fn (Doubt $d) => ['q' => $d->photo_text ?: $d->question, 'a' => $d->answer])->values()->all();
 
         $payload = [
