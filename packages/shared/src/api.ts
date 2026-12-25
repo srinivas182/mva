@@ -245,7 +245,20 @@ export interface ChapterPackView {
   map: { nodes: { id: number; label: string; state: MapState; answered: number }[]; links: { source: number; target: number; label: string }[]; weakest: number | null };
   past_papers: { total: number; years: { year: number; questions: number }[]; types: { name: string; asked: number; years: number[]; you: 'not_met' | 'practising' | 'strong' }[] };
   recaps: LessonSummary[];
+  ncert: { lines_asked: number; ready: boolean };
+  glossary: number;
   test: { last: { id: number; status: string; score: number | null; max: number | null } | null };
+}
+
+/** Sprint 19D: an English–Kannada science word. */
+export interface GlossaryEntry {
+  id: number;
+  term_en: string;
+  term_kn: string | null;
+  meaning_en: string;
+  meaning_kn: string | null;
+  example: string | null;
+  chapter: string | null;
 }
 
 /** Sprint 19A: the topic pack. */
@@ -342,7 +355,7 @@ export interface Doubt {
 /** Sprint 5: practice. Answers, hints and solutions never arrive before the student answers. */
 export type Confidence = 'sure' | 'think' | 'guess';
 export type AnswerType = 'single' | 'multiple' | 'numerical' | 'integer';
-export type PracticeKind = 'practice' | 'revise' | 'mistakes' | 'recap_week';
+export type PracticeKind = 'practice' | 'revise' | 'mistakes' | 'recap_week' | 'ncert';
 export interface PracticeQuestion {
   id: number;
   stem: string;
@@ -381,6 +394,8 @@ export interface PracticeResult {
   level: { from: number; to: number };
   /** Sprint 13: "Question by …" when the contributing teacher chose to be credited. */
   credit?: string | null;
+  /** Sprint 19D: "Read in your NCERT" (page and lines; never the text). */
+  ncert?: { label: string; book: string; page: number; lines: [number, number] } | null;
   /** Gargi's words. */
   cheer: string;
   notebook: { added: true; returns_on: string; ask_cause: boolean } | { status: 'right' | 'fixed' } | null;
@@ -1228,6 +1243,8 @@ export function createApiClient(
     completeTask: (taskId: number) => call<PlanDay>('POST', `/plan/tasks/${taskId}/done`),
     /** Sprint 19A: topic packs. */
     unitTopics: (unitId: number) => call<{ chapter: string; topics: { id: number; title: string; progress: PackProgress }[] }>('GET', `/units/${unitId}/topics`),
+    glossary: (p: { unit_id?: number; q?: string }) =>
+      call<{ terms: GlossaryEntry[] }>('GET', `/glossary?${new URLSearchParams(Object.entries(p).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString()}`),
     revisionPack: (unitId: number) => call<RevisionPackView>('GET', `/units/${unitId}/revision`),
     chapterPack: (unitId: number) => call<ChapterPackView>('GET', `/units/${unitId}/pack`),
     topicPack: (topicId: number) => call<TopicPackView>('GET', `/topics/${topicId}/pack`),

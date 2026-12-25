@@ -4,6 +4,7 @@ namespace App\Services\Learning;
 
 use App\Models\AuditLog;
 use App\Models\ChapterMap;
+use App\Models\GlossaryTerm;
 use App\Models\PastQuestion;
 use App\Models\Pattern;
 use App\Models\PracticeAttempt;
@@ -42,6 +43,8 @@ class ChapterPack
             'map' => $this->map($unit, $topics, $student),
             'past_papers' => $this->pastPapers($unit, $topics, $student),
             'recaps' => $lessons->filter(fn ($l) => $l['chunk'] === 'recap')->values()->all(),
+            'ncert' => app(Ncert::class)->summary($unit),
+            'glossary' => GlossaryTerm::query()->where('unit_id', $unit->id)->where('status', 'approved')->count(),
             'test' => ['last' => $test ? ['id' => $test->id, 'status' => $test->status, 'score' => $test->score, 'max' => $test->max_score] : null],
         ];
     }

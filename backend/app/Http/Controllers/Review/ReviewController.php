@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\ContentItem;
 use App\Models\Exam;
 use App\Models\LessonVideo;
+use App\Models\NcertRef;
 use App\Models\Question;
 use App\Models\User;
 use App\Services\Content\ReviewService;
@@ -89,6 +90,9 @@ class ReviewController extends Controller
                 'concept', 'estimated_seconds', 'flagged', 'checks', 'version', 'provider', 'scene',
             ]) + [
                 'status' => $question->status->value,
+                // Sprint 19D: the NCERT reference (page and lines only) and the books to choose from.
+                'ncert' => NcertRef::query()->where('linkable_type', Question::class)->where('linkable_id', $question->id)->whereIn('status', ['suggested', 'approved'])->latest('id')->first()?->only(['id', 'book', 'chapter', 'page', 'line_from', 'line_to', 'status', 'source']),
+                'ncert_books' => collect(config('ncert.books'))->map(fn ($b, $code) => ['code' => $code, 'label' => "Class {$b['class']} {$b['title']}", 'subject' => $b['subject']])->values(),
                 'exam' => $question->topic->unit->subject->exam->name, 'subject' => $question->topic->unit->subject->name,
                 'unit' => $question->topic->unit->title, 'topic' => $question->topic->title,
                 'pattern' => $question->pattern?->only(['name', 'description']),

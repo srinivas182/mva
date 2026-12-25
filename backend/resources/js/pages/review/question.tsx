@@ -8,9 +8,12 @@ import { CheckCircle2, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 type Option = { label: string; text: string; is_correct: boolean; why_tempting: string | null };
+type NcertRefRow = { id: number; book: string; chapter: number; page: number; line_from: number; line_to: number; status: string; source: string };
 type Props = {
     question: {
         scene?: unknown;
+        ncert?: NcertRefRow | null;
+        ncert_books?: { code: string; label: string; subject: string }[];
         id: number;
         level: number;
         answer_type: string;
@@ -290,6 +293,7 @@ export default function ReviewQuestion({ question: q, history, next }: Props) {
                             <ReviewActions url={`/review/questions/${q.id}/decision`} flagged={q.flagged} hasNext={!!next} />
                         </Section>
                     )}
+                    <NcertSection id={q.id} current={q.ncert ?? null} books={q.ncert_books ?? []} />
                     <ProblemScene id={q.id} scene={q.scene} />
                     <Section title="History">
                         <HistoryList history={history} />
@@ -319,6 +323,77 @@ function ProblemScene({ id, scene }: { id: number; scene?: unknown }) {
                 {form.errors.scene && <p className="text-destructive text-sm">{form.errors.scene}</p>}
                 <Button type="submit" size="sm" disabled={form.processing}>
                     Save scene
+                </Button>
+            </form>
+        </Section>
+    );
+}
+
+/** Sprint 19D: where in NCERT this question comes from. Page and lines only: never paste NCERT text. */
+function NcertSection({ id, current, books }: { id: number; current: NcertRefRow | null; books: { code: string; label: string }[] }) {
+    const form = useForm({
+        book: current?.book ?? books[0]?.code ?? '',
+        chapter: current?.chapter ?? 1,
+        page: current?.page ?? 1,
+        line_from: current?.line_from ?? 1,
+        line_to: current?.line_to ?? 1,
+    });
+    const num = (k: 'chapter' | 'page' | 'line_from' | 'line_to', label: string) => (
+        <label className="text-xs">
+            {label}
+            <Input type="number" value={form.data[k]} onChange={(e) => form.setData(k, Number(e.target.value))} />
+        </label>
+    );
+    return (
+        <Section
+            title="NCERT reference"
+            description="Book, chapter, page and lines in the student's own NCERT. Store the reference only: never paste NCERT text."
+        >
+            {current && (
+                <p className="mb-2 text-sm">
+                    {current.status === 'suggested' ? 'Suggested by AI: ' : 'Approved: '}
+                    {books.find((b) => b.code === current.book)?.label}, chapter {current.chapter}, page {current.page}, lines {current.line_from}–
+                    {current.line_to}
+                    {current.status === 'suggested' && (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="ml-2"
+                            onClick={() => router.post(`/review/ncert/${current.id}/approve`, {}, { preserveScroll: true })}
+                        >
+                            Approve
+                        </Button>
+                    )}
+                </p>
+            )}
+            <form
+                className="grid grid-cols-2 gap-2"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.post(`/review/questions/${id}/ncert`, { preserveScroll: true });
+                }}
+            >
+                <label className="col-span-2 text-xs">
+                    Book
+                    <select
+                        className="h-9 w-full rounded-md border px-2 text-sm"
+                        value={form.data.book}
+                        onChange={(e) => form.setData('book', e.target.value)}
+                    >
+                        {books.map((b) => (
+                            <option key={b.code} value={b.code}>
+                                {b.label}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                {num('chapter', 'Chapter')}
+                {num('page', 'Page')}
+                {num('line_from', 'From line')}
+                {num('line_to', 'To line')}
+                {Object.values(form.errors)[0] && <p className="text-destructive col-span-2 text-sm">{Object.values(form.errors)[0]}</p>}
+                <Button type="submit" size="sm" disabled={form.processing} className="col-span-2">
+                    Save and approve
                 </Button>
             </form>
         </Section>

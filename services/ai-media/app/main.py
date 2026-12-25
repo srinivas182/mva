@@ -53,6 +53,7 @@ from app.contrib import AssessRequest, AssessResponse, ParseResponse, docx_text
 from app.contrib import assess as contrib_assess
 from app.contrib import parse as contrib_parse
 from app.explain import ExplainCheck, ExplainRequest, check_explanation
+from app.glossary import Glossary, GlossaryRequest, make_glossary
 from app.media import (
     AssembleRequest,
     AssembleResult,
@@ -227,6 +228,12 @@ def generate_topic_pack(req: TopicPackRequest, llm: LLMDep) -> TopicPack:
 def lesson_chunk(req: ChunkRequest, llm: LLMDep) -> Chunk:
     """Sprint 18B: one chunk of a topic's video set (concept, examiner, solve, tricks, traps, recap)."""
     return _run(lambda: make_chunk(llm, req))
+
+
+@app.post("/v1/glossary/draft", response_model=Glossary)
+def glossary_draft(req: GlossaryRequest, llm: LLMDep) -> Glossary:
+    """Sprint 19D: English–Kannada science words for a chapter (experts approve each)."""
+    return _run(lambda: make_glossary(llm, req))
 
 
 @app.post("/v1/chapters/concept-map", response_model=ConceptMap)

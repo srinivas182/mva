@@ -23,6 +23,7 @@ import {
     HeartHandshake,
     Inbox,
     IndianRupee,
+    Languages,
     Layers,
     LayoutGrid,
     LifeBuoy,
@@ -80,6 +81,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Question quality', url: '/hq/items', icon: Gauge });
     if (can?.manage) items.push({ title: 'Dream-college goals', url: '/hq/targets', icon: Target });
     if (can?.manage) items.push({ title: 'Improvement promise', url: '/hq/promise', icon: HeartHandshake });
+    if (can?.manage) items.push({ title: 'Glossary', url: '/hq/glossary', icon: Languages });
     if (can?.manage) items.push({ title: 'Pilots', url: '/hq/pilots', icon: FlaskConical });
     if (can?.manage) items.push({ title: 'System health', url: '/hq/system', icon: Activity });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });
