@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Exam;
 use App\Models\PlanTask;
 use App\Models\TestAttempt;
+use App\Models\Topic;
 use App\Models\Unit;
 use App\Services\Learning\Tests;
 use Illuminate\Http\JsonResponse;
@@ -28,17 +29,19 @@ class TestController extends Controller
             'kind' => ['required', Rule::in(Tests::KINDS)],
             'exam_id' => ['nullable', 'integer', 'exists:exams,id'],
             'unit_id' => ['nullable', 'integer', 'exists:units,id'],
+            'topic_id' => ['nullable', 'integer', 'exists:topics,id'],
             'plan_task_id' => ['nullable', 'integer'],
         ]);
         $student = $request->user();
-        $unit = isset($data['unit_id']) ? Unit::find($data['unit_id']) : null;
+        $topic = isset($data['topic_id']) ? Topic::find($data['topic_id']) : null;
+        $unit = isset($data['unit_id']) ? Unit::find($data['unit_id']) : $topic?->unit;
         $exams = $this->tests->exams($student);
         $exam = isset($data['exam_id']) ? Exam::find($data['exam_id'])
             : ($unit ? $exams->first(fn (Exam $e) => $e->id === $unit->subject?->exam_id) : null) ?? $exams->first();
         abort_unless($exam, 422, 'Choose your exam in your profile first.');
         $task = isset($data['plan_task_id']) ? PlanTask::query()->where('student_id', $student->id)->find($data['plan_task_id']) : null;
 
-        return response()->json(['test' => $this->tests->paper($this->tests->start($student, $data['kind'], $exam, $unit, $task))]);
+        return response()->json(['test' => $this->tests->paper($this->tests->start($student, $data['kind'], $exam, $unit, $task, false, $topic))]);
     }
 
     public function show(Request $request, TestAttempt $test): JsonResponse

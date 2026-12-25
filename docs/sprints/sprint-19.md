@@ -64,6 +64,27 @@ From the sprint plan (S19, Scale), with the agreements of 25 Dec 2026:
 ### Waiting for Srini
 - NCERT Class 11 and 12 PDFs (Physics, Chemistry, Biology, Maths) from ncert.nic.in/textbook.php, for 19D tagging. Everything else goes ahead without them.
 
+## Progress — Sprint 19A (topic pack screen, branded notes PDF, topic test)
+
+- **Topic pack screen.** Learn → a chapter → its topics, each with "n of m done". The pack holds:
+  - videos (the topic's video set)
+  - notes, read in the app through a safe Markdown reader (no HTML, links or images)
+  - key formulas
+  - flashcards
+  - common mistakes
+  - the examiner card
+  - tips
+  - practice L1–L5 with the student's level and the question count at each level
+  - the topic test
+
+  Read items are ticked off with "I have read this". Videos, practice and the test tick themselves off.
+- **Branded notes PDF.** It has the MVA logo, Sora headings and Manrope text (OFL fonts bundled in `backend/resources/fonts`), the topic's notes, formulas and common mistakes, the AI note, and the student's watermark.
+  - Fonts are subset, so a page is about 50 KB.
+  - The link is signed for a day, so the phone can download it without the app's token.
+  - Raw HTML in notes is stripped, and remote images are never fetched.
+- **Topic test.** A new test kind, `topic`: 10 fresh questions from that topic only, at the student's chapter level (fresh-papers rule, variants when short), 15 minutes. Asking again resumes an open topic test.
+- Checks: `TopicPackTest`; PHP suite and app tests (34) pass; lint and types clean.
+
 ## Sources
 - PW mind maps: https://www.pw.live/neet/exams/neet-physics-mind-maps, https://www.pw.live/neet/exams/biology-mind-maps, https://www.pw.live/neet/exams/work-energy-and-power-neet-mindmaps
 - PW NCERT Punch: https://store.pw.live/blogs/neet-exams/how-ncert-objective-punch-chemistry-book-covers-every-ncert-line-as-an-mcq

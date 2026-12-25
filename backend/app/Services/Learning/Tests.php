@@ -13,6 +13,7 @@ use App\Models\Student;
 use App\Models\Subject;
 use App\Models\TestAttempt;
 use App\Models\TestResponse;
+use App\Models\Topic;
 use App\Models\Unit;
 use App\Services\Content\Publishing;
 use App\Services\Content\Templates;
@@ -39,7 +40,7 @@ use Illuminate\Validation\ValidationException;
  */
 class Tests
 {
-    public const KINDS = ['chapter', 'weekly', 'mini_mock', 'mock'];
+    public const KINDS = ['chapter', 'topic', 'weekly', 'mini_mock', 'mock'];
 
     public const TRACK_EXAM = ['neet' => 'neet-ug', 'jee' => 'jee-main'];
 
@@ -83,7 +84,7 @@ class Tests
      *
      * @return array{title: string, minutes: int, marking: array, parts: array<int, array{label: string, subject: string, types: array, count: int, units: array}>}
      */
-    public function layout(?Student $student, string $kind, Exam $exam, ?Unit $unit = null): array
+    public function layout(?Student $student, string $kind, Exam $exam, ?Unit $unit = null, ?Topic $topic = null): array
     {
         $bp = $this->blueprint($exam);
         $plan = $this->plan();
@@ -102,6 +103,22 @@ class Tests
                 'minutes' => max(10, (int) round($bp['minutes'] * $scale)),
                 'marking' => $bp['marking'],
                 'parts' => $parts,
+            ];
+        }
+
+        if ($kind === 'topic') {
+            // Sprint 19A: ten fresh questions from one topic, at the student's level for the chapter.
+            if (! $topic) {
+                throw ValidationException::withMessages(['topic_id' => 'Choose a topic for the test.']);
+            }
+            $unit = $topic->unit;
+            $parts = $this->split($this->sectionFor($exam, $unit), (int) $plan['topic']['questions'], [$unit->id], $topic->title);
+
+            return [
+                'title' => 'Topic test · '.$topic->title,
+                'minutes' => (int) $plan['topic']['minutes'],
+                'marking' => $bp['marking'],
+                'parts' => array_map(fn ($p) => $p + ['topics' => [$topic->id]], $parts),
             ];
         }
 
@@ -193,20 +210,25 @@ class Tests
     {
         return Question::query()->join('topics', 'topics.id', '=', 'questions.topic_id')
             ->whereIn('topics.unit_id', $part['units'])->whereIn('questions.answer_type', $part['types'])
+            ->when(isset($part['topics']), fn ($q) => $q->whereIn('questions.topic_id', $part['topics']))
             ->tap(fn ($q) => Publishing::questions($q))
             ->get(['questions.id', 'questions.level', 'questions.pattern_id', 'questions.family_key', 'topics.unit_id as unit_id']);
     }
 
     /** Starts a test, or resumes the one in progress of the same kind. */
-    public function start(Student $student, string $kind, Exam $exam, ?Unit $unit = null, ?PlanTask $task = null, bool $fresh = false): TestAttempt
+    public function start(Student $student, string $kind, Exam $exam, ?Unit $unit = null, ?PlanTask $task = null, bool $fresh = false, ?Topic $topic = null): TestAttempt
     {
+        if ($kind === 'topic') {
+            $unit = $topic?->unit;
+        }
         abort_unless($this->exams($student)->contains('id', $exam->id), 422, 'Choose this exam in your profile first.');
         $open = $fresh ? null : TestAttempt::query()->where('student_id', $student->id)->where('status', 'in_progress')->where('kind', $kind)->where('exam_id', $exam->id)
-            ->when($kind === 'chapter', fn ($q) => $q->where('unit_id', $unit?->id))->latest('id')->first();
+            ->when($kind === 'chapter', fn ($q) => $q->where('unit_id', $unit?->id))
+            ->when($kind === 'topic', fn ($q) => $q->where('topic_id', $topic?->id))->latest('id')->first();
         if ($open) {
             return $open;
         }
-        $layout = $this->layout($student, $kind, $exam, $unit);
+        $layout = $this->layout($student, $kind, $exam, $unit, $topic);
         $coverage = $this->coverage($layout);
         if (! $coverage['ready']) {
             throw new HttpResponseException(response()->json([
@@ -217,7 +239,7 @@ class Tests
         }
 
         // Sprint 17C: mocks start at real exam difficulty and go slightly above it as readiness grows.
-        $this->readiness = $kind === 'chapter' ? null : app(Skills::class)->forExam($student, $exam)['readiness'];
+        $this->readiness = in_array($kind, ['chapter', 'topic'], true) ? null : app(Skills::class)->forExam($student, $exam)['readiness'];
         $sections = [];
         $taken = [];
         foreach ($layout['parts'] as $part) {
@@ -227,9 +249,9 @@ class Tests
         }
         $marking = $layout['marking'];
 
-        return DB::transaction(function () use ($student, $kind, $exam, $unit, $task, $layout, $sections, $marking, $taken) {
+        return DB::transaction(function () use ($student, $kind, $exam, $unit, $task, $layout, $sections, $marking, $taken, $topic) {
             $attempt = TestAttempt::create([
-                'student_id' => $student->id, 'status' => 'in_progress', 'exam_id' => $exam->id, 'kind' => $kind, 'unit_id' => $unit?->id, 'plan_task_id' => $task?->id,
+                'student_id' => $student->id, 'status' => 'in_progress', 'exam_id' => $exam->id, 'kind' => $kind, 'unit_id' => $unit?->id, 'topic_id' => $topic?->id, 'plan_task_id' => $task?->id,
                 'title' => $layout['title'], 'paper' => ['sections' => $sections, 'marking' => $marking], 'minutes' => $layout['minutes'],
                 'started_at' => now(), 'deadline_at' => now()->addMinutes($layout['minutes']), 'max_score' => count($taken) * $marking['right'],
             ]);
@@ -362,7 +384,8 @@ class Tests
         $wanted = array_count_values($targets);
         arsort($wanted);
         $tpls = QuestionTemplate::query()->where('status', 'approved')->whereIn('answer_type', $part['types'])
-            ->whereHas('topic', fn ($t) => $t->whereIn('unit_id', $part['units']))->get()
+            ->whereHas('topic', fn ($t) => $t->whereIn('unit_id', $part['units']))
+            ->when(isset($part['topics']), fn ($q) => $q->whereIn('topic_id', $part['topics']))->get()
             ->sortBy(fn ($t) => collect(array_keys($wanted))->map(fn ($l) => abs($l - $t->level))->min())->values();
         foreach ($tpls as $t) {
             if ($need <= 0) {
@@ -383,7 +406,7 @@ class Tests
     private function targetLevels(?Student $student, array $part, string $kind): array
     {
         $n = $part['count'];
-        if ($kind === 'chapter') {
+        if (in_array($kind, ['chapter', 'topic'], true)) {
             $at = (int) (PracticeSession::query()->where('student_id', $student?->id ?? 0)->where('unit_id', $part['units'][0] ?? 0)->latest('id')->value('level') ?? 2);
             $mix = [max(1, $at - 1) => 30, $at => 40, min(5, $at + 1) => 30];
         } else {
@@ -533,7 +556,7 @@ class Tests
             ->sortByDesc('seconds')->take(5)->map(fn ($r) => ['position' => $r->position, 'seconds' => $r->seconds, 'correct' => $r->correct])->values();
         $easyMissed = $rows->filter(fn ($r) => $r->question->level <= 2 && $r->correct !== true)->map(fn ($r) => ['position' => $r->position, 'level' => $r->question->level])->values();
         $trend = TestAttempt::query()->where('student_id', $a->student_id)->where('exam_id', $a->exam_id)->where('kind', $a->kind)->where('status', 'submitted')
-            ->where('id', '<=', $a->id)->when($a->kind === 'chapter', fn ($q) => $q->where('unit_id', $a->unit_id))
+            ->where('id', '<=', $a->id)->when($a->kind === 'chapter', fn ($q) => $q->where('unit_id', $a->unit_id))->when($a->kind === 'topic', fn ($q) => $q->where('topic_id', $a->topic_id))
             ->orderByDesc('id')->limit(6)->get(['id', 'score', 'max_score', 'submitted_at'])->reverse()
             ->map(fn ($t) => ['id' => $t->id, 'score' => $t->score, 'max' => $t->max_score, 'date' => $t->submitted_at?->toDateString()])->values();
         $previous = $trend->count() > 1 ? $trend[$trend->count() - 2] : null;

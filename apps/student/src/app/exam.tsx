@@ -36,6 +36,7 @@ export default function Exam() {
     id?: string;
     kind?: string;
     unit?: string;
+    topic?: string;
     exam?: string;
     task?: string;
     classTest?: string;
@@ -85,6 +86,7 @@ export default function Exam() {
                 .startTest({
                   kind: (params.kind as TestKind) ?? 'mini_mock',
                   unit_id: params.unit ? Number(params.unit) : undefined,
+                  topic_id: params.topic ? Number(params.topic) : undefined,
                   exam_id: params.exam ? Number(params.exam) : undefined,
                   plan_task_id: params.task ? Number(params.task) : undefined,
                 })
@@ -108,7 +110,7 @@ export default function Exam() {
         else setError(e instanceof ApiError ? e.message : t.common.offline);
       },
     );
-  }, [api, briefed, tour, params.id, params.kind, params.unit, params.exam, params.task, params.classTest, params.examDay]);
+  }, [api, briefed, tour, params.id, params.kind, params.unit, params.topic, params.exam, params.task, params.classTest, params.examDay]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(tick()), 1000);
