@@ -166,7 +166,9 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 ## Sprint 16
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
-| PW: fixed, faculty-curated banks (28,000+ questions in a series); Allen and Aakash: fixed modules and papers | Banks run out for daily practisers, and answers get shared | Parametric templates: checked variants with fresh numbers, answers computed exactly, misconception distractors kept | Planned |
-| Repeats judged by eye | Same skeleton, new numbers counted as "new" | Skeleton fingerprint and template family; no family or skeleton repeat within 60 days for a student | Planned |
-| Banks planned per edition | No signal when a chapter runs thin for real students | Freshness buffer per chapter, level and question type; nightly refill, templates first, AI within budget | Planned |
-| Web assets with unclear licences | Legal risk for 3D and visual assets | Model licences recorded; NC, ND and SA refused; CC BY credits shown | Planned |
+| PW: fixed, faculty-curated banks (28,000+ questions in a series); Allen and Aakash: fixed modules and papers | Banks run out for daily practisers, and answers get shared | Parametric templates: checked variants with fresh numbers, answers computed exactly, misconception distractors kept | Built (16A, #72) |
+| Repeats judged by eye | Same skeleton, new numbers counted as "new" | Skeleton fingerprint and template family; no family or skeleton repeat within 60 days for a student | Built (16B, #73): practice, tests and mocks |
+| Banks planned per edition | No signal when a chapter runs thin for real students | Freshness buffer per chapter, level and question type; nightly refill, templates first, AI within budget | Built (16C, #74) |
+| Web assets with unclear licences | Legal risk for 3D and visual assets | Model licences recorded; NC, ND and SA refused; CC BY credits shown | Built (16D, #75) |
+
+Learning lens (end of Sprint 16): fresh numbers for every numerical question type (kinematics, current electricity, mole concept, genetics ratios, sequences and series) once a template is approved; no "same question, new numbers" repeats inside the 60-day window; the levels just above where active students are refilled first. Still open: the S17 skill score and stepping stones, and the S18 guided solve-with-me.
