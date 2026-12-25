@@ -233,7 +233,7 @@ export default function LessonScreen() {
               style={[styles.chip, c.id === lesson.id && styles.chipOn]}
             >
               <Text style={[styles.chipText, c.id === lesson.id && styles.chipTextOn]} numberOfLines={1}>
-                {c.chunk === 'solve' ? c.title : c.label}
+                {chipLabel(lesson.set ?? [], c)}
               </Text>
             </Pressable>
           ))}
@@ -351,6 +351,13 @@ export default function LessonScreen() {
       ) : null}
     </Screen>
   );
+}
+
+/** Sprint 18E (walkthrough): short chip labels; several solve-with-me chunks are numbered. */
+function chipLabel(set: NonNullable<Lesson['set']>, c: NonNullable<Lesson['set']>[number]): string {
+  if (c.chunk !== 'solve') return c.label;
+  const solves = set.filter((x) => x.chunk === 'solve');
+  return solves.length > 1 ? `${c.label} ${solves.indexOf(c) + 1}` : c.label;
 }
 
 const styles = StyleSheet.create({

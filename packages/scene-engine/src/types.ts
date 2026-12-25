@@ -64,6 +64,8 @@ export interface RaysObject extends Base {
     objectDistance: number;
     objectHeight: number;
     position: Vec3;
+    /** Sprint 18D: problem scenes hide the image and stop the rays at the optic, so the scene never gives the answer away. */
+    hideImage?: boolean;
 }
 
 /** Sprint 18A: a board where the working appears step by step, in time with the voice. */

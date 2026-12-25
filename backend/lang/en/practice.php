@@ -7,7 +7,7 @@ return [
     'right_guess' => 'You guessed, so we stay at this level until you are sure.',
     'right_hint' => 'With a hint. One more like this without the hint and we go up.',
     'right_streak' => 'That is :count right in a row. You are getting this chapter.',
-    'wrong' => 'Not this time, and that is how learning works. Read why, then try the next one.',
+    'wrong' => 'That is how learning works. Read why, then try the next one.',
     'wrong_sure' => 'You were sure, so this one is worth fixing now. It is in your notebook and comes back tomorrow.',
     'wrong_down' => 'Two tricky ones in a row. The next one is a step easier, so you can build it back up.',
     'skipped' => 'Fine to skip something you have not learnt yet. Read the solution: it will come back later.',
@@ -17,6 +17,7 @@ return [
     'step_right' => 'Yes, that is the idea. One more step.',
     'step_done' => 'You have got it now. That idea is yours.',
     'done' => [
+        'empty' => 'No questions answered in this sitting. Start again whenever you are ready.',
         'climbed' => 'You climbed from level :from to level :to today. That is real progress.',
         'recap' => 'You worked through this week\'s slips again. Every one you get right now is a mark saved in the exam.',
         'fresh_on_way' => 'You have worked through every question type in this chapter. That is a big win. Fresh questions are on the way for tomorrow.',
@@ -28,14 +29,14 @@ return [
     'drills' => [
         'trap_prompt' => 'A student chose :label (:text). What trap did they fall into?',
         'trap_explain' => 'The right answer is :label (:text). Every wrong option here hides a trap: now you know them all.',
-        'type_prompt' => 'Be the examiner: which question type is this?',
+        'type_prompt' => 'Which question type is this?',
     ],
     'explain' => [
         'unchecked' => 'Thanks for explaining it in your own words.',
         'compare' => 'Compare what you wrote with the steps above, line by line.',
         'cheer_got_it' => 'Gargi: You can teach this now. That is real understanding.',
         'cheer_almost' => 'Gargi: So close. Add the missing piece and it is yours.',
-        'cheer_not_yet' => 'Gargi: Saying it out loud is how it sticks. One more look and try again.',
+        'cheer_not_yet' => 'Gargi: One more look at the steps and you will have it. Try again when you are ready.',
         'cheer_unchecked' => 'Gargi: Explaining it back is the fastest way to remember it.',
     ],
     'causes' => [
