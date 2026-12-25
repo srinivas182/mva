@@ -305,6 +305,8 @@ export interface PracticeSummary {
   types_met: number;
   to_fix: number;
   fixed: number;
+  /** Sprint 16C: Gargi's cheer when the student has worked through nearly every question of the chapter. */
+  cheer?: string | null;
 }
 export interface PracticeState {
   session: {

@@ -188,7 +188,7 @@ class Tests
         return Question::query()->join('topics', 'topics.id', '=', 'questions.topic_id')
             ->whereIn('topics.unit_id', $part['units'])->whereIn('questions.answer_type', $part['types'])
             ->tap(fn ($q) => Publishing::questions($q))
-            ->get(['questions.id', 'questions.level', 'questions.pattern_id', 'topics.unit_id as unit_id']);
+            ->get(['questions.id', 'questions.level', 'questions.pattern_id', 'questions.family_key', 'topics.unit_id as unit_id']);
     }
 
     /** Starts a test, or resumes the one in progress of the same kind. */
@@ -285,17 +285,30 @@ class Tests
         $seenInTests = TestResponse::query()->join('test_attempts', 'test_attempts.id', '=', 'test_responses.test_attempt_id')
             ->where('test_attempts.student_id', $sid)->pluck('test_responses.question_id')->flip();
         $seenInPractice = PracticeAttempt::query()->where('student_id', $sid)->where('created_at', '>=', now()->subDays(30))->pluck('question_id')->flip();
+        // Sprint 16B: the same question with new numbers counts as seen within the family window.
+        $window = now()->subDays((int) app(Practice::class)->rules()['repeat_family_days']);
+        $metIds = PracticeAttempt::query()->where('student_id', $sid)->where('created_at', '>=', $window)->pluck('question_id')
+            ->merge(TestResponse::query()->join('test_attempts', 'test_attempts.id', '=', 'test_responses.test_attempt_id')
+                ->where('test_attempts.student_id', $sid)->where('test_attempts.created_at', '>=', $window)->pluck('test_responses.question_id'));
+        $familiesMet = Question::query()->whereIn('id', $metIds->unique())->whereNotNull('family_key')->pluck('family_key', 'id');
+        $metFamily = array_flip($familiesMet->values()->all());
+        $inPaper = [];
         $targets = $this->targetLevels($student, $part, $kind);
         $unitUse = [];
         $patternUse = [];
         $out = [];
         foreach ($targets as $level) {
             $best = $pool->reject(fn ($q) => in_array($q->id, $out, true))->sortBy(fn ($q) => ($seenInTests->has($q->id) ? 10000 : 0) + ($seenInPractice->has($q->id) ? 2000 : 0)
+                + ($q->family_key && isset($inPaper[$q->family_key]) ? 8000 : 0)
+                + ($q->family_key && isset($metFamily[$q->family_key]) && ! $familiesMet->has($q->id) ? 3000 : 0)
                 + abs($q->level - $level) * 100 + ($unitUse[$q->unit_id] ?? 0) * 10 + ($patternUse[$q->pattern_id ?? 0] ?? 0) * 3 + random_int(0, 2))->first();
             if (! $best) {
                 break;
             }
             $out[] = $best->id;
+            if ($best->family_key) {
+                $inPaper[$best->family_key] = true;
+            }
             $unitUse[$best->unit_id] = ($unitUse[$best->unit_id] ?? 0) + 1;
             $patternUse[$best->pattern_id ?? 0] = ($patternUse[$best->pattern_id ?? 0] ?? 0) + 1;
         }

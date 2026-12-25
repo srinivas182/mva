@@ -93,6 +93,16 @@ Done (25 Dec 2026):
 - **No repeats by family**: practice gives a student one question of a family at a time, never two in a sitting, and none within 60 days (HQ → Planner and practice rules, "Same question with new numbers after"), while other questions remain.
 - **Backfill**: `php artisan mva:question-index --scan` builds skeletons, families and buckets for the whole bank. It holds the newer copy of any pair for HQ (unless an expert approved it, which is only reported) and always holds copies of past questions. Run it once after deployment and after big imports; it is safe to repeat.
 
+## Progress — Sprint 16C (freshness buffer and nightly refill)
+
+Done (25 Dec 2026):
+- **Cells**: every chapter × level × question type. For each cell MVA counts the live questions a typical active student (practised the chapter in the last 30 days) has not seen yet, using the median. With no active student, it counts every live question.
+- **Buffer**: 20 fresh questions per cell (HQ setting). Cells below it are thin.
+- **Nightly refill at 3:10 am** (`mva:question-supply`): thinnest cells first, and the level just above where active students are, so toughness keeps climbing. Template variants come first (free), then AI generation within the nightly budget (default ₹300, estimated per question). New questions go through the usual checks and publish rule.
+- **HQ → Question supply**: thin cells, all cells, the last 14 nights (template variants, AI questions requested, estimate) and the rules, with "Refill now".
+- **Gargi's cheer**: when a student has worked through nearly every live question in a chapter, the practice summary says so as a win and promises fresh questions.
+- **Family rule in tests and mocks too**: papers avoid two questions of one family, and questions from a family the student met within the window.
+
 ## Sources
 - PW NEET dropper test series (28,000+ PW-curated questions): https://www.pw.live/neet/dropper/test-series/6954b7aace1b36409b47b25a-online
 - PW JEE dropper test series (fixed series counts): https://www.pw.live/iit-jee/dropper/test-series

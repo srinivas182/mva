@@ -10,7 +10,7 @@ class GenerationRun extends Model
 {
     protected $fillable = [
         'topic_id', 'status', 'provider', 'options', 'jobs_total', 'jobs_done', 'questions_created',
-        'items_created', 'error', 'requested_by', 'finished_at',
+        'items_created', 'error', 'requested_by', 'finished_at', 'origin',
     ];
 
     protected function casts(): array

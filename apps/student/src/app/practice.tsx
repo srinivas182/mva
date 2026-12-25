@@ -525,6 +525,7 @@ function Summary({ summary }: { summary: PracticeSummary }) {
         ))}
       </View>
       <Lead muted>{P.right_n(summary.right, summary.answered)}</Lead>
+      {summary.cheer ? <Lead>{summary.cheer}</Lead> : null}
     </Page>
   );
 }
