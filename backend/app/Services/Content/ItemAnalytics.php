@@ -38,7 +38,7 @@ class ItemAnalytics
     ];
 
     /** Expected share right per level when a chapter has too little data of its own. */
-    public const LEVEL_P = [1 => 0.85, 2 => 0.72, 3 => 0.58, 4 => 0.45, 5 => 0.32];
+    public const LEVEL_P = [1 => 0.85, 2 => 0.72, 3 => 0.58, 4 => 0.45, 5 => 0.32, 6 => 0.22, 7 => 0.14];
 
     public function rules(): array
     {

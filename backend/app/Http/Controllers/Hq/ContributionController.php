@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Contributions\Contributing;
 use App\Services\Contributions\ContributorStats;
 use App\Services\Contributions\Production;
+use App\Support\Levels;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -108,7 +109,7 @@ class ContributionController extends Controller
             'edits.numerical_answer' => ['sometimes', 'nullable', 'numeric'],
             'edits.hints' => ['sometimes', 'array', 'max:4'],
             'edits.solution_steps' => ['sometimes', 'array', 'max:12'],
-            'edits.level' => ['sometimes', 'integer', 'between:1,5'],
+            'edits.level' => ['sometimes', 'integer', 'between:1,'.Levels::MAX],
             'edits.pattern_id' => ['sometimes', 'nullable', 'integer', Rule::exists('patterns', 'id')->where('topic_id', $item->topic_id)],
         ]);
         match ($data['decision']) {

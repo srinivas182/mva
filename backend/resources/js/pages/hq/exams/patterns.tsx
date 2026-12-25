@@ -10,7 +10,7 @@ type Props = {
 
 export default function Patterns({ exam, subjects }: Props) {
     const all = subjects.flatMap((s) => s.units.flatMap((u) => u.topics.flatMap((t) => t.patterns)));
-    const gaps = all.filter((p) => [1, 2, 3, 4, 5].some((l) => !p.levels[l])).length;
+    const gaps = all.filter((p) => [1, 2, 3, 4, 5, 6, 7].some((l) => !p.levels[l])).length;
     const neverAsked = all.filter((p) => !p.seen).length;
 
     return (
@@ -34,7 +34,7 @@ export default function Patterns({ exam, subjects }: Props) {
                                     <tr className="border-b">
                                         <th className={th}>Topic › pattern</th>
                                         <th className={th}>Past papers</th>
-                                        {[1, 2, 3, 4, 5].map((l) => (
+                                        {[1, 2, 3, 4, 5, 6, 7].map((l) => (
                                             <th key={l} className={`${th} text-center`}>
                                                 {LEVELS[l]}
                                             </th>
@@ -66,7 +66,7 @@ export default function Patterns({ exam, subjects }: Props) {
                                                             <Badge variant="outline">never</Badge>
                                                         )}
                                                     </td>
-                                                    {[1, 2, 3, 4, 5].map((l) => (
+                                                    {[1, 2, 3, 4, 5, 6, 7].map((l) => (
                                                         <td key={l} className={`${td} text-center`}>
                                                             <CoverageChip approved={p.levels[l]?.approved ?? 0} waiting={p.levels[l]?.waiting ?? 0} />
                                                         </td>

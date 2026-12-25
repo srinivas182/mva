@@ -16,7 +16,10 @@ const K = t.chapterPack;
 export default function Chapter() {
   const { api } = useSession();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [data, setData] = useState<{ chapter: string; topics: { id: number; title: string; progress: PackProgress }[] } | null>(null);
+  const [data, setData] = useState<{
+    chapter: string;
+    topics: { id: number; title: string; score?: number; progress: PackProgress }[];
+  } | null>(null);
   const [pack, setPack] = useState<ChapterPackView | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -39,7 +42,10 @@ export default function Chapter() {
             style={styles.row}
           >
             <View style={styles.flex}>
-              <Text style={styles.title}>{tp.title}</Text>
+              <View style={styles.titleRow}>
+                <Text style={[styles.title, styles.flexText]}>{tp.title}</Text>
+                {tp.score !== undefined ? <Text style={styles.score10}>{t.ladder.score(tp.score)}</Text> : null}
+              </View>
               <Text style={styles.small}>{C.progress(tp.progress.done, tp.progress.total)}</Text>
               <View style={styles.bar}>
                 <View style={[styles.fill, { width: `${Math.round((tp.progress.done / Math.max(1, tp.progress.total)) * 100)}%` }]} />
@@ -195,6 +201,9 @@ function ChapterPackCards({ pack }: { pack: ChapterPackView }) {
 }
 
 const styles = StyleSheet.create({
+  titleRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  flexText: { flex: 1 },
+  score10: { color: colors.primary, fontFamily: fonts.heading, fontSize: 15 },
   section: { color: colors.text, fontFamily: fonts.heading, fontSize: 17, marginTop: spacing.lg },
   card: {
     backgroundColor: '#fff',

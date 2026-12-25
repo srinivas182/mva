@@ -277,9 +277,20 @@ export interface TopicPackView {
   examiner: { id: number; done: boolean; card: { what_gets_asked: string[]; common_traps: string[]; time_savers: string[] } } | null;
   tips: { id: number; done: boolean; items: string[] } | null;
   flashcards: { id: number; count: number } | null;
-  practice: { level: number; levels: { level: number; questions: number }[] };
+  practice: { level: number; levels: { level: number; questions: number; beyond?: boolean }[] };
   test: { ready: boolean; last: { id: number; status: string; score: number | null; max: number | null } | null };
   progress: PackProgress;
+  ladder: LevelLadderView;
+}
+
+/** Sprint 19F: the depth ladder of a topic, with a score out of 10. */
+export interface LevelLadderView {
+  score: number;
+  top: number;
+  cleared: number;
+  next: number | null;
+  message: string;
+  levels: { level: number; name: string; answered: number; right: number; cleared: boolean; beyond: boolean; state: 'cleared' | 'next' | 'trying' | 'ahead' }[];
 }
 
 /** Sprint 18D: the improvement promise — 5 days a week for 6 weeks; no rise means a free month and a mentor review. */
@@ -372,7 +383,7 @@ export interface PracticeQuestion {
   /** A mistake coming back from the notebook. */
   from_notebook: boolean;
   /** Sprint 17C: a stepping stone after a wrong answer, or the same idea again. */
-  step?: 'easier' | 'back' | null;
+  step?: 'easier' | 'back' | 'stretch' | null;
   /** Sprint 13: a figure sent with a contributor's question (signed link). */
   figure_url?: string | null;
   /** Sprint 18D: a model-free problem scene to watch before solving. */
@@ -423,6 +434,8 @@ export interface SkillChapter {
   subject: string;
   marks: number;
   score: number;
+  /** Sprint 19F: the chapter score students see, out of 10. */
+  score10?: number;
   change: number;
   answers: number;
   patterns_met: number;
@@ -1245,7 +1258,7 @@ export function createApiClient(
     planWeek: () => call<{ days: { date: string; tasks: PlanTask[] }[] }>('GET', '/plan/week'),
     completeTask: (taskId: number) => call<PlanDay>('POST', `/plan/tasks/${taskId}/done`),
     /** Sprint 19A: topic packs. */
-    unitTopics: (unitId: number) => call<{ chapter: string; topics: { id: number; title: string; progress: PackProgress }[] }>('GET', `/units/${unitId}/topics`),
+    unitTopics: (unitId: number) => call<{ chapter: string; topics: { id: number; title: string; score?: number; progress: PackProgress }[] }>('GET', `/units/${unitId}/topics`),
     glossary: (p: { unit_id?: number; q?: string }) =>
       call<{ terms: GlossaryEntry[] }>('GET', `/glossary?${new URLSearchParams(Object.entries(p).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString()}`),
     revisionPack: (unitId: number) => call<RevisionPackView>('GET', `/units/${unitId}/revision`),

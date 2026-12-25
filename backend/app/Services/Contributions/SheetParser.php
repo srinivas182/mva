@@ -2,6 +2,8 @@
 
 namespace App\Services\Contributions;
 
+use App\Support\Levels;
+
 /**
  * A spreadsheet of questions saved as CSV (Sprint 13A). The first row names the columns:
  * question, a, b, c, d, answer (A, or A,C, or a number), hint, solution, level. Column names are
@@ -74,7 +76,7 @@ class SheetParser
                 [$q['needs_review'], $q['review_reason']] = [true, 'No options and no numerical answer'];
             }
             $level = (int) $get('level');
-            if ($level >= 1 && $level <= 5) {
+            if ($level >= 1 && $level <= Levels::MAX) {
                 $q['level'] = $level;
             }
             $out[] = $q;

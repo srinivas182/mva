@@ -8,7 +8,7 @@ import { fonts } from '@/lib/theme';
  * The practice ladder: five rising steps, lit up to the student's level. When the level goes
  * up, the new step lifts once (still when the phone asks for reduced motion).
  */
-export function Ladder({ level, max = 5, dark = true, small = false }: { level: number; max?: number; dark?: boolean; small?: boolean }) {
+export function Ladder({ level, max = 7, dark = true, small = false }: { level: number; max?: number; dark?: boolean; small?: boolean }) {
   const [lift] = useState(() => new Animated.Value(0));
   useEffect(() => {
     let cancelled = false;

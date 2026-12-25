@@ -7,6 +7,7 @@ use App\Models\AppSetting;
 use App\Services\Learning\Mistakes;
 use App\Services\Learning\Planner;
 use App\Services\Learning\Practice;
+use App\Support\Levels;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -30,7 +31,7 @@ class PlannerController extends Controller
             'session_size' => ['required', 'integer', 'between:5,40'],
             'revise_size' => ['required', 'integer', 'between:5,40'],
             'mistakes_size' => ['required', 'integer', 'between:3,40'],
-            'max_level' => ['required', 'integer', 'between:3,5'],
+            'max_level' => ['required', 'integer', 'between:3,'.Levels::MAX],
             'down_after_wrong' => ['required', 'integer', 'between:1,5'],
             'mistakes_mixed_in' => ['required', 'integer', 'between:0,10'],
             'repeat_after_days' => ['required', 'integer', 'between:1,90'],

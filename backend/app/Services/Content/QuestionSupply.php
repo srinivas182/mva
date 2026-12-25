@@ -13,6 +13,7 @@ use App\Models\QuestionTemplate;
 use App\Models\Student;
 use App\Models\SupplyRun;
 use App\Models\Topic;
+use App\Support\Levels;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +60,7 @@ class QuestionSupply
             ->get(['patterns.id', 'patterns.name', 'patterns.topic_id', 'topics.unit_id']);
         $keys = collect();
         foreach ($patterns as $p) {
-            foreach (range(1, 5) as $l) {
+            foreach (range(1, Levels::MAX) as $l) {
                 $keys->put("{$p->unit_id}|{$l}|{$p->id}", ['u' => $p->unit_id, 'l' => $l, 'p' => $p->id, 'topic' => $p->topic_id, 'name' => $p->name]);
             }
         }

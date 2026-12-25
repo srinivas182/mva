@@ -23,6 +23,7 @@ use App\Models\Topic;
 use App\Models\Unit;
 use App\Services\Learning\DiagnosticEngine;
 use App\Services\Learning\Practice;
+use App\Support\Levels;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -439,10 +440,10 @@ class Groups
             $pct = $answers->count() ? $answers->where('correct', true)->count() / $answers->count() : null;
             $level = $pct === null ? $last->level : ($pct >= 0.75 ? $last->level + 1 : ($pct < 0.4 ? $last->level - 1 : max($level, $last->level)));
         }
-        $level = max(1, min(5, $level));
+        $level = Levels::clamp($level);
         $topicIds = Topic::query()->whereIn('unit_id', $this->unitIds($g))->pluck('id');
         $pick = Question::query()->whereIn('topic_id', $topicIds)->where('status', 'approved')->where('answer_type', 'single')
-            ->whereBetween('level', [$level, min(5, $level + 1)])->inRandomOrder()->limit(10)->pluck('id');
+            ->whereBetween('level', [$level, min(Levels::MAX, $level + 1)])->inRandomOrder()->limit(10)->pluck('id');
         if ($pick->count() < 10) {
             $pick = $pick->merge(Question::query()->whereIn('topic_id', $topicIds)->where('status', 'approved')->where('answer_type', 'single')->whereNotIn('id', $pick)->inRandomOrder()->limit(10 - $pick->count())->pluck('id'));
         }
