@@ -105,6 +105,82 @@ Done (25 Dec 2026):
 - **AI note** under every lesson scene, practice question and flashcard, and once on test results: "Made with AI and checked automatically. It can still make mistakes. Tap Report a problem if something looks wrong."
 - **College ID at sign-up**: HQ can switch on "students enter their college ID" for a college. The class code then asks for the college ID number; one ID links to one account in that college, so HQ knows exactly how many students each college has and seats cannot be shared.
 
+## End-of-sprint review (25 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| Item analytics and calibration | Built: 17A (#78). `ItemAnalyticsTest` |
+| Lesson quality scores | Built: 17A. 0–100 from 10+ learners |
+| Predicted score with normalisation | Built: 17B (#79). A range, normalised to the exam's maximum; shown after about 60 answers or a mock |
+| Personal skill score and readiness, "focus here next" | Built: 17B. `SkillsTest`; morning tip carries the focus |
+| Dream-college goal (agreed 25 Dec) | Built: 17B. HQ → Dream-college goals; official page required |
+| Stepping stones after a wrong answer | Built: 17C (#80). `SteppingTest`; walked through in the app |
+| Question-type map | Built: 17C. Examiner screen |
+| Fresh papers, no repeats in scored tests (agreed 25 Dec) | Built: 17C. Hard rule; on-the-spot variants; readiness-based level mix |
+| Daily goal, forgiving streak, weekly recap, refresh session | Built: 17D (#81). `HabitTest` |
+| AI note on content (agreed 25 Dec) | Built: 17D |
+| Expert learner account and "Looks right" (agreed 25 Dec) | Built: 17A |
+| College ID at sign-up (agreed 25 Dec) | Built: 17D |
+| Learner walkthrough and gap scorecards in every review (agreed 25 Dec) | Built: 17E. Template and CI check updated |
+| Solve-with-me guided steps | Moved to Sprint 18, as agreed |
+| Effort shout-outs, Question of the day, college sessions, principal dashboard | Planned for Sprint 23, as agreed |
+
+### Where MVA stands against the leaders
+- **Physics Wallah and Embibe** turn mock marks into a predicted rank. MVA gives a private score range, a skill score per chapter, the exact question type to fix, and the distance to the student's own dream college, with no ranks.
+- **Badly made questions:** the leaders don't show any signal. MVA measures every question nightly, moves wrongly levelled ones and holds confusing ones for HQ.
+- **After a wrong answer:** the leaders carry on at the same level. MVA steps back with easier questions on the same idea, then returns with fresh numbers.
+- **Test series:** the leaders sell fixed papers. MVA never repeats a question in a scored paper and tops up thin pools on the spot.
+- **Daily habit:** streaks that punish a missed day are common. MVA forgives one day in seven and never shames.
+
+### Learning lens
+- Every wrong answer becomes a short climb that ends on a right answer, and the student sees the idea come back in fresh numbers.
+- Students can see which examiner question types they have met, mastered or still have to meet.
+- Levels mean what they say, because they are calibrated against real answers.
+- Still open: guided solve-with-me and explain-it-back (S18); JEE Advanced formats (S21).
+
+### Learner promises
+- **Adaptive toughness:** calibrated levels, stepping stones, and mocks that get harder as readiness grows.
+- **Cheering:** weekly rises in skill and readiness are celebrated. Gargi's plan follows a hard test. Streaks forgive.
+- **Morning and night tips:** the morning tip now names "focus here next" for the day's first chapter.
+
+### Gap scorecard
+0–10: how well a rural student with no coaching is served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| Prediction is one rank number after a full mock | 6 | 7 | Private score range, skill score per chapter, dream-college distance, focus next |
+| Badly made or wrongly levelled questions go unnoticed | 4 | 8 | Nightly item analytics, re-levelling, holds, lesson quality score |
+| Weakness shown as a chapter, not the question type and trap | 5 | 8 | "Focus here next" names the question type and recent misses; question-type map |
+| No step back after a wrong answer | 3 | 8 | Stepping stones, then the same idea in fresh numbers |
+| Streaks and targets punish a missed day | 4 | 8 | Student-chosen goal, one forgiven day in seven, weekly recap |
+| Test papers repeat or run out | 5 | 8 | No repeats in scored papers, on-the-spot variants, readiness-based level mix |
+| **Average** | **4.5** | **7.8** | |
+
+MVA's scores stay below 10 until real students and real content prove them.
+
+### Learner walkthrough
+Walked on 25 Dec 2026 in the app's web build (phone size, 390 × 844) against a sandbox with demo content. Screenshots: `docs/sprints/walkthroughs/sprint-17/`.
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| Home: today's plan and daily goal | Ravi | 7 | The new goal card pushed today's plan below the fold | Goal card moved below the plan; details open on tap | 9 |
+| Practise tab | Ravi | 4 | Four tiles in one row broke words mid-word ("Week ly", "Mista ke") | Two tiles a row; shorter lines | 9 |
+| Practice question and feedback | Ravi | 8 | "Right!" said twice (heading and Gargi's line) | Gargi's lines no longer repeat "Right" | 9 |
+| Wrong answer → stepping stones | Ravi | 8 | No step back when the question type had no easier question | Falls back to easier questions of the same topic | 9 |
+| Stepping stone → same idea again | Ravi | 9 | Clear tags "One step back" and "Same idea, new numbers"; "That idea is yours" lands well | – | 9 |
+| My skills | Ravi | 5 | A bare "3" and "Likely score 0–110 of 720" discourage a beginner; "0 of 0 question types"; an empty goal card | "of 100", an early-days line, range shown after about 60 answers or a mock; type count hidden when there are none; "Not started yet"; goal card only when goals exist | 9 |
+| Examiner card: question-type map | Ravi | 9 | Clear: "0 mastered · 3 met · 3 still to meet" | – | 9 |
+| Weekly recap | Ravi | 7 | Titled "Mistake round" | Titled "Weekly recap" | 9 |
+| Topic test result after a bad test | Kiran | 6 | "1/60" with no next step | Gargi's plan card with "Start a 15-minute fix-up" | 9 |
+| Mock with rising level mix | Asha | – | Not walked: the sandbox has only 24 demo questions, too few for a mock | Covered by tests; walk again when the demo bank grows (S18) | – |
+| **Average (walked steps)** | | **7.0** | | | **9.0** |
+
+Still to improve (all 9, none below): the sitting count grows by the stepping stones ("4 of 17"), which could feel like a moving target. In S18 the progress bar will show stepping stones as a side step instead.
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 17 rows marked Built, plus running totals (gap average and learner experience average per sprint).
+
 ## Sources
 - Physics Wallah, NEET Rankers Test Series rank predictor (12 Jun 2026): https://store.pw.live/blogs/neet-exams/how-rank-predictor-in-neet-rankers-test-series-works
 - Physics Wallah, JEE Main rank predictor 2026: https://www.pw.live/iit-jee/exams/jee-main-rank-predictor-2026

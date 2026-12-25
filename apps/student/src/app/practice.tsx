@@ -203,7 +203,7 @@ export default function Practice() {
   if (blocked)
     return (
       <Page
-        band={<Band title={state?.session.chapter ?? P.label(null)} onClose={goBack} />}
+        band={<Band title={state?.session.chapter ?? P.label(null, state?.session.kind ?? params.kind)} onClose={goBack} />}
         footer={<Button title={P.back} onPress={goBack} />}
       >
         <Card>
@@ -235,7 +235,7 @@ export default function Practice() {
     <Page
       band={
         <Band
-          title={P.label(state.session.chapter)}
+          title={P.label(state.session.chapter, state.session.kind)}
           onClose={stop}
           busy={busy}
           right={state.session.kind === 'mistakes' ? null : <Ladder level={level} max={p.max_level} />}

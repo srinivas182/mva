@@ -2,10 +2,10 @@
 
 // Gargi's words during practice. Warm and specific; never blaming, no ranks, no pressure.
 return [
-    'up' => 'Right! Next one is a step tougher: level :level.',
-    'top' => 'Right, at the top level. This is exam-beating work.',
-    'right_guess' => 'Right! You guessed, so we stay at this level until you are sure.',
-    'right_hint' => 'Right, with a hint. One more like this without the hint and we go up.',
+    'up' => 'Next one is a step tougher: level :level.',
+    'top' => 'At the top level. This is exam-beating work.',
+    'right_guess' => 'You guessed, so we stay at this level until you are sure.',
+    'right_hint' => 'With a hint. One more like this without the hint and we go up.',
     'right_streak' => 'That is :count right in a row. You are getting this chapter.',
     'wrong' => 'Not this time, and that is how learning works. Read why, then try the next one.',
     'wrong_sure' => 'You were sure, so this one is worth fixing now. It is in your notebook and comes back tomorrow.',

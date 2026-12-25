@@ -192,8 +192,6 @@ export default function Home() {
       {error ? <ErrorText>{error}</ErrorText> : null}
       {offline ? <Text style={styles.offline}>{t.home.offline}</Text> : null}
 
-      <HabitCard />
-
       {tip ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/tips')} style={styles.tip}>
           <View style={styles.tipIcon}>
@@ -317,6 +315,7 @@ export default function Home() {
               );
             })}
           </View>
+          <HabitCard />
           <View style={styles.tiles}>
             <View style={styles.tile}>
               <Text style={styles.tileLabel}>{t.home.thisWeek}</Text>

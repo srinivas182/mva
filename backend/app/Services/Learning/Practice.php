@@ -301,6 +301,10 @@ class Practice
         $same = fn ($query) => $q->pattern_id ? $query->where('questions.pattern_id', $q->pattern_id) : $query->where('questions.topic_id', $q->topic_id);
         $live = fn () => Question::query()->tap(fn ($x) => Publishing::questions($x))->whereNotIn('questions.id', [...$seen, $q->id])->tap($same);
         $easier = $live()->where('questions.level', '<', $q->level)->orderByDesc('questions.level')->inRandomOrder()->limit(2)->pluck('questions.id')->all();
+        if (! $easier && $q->pattern_id) { // no easier question of this type yet: the same topic still rebuilds the idea
+            $easier = Question::query()->tap(fn ($x) => Publishing::questions($x))->whereNotIn('questions.id', [...$seen, $q->id])
+                ->where('questions.topic_id', $q->topic_id)->where('questions.level', '<', $q->level)->orderByDesc('questions.level')->inRandomOrder()->limit(2)->pluck('questions.id')->all();
+        }
         if (! $easier) {
             return false;
         }

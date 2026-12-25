@@ -176,7 +176,13 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 ## Sprint 17
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
-| PW, Embibe: rank predictor from marks after mocks | One rank number after a full mock: pressure, not a plan | Personal skill score per chapter and readiness, predicted score range, always with "focus here next"; no ranks | Planned |
-| Fixed banks with set levels | Badly made or mis-levelled questions go unnoticed | Item analytics: difficulty, discrimination, distractor pull; re-levelling; confusing items held | Planned |
-| Weak chapters listed after tests | No step back after a wrong answer | Stepping-stone questions, then the missed idea again in fresh numbers; question-type map | Planned |
-| Streaks and daily targets that punish missed days | Hurts students with patchy access | Chosen daily goal, forgiving streaks, weekly recap from own mistakes, refresh session | Planned |
+| PW, Embibe: rank predictor from marks after mocks | One rank number after a full mock: pressure, not a plan | Personal skill score per chapter and readiness, predicted score range, always with "focus here next"; no ranks | Built |
+| Fixed banks with set levels | Badly made or mis-levelled questions go unnoticed | Item analytics: difficulty, discrimination, distractor pull; re-levelling; confusing items held | Built |
+| Weak chapters listed after tests | No step back after a wrong answer | Stepping-stone questions, then the missed idea again in fresh numbers; question-type map | Built |
+| Streaks and daily targets that punish missed days | Hurts students with patchy access | Chosen daily goal, forgiving streaks, weekly recap from own mistakes, refresh session | Built |
+
+## Running totals (agreed 25 Dec 2026)
+| Sprint | Gap average: leaders | Gap average: MVA | Learner experience (walkthrough average, after fixes) |
+| --- | --- | --- | --- |
+| 16 | 4.3 | 8.3 | – (walkthroughs start in S17) |
+| 17 | 4.5 | 7.8 | 9.0 (7.0 before fixes) |

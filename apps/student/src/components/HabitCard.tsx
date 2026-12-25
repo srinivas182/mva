@@ -13,6 +13,7 @@ export function HabitCard() {
   const { api } = useSession();
   const [habit, setHabit] = useState<Habit | null>(null);
   const [picking, setPicking] = useState(false);
+  const [open, setOpen] = useState(false);
   useEffect(() => {
     api.habit().then(setHabit, () => undefined);
   }, [api]);
@@ -21,10 +22,10 @@ export function HabitCard() {
 
   return (
     <Card>
-      <View style={styles.row}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={styles.row}>
         <Text style={styles.title}>{H.title}</Text>
         <Text style={styles.streak}>{H.streak(habit.streak)}</Text>
-      </View>
+      </Pressable>
       <Text style={styles.body}>{habit.done_today ? H.doneToday : H.progress(habit.today, habit.goal)}</Text>
       <View style={styles.bar}>
         <View style={[styles.fill, { width: `${Math.max(3, pct)}%` }]} />
@@ -34,11 +35,15 @@ export function HabitCard() {
           <View key={d.day} style={[styles.dot, d.kept && styles.dotOn]} />
         ))}
       </View>
-      <Text style={styles.small}>{habit.spare_day ? H.spare : H.spareUsed}</Text>
-      <Pressable accessibilityRole="button" onPress={() => setPicking(!picking)} style={styles.link}>
-        <Text style={styles.linkText}>{H.change}</Text>
-      </Pressable>
-      {picking ? (
+      {open ? (
+        <>
+          <Text style={styles.small}>{habit.spare_day ? H.spare : H.spareUsed}</Text>
+          <Pressable accessibilityRole="button" onPress={() => setPicking(!picking)} style={styles.link}>
+            <Text style={styles.linkText}>{H.change}</Text>
+          </Pressable>
+        </>
+      ) : null}
+      {open && picking ? (
         <View style={styles.goals}>
           {habit.goals.map((g) => (
             <Pressable

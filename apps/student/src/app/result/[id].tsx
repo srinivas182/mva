@@ -92,6 +92,17 @@ export default function Result() {
       }
     >
       <Text style={styles.cheer}>{cheer}</Text>
+      {a.to_fix.length && a.totals.max_score > 0 && a.totals.score / a.totals.max_score < 0.4 ? (
+        // Learner walkthrough (Sprint 17): after a hard test, Gargi hands the student one clear next step.
+        <Card>
+          <Text style={styles.mentorTitle}>{R.mentorTitle}</Text>
+          <Lead>{R.mentor(a.to_fix[0].title ?? '')}</Lead>
+          <Button
+            title={R.fixUp}
+            onPress={() => router.push({ pathname: '/practice', params: { unit: String(a.to_fix[0].unit_id), kind: 'revise' } })}
+          />
+        </Card>
+      ) : null}
       {a.exam_day ? <Lead>{R.examDayCheer}</Lead> : null}
       {a.late ? <Lead muted>{R.late}</Lead> : null}
       {a.slips && a.slips.two_marks + a.slips.faint > 0 ? <Lead muted>{R.slips(a.slips.two_marks, a.slips.faint)}</Lead> : null}
@@ -203,6 +214,7 @@ export default function Result() {
 }
 
 const styles = StyleSheet.create({
+  mentorTitle: { color: colors.text, fontFamily: fonts.heading, fontSize: 17 },
   flex: { flex: 1 },
   band: { gap: 16, width: '100%' },
   kicker: { color: '#8FB3B6', fontFamily: fonts.strong, fontSize: 13 },
