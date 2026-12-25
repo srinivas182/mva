@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { imageOf, rayDiagram } from './optics.ts';
+import { imageOf, rayDiagram, raysToOptic } from './optics.ts';
 
 const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} ≈ ${b}`);
 
@@ -52,5 +52,15 @@ test('for a real image, every ray passes through the image tip', () => {
         const [a, b] = ray.points.slice(-2);
         const y = a[1] + ((d.v - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
         close(y, d.imageHeight);
+    }
+});
+
+test('problem scenes stop rays at the optic so the image is not given away', () => {
+    const d = rayDiagram('convex_lens', 10, 30, 3);
+    for (const ray of d.rays) {
+        const cut = raysToOptic(ray.points);
+        assert.ok(cut.length >= 2);
+        assert.ok(cut.every(([x]) => x <= 0));
+        assert.equal(cut[cut.length - 1][0], 0);
     }
 });

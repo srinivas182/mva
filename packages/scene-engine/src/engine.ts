@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { rayDiagram } from './optics.ts';
+import { rayDiagram, raysToOptic } from './optics.ts';
 import { mathPieces, revealed, samplePath, type MathPiece, type MathRun } from './teach.ts';
 import { stateAt, type ObjectState } from './timeline.ts';
 import type { BoardObject, EquationObject, GraphObject, RaysObject, SceneDoc, SceneObject, SlideObject, Vec3 } from './types.ts';
@@ -346,8 +346,12 @@ export function buildRays(o: RaysObject): THREE.Group {
         g.add(s);
     }
     g.add(arrowShape(d.u, o.objectHeight, 0x3b4cca, false));
-    if (!d.atInfinity) g.add(arrowShape(d.v, d.imageHeight, 0xe11d48, !d.real));
+    if (!d.atInfinity && !o.hideImage) g.add(arrowShape(d.v, d.imageHeight, 0xe11d48, !d.real));
     for (const ray of d.rays) {
+        if (o.hideImage) {
+            g.add(line(raysToOptic(ray.points), GOLD));
+            continue;
+        }
         g.add(line(ray.points, GOLD));
         if (ray.virtual) g.add(line(ray.virtual, 0x94a3b8, true));
     }

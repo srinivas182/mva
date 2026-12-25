@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   lead: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, marginTop: 4 },
   weeks: { flexDirection: 'row', gap: 6, marginTop: spacing.md },
   week: { flex: 1, height: 10, borderRadius: radius.pill, backgroundColor: '#E1EAEA' },
-  weekOn: { backgroundColor: colors.primaryDeep },
+  weekOn: { backgroundColor: colors.primary },
   line: { color: colors.text, fontFamily: fonts.strong, fontSize: 14, marginTop: 8 },
   muted: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13, marginTop: 2 },
   good: { color: colors.primaryDeep, fontFamily: fonts.strong, fontSize: 14, marginTop: 8, lineHeight: 20 },

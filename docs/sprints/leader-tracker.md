@@ -186,12 +186,13 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | --- | --- | --- | --- |
 | 16 | 4.3 | 8.3 | – (walkthroughs start in S17) |
 | 17 | 4.5 | 7.8 | 9.0 (7.0 before fixes) |
+| 18 | 3.8 | 7.5 | 9.0 (7.3 before fixes) |
 
 ## Sprint 18
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
-| PW, Allen, Aakash, Unacademy: long filmed or live lectures | Hard to finish on a phone and patchy data; passive watching | Six short chunks per topic, a "now you try" every 60–90 seconds, board, slides, equations and graphs, no avatar | Planned |
-| Doubts handled outside the video | Student leaves the lesson and waits | Ask the teacher on every scene, about that scene | Planned |
-| Written or recorded solutions after a wrong answer | Student watches; does not do | Solve with me: the student does each step, with hints | Planned |
-| No check of understanding in the student's own words | Memorised answers pass as understanding | Explain it back, checked by the AI teacher | Planned |
-| Trap lists in notes | Traps are read, not practised | Spot the trap, be the examiner, 3D problem scenes | Planned |
+| PW, Allen, Aakash, Unacademy: long filmed or live lectures | Hard to finish on a phone and patchy data; passive watching | Six short chunks per topic, a "now you try" every 60–90 seconds, board, slides, equations and graphs, no avatar | Built (Kannada voice and MP4 export with S24) |
+| Doubts handled outside the video | Student leaves the lesson and waits | Ask the teacher on every scene, about that scene | Built |
+| Written or recorded solutions after a wrong answer | Student watches; does not do | Solve with me: the student does each step, with hints | Built in a simpler form (steps open one at a time, guess first); choose-the-step and fill-a-value moved to S21 |
+| No check of understanding in the student's own words | Memorised answers pass as understanding | Explain it back, checked by the AI teacher | Built |
+| Trap lists in notes | Traps are read, not practised | Spot the trap, be the examiner, 3D problem scenes | Built (problem scenes watch-only; drag-the-object scenes moved to S21) |

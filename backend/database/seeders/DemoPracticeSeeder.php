@@ -181,8 +181,8 @@ class DemoPracticeSeeder extends Seeder
     public static function raysScene(float $f, float $u): array
     {
         return ['version' => 1, 'duration' => 10, 'background' => '#eef3f4', 'camera' => 'front', 'objects' => [
-            ['id' => 'rays', 'kind' => 'rays', 'optic' => 'convex_lens', 'focalLength' => $f, 'objectDistance' => $u, 'objectHeight' => 3, 'position' => [0, 0, 0]],
-            ['id' => 'given', 'kind' => 'board', 'title' => 'Given', 'width' => 3, 'position' => [-3.2, 1.6, -1], 'steps' => [
+            ['id' => 'rays', 'kind' => 'rays', 'optic' => 'convex_lens', 'focalLength' => $f, 'objectDistance' => $u, 'objectHeight' => 3, 'position' => [0, -0.4, 0], 'hideImage' => true],
+            ['id' => 'given', 'kind' => 'board', 'title' => 'Given', 'width' => 2.4, 'position' => [-2.2, 1.7, -0.5], 'steps' => [
                 ['t' => 0.5, 'text' => "f = +{$f} cm"], ['t' => 1.5, 'text' => "u = -{$u} cm"], ['t' => 2.5, 'text' => 'v = ?', 'highlight' => true],
             ]],
         ], 'events' => []];

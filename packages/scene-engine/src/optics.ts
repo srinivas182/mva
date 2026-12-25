@@ -116,3 +116,22 @@ export function rayDiagram(optic: Optic, focalLength: number, objectDistance: nu
 
     return { optic, u, v, f, magnification: m, imageHeight: hi, real, upright: hi > 0, atInfinity, rays };
 }
+
+/** Sprint 18D: the incoming part of a ray only — from the object up to the optic (x = 0). */
+export function raysToOptic(points: Point[]): Point[] {
+    const out: Point[] = [];
+    for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        if (p[0] <= 0) {
+            out.push(p);
+            continue;
+        }
+        const prev = points[i - 1];
+        if (prev && prev[0] < 0) {
+            const k = -prev[0] / (p[0] - prev[0]);
+            out.push([0, prev[1] + k * (p[1] - prev[1])]);
+        }
+        break;
+    }
+    return out;
+}

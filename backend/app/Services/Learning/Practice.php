@@ -521,6 +521,8 @@ class Practice
         }
         $attempts = $s->attempts()->with('question:id,pattern_id')->get();
         $message = match (true) {
+            // Sprint 18E (walkthrough): a sitting with no answers claims no climb and ticks off nothing.
+            $attempts->isEmpty() => __('practice.done.empty'),
             $s->kind === 'mistakes' => __('practice.done.mistakes'),
             $s->kind === 'recap_week' => __('practice.done.recap'),
             $s->level_best > $s->level_start => __('practice.done.climbed', ['from' => $s->level_start, 'to' => $s->level_best]),
@@ -532,13 +534,13 @@ class Practice
             'answered' => $attempts->count(),
             'right' => $attempts->where('correct', true)->count(),
             'level_start' => $s->level_start,
-            'level_best' => $s->level_best,
+            'level_best' => $attempts->isEmpty() ? $s->level_start : $s->level_best,
             'types_met' => $attempts->pluck('question.pattern_id')->filter()->unique()->count(),
             'to_fix' => $attempts->where('correct', false)->count(),
             'fixed' => $fixed,
             'cheer' => $s->unit_id ? app(QuestionSupply::class)->cheerFor(Student::find($s->student_id), $s->unit_id) : null,
         ]]);
-        if ($s->plan_task_id && ($task = PlanTask::find($s->plan_task_id))) {
+        if ($attempts->isNotEmpty() && $s->plan_task_id && ($task = PlanTask::find($s->plan_task_id))) {
             app(Planner::class)->complete($task);
         }
 

@@ -91,9 +91,14 @@ export default function Drills() {
         </View>
         {answered ? (
           <View style={styles.after} accessibilityLiveRegion="polite">
-            <Text style={styles.verdict}>{right ? D.right : D.notQuite}</Text>
+            <Text style={styles.verdict}>{right ? D.right : card.kind === 'trap' ? D.notQuite : D.notQuiteType}</Text>
             <Text style={styles.explain}>{card.explain}</Text>
-            {card.concept ? <Text style={styles.concept}>{card.concept}</Text> : null}
+            {card.concept ? (
+              <Text style={styles.concept}>
+                <Text style={styles.keyIdea}>{D.keyIdea}: </Text>
+                {card.concept}
+              </Text>
+            ) : null}
             <AiNote />
             <Button
               title={idx + 1 < cards.length ? D.next : D.done}
@@ -122,5 +127,6 @@ const styles = StyleSheet.create({
   after: { marginTop: spacing.md, gap: 8 },
   verdict: { color: colors.text, fontFamily: fonts.heading, fontSize: 16 },
   explain: { color: colors.text, fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
+  keyIdea: { fontFamily: fonts.strong, color: colors.text },
   concept: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
 });

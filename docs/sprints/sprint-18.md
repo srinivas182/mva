@@ -1,6 +1,6 @@
 # Sprint 18 — Topic videos without avatars, board and slide scenes, solve-with-me, explain-it-back
 
-Status: **approved by Srini on 25 Dec 2026** ("Go ahead. Agreed. Complete all sprints in order"), including the improvement promise as worded.
+Status: **done** (25 Dec 2026). Approved by Srini on 25 Dec 2026 ("Go ahead. Agreed. Complete all sprints in order"), including the improvement promise as worded.
 
 ## Start-of-sprint review
 
@@ -94,6 +94,86 @@ Done (25 Dec 2026):
   - Everything is audit-logged.
 - **Moved to Sprint 19 (topic, chapter and unit packs):** the bigger demo bank. Chemistry and Biology demo chapters come with the pack work, so the walkthrough uses the full pack shape.
 - Checks: PHP 378 passed; app 32 passed; lint and types clean.
+
+## End-of-sprint review (25 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| Board, slides, equation and graph scenes | Built: 18A (#84). `TeachingScenesTest`, scene engine tests |
+| Topic video set: six short chunks, solve-with-me per question type | Built: 18B (#85). `VideoSetTest`; chips to move between chunks |
+| Ask the teacher on every scene | Built: the "Ask Kanad" box on every scene sends the lesson and scene |
+| Captions; normal and slower voice | Built: captions on every scene; "Slower" plays at 0.8× |
+| AI voice in Kannada; MP4 export for low-end phones | Moved to Sprint 24 (languages), with the Kannada voice |
+| Solve with me after a wrong answer | Built in a simpler form: 18C (#86). Steps open one at a time and the student guesses each one first. Choose-the-step and fill-a-value move to Sprint 21 |
+| Explain it back | Built: 18C. `ExplainBackTest`; kind verdict, one missing idea, daily cap |
+| Spot the trap, be the examiner | Built: 18D (#87). `DrillsTest`. Spot the trap uses the real tempting reasons behind each wrong option; be the examiner names the question type |
+| 3D problem scenes | Built as watch-only scenes: 18D. `ProblemSceneTest`. Drag-the-object scenes move to Sprint 21 |
+| Improvement promise (agreed 25 Dec) | Built: 18D. `PromiseTest`; HQ → Improvement promise |
+| Stepping stones as a side step in progress | Built: 18B. `SteppingTest`; walked through: "Question 2 of 15" with "One step back" |
+| Night tip links the day's miss to its recap and trap video | Moved to Sprint 19, with the topic packs |
+| Bigger demo bank; walk Asha's mock journey | Moved to Sprint 19 (packs bring Chemistry and Biology demo chapters) |
+| Learner walkthrough and gap scorecard | Done: below |
+
+### Where MVA stands against the leaders
+- **Lectures:** the leaders film 60–90 minute lectures with a teacher's face. MVA teaches each topic in six short chunks on a board and 3D scenes, with no face. The chunks are light on data, quick to fix after an expert's report, and the student can jump between them.
+- **Doubts:** with the leaders the student leaves the video to ask. In MVA the student asks the AI teacher about the exact scene they are watching.
+- **After a wrong answer:** the leaders show a written or recorded solution. MVA opens the solution one step at a time and asks the student to guess each step first. The student then explains it back and gets a kind check.
+- **Traps:** the leaders list traps in notes. MVA has students name the trap behind a wrong option, and the question type, in quick drills.
+- **Results:** none of the leaders promises results for following the plan. MVA does: a free month and a mentor review if readiness does not rise.
+
+### Learning lens
+- Every chunk scene ends with a "now you try". Every wrong answer leads into "solve with me" and then "explain it back", so the student acts instead of only reading.
+- Every question type gets its own solve-with-me chunk.
+- Drills train students to read a question like an examiner: name its type and see its trap within seconds.
+- Still open: choose-the-step and drag-the-object scenes (S21); NCERT line tagging and chapter packs (S19); JEE Advanced formats (S21).
+
+### Learner promises
+- **Adaptive toughness:** stepping stones are a side step, so the climb resumes at the same count. Mocks still raise the level mix as readiness grows.
+- **Cheering:** Gargi cheers every explanation in a way that fits the verdict and never marks it. The promise card shows the weeks on plan.
+- **Morning and night tips:** unchanged in S18. The night-tip link to the recap and trap chunks comes with the S19 packs.
+
+### Gap scorecard
+0–10: how well a rural student with no coaching is served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| One long lecture per topic | 4 | 8 | Six short chunks; board, slides, equations and graphs; chips to move between parts |
+| Passive watching | 4 | 7 | A "now you try" after every scene; the board writes the working as the voice speaks |
+| Doubts mean leaving the video | 5 | 8 | Ask the AI teacher about the exact scene |
+| A wrong answer gets a solution to read | 4 | 7 | Solve with me, step by step with a guess first; side-step stepping stones |
+| No check of understanding in the student's own words | 2 | 7 | Explain it back: verdict, one missing idea, next step |
+| Faces on video: costly, heavy on data, slow to fix | 4 | 8 | No avatar; scenes are data, so fixes are quick and work offline |
+| **Average** | **3.8** | **7.5** | |
+
+MVA's scores stay below 10 until real students and real content prove them.
+
+### Learner walkthrough
+Walked on 25 Dec 2026 in the app's web build (phone size, 390 × 844) against a sandbox with demo content. Screenshots are in `docs/sprints/walkthroughs/sprint-18/`.
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| Practise tab with the new drills tile | Ravi | 9 | Clear; two tiles a row | – | 9 |
+| Drills: be the examiner | Ravi | 7 | "Be the examiner" said twice; a type card said "Here is the trap"; the screen was titled "Spot the trap" for both kinds | Prompt is now "Which question type is this?"; type cards say "Not quite. It is:"; the tile and screen are "Think like a topper"; the key idea is labelled | 9 |
+| "See it" problem scene | Ravi | 4 | The scene drew the image and the rays beyond the lens, giving away the answer | Problem scenes stop the rays at the lens and hide the image (`hideImage`); the givens are on the board | 9 |
+| Wrong answer, then a stepping stone | Ravi | 9 | "Question 2 of 15" with "One step back": the count no longer grows | – | 9 |
+| Wrong-answer heading and cheer | Ravi | 8 | "Not this time" in the heading and again in Gargi's line | Gargi's line no longer repeats it | 9 |
+| Solve it with me | Ravi | 9 | Steps open one by one with "What would you do for step 2?" | – | 9 |
+| Explain it back | Ravi | 8 | Gargi repeated the check's first line; two AI notes on one screen | New Gargi line; one AI note per screen | 9 |
+| Lesson: chips for the parts of the topic | Kiran | 7 | The current chip was cut off ("Solve with me: w…") | Short labels; several solve chunks are numbered | 9 |
+| My skills: our promise | Kiran | 7 | "This week: 6 of 5 days"; the weeks bar was in ink, not peacock teal | "This week: 6 days. You are on plan."; teal bar | 9 |
+| A sitting that ended with no answers | Kiran | 5 | "You climbed from level 1 to level 2" when nothing was answered (questions were replaced under an open sitting) | No climb claimed and no plan task ticked; a calm line instead (test added) | 9 |
+| Mock with rising level mix | Asha | – | Not walked: the sandbox still has 24 demo questions | Moved to Sprint 19 with the bigger demo bank | – |
+| **Average (walked steps)** | | **7.3** | | | **9.0** |
+
+Still to improve (all 9, none below):
+- The F and 2F labels in problem scenes are small on a phone.
+- "Touch and drag to turn the scene" shows on flat board scenes.
+
+Both are planned for Sprint 21, with the drag-the-object scenes.
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 18 rows marked Built (with what moved), plus the running totals row.
 
 ## Sources
 - Physics Wallah, Yakeen NEET English 2026 batch page: https://www.pw.live/neet/dropper/batches/yakeen-neet-english-2026-319303

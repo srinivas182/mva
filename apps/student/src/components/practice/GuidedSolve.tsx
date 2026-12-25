@@ -2,7 +2,6 @@ import type { ApiClient, ExplainResult } from '@mva/shared';
 import { colors, radius, spacing } from '@mva/shared';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AiNote } from '@/components/AiNote';
 import { Button, Card, ErrorText, Field } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { fonts } from '@/lib/theme';
@@ -112,7 +111,6 @@ function ExplainBack({ api, attemptId }: { api: ApiClient; attemptId: number }) 
               <Text style={styles.link}>{G.tryAgain}</Text>
             </Pressable>
           ) : null}
-          <AiNote />
         </View>
       ) : (
         <>

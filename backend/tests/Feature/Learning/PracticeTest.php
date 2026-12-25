@@ -7,6 +7,7 @@ use App\Models\Exam;
 use App\Models\Mistake;
 use App\Models\PlanTask;
 use App\Models\PracticeAttempt;
+use App\Models\PracticeSession;
 use App\Models\Question;
 use App\Models\Student;
 use App\Models\StudentProfile;
@@ -378,5 +379,14 @@ class PracticeTest extends TestCase
             ['client_id' => 'b1', 'question_id' => $q->id, 'answer' => $this->right($q->id)],
         ]]]])->assertOk()->assertJson(['saved' => 1]);
         $this->assertSame('planned', $task->fresh()->status);
+    }
+
+    /** Sprint 18E walkthrough: a sitting with no answers claims no climb. */
+    public function test_a_sitting_with_no_answers_claims_no_climb(): void
+    {
+        $s = PracticeSession::create(['student_id' => $this->student->id, 'unit_id' => $this->unit->id, 'kind' => 'practice', 'size' => 15, 'level' => 2, 'level_start' => 1, 'level_best' => 2, 'status' => 'active']);
+        $summary = app(Practice::class)->complete($s)->summary;
+        $this->assertSame(__('practice.done.empty'), $summary['message']);
+        $this->assertSame([0, 1], [$summary['answered'], $summary['level_best']]);
     }
 }
