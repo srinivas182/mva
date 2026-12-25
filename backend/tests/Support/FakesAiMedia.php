@@ -190,6 +190,20 @@ trait FakesAiMedia
                         'options' => [['label' => 'A', 'text' => 'It bends', 'is_correct' => false], ['label' => 'B', 'text' => 'It goes straight', 'is_correct' => false]],
                         'numerical_answer' => null, 'tolerance' => null, 'hints' => [], 'solution_steps' => [], 'has_figure' => true, 'needs_review' => true, 'review_reason' => 'No answer given'],
                 ], 'traps' => [], 'flashcards' => [], 'notes_markdown' => '', 'source_text_chars' => 300]),
+            "{$base}/v1/templates/propose" => Http::response([
+                'stem' => 'A stone is dropped from a height of {h} m. Taking g = {g} m/s², find its speed just before it hits the ground.',
+                'variables' => [['name' => 'h', 'min' => 5, 'max' => 80, 'step' => 5], ['name' => 'g', 'choices' => [9.8, 10]]],
+                'constraints' => [],
+                'answer' => ['expr' => 'sqrt(2*g*h)', 'decimals' => 1, 'unit' => 'm/s'],
+                'distractors' => [
+                    ['expr' => '2*g*h', 'why_tempting' => 'Forgot to take the square root of v²'],
+                    ['expr' => 'sqrt(g*h)', 'why_tempting' => 'Dropped the 2 in v² = 2gh'],
+                    ['expr' => 'g*sqrt(h)', 'why_tempting' => 'Mixed up v = gt with v² = 2gh'],
+                ],
+                'hints' => ['The stone starts from rest, so u = 0.', 'Use v² = u² + 2gh.'],
+                'solution' => ['v² = 2 × {g} × {h} = {=2*g*h:0}', 'v = √{=2*g*h:0} = {=sqrt(2*g*h):1} m/s'],
+                'offline' => false,
+            ]),
             "{$base}/v1/contrib/assess" => function (Request $r) {
                 $q = $r->data()['question'];
                 $options = array_map(fn ($o) => $o + ['why_tempting' => ($o['is_correct'] ?? false) ? null : 'Used the mirror formula'], $q['options'] ?? []);

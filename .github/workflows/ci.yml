@@ -218,9 +218,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: npm packages (shipped code)
-        run: npm audit --omit=dev --audit-level=high
+        run: python3 scripts/check_audit.py npm
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - name: Python packages
-        working-directory: services/ai-media
-        run: pip install -q pip-audit && pip-audit .
+        run: pip install -q pip-audit && python3 scripts/check_audit.py python

@@ -43,6 +43,7 @@ use App\Http\Controllers\ParentConsentController;
 use App\Http\Controllers\PlayTestController;
 use App\Http\Controllers\Review\DoubtQueueController;
 use App\Http\Controllers\Review\ReviewController;
+use App\Http\Controllers\Review\TemplateController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -84,6 +85,15 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-conten
     Route::get('doubts', [DoubtQueueController::class, 'index'])->name('doubts.index');
     Route::get('doubts/{doubt}/photo', [DoubtQueueController::class, 'photo'])->name('doubts.photo');
     Route::post('doubts/{doubt}/answer', [DoubtQueueController::class, 'answer'])->name('doubts.answer');
+    // Sprint 16A: parametric templates (reviewed once; variants worked out by MVA's calculator).
+    Route::post('questions/{question}/template', [TemplateController::class, 'fromQuestion'])->middleware('throttle:10,1')->name('questions.template');
+    Route::get('templates', [TemplateController::class, 'index'])->name('templates.index');
+    Route::get('templates/{template}', [TemplateController::class, 'show'])->name('templates.show');
+    Route::put('templates/{template}', [TemplateController::class, 'update'])->name('templates.update');
+    Route::get('templates/{template}/preview', [TemplateController::class, 'preview'])->name('templates.preview');
+    Route::post('templates/{template}/approve', [TemplateController::class, 'approve'])->name('templates.approve');
+    Route::post('templates/{template}/generate', [TemplateController::class, 'generate'])->middleware('throttle:20,1')->name('templates.generate');
+    Route::post('templates/{template}/retire', [TemplateController::class, 'retire'])->name('templates.retire');
 });
 
 /*

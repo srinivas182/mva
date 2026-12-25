@@ -72,6 +72,18 @@ Added on 25 Dec 2026:
 - **16D** Model licences and credits
 - **16E** End review
 
+## Progress — Sprint 16A (templates)
+
+Done (25 Dec 2026):
+- **Safe calculator** (`App\Support\SafeMath`): numbers, + − × ÷ % ^, comparisons, sqrt, logs, trig in radians and degrees, n!, nCr, nPr. No code is ever run; anything unknown is refused.
+- **Templates** (`question_templates`, HQ → Templates): variables with ranges or choices, derived values, conditions, the answer formula, up to three wrong-option formulas each with *why it tempts*, hints and solution steps with placeholders.
+- **Make a template** on any single-answer or numerical question in the review queue: the AI proposes the variables and formulas; the expert checks them, looks at ten variants and approves once. Experts work only in their own subjects.
+- **Checks before approval**: every formula uses known names; at least 20 of 30 draws give a clean variant; no wrong option equals the answer; no placeholder left in the text.
+- **Variants**: MVA works out every answer itself, so variants are saved approved with `independent_solve: computed`; each has a unique variant key, and a variant close to an official past question or to a question outside its template is skipped.
+- Editing an approved template sends it back to draft; retiring stops new variants.
+- CI dependency audit fixed (composer updates; two npm/pip advisories with no usable fix are allow-listed with reasons and review dates in `docs/security/audit-allowlist.json`, checked by `scripts/check_audit.py`).
+- Backups test pinned to a fixed Monday so weekly-copy pruning gives the same result on every date.
+
 ## Sources
 - PW NEET dropper test series (28,000+ PW-curated questions): https://www.pw.live/neet/dropper/test-series/6954b7aace1b36409b47b25a-online
 - PW JEE dropper test series (fixed series counts): https://www.pw.live/iit-jee/dropper/test-series
