@@ -1,6 +1,6 @@
 # Sprint 22 — From exam to college seat: certificates, counselling, predictor, scholarships, talent search
 
-Status: **in progress** (start review posted 26 Dec 2026). Srini's standing instruction ("proceed with sprints, complete one after other, as and when its done update status here and automatically move to next", 26 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
+Status: **done 26 Dec 2026** (start review posted 26 Dec 2026). Srini's standing instruction ("proceed with sprints, complete one after other, as and when its done update status here and automatically move to next", 26 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
 
 ## Start-of-sprint review
 
@@ -69,6 +69,106 @@ From the sprint plan (S22, Scale), with the agreements of 25 Dec 2026:
 - **22E** Talent search with light proctoring, and scholarship seats
 - **22F** Engine visuals, set 2
 - **22G** End review and learner walkthrough
+
+## End-of-sprint review (26 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| Certificates and counselling readiness reminders from sign-up, student and parent, Kannada | Built: 22A (#112). Seven answers produce the student's own list. Monthly and weekly reminders; the parent's list is in Kannada on WhatsApp. Only statuses are stored (`CertificatesTest`) |
+| Step-by-step KEA, MCC and JoSAA guide with official links | Built: 22B (#113), plus CSAB. HQ-set dates with official notices, the choices after a seat with practice cases, a counselling calendar with reminders (`GuidesTest`) |
+| After-results guide and college predictor | Built: 22C (#114). A mock-based estimate until the real result is entered; a free predictor on imported official closing ranks (`PredictorTest`). Waiting: HQ imports the official 2026 files after deployment |
+| Scholarship finder | Built: 22D (#115). "May fit" and "check" groups, official portals, deadline reminders to the student and parent (`ScholarshipsTest`). Waiting: HQ checks each scheme and sets this year's deadlines |
+| Talent search with light proctoring | Built: 22E (#116). One paper for all, screen-leave count, flags for HQ, no camera (`TalentSearchTest`) |
+| Scholarship seats | Built: 22E. Sponsor-funded seats go to top scorers by need, with access granted at once |
+| Engine visuals, set 2 (from S21) | Built: 22F (#117). Nine specimens with named parts and tested rules. About 19 more in S23–S24 |
+
+### Where MVA stands against the leaders
+- **PW, Careers360:** their full predictor and counselling help are paid (masterclass, ₹5,999 package) or offline at centres. MVA's predictor, guides, practice round and calendar are free for every student, shown as safe / likely / reach with the closing rank, never a promise.
+- **Allen and coaching blogs:** they publish document lists and dates when counselling opens. MVA starts certificates in Class 12 term 1, chases monthly, and puts the parent in the loop in Kannada, with what to carry to the Nadakacheri.
+- **Freeze, Float and Slide, and KEA's choices:** leaders explain them in articles. MVA lets the student practise the decision with cases and a choice-filling round that shows how the order changes the seat.
+- **ANTHE, PWSAT:** their scholarship tests give discounts on their own coaching. MVA's talent search is free and its seats give free Mayura access funded by sponsors. The scholarship finder points families to government schemes they are entitled to.
+- **Visuals:** set 2 adds nine interactive Biology visuals (the eye focuses, the ear carries sound, the phage injects) where leaders show flat textbook diagrams.
+
+### Learning lens
+- **What students can now do:** plan documents months ahead; read each counselling step by step; practise choice filling and the seat decisions; see where a mock score could lead; find scholarships; take a fair talent test.
+- **New scenarios trained:**
+  - the order of choices
+  - Freeze, Float or Slide
+  - KEA's accept or reject and wait
+  - leaving a seat late
+  - reading closing ranks
+  - a timed, one-go test with screen discipline
+- **Biology:** the eye's accommodation, the path of sound, chromosome types, gametes and the blastocyst, the structure of microbes and the phage's injection are now interactive scenes.
+- **Still open:**
+  - Kannada app screens (S24); parents already get Kannada messages
+  - real closing-rank and marks-to-rank files (HQ, after deployment)
+  - about 19 more visuals (S23–S24)
+
+### Learner promises
+- **Adaptive toughness:** the talent search is the same paper for all (fair). Its result and mocks feed the readiness score. The practice round lets the student try again until they find the best seat.
+- **Cheering:**
+  - After results, a calm line comes first, then "every path from here".
+  - A lower practice seat names the better choice without blame.
+  - A missed certificate says what can still be done.
+  - Winners of seats get a warm message naming who funded them.
+- **Morning and night tips:** counselling steps arrive as reminders the day before they open and on their last day; certificates are chased monthly; scholarship deadlines 14 and 3 days before.
+
+### Gap scorecard
+0–10: how well a rural student with no coaching is served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| Certificates listed only after results; nothing for parents or in Kannada | 3 | 9 | Own checklist from sign-up, monthly and weekly reminders, parent list in Kannada |
+| Good counselling help paid or offline | 4 | 8 | Free guides, calendar, predictor and practice (real closing ranks after HQ import) |
+| Predictors give a list, not a decision | 4 | 8 | Safe / likely / reach with closing rank and round, category explained, estimate before results |
+| Seat decisions explained only in blogs; no practice | 2 | 9 | Choice-filling practice with reasons; Freeze/Float/Slide and KEA cases |
+| Scholarship tests are admission funnels | 3 | 8 | Free talent search, sponsor-funded seats by need, no rank list |
+| Scholarship deadlines missed | 3 | 8 | Finder with official portals and reminders to student and parent (deadlines set by HQ) |
+| Static Biology diagrams | 4 | 8 | Engine visuals set 2, interactive where it teaches (19 more to come) |
+| **Average** | **3.3** | **8.3** | |
+
+### Learner walkthrough
+Walked on 26 Dec 2026 in the app's web build (phone 390 × 844) against the sandbox. Learners:
+- Ravi: NEET and JEE, Category 1, rural
+- Asha: the strong NEET student, practice round and talent search
+- Kiran: JEE, results without a rank
+
+The sandbox used the demo predictor data (badged) and the seeded 2026 reference dates and scholarships. Screenshots are in `docs/sprints/walkthroughs/sprint-22/`. Specimens were checked in the engine (`docs/design/specimens-sprint-22.png`).
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| Today card to the certificate questions | Ravi | 9 | – | – | 9 |
+| Certificate list | Ravi | 8 | Four big status chips on every card made a very long list; "Usually about 1 days" | Status chips only when a card is open, longest wait first; "Usually a day" | 9 |
+| Certificate detail, mark applied | Ravi | 9 | – | – | 9 |
+| Admission hub | Ravi | 9 | – | – | 9 |
+| JoSAA steps with last year's dates | Kiran | 8 | "Last year (2026): 22 Jun 2026 to 26 Jun 2026" repeated the year | Day and month only when labelled last year | 9 |
+| Freeze, Float, Slide cases | Kiran | 9 | – | – | 9 |
+| Choice-filling practice | Asha | 8 | College numbers matched the wish order, giving the answer away; the out-of-reach line assumed they were listed first | Colleges named by letters; the line explains the rule | 9 |
+| After results (NEET) | Ravi | 8 | Both "Every path from here" cards had the same title | Titled per exam (NEET, JEE) | 9 |
+| After results (JEE marks, no rank) | Kiran | 6 | Marks without a rank left a blank card (no curve loaded): a dead end | The result shows and asks for the rank from the scorecard | 9 |
+| Predictor (MCC) | Ravi | 9 | – | – | 9 |
+| Predictor (KEA) category | Ravi | 7 | 24 unexplained codes filled the screen | "1R: Category 1 · rural" with Change; the codes explained | 9 |
+| Scholarships | Ravi | 9 | – | – | 9 |
+| Talent search and exam banner | Asha | 9 | – | – | 9 |
+| Engine visuals set 2 | Asha | 8 | Specimens small, chromosome thin, blastocyst edge-on | Sized to fill the stage, thicker chromatids, section turned to the camera | 9 |
+| **Average** | | **8.3** | | | **9.0** |
+
+Still to improve (all 9):
+- App screens are in English until S24; the parent's certificate and scholarship messages are already Kannada.
+- The predictor and estimate need HQ to import the official closing-rank and marks-to-rank files after deployment; until then the app says so plainly.
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 22 rows marked Built, plus the running totals row.
+
+## Sources
+- KEA UGNEET 2026 document verification and counselling (Shiksha, Careers360, PW, Collegedunia reports of KEA notices): https://www.shiksha.com/news/medicine-health-sciences-karnataka-neet-ug-counselling-2026-kea-document-verification-begins-today-check-complete-schedule-here-blogId-237927, https://collegedunia.com/news/kea-announces-karnataka-neet-ug-2026-document-verification-dates-alertid-182868
+- KCET/KEA certificate clauses (rural, Kannada medium, 371J, RD numbers): https://engineering.careers360.com/articles/kcet-document-verification
+- MCC NEET UG 2026 counselling: https://news.careers360.com/neet-counselling-2026-dates-live-updates-mcc-new-rules-upgrade-seats-resignation-nri-all-india-state-quota-mbbs-bds-cutoff-news/amp, https://www.vedantu.com/neet/neet-counselling
+- JoSAA 2026 (rounds, seat acceptance fee, Freeze/Float/Slide): https://www.pw.live/iit-jee/exams/josaa-reporting-centres-2026, https://www.pw.live/news/josaa-counselling-2026-what-is-next-after-round-1-seat-allotment, https://www.manabadi.co.in/entrance-exams/josaa-counselling/
+- PW Career Wallah predictors and masterclass: https://careerwallah.pw.live/jee/details; Careers360 MBBS companion: https://medicine.careers360.com/mbbs-companion
+- Aakash ANTHE 2026: https://www.aakash.ac.in/blog/anthe-2026-cash-awards-scholarship/; PWSAT: https://lp.pw.live/vp-admission
+- Karnataka SSP and Vidyasiri: https://school.careers360.com/articles/ssp-post-matric-scholarship-2026-27, https://www.agrijob.in/?p=10092
 
 ## Progress
 

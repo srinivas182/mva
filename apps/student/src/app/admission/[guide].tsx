@@ -9,8 +9,11 @@ import { fonts } from '@/lib/theme';
 
 const A = t.admission;
 
-function date(d: string) {
-  return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+function date(d: string, withYear = true) {
+  return new Date(d).toLocaleDateString(
+    'en-IN',
+    withYear ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' },
+  );
 }
 
 /**
@@ -60,7 +63,7 @@ export default function Guide() {
                   <View style={[styles.date, !s.date.this_year && styles.dateOld]}>
                     <Text style={styles.dateText}>
                       {s.date.label ? `${s.date.label}: ` : ''}
-                      {A.dates(date(s.date.starts_on), s.date.ends_on ? date(s.date.ends_on) : null)}
+                      {A.dates(date(s.date.starts_on, !s.date.label), s.date.ends_on ? date(s.date.ends_on, !s.date.label) : null)}
                     </Text>
                     {s.date.note ? <Text style={styles.small}>{s.date.note}</Text> : null}
                     {s.date.caution ? <Text style={styles.small}>{s.date.caution}</Text> : null}

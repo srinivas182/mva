@@ -63,6 +63,11 @@ export default function Results() {
                   : A.yourResult(e.result.marks, e.max)}
               </Text>
             </>
+          ) : e.result && e.result.marks !== null ? (
+            <>
+              <Text style={styles.small}>{A.yourResult(e.result.marks, e.max)}</Text>
+              <Lead muted>{A.addRank}</Lead>
+            </>
           ) : (
             <Lead muted>{A.noResult}</Lead>
           )}

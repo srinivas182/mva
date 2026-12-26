@@ -33,6 +33,7 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 | Thinking like the paper setter | Examiner card per chapter (S1, S5); examiner exercises | Card built; exercises in S18 |
 | Learning with others | Group challenges (same questions, group result, no ranks) (S10) | Built |
 | Low days and stress | Gargi's kind replan (S4), automatic encouragement and light days (S12), Saathi and counsellors (S12) | Built |
+| From exam to college seat | Certificates from sign-up, counselling guides and calendar, choice-filling practice and seat decisions, after-results estimate and predictor, scholarships, talent search (S22) | Built; real closing ranks after HQ import |
 
 **Open learning-lens gaps to keep in view:** JEE Advanced formats (S21), explain-it-back and 3D problem scenes (S18), OMR field test with real phones (S14 built), past-paper frequencies (needs the papers uploaded), real content for more chapters (content production after all sprints).
 
@@ -190,6 +191,7 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | 19 | 3.8 | 7.2 | 9.0 (8.1 before fixes) |
 | 20 | 4.5 | 8.0 | 9.0 (7.1 before fixes) |
 | 21 | 4.3 | 8.2 | 9.0 (8.1 before fixes) |
+| 22 | 3.3 | 8.3 | 9.0 (8.3 before fixes) |
 
 ## Sprint 18
 | Leaders do | Their gap | Our recommendation | Status |
