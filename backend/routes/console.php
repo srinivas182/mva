@@ -5,6 +5,7 @@ use App\Models\Pilot;
 use App\Models\StudentProfile;
 use App\Services\Admission\Certificates;
 use App\Services\Admission\Guides;
+use App\Services\Admission\Scholarships;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
 use App\Services\Content\DuplicateDetector;
@@ -219,3 +220,9 @@ Artisan::command('mva:admission-reminders', function (Guides $guides) {
     $this->info('Counselling reminders sent: '.$guides->remind());
 })->purpose('Remind students the day before a counselling step opens and on its last day');
 Schedule::command('mva:admission-reminders')->dailyAt('07:40')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 22D: scholarship deadlines — 14 and 3 days before, to students they may fit and their parents.
+Artisan::command('mva:scholarship-reminders', function (Scholarships $scholarships) {
+    $this->info('Scholarship reminders sent: '.$scholarships->remind());
+})->purpose('Remind students (and parents) of scholarship deadlines that may fit them');
+Schedule::command('mva:scholarship-reminders')->dailyAt('18:20')->timezone('Asia/Kolkata')->withoutOverlapping();

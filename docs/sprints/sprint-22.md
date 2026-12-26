@@ -99,3 +99,11 @@ From the sprint plan (S22, Scale), with the agreements of 25 Dec 2026:
 - **HQ → Admission → College predictor data:** CSV import of closing ranks (institute, course, category, closing rank; optional round, quota, gender, opening rank), which replaces that counselling's year in one transaction. A marks-to-rank curve can also be imported. Demo rows are badged.
 - **Sandbox demo:** `DemoPredictorSeeder`, with made-up "Demo …" colleges and a demo NEET curve, badged "Demo data" in the app. Real numbers come only from HQ's import.
 - Tests: `Admission/PredictorTest` (4).
+
+### 22D — Scholarship finder (done)
+- **Matching** from the same answers as the certificates (state, category, income band) and the student's exams. Each scholarship has simple rules (states, categories, income bands, tracks) and a "check" line for what Mayura cannot tell (Class 12 percentile, gender, religion, exact limits). Results come in two groups: **May fit you** (every rule holds) and **Check if you qualify** (rules hold so far, something to confirm). A rule that fails hides the scholarship.
+- **Each scholarship:** who it is for, the amount, documents, this year's deadline, the official portal, and the line to confirm. The student marks it "I applied" or "Not for me" (with undo); either stops its reminders.
+- **Seeded starting list (not marked checked):** Karnataka SSP post-matric schemes (backward classes, Vidyasiri, SC, ST, minorities), NSP Central Sector Scheme and AICTE Pragati for girls. HQ checks each, sets the deadline and can add more.
+- **Deadline reminders** 14 and 3 days before (6:20 pm): a push to the student and WhatsApp to the consented parent in Kannada; never twice for the same deadline.
+- **HQ → Admission → Scholarships:** add and edit, official portal links only, tick-box rules, deadline, "checked" and "shown" switches.
+- Tests: `Admission/ScholarshipsTest` (4).

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Scholarship;
 use App\Services\Admission\Certificates;
 use App\Services\Admission\Guides;
 use App\Services\Admission\Predictor;
+use App\Services\Admission\Scholarships;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -97,5 +99,19 @@ class AdmissionController extends Controller
             'categories' => Predictor::categories($d['counselling']),
             'bands' => (array) __('predictor.bands'),
         ]);
+    }
+
+    /** 22D: scholarships that may fit, and ones to check. */
+    public function scholarships(Request $request, Scholarships $scholarships): JsonResponse
+    {
+        return response()->json($scholarships->forStudent($request->user()->load('profile')));
+    }
+
+    public function markScholarship(Request $request, Scholarship $scholarship, Scholarships $scholarships): JsonResponse
+    {
+        abort_unless($scholarship->active, 404);
+        $d = $request->validate(['status' => ['nullable', Rule::in(['applied', 'not_for_me'])]]);
+
+        return response()->json($scholarships->mark($request->user()->load('profile'), $scholarship, $d['status'] ?? null));
     }
 }

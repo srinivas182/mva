@@ -942,6 +942,28 @@ export interface ResultsState {
   default_category: Record<string, string>;
 }
 
+/** Sprint 22D: the scholarship finder. */
+export interface ScholarshipItem {
+  id: number;
+  name: string;
+  provider: string;
+  link: string;
+  who: string;
+  amount: string | null;
+  documents: string | null;
+  check: string | null;
+  match: 'fits' | 'check';
+  deadline: string | null;
+  verified: boolean;
+  status: 'applied' | 'not_for_me' | null;
+}
+export interface ScholarshipsState {
+  answered: boolean;
+  fits: ScholarshipItem[];
+  check: ScholarshipItem[];
+  note: string;
+}
+
 export interface ExamChecklist {
   exam: { code: string; name: string } | null;
   /** Null until HQ approves this year's date. */
@@ -1600,6 +1622,8 @@ export function createApiClient(
     choicePractice: () => call<ChoiceRound>('GET', '/admission/practice'),
     allotPractice: (order: string[]) => call<ChoiceResult>('POST', '/admission/practice', { order }),
     admissionResults: () => call<ResultsState>('GET', '/admission/results'),
+    scholarships: () => call<ScholarshipsState>('GET', '/admission/scholarships'),
+    markScholarship: (id: number, status: 'applied' | 'not_for_me' | null) => call<ScholarshipsState>('PUT', `/admission/scholarships/${id}`, { status }),
     saveAdmissionResult: (exam: string, marks: number | null, rank: number | null) =>
       call<ResultsState>('PUT', '/admission/results', { exam, ...(marks !== null ? { marks } : {}), ...(rank !== null ? { rank } : {}) }),
     predictColleges: (counselling: string, rank: number, category?: string, gender?: string) =>
