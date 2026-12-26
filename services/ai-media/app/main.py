@@ -94,6 +94,7 @@ from app.syllabus import SyllabusTree, parse_pdf, pdf_to_pages
 from app.templates import ProposeRequest, TemplateProposal
 from app.templates import propose as propose_template
 from app.text_checks import ExtractedQuestion, Readability, extract_questions, parse_answer_key, readability
+from app.translate import TranslateRequest, TranslateResponse, translate
 
 app = FastAPI(title="MVA AI & Media", version="0.2.0")
 MAX_PDF_BYTES = 30 * 1024 * 1024
@@ -235,6 +236,12 @@ def lesson_chunk(req: ChunkRequest, llm: LLMDep) -> Chunk:
 def glossary_draft(req: GlossaryRequest, llm: LLMDep) -> Glossary:
     """Sprint 19D: English–Kannada science words for a chapter (experts approve each)."""
     return _run(lambda: make_glossary(llm, req))
+
+
+@app.post("/v1/translate", response_model=TranslateResponse)
+def translate_texts(req: TranslateRequest, llm: LLMDep) -> TranslateResponse:
+    """Sprint 24D: a batch of app, question, lesson or tip texts into a language HQ added."""
+    return _run(lambda: translate(llm, req))
 
 
 @app.post("/v1/past/solve", response_model=PastSolution)

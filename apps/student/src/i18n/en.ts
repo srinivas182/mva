@@ -1744,6 +1744,11 @@ export type Lang = 'en' | 'kn' | (string & {});
 const dicts: Record<string, Translation> = { kn };
 let current: Lang = 'en';
 
+/** The dictionary the app itself ships for a language (Kannada), or undefined. */
+export function shippedDictionary(lang: Lang): Translation | undefined {
+  return lang === 'kn' ? kn : undefined;
+}
+
 export function setLanguage(lang: Lang, dict?: Translation): void {
   if (dict) dicts[lang] = dict;
   current = lang === 'en' || dicts[lang] ? lang : 'en';

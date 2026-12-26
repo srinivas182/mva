@@ -71,6 +71,13 @@ trait FakesAiMedia
                 'examiner_card' => ['what_gets_asked' => ['Image position'], 'common_traps' => [], 'time_savers' => []],
                 'lesson_script' => [['order' => 1, 'narration' => 'Light enters a lens.', 'visual' => 'Convex lens', 'models_needed' => ['convex lens'], 'checkpoint_question' => null]],
             ]),
+            // Sprint 24D: translation marks each text so tests can see it passed through (and drops "lost" lines).
+            "{$base}/v1/translate" => function (Request $request) {
+                $d = $request->data();
+                $texts = collect($d['texts'])->reject(fn ($v) => str_contains($v, 'LOSE'))->map(fn ($v) => "[{$d['language']}] {$v}")->all();
+
+                return Http::response(['language' => $d['language'], 'texts' => $texts, 'offline' => false]);
+            },
             "{$base}/v1/glossary/draft" => Http::response(['terms' => [
                 ['term_en' => 'Focal length', 'term_kn' => 'ನಾಭಿ ದೂರ', 'meaning_en' => 'Distance from the lens to its focus.', 'meaning_kn' => 'ಮಸೂರದಿಂದ ನಾಭಿಯವರೆಗಿನ ದೂರ.', 'example' => 'f = 10 cm'],
             ]]),

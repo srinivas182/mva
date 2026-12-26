@@ -17,6 +17,7 @@ use App\Http\Controllers\Hq\GlossaryController;
 use App\Http\Controllers\Hq\GroupController;
 use App\Http\Controllers\Hq\IntegrationController;
 use App\Http\Controllers\Hq\ItemsController;
+use App\Http\Controllers\Hq\LanguageController;
 use App\Http\Controllers\Hq\MentorController;
 use App\Http\Controllers\Hq\MisuseController;
 use App\Http\Controllers\Hq\OutcomeController;
@@ -232,6 +233,12 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('glossary/units/{unit}/draft', [GlossaryController::class, 'draft'])->middleware(['feature:content_ai', 'throttle:10,1'])->name('glossary.draft');
     Route::put('glossary/{term}', [GlossaryController::class, 'update'])->name('glossary.update');
     Route::delete('glossary/{term}', [GlossaryController::class, 'destroy'])->name('glossary.destroy');
+    // Sprint 24D: languages HQ adds, AI drafts, word editing and publishing.
+    Route::get('languages', [LanguageController::class, 'index'])->name('languages.index');
+    Route::post('languages', [LanguageController::class, 'store'])->name('languages.store');
+    Route::post('languages/{code}/publish', [LanguageController::class, 'publish'])->name('languages.publish');
+    Route::post('languages/{code}/translate', [LanguageController::class, 'translate'])->middleware(['feature:content_ai', 'throttle:10,1'])->name('languages.translate');
+    Route::post('languages/{code}/word', [LanguageController::class, 'word'])->name('languages.word');
     // Sprint 18D: the improvement promise.
     Route::get('promise', [PromiseController::class, 'index'])->name('promise.index');
     Route::post('promise/rules', [PromiseController::class, 'rules'])->name('promise.rules');

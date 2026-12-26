@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\DoubtController;
 use App\Http\Controllers\Api\V1\ExamChecklistController;
 use App\Http\Controllers\Api\V1\ExamDayController;
 use App\Http\Controllers\Api\V1\GroupController;
+use App\Http\Controllers\Api\V1\LanguageController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\OnboardingController;
 use App\Http\Controllers\Api\V1\PackController;
@@ -38,6 +39,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/health', HealthController::class)->name('api.health');
+
+// Sprint 24D: languages students can choose, and the app words for each (also before sign-in).
+Route::get('languages', [LanguageController::class, 'index'])->middleware('throttle:60,1')->name('api.languages');
+Route::get('languages/{code}', [LanguageController::class, 'strings'])->middleware('throttle:60,1')->where('code', '[a-z]{2,3}')->name('api.languages.strings');
 
 // Sign-in by mobile OTP (WhatsApp first, SMS backup). Limits per IP on top of per-number limits.
 Route::prefix('auth')->name('api.auth.')->middleware('throttle:auth')->group(function () {
