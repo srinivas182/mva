@@ -1,7 +1,7 @@
 # iOS release checklist (Sprint 24F)
 
 The iPhone and iPad app is built from the same code as Android and web. Everything below is ready
-except the steps that need the Apple Developer account (₹8,800 a year, Apple's fee, paid when Srini
+except the steps that need the Apple Developer account (Apple's yearly fee, US$99 or the local price Apple shows, paid when Srini
 decides to release on iOS).
 
 ## Ready in the code
