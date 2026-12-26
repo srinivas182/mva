@@ -135,7 +135,7 @@ class Practice
                 'code' => 'practice_not_ready',
             ], 409));
         }
-        $previous = PracticeSession::query()->where('student_id', $student->id)->where('unit_id', $unit->id)->where('status', 'completed')->latest('id')->first();
+        $previous = PracticeSession::query()->where('student_id', $student->id)->where('unit_id', $unit->id)->where('status', 'completed')->latest('updated_at')->latest('id')->first();
         $level = (int) ($previous?->level ?? $task?->level ?? 1);
         if ($kind === 'revise') {
             $level = max(1, $level - 1); // revision warms up a step below where the student finished

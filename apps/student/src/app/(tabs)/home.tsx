@@ -307,36 +307,6 @@ export default function Home() {
         </Pressable>
       ) : null}
       {day?.light ? <Text style={styles.meta}>{t.wellbeing.lighterDone}</Text> : null}
-      {nextSession ? (
-        <Pressable accessibilityRole="button" onPress={() => router.push('/sessions')} style={[styles.tip, styles.certs]}>
-          <View style={styles.flex}>
-            <Text style={styles.tipLabel}>{t.collegeSessions.homeTitle}</Text>
-            <Text style={styles.tipText}>
-              {nextSession.title} ·{' '}
-              {new Date(nextSession.starts_at).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}
-            </Text>
-          </View>
-        </Pressable>
-      ) : null}
-      {qotd ? (
-        <Pressable accessibilityRole="button" onPress={() => router.push('/qotd')} style={[styles.tip, styles.qotd]}>
-          <View style={styles.flex}>
-            <Text style={styles.tipLabel}>{t.qotd.homeTitle}</Text>
-            <Text style={styles.tipText}>{qotd.revealed ? t.qotd.homeReveal : t.qotd.homeOpen}</Text>
-          </View>
-        </Pressable>
-      ) : null}
-      {certs && (!certs.answered || (certs.phase !== 'early' && certs.ready < certs.total)) ? (
-        <Pressable accessibilityRole="button" onPress={() => router.push('/certificates')} style={[styles.tip, styles.certs]}>
-          <View style={styles.flex}>
-            <Text style={styles.tipLabel}>
-              {certs.answered ? t.certificates.homeProgress(certs.ready, certs.total) : t.certificates.homeTitle}
-            </Text>
-            <Text style={styles.tipText}>{certs.answered ? (certs.next ?? certs.phase_line) : t.certificates.homeLead}</Text>
-          </View>
-        </Pressable>
-      ) : null}
-
       {day ? (
         <>
           <View style={styles.planHead}>
@@ -382,6 +352,36 @@ export default function Home() {
               );
             })}
           </View>
+          {/* Sprint 25F: today's plan comes first; sessions, the question of the day and certificates follow it. */}
+          {nextSession ? (
+            <Pressable accessibilityRole="button" onPress={() => router.push('/sessions')} style={[styles.tip, styles.certs]}>
+              <View style={styles.flex}>
+                <Text style={styles.tipLabel}>{t.collegeSessions.homeTitle}</Text>
+                <Text style={styles.tipText}>
+                  {nextSession.title} ·{' '}
+                  {new Date(nextSession.starts_at).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}
+                </Text>
+              </View>
+            </Pressable>
+          ) : null}
+          {qotd ? (
+            <Pressable accessibilityRole="button" onPress={() => router.push('/qotd')} style={[styles.tip, styles.qotd]}>
+              <View style={styles.flex}>
+                <Text style={styles.tipLabel}>{t.qotd.homeTitle}</Text>
+                <Text style={styles.tipText}>{qotd.revealed ? t.qotd.homeReveal : t.qotd.homeOpen}</Text>
+              </View>
+            </Pressable>
+          ) : null}
+          {certs && (!certs.answered || (certs.phase !== 'early' && certs.ready < certs.total)) ? (
+            <Pressable accessibilityRole="button" onPress={() => router.push('/certificates')} style={[styles.tip, styles.certs]}>
+              <View style={styles.flex}>
+                <Text style={styles.tipLabel}>
+                  {certs.answered ? t.certificates.homeProgress(certs.ready, certs.total) : t.certificates.homeTitle}
+                </Text>
+                <Text style={styles.tipText}>{certs.answered ? (certs.next ?? certs.phase_line) : t.certificates.homeLead}</Text>
+              </View>
+            </Pressable>
+          ) : null}
           <HabitCard />
           <SkillsCard />
           <View style={styles.tiles}>

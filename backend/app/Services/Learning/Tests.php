@@ -88,7 +88,9 @@ class Tests
     {
         $codes = collect($student->profile?->tracks() ?? [])->flatMap(fn ($t) => self::TRACK_EXAMS[$t] ?? [])->filter();
 
-        return Exam::query()->whereIn('code', $codes)->get()->filter(fn (Exam $e) => $this->blueprint($e) !== null)->values();
+        // Sprint 25F: in the student's own order (NEET first for "both", then JEE Main, then Advanced), the same everywhere.
+        return Exam::query()->whereIn('code', $codes)->get()->filter(fn (Exam $e) => $this->blueprint($e) !== null)
+            ->sortBy(fn (Exam $e) => $codes->search($e->code))->values();
     }
 
     /** Chapters of a blueprint section: the exam's subjects with that name (or an alias). */

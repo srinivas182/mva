@@ -17,10 +17,16 @@ export default function MyData() {
     api.accountData().then(setData, (e) => setError(e instanceof ApiError ? e.message : t.common.offline));
   }, [api]);
   if (!data && !error) return <Loading />;
-  const row = (k: string, v: string | number | boolean) => (
+  const show = (k: string, v: string | number | boolean): string => {
+    if (k === 'daily_minutes' && typeof v === 'number') return D.minutes(v);
+    if (k === 'created' && typeof v === 'string')
+      return new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    return D.values[String(v)] ?? String(v).replace(/_/g, ' ');
+  };
+  const row = (k: string, v: string | number | boolean, label?: string) => (
     <View key={k} style={styles.row}>
-      <Text style={styles.k}>{k}</Text>
-      <Text style={styles.v}>{String(v)}</Text>
+      <Text style={styles.k}>{label ?? D.fields[k] ?? k.replace(/_/g, ' ')}</Text>
+      <Text style={styles.v}>{show(k, v)}</Text>
     </View>
   );
   return (
@@ -44,7 +50,7 @@ export default function MyData() {
           </Card>
           <Card>
             <Label>{D.records}</Label>
-            {Object.entries(data.records).map(([k, n]) => row(D.kinds[k] ?? k.replace(/_/g, ' '), n))}
+            {Object.entries(data.records).map(([k, n]) => row(k, n, D.kinds[k] ?? k.replace(/_/g, ' ')))}
           </Card>
           <Card>
             <Label>{D.kept}</Label>

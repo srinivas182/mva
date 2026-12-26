@@ -41,6 +41,8 @@ export function SkillsCard() {
           <Text style={styles.of}> {S.outOf}</Text>
         </Text>
       </View>
+      {/* Sprint 25F: readiness counts the whole syllabus, so a low number early on is explained, not alarming. */}
+      <Text style={styles.coverage}>{S.coverage(exam.chapters.filter((c) => c.answers > 0).length, exam.chapters.length)}</Text>
       {next ? (
         <Text style={styles.next}>
           {t.home.skillsNext(next.chapter, (next.score10 ?? 0).toFixed(1))} {focusText(next.focus) ?? ''}
@@ -68,6 +70,7 @@ const styles = StyleSheet.create({
   label: { color: colors.text, fontFamily: fonts.heading, fontSize: 17 },
   value: { color: colors.primary, fontFamily: fonts.heading, fontSize: 28 },
   of: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
+  coverage: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
   next: { color: colors.text, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
   open: { color: colors.primary, fontFamily: fonts.bodyBold, fontSize: 13 },
 });
