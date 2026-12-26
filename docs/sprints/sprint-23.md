@@ -124,3 +124,17 @@ From the sprint plan (S23, Scale), with the agreements of 25 Dec 2026:
   They are awarded each evening (with a push for the first new one) and whenever the student opens the page. Badges not yet earned show as "Not yet".
 - **Lecturers see effort privately:** solved, right, accuracy and median seconds for every student, plus the college's challenge bars (lecturer portal → batch).
 - Tests: `College/EffortTest` (3).
+
+### 23D — Principal/HOD dashboard and printable monthly report (done)
+- **Principal report** in the college portal (`/partner/report`, "Principal report" in the menu), for college partners only. It counts only students who agreed to a batch, and shows batches and the whole college, never a student ranking or names. Wellbeing and counselling are never shown.
+- **What it shows for a month** (previous and next month buttons):
+  - students active, and how many studied on 12 days or more
+  - effort week by week for six weeks (questions per active student), up to today for the current month
+  - readiness out of 100 by exam, with skill by subject and the weakest chapters
+  - mocks taken
+  - college sessions held (23B)
+  - each batch's questions per student
+  - Class 12 students with every admission certificate ready (22A)
+  - question-of-the-day days and answer rate (23A)
+- **One-page branded PDF** ("Download the monthly report") for staff meetings, logged in the audit trail. Sample: `docs/design/principal-report-sprint-23.png`. Figures are cached for 15 minutes.
+- Tests: `College/PrincipalReportTest`.

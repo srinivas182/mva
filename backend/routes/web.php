@@ -6,6 +6,7 @@ use App\Http\Controllers\Partner\CollegeStudentController;
 use App\Http\Controllers\Partner\MentorController;
 use App\Http\Controllers\Partner\PayoutController;
 use App\Http\Controllers\Partner\PortalController;
+use App\Http\Controllers\Partner\PrincipalController;
 use App\Http\Controllers\Partner\SeatController;
 use App\Http\Controllers\Partner\SponsorController;
 use App\Http\Controllers\PartnerPublicController;
@@ -146,6 +147,12 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefi
     Route::post('/', 'upload')->middleware('throttle:20,1')->name('.upload');
     Route::post('{student}/confirm', 'confirm')->name('.confirm');
     Route::post('{student}/remove', 'remove')->name('.remove');
+});
+
+// Sprint 23D: the principal's dashboard and printable monthly report.
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefix('partner/report')->name('partner.report')->controller(PrincipalController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::get('pdf', 'pdf')->middleware('throttle:20,1')->name('.pdf');
 });
 
 // Sprint 10C: the college gives mentors their caseloads; the mentor dashboard.
