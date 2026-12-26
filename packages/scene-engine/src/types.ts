@@ -146,7 +146,18 @@ export type SpecimenPreset =
     | 'flower_ls'
     | 'maize_grain'
     | 'male_reproductive'
-    | 'xylem_phloem';
+    | 'xylem_phloem'
+    // Sprint 24G: set 4
+    | 'neuron'
+    | 'nephron'
+    | 'heart_section'
+    | 'alveoli'
+    | 'sarcomere'
+    | 'dna_replication'
+    | 'transcription_translation'
+    | 'cell_division'
+    | 'leaf_section'
+    | 'double_fertilisation';
 
 export interface SpecimenObject extends Base {
     kind: 'specimen';

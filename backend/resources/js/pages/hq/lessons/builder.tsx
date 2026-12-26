@@ -98,6 +98,17 @@ const SPECIMENS: { preset: SpecimenPreset; label: string; value?: number; focalL
     { preset: 'maize_grain', label: 'Maize grain LS' },
     { preset: 'male_reproductive', label: 'Male reproductive system' },
     { preset: 'xylem_phloem', label: 'Xylem and phloem cells (set 0–1: water rises, food moves)', value: 0 },
+    // Sprint 24G: set 4
+    { preset: 'neuron', label: 'Neuron and synapse (set 0–1: the impulse travels, then crosses the synapse)', value: 0 },
+    { preset: 'nephron', label: 'Nephron (set 0–1: filtrate moves from glomerulus to collecting duct)', value: 0 },
+    { preset: 'heart_section', label: 'Heart section (chambers, valves, great vessels)' },
+    { preset: 'alveoli', label: 'Alveoli with capillaries (gas exchange)' },
+    { preset: 'sarcomere', label: 'Sarcomere (set 0–1: contracts; A band stays, I band and H zone shorten)', value: 0 },
+    { preset: 'dna_replication', label: 'DNA replication fork (set 0–1: the fork opens)', value: 0 },
+    { preset: 'transcription_translation', label: 'Transcription and translation (set 0–1)', value: 0 },
+    { preset: 'cell_division', label: 'Mitosis (set 0–1: interphase to cytokinesis)', value: 0 },
+    { preset: 'leaf_section', label: 'Leaf section with a chloroplast' },
+    { preset: 'double_fertilisation', label: 'Double fertilisation (set 0–1: pollen tube grows, then fusion)', value: 0 },
 ];
 
 /** Sprint 18A: board steps and slide bullets edited as lines "seconds | text". */

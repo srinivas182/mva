@@ -66,3 +66,28 @@ test('set 3: glands, follicle stages in order, the embryo sac, anther wall, flow
         update?.(0.9);
     }
 });
+
+test('set 4: impulse path, sliding filaments, mitosis order, base pairing, double fertilisation, every part named', async () => {
+    const { NEURON_PATH, impulseAt, sarcomere, MITOSIS, mitosisStage, PAIR, TO_MRNA, DOUBLE_FERTILISATION, HEART_PATH, NEPHRON_PATH, buildSet4, SET4 } = await import('./specimens4.ts');
+    assert.equal(impulseAt(0), 'dendrites');
+    assert.equal(impulseAt(1), 'synapse');
+    assert.deepEqual([...new Set(Array.from({ length: 60 }, (_, i) => impulseAt(i / 59)))], [...NEURON_PATH]);
+    const rest = sarcomere(0);
+    const tight = sarcomere(1);
+    assert.equal(rest.aBand, tight.aBand); // the A band does not change
+    assert.ok(tight.iBand < rest.iBand && tight.hZone < rest.hZone && tight.length < rest.length);
+    assert.equal(tight.hZone, 0);
+    assert.deepEqual([...new Set(Array.from({ length: 60 }, (_, i) => mitosisStage(i / 59)))], [...MITOSIS]);
+    assert.equal(PAIR.A, 'T');
+    assert.equal(TO_MRNA.A, 'U');
+    assert.deepEqual(DOUBLE_FERTILISATION, { zygote: 2, endosperm: 3 });
+    assert.equal(HEART_PATH[0], 'vena_cava');
+    assert.equal(NEPHRON_PATH.at(-1), 'collecting_duct');
+    for (const p of SET4) {
+        const { group, update } = buildSet4(p, 0.5);
+        assert.ok(group.children[0].children.length > 0, p);
+        assert.ok(group.children[0].children.every((c) => c.name !== ''), `${p}: every part is named`);
+        update?.(0.95);
+        update?.(0.1);
+    }
+});

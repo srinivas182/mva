@@ -3,7 +3,7 @@ import { exprProblem } from './teach.ts';
 import type { SceneDoc } from './types.ts';
 
 const KINDS = ['model', 'label', 'arrow', 'text', 'rays', 'board', 'slide', 'equation', 'graph', 'specimen'];
-const SPECIMENS = ['blood_cells', 'mitochondrion', 'stomata', 'root_dicot', 'root_monocot', 'stem_dicot', 'stem_monocot', 'meter_bridge', 'optical_bench', 'eye', 'ear', 'chromosome', 'sperm', 'ovum', 'blastocyst', 'bacterium', 'bacteriophage', 'hiv', 'endocrine', 'ovary_section', 'anther', 'ovule', 'flower_ls', 'maize_grain', 'male_reproductive', 'xylem_phloem'];
+const SPECIMENS = ['blood_cells', 'mitochondrion', 'stomata', 'root_dicot', 'root_monocot', 'stem_dicot', 'stem_monocot', 'meter_bridge', 'optical_bench', 'eye', 'ear', 'chromosome', 'sperm', 'ovum', 'blastocyst', 'bacterium', 'bacteriophage', 'hiv', 'endocrine', 'ovary_section', 'anther', 'ovule', 'flower_ls', 'maize_grain', 'male_reproductive', 'xylem_phloem', 'neuron', 'nephron', 'heart_section', 'alveoli', 'sarcomere', 'dna_replication', 'transcription_translation', 'cell_division', 'leaf_section', 'double_fertilisation'];
 const ACTIONS = ['show', 'hide', 'move', 'rotate', 'highlight', 'explode', 'camera', 'set'];
 const PRESETS = ['front', 'side', 'top', 'three_quarter', 'close_up', 'orbit'];
 const OPTICS = ['convex_lens', 'concave_lens', 'concave_mirror', 'convex_mirror'];

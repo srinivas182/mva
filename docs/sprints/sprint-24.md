@@ -140,3 +140,18 @@ From the sprint plan (S24, Scale), with the agreements of 25 Dec 2026:
   - EAS iOS build profiles; submit details left as placeholders for the Apple account
   - Checklist: `docs/release/ios.md`. Store release waits for the Apple account (Apple's yearly fee, Srini's decision).
 - Tests: the app's `a11y.test.ts` (roles, font scaling, contrast).
+
+### 24G — Engine visuals, set 4 (done)
+- Ten engine-built Biology specimens with named parts for labels and highlights. This is the last set; with sets 1–3, the Biology visuals planned since S21 are complete.
+  - **neuron:** the "set" value moves the impulse along the axon and across the synapse
+  - **nephron:** filtrate moves from the glomerulus to the collecting duct
+  - **heart_section:** chambers, valves, septum and the great vessels
+  - **alveoli:** alveoli with capillaries
+  - **sarcomere:** it contracts; the A band stays while the I band and H zone shorten
+  - **dna_replication:** the fork opens with helicase and polymerase
+  - **transcription_translation:** mRNA leaves the nucleus and the ribosome builds the chain
+  - **cell_division:** mitosis, from interphase to cytokinesis
+  - **leaf_section:** cuticle to stoma, with a chloroplast zoom showing the grana
+  - **double_fertilisation:** the pollen tube grows, then the zygote (2n) and the primary endosperm nucleus (3n) form
+- The rules behind them are pure and tested: impulse path, sliding filaments, mitosis order, base pairing, ploidy and the heart and nephron paths.
+- All ten are in the lesson builder's specimen menu. Render sheet: `docs/design/specimens-sprint-24.png`.
