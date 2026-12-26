@@ -637,7 +637,7 @@ export interface PackChanges {
 }
 
 /** Sprint 6: tests and mocks in the real exam pattern. Answers never arrive before submitting. */
-export type TestKind = 'chapter' | 'topic' | 'part' | 'weekly' | 'mini_mock' | 'mock';
+export type TestKind = 'chapter' | 'topic' | 'part' | 'weekly' | 'mini_mock' | 'mock' | 'talent';
 export interface TestQuestion {
   id: number;
   position: number;
@@ -962,6 +962,23 @@ export interface ScholarshipsState {
   fits: ScholarshipItem[];
   check: ScholarshipItem[];
   note: string;
+}
+
+/** Sprint 22E: the free talent search. */
+export interface TalentSearchItem {
+  id: number;
+  title: string;
+  exam: string | null;
+  state: 'upcoming' | 'open' | 'in_progress' | 'done' | 'awarded' | 'closed';
+  opens_at: string;
+  closes_at: string;
+  minutes: number;
+  seats: number;
+  sponsor: string | null;
+  test_id: number | null;
+  result: { score: number; max: number; percent: number } | null;
+  award_days: number;
+  rules: string;
 }
 
 export interface ExamChecklist {
@@ -1623,6 +1640,9 @@ export function createApiClient(
     allotPractice: (order: string[]) => call<ChoiceResult>('POST', '/admission/practice', { order }),
     admissionResults: () => call<ResultsState>('GET', '/admission/results'),
     scholarships: () => call<ScholarshipsState>('GET', '/admission/scholarships'),
+    talentSearches: () => call<{ searches: TalentSearchItem[] }>('GET', '/admission/talent'),
+    startTalent: (id: number) => call<{ test: TestPaper }>('POST', `/admission/talent/${id}/start`),
+    talentAway: (testId: number) => call<{ away: number }>('POST', `/admission/talent/away/${testId}`),
     markScholarship: (id: number, status: 'applied' | 'not_for_me' | null) => call<ScholarshipsState>('PUT', `/admission/scholarships/${id}`, { status }),
     saveAdmissionResult: (exam: string, marks: number | null, rank: number | null) =>
       call<ResultsState>('PUT', '/admission/results', { exam, ...(marks !== null ? { marks } : {}), ...(rank !== null ? { rank } : {}) }),

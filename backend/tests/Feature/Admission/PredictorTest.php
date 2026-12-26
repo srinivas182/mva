@@ -72,7 +72,7 @@ class PredictorTest extends TestCase
     public function test_before_results_the_rank_is_estimated_from_the_latest_full_mock_and_marked(): void
     {
         ScoreRank::query()->insert(collect([[650, 2500], [600, 16000], [540, 52000]])->map(fn ($p) => ['exam' => 'neet', 'year' => 2026, 'marks' => $p[0], 'rank' => $p[1], 'is_demo' => false, 'created_at' => now(), 'updated_at' => now()])->all());
-        $exam = Exam::create(['code' => 'neet', 'name' => 'NEET']);
+        $exam = Exam::create(['code' => 'neet-ug', 'name' => 'NEET UG']);
         TestAttempt::create(['student_id' => $this->student->id, 'exam_id' => $exam->id, 'kind' => 'mock', 'title' => 'Full mock · NEET UG', 'paper' => [], 'minutes' => 180,
             'started_at' => now()->subDay(), 'deadline_at' => now()->subDay()->addHours(3), 'submitted_at' => now()->subDay(), 'status' => 'submitted', 'score' => 625, 'max_score' => 720]);
 

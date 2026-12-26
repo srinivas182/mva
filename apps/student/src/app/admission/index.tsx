@@ -87,6 +87,11 @@ export default function Admission() {
             <Button title={A.open} kind="secondary" onPress={() => router.push('/admission/results')} />
           </Card>
           <Card>
+            <Label>{A.talent}</Label>
+            <Lead muted>{A.talentLead}</Lead>
+            <Button title={A.open} kind="secondary" onPress={() => router.push('/admission/talent')} />
+          </Card>
+          <Card>
             <Label>{A.scholarships}</Label>
             <Lead muted>{A.scholarshipsLead}</Lead>
             <Button title={A.open} kind="secondary" onPress={() => router.push('/admission/scholarships')} />

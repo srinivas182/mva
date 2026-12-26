@@ -6,6 +6,7 @@ use App\Models\StudentProfile;
 use App\Services\Admission\Certificates;
 use App\Services\Admission\Guides;
 use App\Services\Admission\Scholarships;
+use App\Services\Admission\TalentSearches;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
 use App\Services\Content\DuplicateDetector;
@@ -226,3 +227,10 @@ Artisan::command('mva:scholarship-reminders', function (Scholarships $scholarshi
     $this->info('Scholarship reminders sent: '.$scholarships->remind());
 })->purpose('Remind students (and parents) of scholarship deadlines that may fit them');
 Schedule::command('mva:scholarship-reminders')->dailyAt('18:20')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 22E: open talent searches when their time comes, close and flag them when they end.
+Artisan::command('mva:talent', function (TalentSearches $talent) {
+    $r = $talent->tick();
+    $this->info("Talent searches opened: {$r['opened']}, closed: {$r['closed']}");
+})->purpose('Open and close MVA talent searches on time');
+Schedule::command('mva:talent')->everyFifteenMinutes()->withoutOverlapping();

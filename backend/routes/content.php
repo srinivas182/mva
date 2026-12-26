@@ -279,6 +279,9 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('admission/curves', [AdmissionController::class, 'importCurve'])->name('admission.curves');
     Route::post('admission/scholarships', [AdmissionController::class, 'saveScholarship'])->name('admission.scholarships.store');
     Route::post('admission/scholarships/{scholarship}', [AdmissionController::class, 'saveScholarship'])->name('admission.scholarships.update');
+    Route::post('admission/talent', [AdmissionController::class, 'saveTalent'])->name('admission.talent.store');
+    Route::post('admission/talent/{search}/{action}', [AdmissionController::class, 'talentAction'])->whereIn('action', ['open', 'close', 'award'])->name('admission.talent.action');
+    Route::post('admission/talent-entries/{entry}/clear', [AdmissionController::class, 'clearTalentFlag'])->name('admission.talent.clear');
     Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
     Route::get('team', [TeamController::class, 'index'])->name('team.index');
     Route::post('team', [TeamController::class, 'store'])->name('team.store');

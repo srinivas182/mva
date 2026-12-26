@@ -7,10 +7,15 @@ use App\Models\AdmissionEvent;
 use App\Models\AppSetting;
 use App\Models\AuditLog;
 use App\Models\ClosingRank;
+use App\Models\Exam;
+use App\Models\Package;
 use App\Models\Scholarship;
 use App\Models\ScoreRank;
+use App\Models\TalentEntry;
+use App\Models\TalentSearch;
 use App\Services\Admission\Certificates;
 use App\Services\Admission\Predictor;
+use App\Services\Admission\TalentSearches;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +39,14 @@ class AdmissionController extends Controller
                 ->map(fn (AdmissionEvent $e) => $e->only(['id', 'guide', 'step', 'year', 'note', 'source_url', 'verified']) + ['starts_on' => $e->starts_on->toDateString(), 'ends_on' => $e->ends_on?->toDateString()]),
             'closing' => ClosingRank::query()->selectRaw('counselling, year, count(*) as n, max(is_demo) as demo')->groupBy('counselling', 'year')->orderByDesc('year')->get(),
             'scholarships' => Scholarship::query()->orderBy('name')->get(),
+            'talent' => TalentSearch::query()->with('exam:id,name')->withCount('entries')->latest('opens_at')->limit(20)->get()->map(fn (TalentSearch $t) => [
+                'id' => $t->id, 'title' => $t->title, 'exam' => $t->exam?->name, 'status' => $t->status, 'seats' => $t->seats, 'award_days' => $t->award_days, 'sponsor' => $t->sponsor,
+                'opens_at' => $t->opens_at->toDateTimeString(), 'closes_at' => $t->closes_at->toDateTimeString(), 'entries' => $t->entries_count,
+                'list' => in_array($t->status, ['closed', 'awarded'], true) ? $t->entries()->with('student:id,name')->orderByDesc('score')->limit(200)->get()
+                    ->map(fn (TalentEntry $e) => ['id' => $e->id, 'student' => $e->student?->name, 'score' => $e->score, 'max' => $e->max_score, 'away' => $e->away_count, 'flags' => $e->flags ?? [], 'cleared' => $e->cleared, 'award' => $e->award]) : [],
+            ]),
+            'exams' => Exam::query()->get(['id', 'name']),
+            'packages' => Package::query()->get(['id', 'name']),
             'curves' => ScoreRank::query()->selectRaw('exam, year, count(*) as n, max(is_demo) as demo')->groupBy('exam', 'year')->orderByDesc('year')->get(),
         ]);
     }
@@ -156,5 +169,45 @@ class AdmissionController extends Controller
         AuditLog::record('admission.scholarship', $scholarship, ['name' => $d['name']], 'user', $request->user()->id);
 
         return back()->with('success', 'Saved the scholarship.');
+    }
+
+    /** 22E: create a talent search (opens on its date; seats awarded by HQ after it closes). */
+    public function saveTalent(Request $request): RedirectResponse
+    {
+        $d = $request->validate([
+            'title' => ['required', 'string', 'max:160'],
+            'exam_id' => ['required', 'exists:exams,id'],
+            'opens_at' => ['required', 'date'],
+            'closes_at' => ['required', 'date', 'after:opens_at'],
+            'seats' => ['required', 'integer', 'between:0,5000'],
+            'award_days' => ['required', 'integer', 'between:30,730'],
+            'package_id' => ['nullable', 'exists:packages,id'],
+            'sponsor' => ['nullable', 'string', 'max:160'],
+        ]);
+        $t = TalentSearch::query()->create($d + ['status' => 'draft']);
+        AuditLog::record('talent.created', $t, ['title' => $d['title']], 'user', $request->user()->id);
+
+        return back()->with('success', 'Talent search created. It opens on its date.');
+    }
+
+    public function talentAction(Request $request, TalentSearch $search, string $action, TalentSearches $talent): RedirectResponse
+    {
+        $msg = match ($action) {
+            'open' => tap('Opened: the paper is ready.', fn () => $talent->open($search)),
+            'close' => tap('Closed: scores and flags are ready.', fn () => $talent->close($search)),
+            'award' => 'Seats awarded: '.$talent->award($search).'.',
+            default => abort(404),
+        };
+        AuditLog::record("talent.{$action}", $search, [], 'user', $request->user()->id);
+
+        return back()->with('success', $msg);
+    }
+
+    public function clearTalentFlag(Request $request, TalentEntry $entry): RedirectResponse
+    {
+        $entry->update(['cleared' => ! $entry->cleared]);
+        AuditLog::record('talent.cleared', $entry, ['cleared' => $entry->cleared], 'user', $request->user()->id);
+
+        return back()->with('success', $entry->cleared ? 'Cleared after review.' : 'Flag restored.');
     }
 }
