@@ -261,6 +261,6 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Teach in Kannada, exam in English | No bridge to English exam terms | Tap any term for its Kannada meaning with the English exam word; lessons switch language mid-scene | Built (24B) |
 | NTA bilingual booklets (language + English) | Mocks are English only | Bilingual CBT toggle as NTA prints it; JEE Advanced English | Built (24C) |
 | A new language means new batches and teachers | Slow and costly | HQ-added languages with AI-generated strings, glossary and content, with coverage checks | Built (24D) |
-| Streams for good phones | Low-end phones stall | Kannada AI voice and small MP4 export per topic | Planned (24E) |
+| Streams for good phones | Low-end phones stall | Kannada AI voice and small MP4 export per topic | Built (24E) |
 | Accessibility claimed, not tested | Screen readers and large fonts break | Accessibility audit (labels, contrast, font scaling, targets, colour-blind states); iOS build ready | Planned (24F) |
 | Flat textbook diagrams | Not interactive | Engine visuals set 4 | Planned (24G) |

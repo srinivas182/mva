@@ -11,6 +11,7 @@ use App\Models\LessonVideo;
 use App\Models\ModelAsset;
 use App\Models\TopicGroup;
 use App\Models\User;
+use App\Services\Media\VideoBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\FakesAiMedia;
@@ -112,6 +113,32 @@ class LessonVideoTest extends TestCase
         $this->assertSame([1, 3], [$video->costs['last_build']['segments_made'], $video->costs['last_build']['segments_reused']]);
         $this->assertSame(2, $video->version);
         Storage::disk('media')->assertMissing($first);
+    }
+
+    public function test_kannada_video_waits_for_the_switch_and_uses_the_kannada_narration_and_voice(): void
+    {
+        $this->connectVoiceAndPresenter();
+        $this->actingAs($this->admin)->post("/lessons/{$this->script->id}/video", ['language' => 'kn'])->assertSessionHasErrors('video');
+        $this->assertStringContainsString('Kannada videos are off', session('errors')->first('video'));
+        $this->assertSame(0, LessonVideo::count());
+
+        $this->get('/hq/media')->assertInertia(fn ($p) => $p->where('kannada.on', false)->where('kannada.per_minute', 1.17));
+        $this->post('/hq/media/kannada', ['on' => true])->assertSessionHasNoErrors();
+        $this->post("/lessons/{$this->script->id}/video", ['language' => 'kn'])->assertSessionHasErrors('video');
+        $this->assertStringContainsString('Scene 1 has no Kannada narration', session('errors')->first('video'));
+
+        $body = $this->script->body;
+        $body['scenes'][0]['narration_kn'] = 'ಪೀನ ಮಸೂರ ಬೆಳಕನ್ನು ಬಾಗಿಸುತ್ತದೆ. ಕಿರಣಗಳು ನಾಭಿಯಲ್ಲಿ ಸೇರುತ್ತವೆ.';
+        $body['scenes'][1]['narration_kn'] = 'ವಸ್ತುವನ್ನು ಹತ್ತಿರ ತನ್ನಿ.';
+        $this->script->update(['body' => $body]);
+        $this->renderCalls = [];
+        $this->post("/lessons/{$this->script->id}/video", ['language' => 'kn'])->assertRedirect();
+        $kn = LessonVideo::query()->where('language', 'kn')->sole();
+        $this->assertSame('ready', $kn->status);
+        $this->assertSame(['scene-0', 'scene-1'], array_column($kn->plan, 'key')); // English opening and closing lines left out
+        $this->assertSame(['kn-IN'], array_values(array_unique($this->renderCalls['voices']))); // every line in the Kannada voice
+        $this->assertSame(['ಪೀನ ಮಸೂರ ಬೆಳಕನ್ನು ಬಾಗಿಸುತ್ತದೆ.', 'ಕಿರಣಗಳು ನಾಭಿಯಲ್ಲಿ ಸೇರುತ್ತವೆ.'], VideoBuilder::sentences($body['scenes'][0]['narration_kn']));
+        $this->assertSame(0, LessonVideo::query()->where('language', 'en')->count()); // the English video is separate
     }
 
     public function test_missing_scene_stops_the_build_with_a_clear_message(): void

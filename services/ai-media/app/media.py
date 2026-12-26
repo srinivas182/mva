@@ -78,7 +78,7 @@ def duration_of(path: Path) -> float:
 def split_sentences(text: str) -> list[str]:
     """Narration is spoken sentence by sentence: each sentence becomes one caption with an
     exact start and end, whatever voice provider is used."""
-    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'(])", re.sub(r"\s+", " ", text.strip()))
+    parts = re.split(r"(?<=[.!?।])\s+(?=[A-Z0-9“\"'(\u0C80-\u0CFF])", re.sub(r"\s+", " ", text.strip()))
     return [p.strip() for p in parts if p.strip()]
 
 
@@ -88,6 +88,7 @@ class VoiceSettings(BaseModel):
     region: str | None = None
     voice: str = ""
     rate: float = 0.95
+    language: Literal["en-IN", "kn-IN"] = "en-IN"  # Sprint 24E
 
 
 class NarrationRequest(BaseModel):
@@ -150,6 +151,7 @@ def narrate(req: NarrationRequest, client: httpx.Client | None = None) -> Narrat
                         voice=req.voice.voice,
                         text=text,
                         rate=req.voice.rate,
+                        language=req.voice.language,
                     ),
                     client,
                 )

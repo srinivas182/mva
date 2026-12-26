@@ -112,6 +112,20 @@ function VideoPanel({
                         <Button onClick={build} disabled={!allBuilt || video?.status === 'building' || video?.status === 'in_review'}>
                             {video?.version ? 'Rebuild video' : 'Build video'}
                         </Button>
+                        <Button
+                            variant="outline"
+                            className="ml-2"
+                            disabled={!allBuilt}
+                            onClick={() =>
+                                router.post(
+                                    `/lessons/${lessonId}/video`,
+                                    { language: 'kn' },
+                                    { onError: (e) => setError(Object.values(e).join(' ')) },
+                                )
+                            }
+                        >
+                            Build Kannada video
+                        </Button>
                         {!allBuilt && <span className="text-muted-foreground ml-3 text-sm">Build every scene first.</span>}
                     </div>
                 </div>

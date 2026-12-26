@@ -26,13 +26,20 @@ class LessonVideoController extends Controller
     {
         Gate::authorize('manage-content');
         $item->loadMissing('group');
-        $video = $builder->videoFor($item);
+        // Sprint 24E: a Kannada version, only once HQ has switched Kannada videos on (they cost money).
+        $lang = $request->input('language') === 'kn' ? 'kn' : 'en';
+        if ($lang === 'kn' && ! VideoBuilder::kannadaOn()) {
+            return back()->withErrors(['video' => 'Kannada videos are off. Switch them on in HQ → Media, where the cost per minute is shown.']);
+        }
+        $video = $builder->videoFor($item, $lang);
         $data = $request->validate([
+            'language' => ['nullable', 'in:en,kn'],
             'presenter' => ['boolean'],
             'opening_line' => ['nullable', 'string', 'max:400'],
             'closing_line' => ['nullable', 'string', 'max:400'],
             'encouragement_line' => ['nullable', 'string', 'max:300'],
         ]);
+        unset($data['language']);
         if ($data !== []) {
             $video->update(['settings' => array_merge($video->settings ?? [], $data), 'updated_by' => $request->user()->id]);
         }

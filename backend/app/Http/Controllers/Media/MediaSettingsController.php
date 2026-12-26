@@ -2,10 +2,16 @@
 
 namespace App\Http\Controllers\Media;
 
+use App\Enums\ContentType;
 use App\Http\Controllers\Controller;
+use App\Models\AppSetting;
+use App\Models\AuditLog;
+use App\Models\ContentItem;
 use App\Models\Integration;
 use App\Services\AiMediaClient;
+use App\Services\Costs\Rates;
 use App\Services\Media\MediaSettings;
+use App\Services\Media\VideoBuilder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,7 +40,43 @@ class MediaSettingsController extends Controller
             'avatar' => $describe($avatar),
             'defaultPresenter' => MediaSettings::DEFAULT_PRESENTER,
             'testLine' => MediaSettings::TEST_LINE,
+            'kannada' => self::kannada(),
         ]);
+    }
+
+    /**
+     * Sprint 24E: Kannada narration costs money per character. HQ sees the price per minute and for
+     * every lesson that has Kannada narration, and Kannada videos stay off until switched on.
+     */
+    public static function kannada(): array
+    {
+        $rates = app(Rates::class)->all();
+        // Azure/Google neural list price is about $16 per million characters until HQ enters its invoice rate.
+        $perMillion = $rates['voice_per_million_chars'] ?? 16 * $rates['usd_inr'];
+        $chars = ContentItem::query()->where('type', ContentType::LessonScript)->get(['body'])
+            ->sum(fn ($i) => collect($i->body['scenes'] ?? [])->sum(fn ($sc) => mb_strlen((string) ($sc['narration_kn'] ?? ''))));
+        $active = Integration::active(Integration::KIND_VOICE);
+
+        return [
+            'on' => VideoBuilder::kannadaOn(),
+            'voice' => $active?->settings['voice_kn'] ?? ($active ? VideoBuilder::KANNADA_VOICES[$active->provider] ?? null : null),
+            'per_minute' => round(VideoBuilder::CHARS_PER_MINUTE / 1e6 * $perMillion, 2),
+            'list_price' => $rates['voice_per_million_chars'] === null,
+            'minutes' => (int) round($chars / VideoBuilder::CHARS_PER_MINUTE),
+            'total' => (int) round($chars / 1e6 * $perMillion),
+        ];
+    }
+
+    public function saveKannada(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['on' => ['boolean'], 'voice' => ['nullable', 'string', 'max:80', 'regex:/^kn-IN-[A-Za-z0-9-]+$/']]);
+        AppSetting::put('video.kannada_on', (bool) ($data['on'] ?? false));
+        if (! empty($data['voice']) && ($active = Integration::active(Integration::KIND_VOICE))) {
+            $active->update(['settings' => array_merge($active->settings ?? [], ['voice_kn' => $data['voice']])]);
+        }
+        AuditLog::record('video.kannada', null, ['on' => (bool) ($data['on'] ?? false), 'voice' => $data['voice'] ?? null], 'user', $request->user()->id);
+
+        return back()->with('success', ($data['on'] ?? false) ? 'Kannada videos are on. Each build is costed in HQ → Costs.' : 'Kannada videos are off.');
     }
 
     public function saveVoice(Request $request, MediaSettings $settings): RedirectResponse

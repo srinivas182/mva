@@ -225,6 +225,11 @@ export const kn: Translation = {
     signOut: 'ಈ ಕಂಪ್ಯೂಟರ್‌ನಿಂದ ಸೈನ್ ಔಟ್',
     private: 'ಇದು ಖಾಸಗಿಯಾಗಿರುತ್ತದೆ. ನಿಮ್ಮದೇ ಫೋನಿನಲ್ಲಿ ತೆರೆಯಿರಿ.',
   },
+  lesson: {
+    watchVideo: 'ವಿಡಿಯೋ ಆಗಿ ನೋಡಿ (ದುರ್ಬಲ ಸಿಗ್ನಲ್‌ನಲ್ಲಿ ಕಡಿಮೆ ಡೇಟಾ)',
+    watchVideoKn: 'ಕನ್ನಡ ವಿಡಿಯೋ ನೋಡಿ',
+    closeVideo: 'ಪಾಠಕ್ಕೆ ಹಿಂತಿರುಗಿ',
+  },
   terms: {
     inExam: (word: string) => `ಪ್ರಶ್ನಾಪತ್ರಿಕೆಯಲ್ಲಿ: ${word}`,
     close: 'ಮುಚ್ಚಿ',

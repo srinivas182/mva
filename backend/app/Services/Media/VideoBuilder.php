@@ -3,6 +3,7 @@
 namespace App\Services\Media;
 
 use App\Enums\ContentType;
+use App\Models\AppSetting;
 use App\Models\ContentItem;
 use App\Models\Integration;
 use App\Models\LessonScene;
@@ -42,27 +43,44 @@ class VideoBuilder
     public static function sentences(string $text): array
     {
         $text = trim((string) preg_replace('/\s+/', ' ', $text));
-        $parts = preg_split('/(?<=[.!?])\s+(?=[A-Z0-9“"\'(])/u', $text) ?: [];
+        // Sprint 24E: Kannada sentences start with Kannada letters (U+0C80–U+0CFF) and may end with "।".
+        $parts = preg_split('/(?<=[.!?।])\s+(?=[A-Z0-9“"\'(\x{0C80}-\x{0CFF}])/u', $text) ?: [];
 
         return array_values(array_filter(array_map('trim', $parts), fn ($s) => $s !== ''));
     }
 
     /** Active narration voice, or the offline sample voice (timed silence) when none is connected. */
     /** The narration voice; a subject's AI teacher may have its own voice (HQ → Teachers). */
-    public static function voice(?string $subject = null): array
+    public static function voice(?string $subject = null, string $lang = 'en'): array
     {
+        $language = $lang === 'kn' ? 'kn-IN' : 'en-IN'; // Sprint 24E
         $voice = Integration::active(Integration::KIND_VOICE);
         if (! $voice) {
-            return ['provider' => 'offline', 'api_key' => '', 'region' => null, 'voice' => '', 'rate' => 0.95];
+            return ['provider' => 'offline', 'api_key' => '', 'region' => null, 'voice' => '', 'rate' => 0.95, 'language' => $language];
         }
         $teacher = $subject !== null ? Teachers::forSubject($subject) : null;
+        $name = $lang === 'kn'
+            ? ($voice->settings['voice_kn'] ?? null ?: self::KANNADA_VOICES[$voice->provider] ?? '')
+            : ($teacher['voice'] ?? null ?: ($voice->settings['voice'] ?? ''));
 
         return [
             'provider' => $voice->provider, 'api_key' => $voice->credentials['api_key'] ?? '',
-            'region' => $voice->credentials['region'] ?? null, 'voice' => $teacher['voice'] ?? null ?: ($voice->settings['voice'] ?? ''),
-            'rate' => (float) ($voice->settings['rate'] ?? 0.95),
+            'region' => $voice->credentials['region'] ?? null, 'voice' => $name,
+            'rate' => (float) ($voice->settings['rate'] ?? 0.95), 'language' => $language,
         ];
     }
+
+    /** Sprint 24E: Kannada neural voices when HQ has not picked one. */
+    public const KANNADA_VOICES = ['azure' => 'kn-IN-SapnaNeural', 'google' => 'kn-IN-Standard-A'];
+
+    /** Sprint 24E: Kannada videos cost money per character, so they stay off until HQ switches them on. */
+    public static function kannadaOn(): bool
+    {
+        return (bool) AppSetting::get('video.kannada_on', false);
+    }
+
+    /** About this many characters of narration are spoken per minute (for the cost shown in HQ). */
+    public const CHARS_PER_MINUTE = 850;
 
     /** HeyGen presenter when connected and chosen; otherwise a title card with the presenter's name. */
     /**
@@ -102,12 +120,12 @@ class VideoBuilder
         ];
     }
 
-    public function videoFor(ContentItem $script): LessonVideo
+    public function videoFor(ContentItem $script, string $lang = 'en'): LessonVideo
     {
         abort_unless($script->type === ContentType::LessonScript, 404);
 
         return LessonVideo::firstOrCreate(
-            ['content_item_id' => $script->id, 'kind' => 'lesson', 'trap_index' => null],
+            ['content_item_id' => $script->id, 'kind' => 'lesson', 'trap_index' => null, 'language' => $lang],
             ['title' => $script->group->title, 'settings' => self::defaultSettings($script)],
         );
     }
@@ -132,10 +150,11 @@ class VideoBuilder
     public function plan(LessonVideo $video): array
     {
         $script = $video->script()->with('group')->firstOrFail();
-        $voice = self::voice($script->group?->subject);
+        $lang = $video->language ?: 'en';
+        $voice = self::voice($script->group?->subject, $lang);
         $presenter = self::presenter($script->group?->subject);
         $settings = $video->settings ?? [];
-        $voiceKey = [$voice['provider'], $voice['voice'], $voice['rate']];
+        $voiceKey = [$voice['provider'], $voice['voice'], $voice['rate'], $voice['language']];
         $segments = [];
 
         $presenterSegment = function (string $key, string $label, string $text, string $use) use ($presenter, $voiceKey, $settings) {
@@ -160,7 +179,8 @@ class VideoBuilder
             return $segments;
         }
 
-        if (! empty($settings['opening_line'])) {
+        // Sprint 24E: the opening and closing lines are written in English, so a Kannada video leaves them out.
+        if ($lang === 'en' && ! empty($settings['opening_line'])) {
             $segments[] = $presenterSegment('opening', 'Opening', $settings['opening_line'], 'opening');
         }
         $built = LessonScene::query()->where('content_item_id', $script->id)->get()->keyBy('scene_index');
@@ -171,6 +191,12 @@ class VideoBuilder
             }
             $models = ModelAsset::query()->whereIn('id', $lessonScene->modelIds())->get(['id', 'optimised_path', 'original_path', 'updated_at']);
             $narration = (string) ($scene['narration'] ?? '');
+            if ($lang === 'kn') {
+                $narration = trim((string) ($scene['narration_kn'] ?? ''));
+                if ($narration === '') {
+                    throw new RuntimeException('Scene '.($i + 1).' has no Kannada narration yet. Draft it in HQ → Languages (Lesson narration), check it, then build.');
+                }
+            }
             $segments[] = [
                 'key' => "scene-{$i}", 'type' => 'scene', 'label' => 'Scene '.($i + 1), 'scene_index' => $i, 'scene_status' => $lessonScene->status,
                 'doc' => $lessonScene->doc, 'lines' => self::sentences($narration),
@@ -180,7 +206,7 @@ class VideoBuilder
             ];
         }
         $closing = trim(($settings['closing_line'] ?? '').' '.(in_array('encouragement', $presenter['use_for'], true) ? ($settings['encouragement_line'] ?? '') : ''));
-        if ($closing !== '') {
+        if ($lang === 'en' && $closing !== '') {
             $segments[] = $presenterSegment('closing', 'Summary and encouragement', $closing, 'summary');
         }
 
@@ -192,7 +218,7 @@ class VideoBuilder
     {
         $plan = $this->plan($video);
         $previous = collect($video->plan ?? [])->keyBy('key');
-        $voice = self::voice($video->script()->with('group')->first()?->group?->subject);
+        $voice = self::voice($video->script()->with('group')->first()?->group?->subject, $video->language ?: 'en');
         $costs = ['tts_characters' => 0, 'avatar_seconds' => 0.0, 'render_seconds' => 0.0];
         $video->update(['status' => 'building', 'error' => null, 'progress' => ['done' => 0, 'total' => count($plan) + 1, 'step' => 'Starting']]);
 

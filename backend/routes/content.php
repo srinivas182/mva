@@ -120,6 +120,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-conten
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
     Route::get('media', [MediaSettingsController::class, 'show'])->name('media.show');
     Route::post('media/voice', [MediaSettingsController::class, 'saveVoice'])->name('media.voice');
+    Route::post('media/kannada', [MediaSettingsController::class, 'saveKannada'])->name('media.kannada'); // Sprint 24E
     Route::post('media/integrations/{integration}/test-voice', [MediaSettingsController::class, 'testVoice'])->name('media.voice.test');
     Route::post('media/avatar', [MediaSettingsController::class, 'saveAvatar'])->name('media.avatar');
     Route::post('media/integrations/{integration}/test-avatar', [MediaSettingsController::class, 'testAvatar'])->name('media.avatar.test');

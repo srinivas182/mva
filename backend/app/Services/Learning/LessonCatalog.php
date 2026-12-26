@@ -11,6 +11,7 @@ use App\Models\LessonVideo;
 use App\Models\ModelAsset;
 use App\Models\PlanTask;
 use App\Models\Student;
+use App\Models\StudentProfile;
 use App\Models\Topic;
 use App\Models\Unit;
 use App\Models\VideoHosting;
@@ -159,7 +160,7 @@ class LessonCatalog
             'minutes' => max(1, (int) ceil($seconds / 60)),
             'scenes' => $scenes,
             'models' => $modelRows,
-            'video' => $student ? $this->video($item) : null,
+            'video' => $student ? $this->video($item, $student) : null,
             'download' => ['bytes' => $json + array_sum(array_column($modelRows, 'bytes')), 'version' => $item->version],
             'sample' => (bool) ($item->body['sample'] ?? AppSetting::get('content.sample_mode', true)),
             'watermark' => $student ? Phone::mask($student->phone).' · MVA'.str_pad((string) $student->id, 6, '0', STR_PAD_LEFT) : null,
@@ -167,9 +168,12 @@ class LessonCatalog
     }
 
     /** The narrated video, when it is approved and ready at the chosen provider. Streams only. */
-    private function video(ContentItem $item): ?array
+    private function video(ContentItem $item, ?Student $student = null): ?array
     {
-        $video = LessonVideo::query()->where('content_item_id', $item->id)->where('kind', 'lesson')->whereIn('status', Publishing::videoStatuses())->first();
+        // Sprint 24E: the student's language first (a Kannada video when one is live), else English.
+        $lang = $student ? (StudentProfile::query()->where('student_id', $student->id)->value('language') ?? 'en') : 'en';
+        $video = LessonVideo::query()->where('content_item_id', $item->id)->where('kind', 'lesson')->whereIn('status', Publishing::videoStatuses())
+            ->whereIn('language', array_unique([$lang, 'en']))->orderByRaw('case when language = ? then 0 else 1 end', [$lang])->first();
         if (! $video) {
             return null;
         }
@@ -180,7 +184,7 @@ class LessonCatalog
             return null;
         }
         try {
-            return ['provider' => $hosting->provider] + $this->hosts->playback($hosting, 3 * 3600);
+            return ['provider' => $hosting->provider, 'language' => $video->language] + $this->hosts->playback($hosting, 3 * 3600);
         } catch (Throwable) {
             return null; // the 3D scenes and captions still play
         }

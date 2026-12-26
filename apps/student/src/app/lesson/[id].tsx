@@ -11,6 +11,8 @@ import { Protect } from '@/components/lesson/Protect';
 import { AskTeacher } from '@/components/lesson/AskTeacher';
 import { AiNote } from '@/components/AiNote';
 import { TermText } from '@/components/Terms';
+import { VideoPlayer } from '@/components/lesson/VideoPlayer';
+import { videoPage } from '@/lib/videoUrl';
 import { ReportButton } from '@/components/ReportButton';
 import { TryIt } from '@/components/lesson/TryIt';
 import { Watermark } from '@/components/lesson/Watermark';
@@ -36,6 +38,7 @@ export default function LessonScreen() {
   const { api, lang } = useSession();
   // Sprint 24B: the lesson's own language, switchable mid-scene (captions change from this scene on).
   const [voiceLang, setVoiceLang] = useState<'en' | 'kn'>(lang === 'kn' ? 'kn' : 'en');
+  const [watching, setWatching] = useState(false); // Sprint 24E: the lesson as a video
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [offlineModels, setOfflineModels] = useState<Record<string, string> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -307,6 +310,21 @@ export default function LessonScreen() {
           </Text>
         </View>
       ) : null}
+      {lesson && videoPage(lesson.video) ? (
+        <Pressable accessibilityRole="button" onPress={() => setWatching(true)} style={styles.watch}>
+          <Text style={styles.watchText}>{lesson.video?.language === 'kn' ? t.lesson.watchVideoKn : t.lesson.watchVideo}</Text>
+        </Pressable>
+      ) : null}
+      {watching && lesson && videoPage(lesson.video) ? (
+        <Modal visible animationType="slide" onRequestClose={() => setWatching(false)}>
+          <View style={styles.videoWrap}>
+            <VideoPlayer url={videoPage(lesson.video) as string} />
+            <Pressable accessibilityRole="button" onPress={() => setWatching(false)} style={styles.videoClose}>
+              <Text style={styles.videoCloseText}>{t.lesson.closeVideo}</Text>
+            </Pressable>
+          </View>
+        </Modal>
+      ) : null}
       {hasKannada ? (
         <View style={styles.langRow} accessibilityRole="radiogroup" accessibilityLabel={t.language.lessonSwitch}>
           {(['kn', 'en'] as const).map((l) => (
@@ -512,6 +530,11 @@ const styles = StyleSheet.create({
   flat: { flex: 1, justifyContent: 'center', padding: spacing.md },
   captionStage: { backgroundColor: colors.primaryDeep, padding: spacing.xl },
   captionBig: { color: '#fff', fontFamily: fonts.heading, fontSize: 20, lineHeight: 28 },
+  watch: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: 6 },
+  watchText: { color: colors.primary, fontFamily: fonts.strong, fontSize: 14, textDecorationLine: 'underline' },
+  videoWrap: { flex: 1, backgroundColor: '#000' },
+  videoClose: { minHeight: 52, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primaryDeep },
+  videoCloseText: { color: '#fff', fontFamily: fonts.strong, fontSize: 16 },
   langRow: { flexDirection: 'row', gap: 8, alignSelf: 'flex-end', marginTop: 6 },
   langBtn: {
     minHeight: 36,

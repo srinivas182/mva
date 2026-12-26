@@ -17,9 +17,19 @@ from pydantic import BaseModel, Field
 VoiceProvider = Literal["azure", "google"]
 
 DEFAULT_VOICES: dict[str, list[str]] = {
-    "azure": ["en-IN-NeerjaNeural", "en-IN-PrabhatNeural"],
-    "google": ["en-IN-Neural2-A", "en-IN-Neural2-B", "en-IN-Neural2-C", "en-IN-Neural2-D"],
+    "azure": ["en-IN-NeerjaNeural", "en-IN-PrabhatNeural", "kn-IN-SapnaNeural", "kn-IN-GaganNeural"],
+    "google": [
+        "en-IN-Neural2-A",
+        "en-IN-Neural2-B",
+        "en-IN-Neural2-C",
+        "en-IN-Neural2-D",
+        "kn-IN-Standard-A",
+        "kn-IN-Standard-B",
+    ],
 }
+
+# Sprint 24E: the spoken languages MVA narrates in.
+Language = Literal["en-IN", "kn-IN"]
 
 
 class ProviderError(RuntimeError):
@@ -33,6 +43,7 @@ class VoiceRequest(BaseModel):
     voice: str
     text: str = Field(min_length=1, max_length=2000)
     rate: float = Field(1.0, ge=0.5, le=1.5, description="Speaking speed; 0.9 suits rural learners")
+    language: Language = "en-IN"
 
 
 class VoiceResult(BaseModel):
@@ -49,7 +60,7 @@ def synthesise(req: VoiceRequest, client: httpx.Client | None = None) -> VoiceRe
         if not req.region:
             raise ProviderError("Azure needs a region, for example centralindia")
         ssml = (
-            '<speak version="1.0" xml:lang="en-IN" xmlns="http://www.w3.org/2001/10/synthesis">'
+            f'<speak version="1.0" xml:lang="{req.language}" xmlns="http://www.w3.org/2001/10/synthesis">'
             f'<voice name="{escape(req.voice)}"><prosody rate="{round((req.rate - 1) * 100)}%">'
             f"{escape(req.text)}</prosody></voice></speak>"
         )
@@ -72,7 +83,7 @@ def synthesise(req: VoiceRequest, client: httpx.Client | None = None) -> VoiceRe
             params={"key": req.api_key},
             json={
                 "input": {"text": req.text},
-                "voice": {"languageCode": "en-IN", "name": req.voice},
+                "voice": {"languageCode": req.language, "name": req.voice},
                 "audioConfig": {"audioEncoding": "MP3", "speakingRate": req.rate},
             },
         )
