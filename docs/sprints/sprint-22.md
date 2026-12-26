@@ -80,3 +80,12 @@ From the sprint plan (S22, Scale), with the agreements of 25 Dec 2026:
 - **Home and Me:** a card on Today until the questions are answered, then while anything is pending (not in Class 11); a card on Me always.
 - **HQ → Admission:** counts per certificate (ready, applied, not started, not needed), and HQ can change usual days, the official link (.gov.in or .nic.in only) or hide a certificate when a counselling stops asking for it.
 - Tests: `Admission/CertificatesTest` (6).
+
+### 22B — Counselling guides, practice choice filling, counselling calendar (done)
+- **Guides** for KEA, MCC, JoSAA and CSAB (`config/admission.php`, words in `lang/en/admission.php`): who each is for, every step in order (what happens, what you do, documents) and the official site. The student's own counsellings come first (NEET → KEA if Karnataka, MCC; JEE → JoSAA, CSAB); the others follow, so nobody is shut out.
+- **Dates and fees are HQ's** (HQ → Admission → Counselling dates), entered each season with the official notice (.gov.in, .nic.in or .ac.in only) and a "checked" tick. Until this season's are in, last season's show as "Last year (2026)"; unchecked ones say "from news reports; check the official notice". The 2026 reference dates (KEA verification, MCC rounds, JoSAA locking, reporting and round 5, CSAB start, the ₹35,000 / ₹15,000 seat acceptance fee) are seeded unchecked.
+- **Choices after a seat:** Freeze, Float and Slide; KEA's accept-and-wait, reject-and-wait and quit; MCC's upgrade and the cost of leaving late. Each with what it means and when to choose it, plus "What would you choose?" cases with the reason (three for JoSAA, one for KEA).
+- **Practise choice filling:** ten practice colleges (letters, not real names) with type, fee, distance and the student's wish; a practice rank of 4,200 and a ₹1.5 lakh budget. The student orders, removes any they would not join, and sees the seat their order gives: best within reach, a lower seat (naming the better one they placed below it), an unaffordable seat, or none. Last ranks admitted are shown after.
+- **Counselling calendar:** this season's dates for the student's counsellings on the admission hub; a push the day before a step opens and on its last day (7:40 am, never twice).
+- **Admission hub** on Me: certificates progress, calendar, guides, practice.
+- Tests: `Admission/GuidesTest` (5).

@@ -810,6 +810,90 @@ export interface CertificatesState {
   parent: boolean;
 }
 
+/** Sprint 22B: counselling guides (KEA, MCC, JoSAA, CSAB), the calendar and the choice-filling practice. */
+export type GuideKey = 'kea' | 'mcc' | 'josaa' | 'csab';
+export interface GuideDate {
+  id: number;
+  starts_on: string;
+  ends_on: string | null;
+  note: string | null;
+  source_url: string | null;
+  this_year: boolean;
+  label: string | null;
+  verified: boolean;
+  caution: string | null;
+}
+export interface GuideSummary {
+  key: GuideKey;
+  name: string;
+  short: string;
+  who: string;
+  link: string;
+}
+export interface CalendarEntry extends GuideDate {
+  guide: GuideKey;
+  guide_short: string;
+  step: string;
+  title: string;
+}
+export interface ChoiceHistory {
+  tries: number;
+  best: boolean;
+  last: string | null;
+}
+export interface GuidesState {
+  mine: GuideKey[];
+  guides: GuideSummary[];
+  calendar: CalendarEntry[];
+  practice: ChoiceHistory;
+}
+export interface GuideDecision {
+  key: string;
+  title: string;
+  means: string;
+  when: string;
+}
+export interface GuideScenario {
+  id: string;
+  q: string;
+  answer: string;
+  why: string;
+  options: { key: string; title: string }[];
+}
+export interface GuideDetail extends GuideSummary {
+  check: string;
+  not_announced: string;
+  steps: { key: string; title: string; what: string; docs: string | null; date: GuideDate | null }[];
+  decisions: GuideDecision[];
+  scenarios: GuideScenario[];
+}
+export interface ChoiceCollege {
+  id: string;
+  name: string;
+  type: string;
+  fee: string;
+  km: string;
+  wish: string;
+  want: number;
+}
+export interface ChoiceRound {
+  title: string;
+  lead: string;
+  rank: number;
+  budget: number;
+  colleges: ChoiceCollege[];
+  history: ChoiceHistory;
+}
+export interface ChoiceResult {
+  result: 'best' | 'lower' | 'unaffordable' | 'none';
+  got: { id: string; name: string } | null;
+  better: { id: string; name: string } | null;
+  message: string;
+  out_of_reach: string | null;
+  closing: Record<string, string>;
+  history: ChoiceHistory;
+}
+
 export interface ExamChecklist {
   exam: { code: string; name: string } | null;
   /** Null until HQ approves this year's date. */
@@ -1463,6 +1547,10 @@ export function createApiClient(
     saveCertificateAnswers: (answers: Record<string, string>) => call<CertificatesState>('PUT', '/admission/certificates/answers', answers),
     setCertificate: (item: string, status: CertificateStatus) => call<CertificatesState>('PUT', `/admission/certificates/${item}`, { status }),
     sendCertificatesToParent: () => call<{ sent: number }>('POST', '/admission/certificates/parent'),
+    admissionGuides: () => call<GuidesState>('GET', '/admission/guides'),
+    admissionGuide: (guide: GuideKey) => call<GuideDetail>('GET', `/admission/guides/${guide}`),
+    choicePractice: () => call<ChoiceRound>('GET', '/admission/practice'),
+    allotPractice: (order: string[]) => call<ChoiceResult>('POST', '/admission/practice', { order }),
     pilot: () => call<PilotState>('GET', '/pilot'),
     startPilotCheck: () => call<{ test: TestPaper }>('POST', '/pilot/check'),
     pilotFeedback: (scores: Record<string, number>, comment?: string) => call<PilotState>('POST', '/pilot/feedback', { scores, comment }),

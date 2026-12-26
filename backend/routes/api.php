@@ -276,4 +276,9 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('admission')->n
     Route::put('certificates/answers', 'answers')->middleware('throttle:30,1')->name('certificates.answers');
     Route::put('certificates/{item}', 'status')->middleware('throttle:60,1')->name('certificates.status');
     Route::post('certificates/parent', 'sendToParent')->middleware('throttle:3,1440')->name('certificates.parent');
+    // 22B: counselling guides, the student's calendar and the choice-filling practice.
+    Route::get('guides', 'guides')->name('guides');
+    Route::get('guides/{guide}', 'guide')->whereIn('guide', ['kea', 'mcc', 'josaa', 'csab'])->name('guide');
+    Route::get('practice', 'practice')->name('practice');
+    Route::post('practice', 'allot')->middleware('throttle:30,1')->name('practice.allot');
 });
