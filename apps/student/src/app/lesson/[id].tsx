@@ -305,7 +305,7 @@ export default function LessonScreen() {
       {/* Captions sit under the scene, never over it (walkthrough, 25 Dec 2026). */}
       {show3d && captions ? (
         <View style={styles.caption}>
-          <Text style={styles.captionText}>
+          <Text style={[styles.captionText, narration !== scene.narration && styles.captionKn]}>
             <TermText text={narration} />
           </Text>
         </View>
@@ -507,6 +507,8 @@ const styles = StyleSheet.create({
   chipBtnTextOn: { color: '#fff' },
   caption: { backgroundColor: colors.primaryDeep, borderRadius: 10, padding: 10, marginTop: 6 },
   captionText: { color: '#fff', fontFamily: fonts.body, fontSize: 13, lineHeight: 18, textAlign: 'center' },
+  // Kannada script reads small at the same size: larger with more line space (walkthrough, 27 Dec 2026).
+  captionKn: { fontSize: 15, lineHeight: 26 },
   sheetWrap: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(7,26,36,0.45)' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, maxHeight: '85%' },
   sheetClose: { alignSelf: 'flex-end', paddingVertical: 4 },

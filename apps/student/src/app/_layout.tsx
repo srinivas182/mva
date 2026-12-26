@@ -13,9 +13,11 @@ import { saveCrash, takeCrashes } from '@/lib/offline';
 import { setDeviceTier, startReporting } from '@/lib/reporting';
 import { listenForTipTaps } from '@/lib/notifications';
 import { SessionProvider } from '@/lib/session';
+import { useKannadaFont } from '@/lib/kannadaFont';
 import { TermsProvider } from '@/components/Terms';
 
 export default function RootLayout() {
+  useKannadaFont();
   // If the font cannot load (offline first run), the app carries on with the system font.
   useEffect(() => {
     registerOvernight();
