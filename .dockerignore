@@ -5,3 +5,7 @@ backend/storage
 backend/public/build
 apps/student/dist
 **/__pycache__
+**/.env
+**/.env.*
+!**/.env.example
+services/ai-media/.venv

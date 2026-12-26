@@ -1,0 +1,49 @@
+# Sprint 25E: production services. The database (PostgreSQL 17) and Redis are managed services
+# set in backend/.env (DB_HOST, REDIS_HOST); media lives on a shared volume or object storage.
+# Build:  docker build -f backend/Dockerfile.prod -t mva-backend:1.0.0 .
+#         docker build -f services/ai-media/Dockerfile -t mva-ai-media:1.0.0 .
+# Start:  docker compose -f docker-compose.prod.yml up -d
+# Release steps (migrations first, then restart): docs/release/runbook.md
+x-backend: &backend
+  image: mva-backend:${MVA_VERSION:-1.0.0}
+  env_file: ./backend/.env
+  environment:
+    AI_MEDIA_URL: http://ai-media:8001
+    MEDIA_ROOT: /srv/media
+    APP_VERSION: ${MVA_VERSION:-1.0.0}
+  volumes: [media:/srv/media]
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *backend
+    ports: ["8000:8000"]
+
+  worker:
+    <<: *backend
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=900", "--max-time=3600"]
+    healthcheck: { disable: true }
+
+  worker-media:
+    <<: *backend
+    command: ["php", "artisan", "queue:work", "redis-media", "--queue=media", "--tries=1", "--timeout=3600"]
+    environment:
+      AI_MEDIA_URL: http://ai-media:8001
+      MEDIA_ROOT: /srv/media
+      QUEUE_MEDIA_CONNECTION: redis-media
+    healthcheck: { disable: true }
+
+  scheduler:
+    <<: *backend
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck: { disable: true }
+
+  ai-media:
+    image: mva-ai-media:${MVA_VERSION:-1.0.0}
+    environment:
+      MEDIA_ROOT: /srv/media
+    volumes: [media:/srv/media]
+    restart: unless-stopped
+
+volumes:
+  media:

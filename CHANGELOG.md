@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to Mayura Virtual Academy. Each sprint's full review is in `docs/sprints/`.
+
+## 1.0.0 — 27 December 2026
+
+First complete release: student app (Android, iOS, web), HQ, college, partner, mentor, counsellor and parent portals, the AI media service and the scene engine, built over 26 sprints. Content in the app is clearly marked demo content until experts review the whole journey (see `docs/release/runbook.md`).
+
+### Release (Sprint 25E)
+- Production image `backend/Dockerfile.prod` (FrankenPHP, PHP 8.3, OPcache) for web, workers and scheduler; `docker-compose.prod.yml`.
+- `GET /api/v1/health` reports the version; `APP_VERSION` config.
+- Release runbook: first deployment, every release, rollback, monitoring, expert accounts.
+- CI builds the production image whenever its recipe changes.
+
+### By sprint
+- **Sprint 0:** Set-up.
+- **Sprint 1:** Content pipeline v1.
+- **Sprint 2:** Video, 3D and lesson media.
+- **Sprint 3:** Sign-in, consent, HQ Integrations, onboarding and diagnostic.
+- **Sprint 4:** Planner, lessons, offline, 3D viewer, web app, teachers, website.
+- **Sprint 5:** Practice ladder, mistake notebook, flashcards, examiner card.
+- **Sprint 6:** Tests, mocks, analysis, mastery, coverage gate.
+- **Sprint 7:** Tips, Ask Mayura, payments and GST, package editor, codes, parent WhatsApp bot.
+- **Sprint 8:** Referrals and partners, page builder, security, low-end phones, Play Store beta, Gate 2.
+- **Sprint 9:** Partners: portal, seats, payouts and KYC, misuse alerts (plus website-only payments).
+- **Sprint 10:** Colleges: faculty portal, batches, study groups, mentor dashboard.
+- **Sprint 11:** Sponsors first: organisations and CSR, whole-college sponsorship, yearly pricing.
+- **Sprint 12:** Wellbeing: check-ins, encouragement, Saathi, counsellors and booking.
+- **Sprint 13:** Contributors, AI quality report, approval and automatic production; sync; feedback loops.
+- **Sprint 14:** OMR mode, laptop and web mocks, Mayura Exam Day, exam-day checklist.
+- **Sprint 15:** Pilot hardening, outcome dashboards, pilot analysis, Gate 3.
+- **Sprint 16:** Parametric templates, background question refresh, freshness buffer, dedupe at scale.
+- **Sprint 17:** Item analytics, skill score and readiness, stepping stones, daily habit.
+- **Sprint 18:** Topic videos without avatars, board and slide scenes, solve-with-me, explain-it-back.
+- **Sprint 19:** Topic, chapter and revision packs, past-paper library, NCERT line-by-line, glossary, repeater track.
+- **Sprint 20:** Exact exam screens, five exam-day rehearsals, calm routine, JEE Main track, doubts to lecturers.
+- **Sprint 21:** JEE Advanced formats and mocks, interactive Solve with me, the MVA premium look.
+- **Sprint 22:** From exam to college seat: certificates, counselling, predictor, scholarships, talent search.
+- **Sprint 23:** Colleges, community and access: question of the day, college sessions, shout-outs and badges, principal's report, alumni mentors, WhatsApp practice, shared tablets.
+- **Sprint 24:** Kannada throughout: app screens, tap-any-term meanings, lessons that switch language, bilingual CBT, HQ-added languages, Kannada AI voice and MP4, iOS readiness, accessibility.
+- **Sprint 25:** Ready for launch: load testing, security audit, DPDP review, running costs and clean import files, release v1.0.
