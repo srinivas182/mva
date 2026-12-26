@@ -155,6 +155,12 @@ class AiMediaClient
         return $this->post('/v1/glossary/draft', $payload, 120);
     }
 
+    /** Sprint 24D: a batch of texts (keyed) into another language; lines that lose a number or formula come back missing. */
+    public function translate(string $language, string $kind, array $texts): array
+    {
+        return $this->post('/v1/translate', ['language' => $language, 'kind' => $kind, 'texts' => $texts], 180);
+    }
+
     /** Sprint 19B: links between a chapter's topics. */
     public function conceptMap(array $payload): array
     {

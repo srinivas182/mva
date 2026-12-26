@@ -2,7 +2,9 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useR
 import { View } from 'react-native';
 import { type ApiClient, createApiClient, type DeviceMode, type StudentProfile } from '@mva/shared';
 import { router, usePathname } from 'expo-router';
-import { getLanguage, type Lang, setLanguage } from '@/i18n/en';
+import { getLanguage, type Lang, setLanguage, shippedDictionary } from '@/i18n/en';
+import type { Translation } from '@/i18n/kn';
+import { mergeStrings, nestStrings } from './strings';
 import { apiBaseUrl } from './config';
 import { wipe, wipePersonal } from './offline';
 import { idleLimitMs } from './rules';
@@ -32,6 +34,30 @@ const api = createApiClient(
   },
   () => getLanguage(),
 );
+
+/**
+ * Sprint 24D: a language's words: what the app ships, with HQ's words over them. Kept on the device
+ * so the language still works without signal; refreshed in the background.
+ */
+async function applyLanguage(code: Lang): Promise<void> {
+  if (code === 'en') return setLanguage('en');
+  const key = `mva.strings.${code}`;
+  const build = (flat: Record<string, string>) => mergeStrings(shippedDictionary(code) ?? {}, nestStrings(flat)) as Translation;
+  try {
+    const saved = JSON.parse((await storage.get(key)) ?? '{}') as Record<string, string>;
+    setLanguage(code, build(saved));
+  } catch {
+    setLanguage(code, shippedDictionary(code));
+  }
+  // Refreshed in the background (a slow signal never holds up opening the app).
+  api.languageStrings(code).then(
+    async (r) => {
+      await storage.set(key, JSON.stringify(r.strings));
+      if (getLanguage() === code) setLanguage(code, build(r.strings));
+    },
+    () => undefined,
+  );
+}
 
 /** For the few files that need the sign-in outside the API client (the student's own photos). */
 export const authToken = () => token.value;
@@ -89,7 +115,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     Promise.all([storage.get(TOKEN), storage.get(MODE), storage.get(LANG)]).then(async ([saved, savedMode, savedLang]) => {
       token.value = saved;
       if (savedLang) {
-        setLanguage(savedLang);
+        await applyLanguage(savedLang);
         if (active) setLang(getLanguage());
       }
       const s = await loadStudent();
@@ -138,7 +164,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     mode,
     lang,
     changeLanguage: async (l) => {
-      setLanguage(l);
+      await applyLanguage(l);
       await storage.set(LANG, getLanguage());
       setLang(getLanguage());
       if (token.value) api.setLanguage(getLanguage()).catch(() => undefined); // tips and messages follow
@@ -154,7 +180,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await storage.set(MODE, m);
       // Sprint 24A: a new device takes the language the student chose before.
       if (s.language && s.language !== getLanguage() && !(await storage.get(LANG))) {
-        setLanguage(s.language);
+        await applyLanguage(s.language);
         await storage.set(LANG, getLanguage());
         setLang(getLanguage());
       }

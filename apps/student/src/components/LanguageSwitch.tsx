@@ -1,4 +1,5 @@
 import { colors, radius } from '@mva/shared';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
@@ -9,11 +10,21 @@ import { fonts } from '@/lib/theme';
  * the other language still finds theirs.
  */
 export function LanguageSwitch({ dark = false }: { dark?: boolean }) {
-  const { lang, changeLanguage } = useSession();
-  const names = t.language.names;
+  const { api, lang, changeLanguage } = useSession();
+  // Sprint 24D: languages HQ publishes appear next to Kannada and English.
+  const [list, setList] = useState<{ code: string; name: string }[]>([
+    { code: 'kn', name: t.language.names.kn },
+    { code: 'en', name: t.language.names.en },
+  ]);
+  useEffect(() => {
+    api.languages().then(
+      (r) => setList((x) => [...x, ...r.languages.filter((l) => !x.some((y) => y.code === l.code))]),
+      () => undefined,
+    );
+  }, [api]);
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={t.language.pick} style={styles.row}>
-      {(['kn', 'en'] as const).map((code) => {
+      {list.map(({ code, name }) => {
         const on = lang === code;
         return (
           <Pressable
@@ -24,7 +35,7 @@ export function LanguageSwitch({ dark = false }: { dark?: boolean }) {
             onPress={() => changeLanguage(code)}
             style={[styles.chip, dark ? styles.chipDark : null, on ? styles.on : null]}
           >
-            <Text style={[styles.text, dark && !on ? styles.textDark : null, on ? styles.textOn : null]}>{names[code]}</Text>
+            <Text style={[styles.text, dark && !on ? styles.textDark : null, on ? styles.textOn : null]}>{name}</Text>
           </Pressable>
         );
       })}
@@ -33,7 +44,7 @@ export function LanguageSwitch({ dark = false }: { dark?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     minHeight: 44,
     paddingHorizontal: 16,

@@ -30,3 +30,21 @@ test('Kannada covers the core screens; anything missing falls back to English', 
   assert.equal(t.tabs.learn, 'Learn');
   setLanguage('en');
 });
+
+test('the strings HQ translates are up to date and round-trip', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { flatStrings, nestStrings } = await import('./strings.ts');
+  const file = JSON.parse(readFileSync(new URL('../../../../backend/resources/i18n/en.json', import.meta.url), 'utf8')) as Record<
+    string,
+    string
+  >;
+  const now = flatStrings(en);
+  assert.deepEqual(Object.keys(file).sort(), Object.keys(now).sort(), 'run: npm run strings:export');
+  assert.equal(file['tabs.today'], 'Today');
+  const back = nestStrings({ 'tabs.today': 'ఈరోజు', 'signIn.slides.0.top': 'X' }) as {
+    tabs: { today: string };
+    signIn: { slides: { top: string }[] };
+  };
+  assert.equal(back.tabs.today, 'ఈరోజు');
+  assert.equal(back.signIn.slides[0].top, 'X');
+});

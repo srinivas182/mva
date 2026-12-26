@@ -98,3 +98,18 @@ From the sprint plan (S24, Scale), with the agreements of 25 Dec 2026:
   - JEE Advanced papers never carry Kannada, because IIT sets them in English and Hindi only.
 - **Practice:** in Kannada mode, the Kannada stem sits in a box under the English one and each option's Kannada text under its English. Answers are marked on the option letter, so the language never changes the marking.
 - Tests: `Exams/BilingualPaperTest` (NEET bilingual, JEE Advanced English, practice payload with no answers).
+
+### 24D — Languages HQ adds, with AI drafts and coverage (done)
+- **HQ → Languages:** Kannada is built in. HQ can add a language by code and its own-script name (Hindi, Telugu, Tamil and others), then:
+  - see coverage for app words, live questions and live lessons
+  - draft what is missing with AI
+  - search and edit any app word (HQ edits are marked HQ and kept on later drafts)
+  - publish or hide the language
+- **Drafting runs in the background** with the AI key from HQ → Integrations (nothing runs before it is entered). A translated line that loses a number, unit, formula or `{placeholder}` is never saved, so it stays in English and shows in the coverage (checked in the AI service, `test_translate.py`).
+- **What gets drafted:**
+  - app words: the English list exported from the app (`npm run strings:export`; the app test fails if it is stale), minus what the app already ships in that language
+  - questions: the stem, options and passage go into `translations`
+  - lessons: each scene's narration (Kannada fills the mid-scene switch from 24B)
+- **The app** lists published languages next to Kannada and English. Choosing one downloads its words, kept on the device for use without signal. HQ's words are laid over the app's own Kannada, so Kannada gaps can be filled without an app release. A word built by code (with numbers or names inserted) keeps its English until a developer writes it.
+- **Publishing rules are unchanged:** drafts carry the same AI note as all content, "Report a problem" works on them, and the CBT keeps NTA's rule that English is final.
+- Tests: `Content/LanguagesTest`; AI service `test_translate.py`; app round-trip and freshness test for the exported words.

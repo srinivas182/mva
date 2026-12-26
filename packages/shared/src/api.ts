@@ -1528,6 +1528,9 @@ export function createApiClient(
         mode?: DeviceMode;
       }>('GET', '/me'),
     logout: () => call<{ ok: true }>('POST', '/auth/logout'),
+    /** Sprint 24D: languages students can choose, and HQ's app words for one (flat "key → text"). */
+    languages: () => call<{ languages: { code: string; name: string }[] }>('GET', '/languages'),
+    languageStrings: (code: string) => call<{ language: string; strings: Record<string, string> }>('GET', `/languages/${code}`),
     setLanguage: (language: string) => call<{ language: string }>('PUT', '/me/language', { language }),
     notice: () => call<PrivacyNotice>('GET', '/consent/notice'),
     consent: (name: string, birthYear: number, birthMonth: number, noticeVersion: string) =>

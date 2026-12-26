@@ -51,7 +51,8 @@
     "types": "tsc --noEmit",
     "lint": "expo lint",
     "test": "node --test --experimental-strip-types src/lib/*.test.ts",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "strings:export": "node --experimental-strip-types --no-warnings scripts/export-strings.ts"
   },
   "private": true
 }
