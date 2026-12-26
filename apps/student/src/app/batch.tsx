@@ -101,7 +101,9 @@ export default function BatchWeekScreen() {
                 <Text style={[styles.medal, !b.earned_at && styles.medalLocked]}>{b.earned_at ? '🏅' : '○'}</Text>
                 <Text style={styles.badgeName}>{b.name}</Text>
                 <Text style={styles.badgeWhy}>{b.why}</Text>
-                <Text style={styles.small}>{b.earned_at ? B.earned(new Date(b.earned_at).toLocaleDateString('en-IN')) : B.locked}</Text>
+                <Text style={styles.small}>
+                  {b.earned_at ? B.earned(new Date(b.earned_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) : B.locked}
+                </Text>
               </View>
             ))}
           </View>

@@ -106,7 +106,7 @@ class SharedDevicesTest extends TestCase
             ->assertJson(['mode' => 'lab', 'college' => 'Sri Vidya PU College', 'expires_in' => 10800])->json();
 
         $this->withToken($lab['token'])->getJson('/api/v1/me')->assertOk()->assertJson(['mode' => 'lab']);
-        $this->getJson('/api/v1/wellbeing')->assertForbidden()->assertJson(['code' => 'lab_private']);
+        $this->getJson('/api/v1/wellbeing')->assertForbidden()->assertJson(['code' => 'lab_private'])->assertJsonPath('helplines.0.number', fn ($n) => $n !== ''); // help numbers still shown
         $this->putJson('/api/v1/lab/pin', ['partner_id' => $this->partner->id, 'pin' => '6281'])->assertForbidden(); // PINs change only on the student's own phone
         $this->app['auth']->forgetGuards();
         $this->flushHeaders();

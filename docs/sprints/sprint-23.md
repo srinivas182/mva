@@ -77,6 +77,97 @@ From the sprint plan (S23, Scale), with the agreements of 25 Dec 2026:
 - **23G** Engine visuals, set 3
 - **23H** End review and learner walkthrough
 
+## End-of-sprint review (27 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| Question of the day from the college lecturer, app and WhatsApp | Built: 23A (#119). Suggested from the batch's weakest chapter; answered once; reveal with "why not" and the batch split; counted in the skill score (`QuestionOfTheDayTest`) |
+| Daily practice on WhatsApp for days without data | Built: 23A, **switched off** until Srini says yes. The cost per message is shown in HQ → Parents. Templates are registered after deployment |
+| College sessions by the college's own staff, live doubts on their own Meet/Zoom/Teams | Built: 23B (#120). The focus comes from the batch's weak chapters and traps; doubts are collected before and answered and kept (`SessionsTest`) |
+| Effort shout-outs, batch challenges, badges (no rank lists) | Built: 23C (#121). Opt-in, top 3–5 by effort only, never the bottom; badges for mastery steps (`EffortTest`) |
+| Principal/HOD dashboard and printable monthly report | Built: 23D (#122). Batches, not names; never wellbeing; one A4 page (`PrincipalReportTest`) |
+| Alumni mentors from the same district | Built: 23E (#123). Checked by HQ; district first; one request at a time; screened mentoring with no contact details (`AlumniMentorsTest`) |
+| Shared-tablet mode and college lab mode | Built: 23F (#124). PIN switch, short names, auto-lock, shared downloads; lab code + number + lab PIN, 3-hour sign-ins, wellbeing never on lab computers (help numbers still shown) (`SharedDevicesTest`) |
+| Engine visuals, set 3 | Built: 23G (#125). Eight Biology specimens with named parts and tested rules; about 11 more in S24 |
+
+### Where MVA stands against the leaders
+- **Daily questions:** NTA and teachers post a question to everyone and answers pile up in comments. MVA's question comes from the student's own lecturer, at the batch's weakest topic. It is answered once, revealed with "why not" after a gap, and counted towards the skill score. WhatsApp keeps it going on days without data.
+- **Online classes replace the college teacher:** MVA does the opposite. The college's own staff run the sessions, MVA tells them what the batch gets wrong, and doubts arrive before the class.
+- **Leaderboards:** Unacademy's weekly points table shames the bottom. MVA names only the top few by effort, only those who opted in, and adds batch challenges and badges.
+- **Coaching ERPs:** principals get fee and attendance reports. MVA gives them a learning report, by batch, on one page.
+- **Paid mentors:** premium tiers sell 1:1 mentors, usually city toppers. MVA's alumni mentors are past students from the same district, checked by HQ and moderated, and free.
+- **One login per device:** leaders assume one phone per student. MVA works on a family tablet and a college lab without one student seeing another's work.
+
+### Learning lens
+- **What students can now do:**
+  - answer their lecturer's daily question in the app or on WhatsApp
+  - send doubts before a college session and keep the answers
+  - see their batch's effort and their badges
+  - ask a senior from their district to guide them
+  - study on a shared tablet or a lab computer
+- **Question types:** the question of the day can be any single, multiple-correct or numerical question. WhatsApp uses single-correct and numerical. Matching and passage questions stay in the app.
+- **Biology:** reproduction (ovary, ovule, anther, flower, male system), the endocrine map, transport in plants and the maize grain are now interactive scenes.
+- **Still open:**
+  - Kannada app screens and Kannada WhatsApp text (S24)
+  - about 11 more visuals (S24)
+  - WhatsApp templates registered after deployment
+
+### Learner promises
+- **Adaptive toughness:** WhatsApp practice follows the depth ladder (every sixth question is a stretch). The suggested question of the day is at exam level from the weakest topic.
+- **Cheering:**
+  - Badges mark mastery steps.
+  - Shout-outs name effort, never marks.
+  - A wrong question of the day shows why the trap tempts, without blame.
+  - Alumni mentors cheer in the student's own language.
+- **Morning and night tips:** the question of the day arrives at the lecturer's chosen time and the answer in the evening; session reminders come 30 minutes before.
+
+### Gap scorecard
+0–10: how well a rural student with no coaching is served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| Daily questions broadcast to all, no record, nothing without data | 3 | 8 | Lecturer's question of the day with reveal and "why not", counted in the skill score; WhatsApp route (daily practice waiting for a yes) |
+| College staff cut out by online classes | 2 | 8 | College sessions led by the college's own staff, focused on the batch's weak topics, with doubts collected first |
+| Leaderboards shame the bottom | 3 | 9 | Opt-in effort shout-outs (top few only), batch challenges, badges |
+| Principals get no learning report | 2 | 8 | Principal dashboard and one-page monthly report, by batch, never wellbeing |
+| Mentors are paid and from cities | 3 | 8 | Free alumni mentors from the same district, checked by HQ and moderated |
+| One login per device | 2 | 9 | Shared-tablet PIN switch and college lab mode with privacy and auto-lock |
+| Static Biology diagrams | 4 | 8 | Engine visuals set 3 (about 11 more to come) |
+| **Average** | **2.7** | **8.3** | |
+
+### Learner walkthrough
+Walked on 27 Dec 2026 in the app's web build (phone 390 × 844) against the sandbox. Learners:
+- Ravi: NEET and JEE, Kolar, in "12 Science A" at the demo college
+- Kavya: Ravi's sister on the same family tablet
+
+The sandbox used three demo alumni mentors, the demo college's lab code and the demo question of the day. Screenshots are in `docs/sprints/walkthroughs/sprint-23/`. Specimens were checked in the engine (`docs/design/specimens-sprint-23.png`).
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| Question of the day, before answering | Ravi | 8 | No word on when the answer comes; no AI note | "One answer only. The right answer comes at 11:55 pm…"; AI note added | 9 |
+| Question of the day, after answering | Ravi | 8 | "come at 23:55"; no "Report a problem" | Friendly time; Report a problem after answering | 9 |
+| College sessions and doubts | Ravi | 9 | – | – | 9 |
+| Batch week, shout-outs, badges | Ravi | 8 | "Earned 26/12/2026" | "Earned 26 Dec" | 9 |
+| Alumni mentors list | Ravi | 9 | – | – | 9 |
+| Asking an alumni mentor | Ravi | 9 | – | – | 9 |
+| Setting the lab PIN | Ravi | 8 | The field said "Choose a 4-digit PIN for this tablet" | "Choose a 4-digit lab PIN" | 9 |
+| Who is studying? (family tablet) | Kavya | 9 | – | – | 9 |
+| Wrong PIN | Kavya | 9 | – | – | 9 |
+| Me on the family tablet | Ravi | 8 | "Switch student" was buried in the middle of Me | Switching sits at the top of Me on a shared tablet | 9 |
+| Lab computer sign-in | Ravi | 8 | Pointed to "Me → College lab", a card with another name | "Me → College lab PIN"; the server message matches | 9 |
+| Wellbeing on a lab computer | Ravi | 6 | The check-in form still showed (refused when used) and no help numbers | A private note plus help-now numbers, which the server sends even on a lab computer | 9 |
+| Me on a lab computer | Ravi | 7 | "Sign out of this phone"; delete-account on a public computer | "Sign out of this computer" at the top; sign-out and delete-account cards only on an own phone | 9 |
+| Engine visuals set 3 | Ravi | 8 | The maize embryo was hidden inside the grain; several specimens small | The cut face turned to the camera with the embryo on it; sizes raised | 9 |
+| **Average** | | **8.1** | | | **9.0** |
+
+Still to improve (all 9):
+- App screens and WhatsApp text are in English until S24.
+- Daily WhatsApp practice is built but switched off until Srini approves its cost; the templates are registered after deployment.
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 23 rows marked Built, plus the running totals row.
+
 ## Progress
 
 ### 23A — Question of the day and the WhatsApp practice route (done)

@@ -12,7 +12,7 @@ const T = t.wellbeing;
 
 /** Sprint 12A: the student's private wellbeing page: check-in, lighter day, tools, Saathi, counsellors and help now. */
 export default function Wellbeing() {
-  const { api } = useSession();
+  const { api, mode } = useSession();
   const [w, setW] = useState<WellbeingSummary | null>(null);
   const [mood, setMood] = useState<number | null>(null);
   const [energy, setEnergy] = useState(2);
@@ -24,6 +24,7 @@ export default function Wellbeing() {
   const [asked, setAsked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [labHelp, setLabHelp] = useState<WellbeingSummary['helplines'] | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -36,7 +37,11 @@ export default function Wellbeing() {
             setSleep(r.today.sleep);
           }
         },
-        (e) => setError(e instanceof ApiError ? e.message : t.common.offline),
+        (e) => {
+          // Sprint 23F: on a college lab computer only help-now numbers come back.
+          if (e instanceof ApiError && e.code === 'lab_private') setLabHelp((e.body.helplines as WellbeingSummary['helplines']) ?? []);
+          else setError(e instanceof ApiError ? e.message : t.common.offline);
+        },
       );
     }, [api]),
   );
@@ -75,6 +80,22 @@ export default function Wellbeing() {
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t.common.offline);
     }
+  }
+
+  if (mode === 'lab' || labHelp) {
+    return (
+      <Screen
+        hero={<HeroTitle>{T.title}</HeroTitle>}
+        footer={
+          <Button title={t.groups.back} kind="secondary" onPress={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
+        }
+      >
+        <Card>
+          <Lead>{t.collegeLab.private}</Lead>
+        </Card>
+        {labHelp?.length ? <Helplines items={labHelp} /> : null}
+      </Screen>
+    );
   }
 
   return (

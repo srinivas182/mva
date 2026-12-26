@@ -2,7 +2,10 @@ import { ApiError, colors, type QotdItem, radius } from '@mva/shared';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AiNote } from '@/components/AiNote';
+import { ReportButton } from '@/components/ReportButton';
 import { Button, Card, ErrorText, Lead, Loading, Page } from '@/components/ui';
+import { friendlyTime } from '@/lib/rules';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
@@ -111,7 +114,8 @@ function One({ item, onSaved, onError }: { item: QotdItem; onSaved: (q: QotdItem
         })
       )}
       {!locked ? <Button title={Q.submit} onPress={send} disabled={busy || (numeric ? num.trim() === '' : !pick.length)} /> : null}
-      {item.answered && !item.revealed ? <Lead>{Q.sent(item.reveal_at)}</Lead> : null}
+      {!locked ? <Text style={styles.small}>{Q.onceOnly(friendlyTime(item.reveal_at))}</Text> : null}
+      {item.answered && !item.revealed ? <Lead>{Q.sent(friendlyTime(item.reveal_at))}</Lead> : null}
       {item.revealed && item.reveal ? (
         <View style={styles.reveal}>
           <Text style={styles.verdict}>{!item.answered ? Q.noAnswer : item.correct ? Q.right : Q.wrong}</Text>
@@ -122,6 +126,8 @@ function One({ item, onSaved, onError }: { item: QotdItem; onSaved: (q: QotdItem
           ) : null}
         </View>
       ) : null}
+      {locked ? <ReportButton key={item.question.id} kind="question" id={item.question.id} /> : null}
+      <AiNote />
     </Card>
   );
 }

@@ -12,7 +12,7 @@ return [
     'wrong_pin' => 'That PIN is not right. :left tries left before a short pause.',
     'removed' => 'Too many wrong PINs, so this student was taken off the tablet. Add them again with their mobile number.',
     'lab_code' => 'We could not find a college lab with that code. Ask your lecturer for it.',
-    'lab_unknown' => 'The mobile number or lab PIN is not right. Set your lab PIN in your own app: Me → College lab.',
+    'lab_unknown' => 'The mobile number or lab PIN is not right. Set your lab PIN in your own app: Me → College lab PIN.',
     'no_college' => 'You can set a lab PIN only for a college where you are in a batch.',
     'own_phone' => 'This stays private. Open it on your own phone, not on a college computer.',
 ];
