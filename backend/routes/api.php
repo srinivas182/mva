@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\V1\AdmissionController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\ClientReportController;
@@ -268,3 +269,11 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('wellbeing')->n
 
 // Sprint 15A: crash, error, slow-screen and failed-sync reports from the app (also before sign-in).
 Route::post('client-reports', [ClientReportController::class, 'store'])->middleware('throttle:client-report')->name('api.client_reports');
+
+// Sprint 22: from exam to college seat (free for every student). 22A: certificates ready early.
+Route::middleware(['auth:sanctum', 'student:consented'])->prefix('admission')->name('api.admission.')->controller(AdmissionController::class)->group(function () {
+    Route::get('certificates', 'certificates')->name('certificates');
+    Route::put('certificates/answers', 'answers')->middleware('throttle:30,1')->name('certificates.answers');
+    Route::put('certificates/{item}', 'status')->middleware('throttle:60,1')->name('certificates.status');
+    Route::post('certificates/parent', 'sendToParent')->middleware('throttle:3,1440')->name('certificates.parent');
+});

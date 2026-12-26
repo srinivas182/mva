@@ -3,6 +3,7 @@
 use App\Models\Backup;
 use App\Models\Pilot;
 use App\Models\StudentProfile;
+use App\Services\Admission\Certificates;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
 use App\Services\Content\DuplicateDetector;
@@ -205,3 +206,9 @@ Artisan::command('mva:item-stats', function (ItemAnalytics $analytics) {
     $this->info("Questions analysed: {$r['questions']} ({$r['relevelled']} re-levelled, {$r['held']} held, {$r['review']} for HQ). Lessons scored: {$l}.");
 })->purpose('Nightly item analytics and lesson quality');
 Schedule::command('mva:item-stats')->dailyAt('02:40')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 22A: certificates ready early — monthly from Class 12 term 1, weekly before results.
+Artisan::command('mva:certificate-reminders', function (Certificates $certificates) {
+    $this->info('Certificate reminders sent: '.$certificates->remind());
+})->purpose('Remind Class 12 students and their parents about certificates for college admission');
+Schedule::command('mva:certificate-reminders')->dailyAt('18:10')->timezone('Asia/Kolkata')->withoutOverlapping();

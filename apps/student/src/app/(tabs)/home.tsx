@@ -1,4 +1,4 @@
-import type { ChapterRow, ExamChecklist, ExamDay, PilotState, PlanDay, PlanTask, Tip } from '@mva/shared';
+import type { CertificatesState, ChapterRow, ExamChecklist, ExamDay, PilotState, PlanDay, PlanTask, Tip } from '@mva/shared';
 import { colors } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -80,6 +80,7 @@ export default function Home() {
   const [examDays, setExamDays] = useState<ExamDay[]>([]);
   const [countdown, setCountdown] = useState<ExamChecklist | null>(null);
   const [pilot, setPilot] = useState<PilotState | null>(null);
+  const [certs, setCerts] = useState<CertificatesState | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -124,6 +125,11 @@ export default function Home() {
           // Sprint 14D: countdown to the real exam once HQ has approved the date.
           api.examChecklist().then(
             (r) => active && setCountdown(r),
+            () => undefined,
+          );
+          // Sprint 22A: certificates ready early, from sign-up.
+          api.certificates().then(
+            (r) => active && setCerts(r),
             () => undefined,
           );
           // Sprint 15C: a pilot's checks and feedback.
@@ -278,6 +284,16 @@ export default function Home() {
         </Pressable>
       ) : null}
       {day?.light ? <Text style={styles.meta}>{t.wellbeing.lighterDone}</Text> : null}
+      {certs && (!certs.answered || (certs.phase !== 'early' && certs.ready < certs.total)) ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/certificates')} style={[styles.tip, styles.certs]}>
+          <View style={styles.flex}>
+            <Text style={styles.tipLabel}>
+              {certs.answered ? t.certificates.homeProgress(certs.ready, certs.total) : t.certificates.homeTitle}
+            </Text>
+            <Text style={styles.tipText}>{certs.answered ? (certs.next ?? certs.phase_line) : t.certificates.homeLead}</Text>
+          </View>
+        </Pressable>
+      ) : null}
 
       {day ? (
         <>
@@ -359,6 +375,7 @@ const styles = StyleSheet.create({
     padding: 12,
     overflow: 'hidden',
   },
+  certs: { backgroundColor: colors.primary },
   tip: { borderRadius: 26, backgroundColor: colors.primaryDeep, padding: 20, flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   tipIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
   tipLabel: { marginBottom: 4, color: colors.gold, fontFamily: fonts.display, fontSize: 12 },
