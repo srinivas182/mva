@@ -89,3 +89,13 @@ From the sprint plan (S25, Scale), with the agreements of 25 Dec 2026:
   - data-processing terms with every processor
   - register two WhatsApp templates
 - Tests: `Identity/AccountDeletionTest` (+1), `Identity/RetentionTest`.
+
+### 25D — Running-cost estimate and clean import files (done)
+- **HQ → Economics → "Running costs, years 1 to 3":** worked out live from the rates and estimates on the page, following the agreed plan (year 1 free, year 2 a minimal fee, year 3 an increase). Measured usage replaces estimates once 20 or more students are active.
+- **Defaults:**
+  - about ₹32 per student per month (AI ₹22.29, video ₹5.20, messages ₹1.78, servers ₹3)
+  - year 1 (5,000 students, free) costs HQ about **₹19.4 lakh**
+  - years 2 and 3 show surpluses at ₹99 and ₹199 with 60% paying
+  - Levers, with AI first, and what is not included: `docs/ops/running-costs.md`.
+- **Import templates:** HQ → Admission downloads closing-ranks and marks-to-rank CSV templates, with example rows to replace with official figures (`resources/import-templates`). The closing-rank import now reports skipped lines.
+- Tests: `Ops/RunningCostsTest` (plan and templates).

@@ -78,7 +78,64 @@ const GROUPS: { title: string; fields: [string, string][] }[] = [
     },
 ];
 
-export default function Economics({ assumptions, result: r, rates }: Props) {
+type PlanYear = {
+    year: number;
+    students: number;
+    price_inr: number;
+    per_student: Record<string, number>;
+    per_student_total: number;
+    month_bill: number;
+    month_income: number;
+    month_gap: number;
+    year_gap: number;
+};
+
+const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+
+/** Sprint 25D: what years 1–3 cost and what fees bring in, from the rates and estimates on this page. */
+function PlanSection({ plan }: { plan: { assumptions: { ai_large_share: number; paying_share: number }; years: PlanYear[] } }) {
+    return (
+        <Section
+            title="Running costs, years 1 to 3"
+            description={`Year 1 free for target colleges, year 2 a minimal fee, year 3 an increase. AI: ${Math.round(plan.assumptions.ai_large_share * 100)}% of tokens on the large model (doubts), the rest on the small one (tips, routine). Paying share in years 2–3: ${Math.round(plan.assumptions.paying_share * 100)}%.`}
+        >
+            <table className="w-full text-sm">
+                <thead>
+                    <tr className="text-muted-foreground text-left">
+                        <th className="py-1">Year</th>
+                        <th>Students</th>
+                        <th>Fee / month</th>
+                        <th>Cost / student / month</th>
+                        <th>Monthly bill</th>
+                        <th>Fees in (net)</th>
+                        <th>HQ funds / year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {plan.years.map((y) => (
+                        <tr key={y.year} className="border-t">
+                            <td className="py-1">{y.year}</td>
+                            <td>{y.students.toLocaleString('en-IN')}</td>
+                            <td>{y.price_inr ? inr(y.price_inr) : 'Free'}</td>
+                            <td
+                                title={Object.entries(y.per_student)
+                                    .map(([k, v]) => `${k} ₹${v}`)
+                                    .join(', ')}
+                            >
+                                {inr(y.per_student_total)}
+                            </td>
+                            <td>{inr(y.month_bill)}</td>
+                            <td>{inr(y.month_income)}</td>
+                            <td>{y.year_gap > 0 ? inr(y.year_gap) : `Surplus ${inr(-y.year_gap)}`}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </Section>
+    );
+}
+
+export default function Economics({ assumptions, result: r, rates, plan }: Props & { plan: Parameters<typeof PlanSection>[0]['plan'] }) {
     const form = useForm<Record<string, number>>(assumptions);
     const rateForm = useForm<Rates>(rates);
     const below50 = r.examples.find((e) => e.pct === 50);
@@ -217,6 +274,7 @@ export default function Economics({ assumptions, result: r, rates }: Props) {
                 </form>
             </Section>
 
+            <PlanSection plan={plan} />
             <Section title="Measured usage" description="Counted automatically: AI tokens, messages, video data, voice, presenter and rendering.">
                 {r.measured.breakdown.length === 0 ? (
                     <p className="text-muted-foreground text-sm">Nothing measured yet. Usage appears here as soon as services are used.</p>

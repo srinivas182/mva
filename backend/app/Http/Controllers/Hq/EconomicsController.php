@@ -20,6 +20,7 @@ class EconomicsController extends Controller
             'assumptions' => $economics->assumptions(),
             'result' => $economics->calculate(),
             'rates' => $rates->all(),
+            'plan' => $economics->plan(), // Sprint 25D: years 1–3
         ]);
     }
 

@@ -118,4 +118,63 @@ class UnitEconomics
             'breakdown' => $breakdown,
         ];
     }
+
+    /**
+     * Sprint 25D: the three-year plan agreed on 25 Dec 2026 (year 1 free for target colleges, year 2
+     * a minimal fee, year 3 an increase). Per year: students, cost per student per month by line,
+     * the monthly bill, what fees bring in after GST, gateway and refunds, and the gap HQ funds.
+     * AI is a blend: the large model for doubts and explanations, the small model for tips and
+     * routine personalisation ("ai_large_share" of the tokens).
+     */
+    public const PLAN = [
+        'ai_large_share' => 0.2,
+        'ai_large' => 'claude-sonnet-5-5',
+        'ai_small' => 'claude-haiku-5-5',
+        'paying_share' => 0.6,
+        'years' => [
+            ['year' => 1, 'students' => 5000, 'price_inr' => 0, 'servers_inr_month' => 15000],
+            ['year' => 2, 'students' => 20000, 'price_inr' => 99, 'servers_inr_month' => 45000],
+            ['year' => 3, 'students' => 60000, 'price_inr' => 199, 'servers_inr_month' => 120000],
+        ],
+    ];
+
+    public function planAssumptions(): array
+    {
+        return array_replace_recursive(self::PLAN, (array) AppSetting::get('economics.plan', []));
+    }
+
+    public function plan(?array $p = null): array
+    {
+        $p ??= $this->planAssumptions();
+        $a = $this->assumptions();
+        $r = $this->rates->all();
+        $tokens = fn (string $model) => isset($r['ai'][$model]) ? ($a['ai_tokens_in'] / 1e6 * $r['ai'][$model]['in'] + $a['ai_tokens_out'] / 1e6 * $r['ai'][$model]['out']) * $r['usd_inr'] : 0.0;
+        $ai = $p['ai_large_share'] * $tokens($p['ai_large']) + (1 - $p['ai_large_share']) * $tokens($p['ai_small']);
+        $messages = $a['whatsapp_auth'] * $r['message']['whatsapp_auth'] + $a['whatsapp_utility'] * $r['message']['whatsapp_utility'] + $a['sms'] * $r['message']['sms'];
+        $video = $a['video_gb'] * $a['video_inr_per_gb'];
+        $production = $this->measured()['production_year'] / 12;
+
+        $years = [];
+        foreach ($p['years'] as $y) {
+            $students = max(1, (int) $y['students']);
+            $lines = [
+                'ai' => $ai, 'video' => $video, 'messages' => $messages,
+                'servers' => $y['servers_inr_month'] / $students, 'team' => $a['team_inr_month'] / $students, 'production' => $production / $students,
+            ];
+            $perStudent = array_sum($lines);
+            $price = (float) $y['price_inr'];
+            $net = $price / (1 + $a['gst_pct'] / 100);
+            $perPayer = $net * (1 - $a['refunds_pct'] / 100) - $price * $a['gateway_pct'] / 100;
+            $income = $price > 0 ? $perPayer * $students * $p['paying_share'] : 0.0;
+            $bill = $perStudent * $students;
+            $years[] = [
+                'year' => (int) $y['year'], 'students' => $students, 'price_inr' => $price,
+                'per_student' => array_map(fn ($v) => round($v, 2), $lines), 'per_student_total' => round($perStudent, 2),
+                'month_bill' => (int) round($bill), 'month_income' => (int) round($income), 'month_gap' => (int) round($bill - $income),
+                'year_gap' => (int) round(12 * ($bill - $income)),
+            ];
+        }
+
+        return ['assumptions' => $p, 'years' => $years];
+    }
 }

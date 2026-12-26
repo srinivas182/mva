@@ -285,6 +285,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::delete('admission/events/{event}', [AdmissionController::class, 'deleteEvent'])->name('admission.events.destroy');
     Route::post('admission/closing', [AdmissionController::class, 'importClosing'])->name('admission.closing');
     Route::post('admission/curves', [AdmissionController::class, 'importCurve'])->name('admission.curves');
+    Route::get('admission/templates/{name}', [AdmissionController::class, 'template'])->name('admission.template'); // Sprint 25D
     Route::post('admission/scholarships', [AdmissionController::class, 'saveScholarship'])->name('admission.scholarships.store');
     Route::post('admission/scholarships/{scholarship}', [AdmissionController::class, 'saveScholarship'])->name('admission.scholarships.update');
     Route::post('admission/talent', [AdmissionController::class, 'saveTalent'])->name('admission.talent.store');
