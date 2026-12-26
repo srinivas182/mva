@@ -63,6 +63,77 @@ From the sprint plan (S24, Scale), with the agreements of 25 Dec 2026:
 - **24G** Engine visuals, set 4
 - **24H** End review and learner walkthrough
 
+## End-of-sprint review (27 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| Kannada alongside English in the app | Built: 24A (#127). Language switch, English fallback, the first-run path in Kannada (166 of 1,428 strings). The rest fills through the 24D run, then expert review |
+| Languages HQ adds later, with content generated in them | Built: 24D (#130). HQ → Languages: add, coverage, AI drafts of app words, questions and lessons, editing, publishing (`LanguagesTest`) |
+| Tap any term for its Kannada meaning | Built: 24B (#128). Approved glossary words, with the English exam word; no tap help in the CBT |
+| Lessons switch language mid-scene | Built: 24B. Captions change from the current scene on |
+| CBT bilingual as NTA prints it; JEE Advanced English | Built: 24C (#129) (`BilingualPaperTest`) |
+| Kannada AI voice for the video set | Built: 24E (#131), **switched off** until Srini says yes (about ₹1.17 per minute, shown in HQ → Media) |
+| MP4 export for low-end phones | Built: 24E. Videos already carry a 240–720p ladder; the app now plays them ("Watch as a video"), stepping down on a weak signal |
+| iOS build ready | Built: 24F (#132). Store release waits for the Apple account (`docs/release/ios.md`) |
+| Accessibility audit | Built: 24F. Roles, font scaling and contrast are tested in the app suite; answers marked by symbol as well as colour |
+| Remaining engine visuals | Built: 24G (#133). Ten Biology specimens; the planned Biology set is complete |
+
+### Where MVA stands against the leaders
+- **PW's Kannada batches** are paid and live in the teacher's voice; the app around them is English. In MVA the screens, tips, captions and question view are in Kannada, free, with English one tap away for the exam word.
+- **NTA's bilingual booklet** is matched in MVA's mocks ("View in", English final), so a Kannada-medium student practises reading the paper as it will be on the day.
+- **A new language** costs leaders new batches and teachers; at MVA it is an HQ page, AI drafts and a review.
+- **Low-end phones:** the lesson plays as 3D, as captions or as an adaptive video down to 240p.
+- **Accessibility:** tested in code on every build, where most edtech apps claim it but never test it.
+
+### Learning lens
+- **Learn in Kannada, answer in English:** a concept can be understood in Kannada (captions, notes, tips), and the English exam word sits beside it at every tap.
+- **Every question type in both languages:** single, multiple-correct, numerical, matching, assertion-reason and passage questions all show the Kannada version, in practice and in the CBT. Marking is on the letter, so language never changes a score.
+- **Still open:**
+  - 88% of app strings still need the HQ translation run and an expert's review
+  - Kannada question and lesson content follows the same run
+  - Kannada voice needs Srini's yes
+
+### Learner promises
+- **Adaptive toughness:** unchanged in every language. The depth ladder and the stretch questions do not depend on the language shown.
+- **Cheering:** Today, Gargi's lines and the countdown read in Kannada; server messages follow the app's language where a Kannada version exists.
+- **Morning and night tips:** they arrive in the profile's language once the tips' Kannada is drafted. "Exam words to know" comes from the glossary words in the student's weak chapters.
+
+### Gap scorecard
+0–10: how well a rural student with no coaching is served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| Kannada only in the teacher's voice | 3 | 8 | Kannada app screens and switch; the rest via the HQ run (12% today) |
+| No bridge from Kannada understanding to English exam terms | 2 | 9 | Tap any term: the Kannada meaning plus "In the exam paper: …" |
+| Mocks in English only | 3 | 8 | Bilingual CBT as NTA prints it, English final (questions translated by the HQ run) |
+| A new language means new batches and teachers | 2 | 8 | HQ-added languages with AI drafts, coverage, editing and publishing |
+| Low-end phones stall on streams | 4 | 8 | Adaptive video down to 240p; Kannada voice when approved |
+| Accessibility claimed, not tested | 3 | 8 | Roles, font scaling and contrast tested on every build; colour-blind-safe answers |
+| Flat Biology diagrams | 4 | 9 | All four engine sets done; the last ten interactive |
+| **Average** | **3.0** | **8.3** | |
+
+### Learner walkthrough
+Walked on 27 Dec 2026 in the app's web build (phone 390 × 844) against the sandbox. Ravi (NEET and JEE) switched the app to Kannada. The sandbox had demo glossary words, one lesson with Kannada narration, and one question with a Kannada version. Screenshots are in `docs/sprints/walkthroughs/sprint-24/`. Specimens were checked in the engine (`docs/design/specimens-sprint-24.png`).
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| Sign-in in Kannada | Ravi | 7 | The browser drew Kannada in a fallback font, small and thin | Bundled Noto Sans Kannada (Open Font License) covers Kannada letters inside the brand fonts, sized up; phones use the system's Noto Kannada | 9 |
+| Language switch in Me | Ravi | 9 | – | – | 9 |
+| Today in Kannada | Ravi | 7 | Date in English ("Sunday, 27 December"); Kannada small | Date in Kannada (ಭಾನುವಾರ, 27 ಡಿಸೆಂಬರ್); the font fix | 9 |
+| Learn and Practise tabs | Ravi | 9 | – | – | 9 |
+| Tap a term (question of the day) | Ravi | 9 | – | – | 9 |
+| Lesson captions in Kannada | Ravi | 7 | Kannada captions at the English size were hard to read | Kannada captions larger with more line space | 9 |
+| Lesson language switch | Ravi | 9 | – | – | 9 |
+| **Average** | | **8.1** | | | **9.0** |
+
+Still to improve (all 9):
+- Most app strings, questions and lessons get their Kannada from the HQ run after deployment. A native Kannada teacher should review it before launch.
+- Kannada voice waits for Srini's yes in HQ → Media.
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 24 rows marked Built, plus the running totals row.
+
 ## Sources
 - PW Kannada batches and OTT courses: https://www.pw.live/kseab/exams/mission-100-neet-kannada-crash-course-2027, https://www.pw.live/state-prep/exams/pw-launches-kannada-ott-courses-for-neet-kcet-and-karnataka-board, https://www.pw.live/state-prep/exams/mission-100-neet-kannada-2026-crash-course
 - NEET languages, bilingual booklets and 2026 language registrations: https://www.pw.live/news/neet-ug-2026-languages-list-nta-notification, https://www.pw.live/neet/exams/neet-2026-results-is-regioal-language-neet-participation-shrinking, https://www.careers360.com/question-which-all-languages-is-neet-conducted-in

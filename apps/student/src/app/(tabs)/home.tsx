@@ -80,7 +80,7 @@ const Sun = () => (
 
 /** Today, as in the approved mock-up. Lessons open from here; practice and revision open the Practise tab. */
 export default function Home() {
-  const { api, student, mode } = useSession();
+  const { api, student, mode, lang } = useSession();
   const [day, setDay] = useState<PlanDay | null>(null);
   const [strong, setStrong] = useState<{ n: number; of: number } | null>(null);
   const [tipTime, setTipTime] = useState<string | null>(null);
@@ -180,7 +180,7 @@ export default function Home() {
   const current = day?.tasks.find((x) => x.status === 'planned' && (x.kind !== 'lesson' || !!x.lesson_id)) ?? null;
   const done = day?.tasks.filter((x) => x.status === 'done').length ?? 0;
   const weekMinutes = day?.week.reduce((n, d) => n + d.done, 0) ?? 0;
-  const dateLine = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dateLine = new Date().toLocaleDateString(lang === 'kn' ? 'kn-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
   const open = (task: PlanTask) => {
     if (task.kind === 'lesson') {

@@ -193,6 +193,7 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | 21 | 4.3 | 8.2 | 9.0 (8.1 before fixes) |
 | 22 | 3.3 | 8.3 | 9.0 (8.3 before fixes) |
 | 23 | 2.7 | 8.3 | 9.0 (8.1 before fixes) |
+| 24 | 3.0 | 8.3 | 9.0 (8.1 before fixes) |
 
 ## Sprint 18
 | Leaders do | Their gap | Our recommendation | Status |
