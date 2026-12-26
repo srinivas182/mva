@@ -69,6 +69,7 @@ export function AppSidebar() {
     if (college) items.push({ title: 'Code and poster', url: '/partner/codes', icon: QrCode });
     if (can?.partner) items.push({ title: can?.sponsor ? 'Bulk seats' : 'Seats', url: '/partner/seats', icon: Ticket });
     if (college) items.push({ title: 'Batches', url: '/partner/batches', icon: School });
+    if (college) items.push({ title: 'Principal report', url: '/partner/report', icon: ClipboardCheck });
     if (college) items.push({ title: 'Mentors', url: '/partner/mentors', icon: HeartHandshake });
     if (college && can?.partnerMoney) items.push({ title: 'Payouts', url: '/partner/payouts', icon: Wallet });
     if (can?.partnerMoney) items.push({ title: 'Team', url: '/partner/team', icon: UserCog });
