@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { birthYears, friendlyTime, newInstallId, nextTrack, normalisePhone, routeFor, secondsLeft } from './rules.ts';
+import { birthYears, friendlyTime, goodPin, idleLimitMs, newInstallId, nextTrack, normalisePhone, routeFor, secondsLeft } from './rules.ts';
 
 test('phone numbers follow the server rule', () => {
   assert.equal(normalisePhone('+91 98765-43210'), '9876543210');
@@ -34,4 +34,15 @@ test('helpers for forms and timers', () => {
   assert.equal(friendlyTime('00:05'), '12:05 am');
   assert.equal(nextTrack('both', ['neet']), 'jee');
   assert.equal(nextTrack('jee', ['jee']), null);
+});
+
+test('shared tablets lock sooner than labs, never during a scored test, and easy PINs are refused', () => {
+  assert.equal(idleLimitMs('own', '/home'), Number.POSITIVE_INFINITY);
+  assert.equal(idleLimitMs('family', '/home'), 5 * 60_000);
+  assert.equal(idleLimitMs('lab', '/practice'), 10 * 60_000);
+  assert.equal(idleLimitMs('lab', '/exam'), 30 * 60_000);
+  assert.ok(goodPin('4826'));
+  assert.ok(!goodPin('1234'));
+  assert.ok(!goodPin('482'));
+  assert.ok(!goodPin('48a6'));
 });

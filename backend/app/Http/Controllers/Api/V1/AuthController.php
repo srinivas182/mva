@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Services\Identity\DeviceService;
 use App\Services\Identity\OtpService;
 use App\Services\Identity\Phone;
+use App\Services\Identity\SharedDevices;
 use App\Services\Messaging\Messenger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -73,6 +74,8 @@ class AuthController extends Controller
             'challenge_id' => ['required', 'integer'],
             'code' => ['required', 'string', 'regex:/^\d{6}$/'],
             'switch_device' => ['boolean'],
+            'shared' => ['boolean'], // Sprint 23F: joining a shared tablet (needs a 4-digit PIN)
+            'pin' => ['required_if:shared,true', 'nullable', 'string'],
         ]);
         $device = $this->device($request);
         $challenge = OtpChallenge::query()->whereKey($data['challenge_id'])->where('device_uid', $device['uid'])->first();
@@ -80,6 +83,24 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['code' => 'This code has expired. Ask for a new one.']);
         }
         $otp->verify($challenge, $data['code']);
+
+        if ($data['shared'] ?? false) {
+            [$student, $joined] = DB::transaction(function () use ($challenge, $device, $data) {
+                $student = Student::firstOrCreate(['phone' => $challenge->phone]);
+                if ($student->wasRecentlyCreated) {
+                    AuditLog::record('student.registered', $student, [], 'student', $student->id);
+                }
+                $joined = app(SharedDevices::class)->join($student, $device, (string) $data['pin']);
+                $challenge->update(['consumed_at' => now()]);
+
+                return [$student, $joined];
+            });
+
+            return response()->json([
+                'token' => $joined['token'], 'student' => self::profile($student->fresh()),
+                'device' => ['id' => null, 'kind' => 'shared', 'can_download' => true], 'mode' => 'family',
+            ]);
+        }
 
         $result = DB::transaction(function () use ($challenge, $device, $data, $devices) {
             $student = Student::firstOrCreate(['phone' => $challenge->phone]);
@@ -105,7 +126,7 @@ class AuthController extends Controller
         $device = DeviceService::current($student);
 
         return response()->json([
-            'student' => self::profile($student), 'switches_left' => $devices->switchesLeft($student),
+            'student' => self::profile($student), 'switches_left' => $devices->switchesLeft($student), 'mode' => SharedDevices::mode($student),
             'device' => $device ? ['id' => $device->id, 'kind' => $device->kind, 'model' => $device->model] : null,
         ]);
     }
@@ -121,6 +142,58 @@ class AuthController extends Controller
         AuditLog::record('student.signed_out', $student, [], 'student', $student->id);
 
         return response()->json(['ok' => true]);
+    }
+
+    // ---- Sprint 23F: shared tablets and college labs ----
+
+    public function sharedMembers(Request $request, SharedDevices $shared): JsonResponse
+    {
+        return response()->json(['members' => $shared->members($this->device($request)['uid'])]);
+    }
+
+    public function sharedSwitch(Request $request, SharedDevices $shared): JsonResponse
+    {
+        $data = $request->validate(['member_id' => ['required', 'integer'], 'pin' => ['required', 'string', 'max:8']]);
+        $r = $shared->switchTo($this->device($request)['uid'], (int) $data['member_id'], $data['pin']);
+
+        return response()->json(['token' => $r['token'], 'student' => self::profile($r['student']), 'mode' => 'family']);
+    }
+
+    public function sharedLeave(Request $request, SharedDevices $shared): JsonResponse
+    {
+        return response()->json(['ok' => $shared->leave($request->user())]);
+    }
+
+    public function labCheck(Request $request, SharedDevices $shared): JsonResponse
+    {
+        $request->validate(['lab_code' => ['required', 'string', 'max:16']]);
+        $r = $shared->checkLab($request->input('lab_code'));
+        if (! $r) {
+            throw ValidationException::withMessages(['lab_code' => __('shared.lab_code')]);
+        }
+
+        return response()->json($r);
+    }
+
+    public function labSignIn(Request $request, SharedDevices $shared): JsonResponse
+    {
+        $data = $request->validate(['lab_code' => ['required', 'string', 'max:16'], 'pin' => ['required', 'string', 'max:8']]);
+        $r = $shared->labSignIn($data['lab_code'], $this->phone($request), $data['pin'], $this->device($request));
+
+        return response()->json(['token' => $r['token'], 'student' => self::profile($r['student']), 'mode' => 'lab', 'college' => $r['college'], 'expires_in' => SharedDevices::LAB_HOURS * 3600]);
+    }
+
+    public function labState(Request $request, SharedDevices $shared): JsonResponse
+    {
+        return response()->json($shared->labState($request->user()));
+    }
+
+    public function labPin(Request $request, SharedDevices $shared): JsonResponse
+    {
+        $data = $request->validate(['partner_id' => ['required', 'integer'], 'pin' => ['required', 'string', 'max:8']]);
+        abort_if(SharedDevices::mode($request->user()) === 'lab', 403, __('shared.own_phone'));
+
+        return response()->json($shared->setLabPin($request->user(), (int) $data['partner_id'], $data['pin']));
     }
 
     public static function profile(Student $s): array

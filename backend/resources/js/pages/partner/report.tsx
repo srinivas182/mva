@@ -35,7 +35,9 @@ function Kpi({ value, label }: { value: string | number; label: string }) {
 }
 
 /** Sprint 23D: the principal's dashboard: learning across the college, and a one-page monthly report to print. */
-export default function PrincipalReport({ report: r }: { report: Report }) {
+type Lab = { code: string | null; computers: number; week: number };
+
+export default function PrincipalReport({ report: r, lab }: { report: Report; lab: Lab }) {
     const max = Math.max(1, ...r.weeks.map((w) => w.per_active));
     const shift = (n: number) => {
         const [y, m] = r.month_key.split('-').map(Number);
@@ -124,6 +126,28 @@ export default function PrincipalReport({ report: r }: { report: Report }) {
                 <p className="text-sm">
                     Question of the day: {r.qotd.days} days{r.qotd.answer_rate !== null ? `, ${r.qotd.answer_rate}% answered` : ''}.
                 </p>
+            </Section>
+            <Section
+                title="College lab computers"
+                description="Students sign in on a lab computer with this code, their mobile number and the lab PIN they set in their own app (Me → College lab). Lab sign-ins end after 10 quiet minutes or 3 hours, never download, and never open wellbeing."
+            >
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                    <span className="rounded-md border px-3 py-1 font-mono text-base tracking-wider">{lab.code}</span>
+                    <span>
+                        {lab.computers} {lab.computers === 1 ? 'computer' : 'computers'} used · {lab.week} lab{' '}
+                        {lab.week === 1 ? 'sign-in' : 'sign-ins'} this week
+                    </span>
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                            if (window.confirm('Make a new lab code? The old code stops working at once.'))
+                                router.post('/partner/report/lab-code', {}, { preserveScroll: true });
+                        }}
+                    >
+                        Make a new code
+                    </Button>
+                </div>
             </Section>
         </Page>
     );

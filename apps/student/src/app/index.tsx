@@ -5,7 +5,9 @@ import { useSession } from '@/lib/session';
 
 /** Start: signed out → sign in; signed in → wherever the server says comes next. */
 export default function Start() {
-  const { ready, student } = useSession();
+  const { ready, student, mode } = useSession();
   if (!ready) return <Loading />;
-  return <Redirect href={student ? routeFor(student.next) : '/sign-in'} />;
+  // Sprint 23F: a shared tablet opens on "Who is studying?"; a lab computer on the lab sign-in.
+  const signedOut = mode === 'family' ? '/shared' : mode === 'lab' ? '/college-lab' : '/sign-in';
+  return <Redirect href={student ? routeFor(student.next) : signedOut} />;
 }

@@ -43,10 +43,24 @@ export interface StudentProfile {
   expert?: boolean;
 }
 
+/** Sprint 23F: the student's own phone, a shared tablet at home, or a college lab computer. */
+export type DeviceMode = 'own' | 'family' | 'lab';
+
 export interface SignInResult {
   token: string;
   student: StudentProfile;
-  device: { id: number; kind: 'phone' | 'web'; can_download: boolean };
+  device: { id: number | null; kind: 'phone' | 'web' | 'shared'; can_download: boolean };
+  mode?: DeviceMode;
+}
+
+export interface SharedMember {
+  id: number;
+  name: string;
+  locked: boolean;
+}
+
+export interface LabState {
+  colleges: { id: number; name: string; pin_set: boolean }[];
 }
 
 export interface PrivacyNotice {
@@ -1456,18 +1470,35 @@ export function createApiClient(
         channel,
       }),
     /** A 409 ApiError with code "device_switch_needed" means: ask, then call again with switchDevice. */
-    verifyOtp: (challengeId: number, code: string, device: DeviceInfo, switchDevice = false) =>
+    verifyOtp: (challengeId: number, code: string, device: DeviceInfo, switchDevice = false, sharedPin?: string) =>
       call<SignInResult>('POST', '/auth/verify', {
         challenge_id: challengeId,
         code,
         device,
         switch_device: switchDevice,
+        ...(sharedPin ? { shared: true, pin: sharedPin } : {}),
       }),
+    // Sprint 23F: shared tablets and college lab computers.
+    sharedMembers: (device: DeviceInfo) => call<{ members: SharedMember[] }>('POST', '/auth/shared/members', { device }),
+    sharedSwitch: (device: DeviceInfo, memberId: number, pin: string) =>
+      call<{ token: string; student: StudentProfile; mode: DeviceMode }>('POST', '/auth/shared/switch', { device, member_id: memberId, pin }),
+    sharedLeave: () => call<{ ok: boolean }>('POST', '/auth/shared/leave'),
+    labCheck: (labCode: string) => call<{ college: string }>('POST', '/auth/lab/check', { lab_code: labCode }),
+    labSignIn: (labCode: string, phone: string, pin: string, device: DeviceInfo) =>
+      call<{ token: string; student: StudentProfile; mode: DeviceMode; college: string; expires_in: number }>('POST', '/auth/lab/sign-in', {
+        lab_code: labCode,
+        phone,
+        pin,
+        device,
+      }),
+    labState: () => call<LabState>('GET', '/lab'),
+    setLabPin: (partnerId: number, pin: string) => call<LabState>('PUT', '/lab/pin', { partner_id: partnerId, pin }),
     me: () =>
       call<{
         student: StudentProfile;
         switches_left: number;
         device: { id: number; kind: string; model: string | null } | null;
+        mode?: DeviceMode;
       }>('GET', '/me'),
     logout: () => call<{ ok: true }>('POST', '/auth/logout'),
     notice: () => call<PrivacyNotice>('GET', '/consent/notice'),

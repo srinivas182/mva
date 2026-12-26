@@ -80,7 +80,7 @@ const Sun = () => (
 
 /** Today, as in the approved mock-up. Lessons open from here; practice and revision open the Practise tab. */
 export default function Home() {
-  const { api, student } = useSession();
+  const { api, student, mode } = useSession();
   const [day, setDay] = useState<PlanDay | null>(null);
   const [strong, setStrong] = useState<{ n: number; of: number } | null>(null);
   const [tipTime, setTipTime] = useState<string | null>(null);
@@ -298,7 +298,7 @@ export default function Home() {
           </View>
         </View>
       ) : null}
-      {day && !day.checked_in ? (
+      {day && !day.checked_in && mode !== 'lab' ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/wellbeing')} style={styles.tip}>
           <View style={styles.flex}>
             <Text style={styles.tipLabel}>{t.wellbeing.open}</Text>

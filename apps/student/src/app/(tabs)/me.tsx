@@ -26,7 +26,7 @@ import { fonts } from '@/lib/theme';
 
 /** Me: who is signed in, lessons on this phone, the mobile-data switch, and signing out of this phone. */
 export default function Me() {
-  const { api, student, signOut } = useSession();
+  const { api, student, signOut, mode } = useSession();
   const [exam, setExam] = useState<string | null>(null);
   const [items, setItems] = useState<DownloadMeta[]>(() => listDownloads());
   const [mobileData, setMobileData] = useState(false);
@@ -151,11 +151,44 @@ export default function Me() {
         <Lead muted>{t.admission.lead}</Lead>
         <Button title={t.admission.open} kind="secondary" onPress={() => router.push('/admission')} />
       </Card>
-      <Card>
-        <Label>{t.wellbeing.title}</Label>
-        <Lead muted>{t.wellbeing.lead}</Lead>
-        <Button title={t.wellbeing.open} kind="secondary" onPress={() => router.push('/wellbeing')} />
-      </Card>
+      {mode === 'family' ? (
+        <Card>
+          <Label>{t.shared.meTitle}</Label>
+          <Lead muted>{t.shared.meLead}</Lead>
+          <Button title={t.shared.switch} onPress={() => signOut()} />
+          <Lead muted>{t.shared.leaveLead}</Lead>
+          <Button
+            title={t.shared.leave}
+            kind="link"
+            onPress={() =>
+              api.sharedLeave().then(
+                () => signOut(),
+                () => undefined,
+              )
+            }
+          />
+        </Card>
+      ) : null}
+      {mode === 'lab' ? (
+        <Card>
+          <Label>{t.collegeLab.meTitle}</Label>
+          <Lead muted>{t.collegeLab.meLead}</Lead>
+          <Button title={t.me.signOut} onPress={() => signOut()} />
+        </Card>
+      ) : (
+        <Card>
+          <Label>{t.wellbeing.title}</Label>
+          <Lead muted>{t.wellbeing.lead}</Lead>
+          <Button title={t.wellbeing.open} kind="secondary" onPress={() => router.push('/wellbeing')} />
+        </Card>
+      )}
+      {mode === 'own' ? (
+        <Card>
+          <Label>{t.collegeLab.pinTitle}</Label>
+          <Lead muted>{t.collegeLab.pinLead}</Lead>
+          <Button title={t.admission.open} kind="secondary" onPress={() => router.push('/lab-pin')} />
+        </Card>
+      ) : null}
       <MentorCard />
       <SponsorThanksCard />
       <CollegeCard />
@@ -329,7 +362,7 @@ export default function Me() {
                 title={t.me.signOutConfirm}
                 onPress={async () => {
                   await signOut();
-                  router.replace('/sign-in');
+                  if (mode === 'own') router.replace('/sign-in');
                 }}
               />
             </View>

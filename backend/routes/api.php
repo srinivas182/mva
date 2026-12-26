@@ -44,11 +44,19 @@ Route::prefix('auth')->name('api.auth.')->middleware('throttle:auth')->group(fun
     Route::post('otp', [AuthController::class, 'requestOtp'])->name('otp');
     Route::post('otp/{challenge}/resend', [AuthController::class, 'resend'])->name('resend');
     Route::post('verify', [AuthController::class, 'verify'])->name('verify');
+    // Sprint 23F: shared tablets (switch with a PIN) and college lab computers.
+    Route::post('shared/members', [AuthController::class, 'sharedMembers'])->name('shared.members');
+    Route::post('shared/switch', [AuthController::class, 'sharedSwitch'])->middleware('throttle:10,1')->name('shared.switch');
+    Route::post('lab/check', [AuthController::class, 'labCheck'])->middleware('throttle:10,1')->name('lab.check');
+    Route::post('lab/sign-in', [AuthController::class, 'labSignIn'])->middleware('throttle:10,1')->name('lab.sign_in');
 });
 
 Route::middleware(['auth:sanctum', 'student'])->name('api.')->group(function () {
     Route::get('me', [AuthController::class, 'me'])->name('me');
     Route::post('auth/logout', [AuthController::class, 'logout'])->middleware('throttle:auth')->name('auth.logout');
+    Route::post('auth/shared/leave', [AuthController::class, 'sharedLeave'])->middleware('throttle:auth')->name('auth.shared.leave');
+    Route::get('lab', [AuthController::class, 'labState'])->name('lab.state');
+    Route::put('lab/pin', [AuthController::class, 'labPin'])->middleware('throttle:10,1')->name('lab.pin');
 
     Route::get('consent/notice', [ConsentController::class, 'notice'])->name('consent.notice');
     Route::get('consent', [ConsentController::class, 'status'])->name('consent.status');
@@ -249,7 +257,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('groups')->name
 });
 
 // Sprint 12A/B: wellbeing (private to the student), Saathi and call-backs.
-Route::middleware(['auth:sanctum', 'student:consented'])->prefix('wellbeing')->name('api.wellbeing.')->controller(WellbeingController::class)->group(function () {
+Route::middleware(['auth:sanctum', 'student:consented', 'own-device'])->prefix('wellbeing')->name('api.wellbeing.')->controller(WellbeingController::class)->group(function () {
     Route::get('/', 'show')->name('show');
     Route::post('checkin', 'checkin')->middleware('throttle:20,1')->name('checkin');
     Route::post('light', 'light')->name('light');
