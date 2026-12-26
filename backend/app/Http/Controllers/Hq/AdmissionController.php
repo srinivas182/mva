@@ -7,6 +7,7 @@ use App\Models\AdmissionEvent;
 use App\Models\AppSetting;
 use App\Models\AuditLog;
 use App\Models\ClosingRank;
+use App\Models\Scholarship;
 use App\Models\ScoreRank;
 use App\Services\Admission\Certificates;
 use App\Services\Admission\Predictor;
@@ -32,6 +33,7 @@ class AdmissionController extends Controller
             'events' => AdmissionEvent::query()->orderByDesc('year')->orderBy('guide')->orderBy('starts_on')->limit(300)->get()
                 ->map(fn (AdmissionEvent $e) => $e->only(['id', 'guide', 'step', 'year', 'note', 'source_url', 'verified']) + ['starts_on' => $e->starts_on->toDateString(), 'ends_on' => $e->ends_on?->toDateString()]),
             'closing' => ClosingRank::query()->selectRaw('counselling, year, count(*) as n, max(is_demo) as demo')->groupBy('counselling', 'year')->orderByDesc('year')->get(),
+            'scholarships' => Scholarship::query()->orderBy('name')->get(),
             'curves' => ScoreRank::query()->selectRaw('exam, year, count(*) as n, max(is_demo) as demo')->groupBy('exam', 'year')->orderByDesc('year')->get(),
         ]);
     }
@@ -122,5 +124,37 @@ class AdmissionController extends Controller
         AuditLog::record('admission.curve_import', null, ['exam' => $d['exam'], 'year' => $d['year'], 'rows' => $rows->count()], 'user', $request->user()->id);
 
         return back()->with('success', "Imported {$rows->count()} marks-to-rank points.");
+    }
+
+    /** 22D: add or edit a scholarship (official portal links only). */
+    public function saveScholarship(Request $request, ?Scholarship $scholarship = null): RedirectResponse
+    {
+        $q = config('certificates.questions');
+        $d = $request->validate([
+            'name' => ['required', 'string', 'max:160'],
+            'provider' => ['required', 'string', 'max:120'],
+            'link' => ['required', 'url:https', 'max:255', function ($attr, $value, $fail) {
+                $host = (string) parse_url((string) $value, PHP_URL_HOST);
+                if (! collect(config('admission.official_hosts'))->contains(fn ($h) => str_ends_with($host, $h))) {
+                    $fail('Use the official portal (.gov.in, .nic.in or .ac.in).');
+                }
+            }],
+            'who' => ['required', 'string', 'max:2000'],
+            'amount' => ['nullable', 'string', 'max:255'],
+            'documents' => ['nullable', 'string', 'max:2000'],
+            'rules.states' => ['nullable', 'array'], 'rules.states.*' => [Rule::in($q['state'])],
+            'rules.categories' => ['nullable', 'array'], 'rules.categories.*' => [Rule::in($q['category'])],
+            'rules.income' => ['nullable', 'array'], 'rules.income.*' => [Rule::in($q['income'])],
+            'rules.tracks' => ['nullable', 'array'], 'rules.tracks.*' => [Rule::in(['neet', 'jee'])],
+            'rules.check' => ['nullable', 'string', 'max:500'],
+            'deadline' => ['nullable', 'date'],
+            'verified' => ['boolean'],
+            'active' => ['boolean'],
+        ]);
+        $d['rules'] = array_filter((array) ($d['rules'] ?? []), fn ($v) => $v !== null && $v !== '' && $v !== []);
+        $scholarship = $scholarship ? tap($scholarship)->update($d) : Scholarship::query()->create($d);
+        AuditLog::record('admission.scholarship', $scholarship, ['name' => $d['name']], 'user', $request->user()->id);
+
+        return back()->with('success', 'Saved the scholarship.');
     }
 }

@@ -285,4 +285,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('admission')->n
     Route::get('results', 'results')->name('results');
     Route::put('results', 'saveResult')->middleware('throttle:30,1')->name('results.save');
     Route::get('predict', 'predict')->middleware('throttle:60,1')->name('predict');
+    // 22D: the scholarship finder.
+    Route::get('scholarships', 'scholarships')->name('scholarships');
+    Route::put('scholarships/{scholarship}', 'markScholarship')->middleware('throttle:60,1')->name('scholarships.mark');
 });

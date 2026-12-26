@@ -90,6 +90,119 @@ function ImportForm({ kind }: { kind: 'closing' | 'curves' }) {
     );
 }
 
+type Rules = { states?: string[]; categories?: string[]; income?: string[]; tracks?: string[]; check?: string };
+type Scholarship = {
+    id: number;
+    name: string;
+    provider: string;
+    link: string;
+    who: string;
+    amount: string | null;
+    documents: string | null;
+    rules: Rules | null;
+    deadline: string | null;
+    verified: boolean;
+    active: boolean;
+};
+const RULE_OPTIONS: Record<'states' | 'categories' | 'income' | 'tracks', string[]> = {
+    states: ['karnataka', 'other'],
+    categories: ['gm', 'sc', 'st', 'cat1', '2a', '2b', '3a', '3b'],
+    income: ['below_2_5', '2_5_to_8', '8_to_10', 'above_10'],
+    tracks: ['neet', 'jee'],
+};
+
+function ScholarshipForm({ item, onDone }: { item?: Scholarship; onDone: () => void }) {
+    const form = useForm({
+        name: item?.name ?? '',
+        provider: item?.provider ?? '',
+        link: item?.link ?? '',
+        who: item?.who ?? '',
+        amount: item?.amount ?? '',
+        documents: item?.documents ?? '',
+        rules: { states: [], categories: [], income: [], tracks: [], check: '', ...(item?.rules ?? {}) } as Required<Rules>,
+        deadline: item?.deadline ? item.deadline.slice(0, 10) : '',
+        verified: item?.verified ?? false,
+        active: item?.active ?? true,
+    });
+    const toggle = (k: keyof typeof RULE_OPTIONS, v: string) => {
+        const list = form.data.rules[k];
+        form.setData('rules', { ...form.data.rules, [k]: list.includes(v) ? list.filter((x) => x !== v) : [...list, v] });
+    };
+    return (
+        <form
+            className="bg-muted/30 grid gap-3 rounded-lg border p-3 sm:grid-cols-2"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.transform((d) => ({ ...d, deadline: d.deadline || null }));
+                form.post(item ? `/hq/admission/scholarships/${item.id}` : '/hq/admission/scholarships', { preserveScroll: true, onSuccess: onDone });
+            }}
+        >
+            {(['name', 'provider', 'link', 'amount'] as const).map((f) => (
+                <div key={f} className="grid gap-1">
+                    <Label htmlFor={`sc-${f}-${item?.id ?? 'new'}`}>
+                        {f === 'link' ? 'Official portal (.gov.in, .nic.in, .ac.in)' : f[0].toUpperCase() + f.slice(1)}
+                    </Label>
+                    <Input id={`sc-${f}-${item?.id ?? 'new'}`} value={form.data[f]} onChange={(e) => form.setData(f, e.target.value)} />
+                    {form.errors[f] ? <p className="text-destructive text-sm">{form.errors[f]}</p> : null}
+                </div>
+            ))}
+            <div className="grid gap-1 sm:col-span-2">
+                <Label htmlFor={`sc-who-${item?.id ?? 'new'}`}>Who it is for</Label>
+                <Input id={`sc-who-${item?.id ?? 'new'}`} value={form.data.who} onChange={(e) => form.setData('who', e.target.value)} />
+            </div>
+            <div className="grid gap-1 sm:col-span-2">
+                <Label htmlFor={`sc-doc-${item?.id ?? 'new'}`}>Documents</Label>
+                <Input id={`sc-doc-${item?.id ?? 'new'}`} value={form.data.documents} onChange={(e) => form.setData('documents', e.target.value)} />
+            </div>
+            {(Object.keys(RULE_OPTIONS) as (keyof typeof RULE_OPTIONS)[]).map((k) => (
+                <div key={k} className="grid gap-1">
+                    <span className="text-sm font-medium">Only for {k} (none ticked = everyone)</span>
+                    <div className="flex flex-wrap gap-3 text-sm">
+                        {RULE_OPTIONS[k].map((v) => (
+                            <label key={v} className="flex items-center gap-1">
+                                <input type="checkbox" checked={form.data.rules[k].includes(v)} onChange={() => toggle(k, v)} />
+                                {v}
+                            </label>
+                        ))}
+                    </div>
+                </div>
+            ))}
+            <div className="grid gap-1 sm:col-span-2">
+                <Label htmlFor={`sc-check-${item?.id ?? 'new'}`}>What students must check themselves (marks, gender, limits…)</Label>
+                <Input
+                    id={`sc-check-${item?.id ?? 'new'}`}
+                    value={form.data.rules.check}
+                    onChange={(e) => form.setData('rules', { ...form.data.rules, check: e.target.value })}
+                />
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor={`sc-dl-${item?.id ?? 'new'}`}>This year&apos;s deadline</Label>
+                <Input
+                    id={`sc-dl-${item?.id ?? 'new'}`}
+                    type="date"
+                    value={form.data.deadline}
+                    onChange={(e) => form.setData('deadline', e.target.value)}
+                />
+            </div>
+            <div className="flex items-center gap-4 text-sm">
+                <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={form.data.verified} onChange={(e) => form.setData('verified', e.target.checked)} />
+                    Checked on the portal
+                </label>
+                <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={form.data.active} onChange={(e) => form.setData('active', e.target.checked)} />
+                    Shown to students
+                </label>
+            </div>
+            <div className="sm:col-span-2">
+                <Button type="submit" size="sm" disabled={form.processing}>
+                    Save scholarship
+                </Button>
+            </div>
+        </form>
+    );
+}
+
 function EventForm({ guides, event, onDone }: { guides: Guide[]; event?: Event; onDone: () => void }) {
     const form = useForm({
         guide: event?.guide ?? guides[0]?.key ?? 'kea',
@@ -227,6 +340,7 @@ export default function Admission({
     events,
     closing,
     curves,
+    scholarships,
 }: {
     certificates: { students_answered: number; items: Item[] };
     overrides: Record<string, Override>;
@@ -234,7 +348,9 @@ export default function Admission({
     events: Event[];
     closing: Count[];
     curves: Count[];
+    scholarships: Scholarship[];
 }) {
+    const [schol, setSchol] = useState<number | 'new' | null>(null);
     const [open, setOpen] = useState<string | null>(null);
     const [editing, setEditing] = useState<number | 'new' | null>(null);
     const stepTitle = (g: string, s: string) => guides.find((x) => x.key === g)?.steps.find((y) => y.key === s)?.title ?? s;
@@ -342,6 +458,38 @@ export default function Admission({
                 <div className="grid gap-3">
                     <ImportForm kind="closing" />
                     <ImportForm kind="curves" />
+                </div>
+            </Section>
+            <Section
+                title="Scholarships"
+                description="Students see the ones that may fit from their answers (state, category, income, exams), and ones to check. With a deadline set, reminders go 14 and 3 days before, to the student and (with consent) the parent in Kannada."
+            >
+                <div className="mb-3">
+                    <Button size="sm" onClick={() => setSchol(schol === 'new' ? null : 'new')}>
+                        {schol === 'new' ? 'Close' : 'Add a scholarship'}
+                    </Button>
+                </div>
+                {schol === 'new' ? <ScholarshipForm onDone={() => setSchol(null)} /> : null}
+                <div className="mt-2 grid gap-2">
+                    {scholarships.map((s) => (
+                        <div key={s.id} className="rounded-xl border p-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-medium">{s.name}</span>
+                                {s.verified ? <Badge>Checked</Badge> : <Badge variant="destructive">Not checked</Badge>}
+                                {!s.active ? <Badge variant="outline">Hidden</Badge> : null}
+                                {s.deadline ? <span className="text-muted-foreground text-sm">closes {s.deadline.slice(0, 10)}</span> : null}
+                                <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setSchol(schol === s.id ? null : s.id)}>
+                                    {schol === s.id ? 'Close' : 'Edit'}
+                                </Button>
+                            </div>
+                            <p className="text-muted-foreground mt-1 text-sm">{s.provider}</p>
+                            {schol === s.id ? (
+                                <div className="mt-2">
+                                    <ScholarshipForm item={s} onDone={() => setSchol(null)} />
+                                </div>
+                            ) : null}
+                        </div>
+                    ))}
                 </div>
             </Section>
         </Page>
