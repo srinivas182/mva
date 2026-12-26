@@ -6,9 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\AdmissionEvent;
 use App\Models\AppSetting;
 use App\Models\AuditLog;
+use App\Models\ClosingRank;
+use App\Models\ScoreRank;
 use App\Services\Admission\Certificates;
+use App\Services\Admission\Predictor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -27,6 +31,8 @@ class AdmissionController extends Controller
             ])->values(),
             'events' => AdmissionEvent::query()->orderByDesc('year')->orderBy('guide')->orderBy('starts_on')->limit(300)->get()
                 ->map(fn (AdmissionEvent $e) => $e->only(['id', 'guide', 'step', 'year', 'note', 'source_url', 'verified']) + ['starts_on' => $e->starts_on->toDateString(), 'ends_on' => $e->ends_on?->toDateString()]),
+            'closing' => ClosingRank::query()->selectRaw('counselling, year, count(*) as n, max(is_demo) as demo')->groupBy('counselling', 'year')->orderByDesc('year')->get(),
+            'curves' => ScoreRank::query()->selectRaw('exam, year, count(*) as n, max(is_demo) as demo')->groupBy('exam', 'year')->orderByDesc('year')->get(),
         ]);
     }
 
@@ -78,5 +84,43 @@ class AdmissionController extends Controller
         $event->delete();
 
         return back()->with('success', 'Removed.');
+    }
+
+    /** 22C: import closing ranks from an official counselling file (CSV), replacing that counselling's year. */
+    public function importClosing(Request $request, Predictor $predictor): RedirectResponse
+    {
+        $d = $request->validate([
+            'counselling' => ['required', Rule::in(['kea', 'mcc', 'josaa'])],
+            'year' => ['required', 'integer', 'between:2015,2040'],
+            'file' => ['required', 'file', 'mimes:csv,txt', 'max:20480'],
+        ]);
+        $csv = (string) file_get_contents($d['file']->getRealPath());
+        $n = DB::transaction(function () use ($d, $csv, $predictor) {
+            ClosingRank::query()->where('counselling', $d['counselling'])->where('year', $d['year'])->delete();
+
+            return $predictor->importClosing($d['counselling'], (int) $d['year'], $csv);
+        });
+        AuditLog::record('admission.closing_import', null, ['counselling' => $d['counselling'], 'year' => $d['year'], 'rows' => $n], 'user', $request->user()->id);
+
+        return back()->with('success', "Imported {$n} closing ranks.");
+    }
+
+    /** 22C: import a marks-vs-rank curve (CSV: marks,rank), replacing that exam's year. */
+    public function importCurve(Request $request): RedirectResponse
+    {
+        $d = $request->validate([
+            'exam' => ['required', Rule::in(array_keys(Predictor::EXAMS))],
+            'year' => ['required', 'integer', 'between:2015,2040'],
+            'file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
+        ]);
+        $rows = collect(preg_split('/\r?\n/', (string) file_get_contents($d['file']->getRealPath())))
+            ->map(fn ($l) => str_getcsv(trim($l)))->filter(fn ($v) => count($v) >= 2 && is_numeric($v[0]) && is_numeric($v[1]))
+            ->map(fn ($v) => ['exam' => $d['exam'], 'year' => $d['year'], 'marks' => (int) $v[0], 'rank' => max(1, (int) $v[1]), 'is_demo' => false, 'created_at' => now(), 'updated_at' => now()])->values();
+        abort_if($rows->count() < 2, 422, 'The file needs at least two lines of marks,rank.');
+        ScoreRank::query()->where('exam', $d['exam'])->where('year', $d['year'])->delete();
+        ScoreRank::query()->insert($rows->all());
+        AuditLog::record('admission.curve_import', null, ['exam' => $d['exam'], 'year' => $d['year'], 'rows' => $rows->count()], 'user', $request->user()->id);
+
+        return back()->with('success', "Imported {$rows->count()} marks-to-rank points.");
     }
 }

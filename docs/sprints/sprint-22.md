@@ -89,3 +89,13 @@ From the sprint plan (S22, Scale), with the agreements of 25 Dec 2026:
 - **Counselling calendar:** this season's dates for the student's counsellings on the admission hub; a push the day before a step opens and on its last day (7:40 am, never twice).
 - **Admission hub** on Me: certificates progress, calendar, guides, practice.
 - Tests: `Admission/GuidesTest` (5).
+
+### 22C — After results and the college predictor (done)
+- **After results** (`admission/results`): for each of the student's exams (NEET; JEE Main and Advanced), the rank and where it can lead. Before results it is an **estimate** from the latest full mock (marks scaled to 720 or 300, then the marks-to-rank curve), always labelled "Estimate from Full mock …". Once the student enters marks or rank, the real result replaces it. Each counselling shows "n safe · n likely · n reach" with a button to the colleges. Also shown: this week's counselling steps and "Every path from here" for NEET and JEE (AYUSH, other KEA courses, KCET engineering, a repeat year with Mayura). A calm line comes first, never a verdict.
+- **College predictor, free** (`admission/predictor`):
+  - Uses the latest year of closing ranks HQ imports from the official files, final round only. Each college shows once, with the seat type that is easiest for the student (their category or open/general merit; for KEA also the general variant, such as 2AR → 2AG, GM, GMR).
+  - **Bands:** rank ÷ closing ≤ 0.8 safe, ≤ 1.0 likely, ≤ 1.2 reach. Most competitive first, with the closing rank and round on every line and "a guide, not a promise".
+  - Category comes from the certificate answers (2A → central OBC-NCL, GM below ₹8 lakh → EWS) and can be changed. There is an option to include female-only seats for JoSAA.
+- **HQ → Admission → College predictor data:** CSV import of closing ranks (institute, course, category, closing rank; optional round, quota, gender, opening rank), which replaces that counselling's year in one transaction. A marks-to-rank curve can also be imported. Demo rows are badged.
+- **Sandbox demo:** `DemoPredictorSeeder`, with made-up "Demo …" colleges and a demo NEET curve, badged "Demo data" in the app. Real numbers come only from HQ's import.
+- Tests: `Admission/PredictorTest` (4).

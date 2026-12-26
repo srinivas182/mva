@@ -81,6 +81,11 @@ export default function Admission() {
               onPress={() => router.push({ pathname: '/admission/[guide]', params: { guide: g.key } })}
             />
           ))}
+          <Card>
+            <Label>{A.results}</Label>
+            <Lead muted>{A.resultsLead}</Lead>
+            <Button title={A.open} kind="secondary" onPress={() => router.push('/admission/results')} />
+          </Card>
           <Card style={styles.practice}>
             <Text style={styles.practiceTitle}>{A.practice}</Text>
             <Text style={styles.practiceText}>{data.practice.best ? A.practiceDone : A.practiceLead}</Text>

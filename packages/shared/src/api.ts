@@ -894,6 +894,54 @@ export interface ChoiceResult {
   history: ChoiceHistory;
 }
 
+/** Sprint 22C: after results and the college predictor. */
+export type PredictBand = 'safe' | 'likely' | 'reach';
+export interface PredictRow {
+  institute: string;
+  course: string;
+  quota: string;
+  category: string;
+  gender: string;
+  closing_rank: number;
+  round: number;
+  band: PredictBand;
+  demo: boolean;
+}
+export interface PredictResult {
+  counselling: 'kea' | 'mcc' | 'josaa';
+  year: number | null;
+  rank?: number;
+  category?: string;
+  gender?: string;
+  counts: Record<PredictBand, number>;
+  rows: PredictRow[];
+  demo: boolean;
+  note?: string;
+  categories: string[];
+  bands: Record<PredictBand, string>;
+}
+export interface ExamResult {
+  marks: number | null;
+  rank: number | null;
+  estimate: boolean;
+  from?: string;
+  year?: number;
+}
+export interface ResultsState {
+  exams: {
+    exam: 'neet' | 'jee-main' | 'jee-advanced';
+    name: string;
+    max: number;
+    result: ExamResult | null;
+    counsellings: string[];
+    predict: { counselling: 'kea' | 'mcc' | 'josaa'; counts: Record<PredictBand, number>; year: number | null; category: string | null }[];
+  }[];
+  this_week: CalendarEntry[];
+  paths: Record<string, string[]>;
+  calm: string;
+  default_category: Record<string, string>;
+}
+
 export interface ExamChecklist {
   exam: { code: string; name: string } | null;
   /** Null until HQ approves this year's date. */
@@ -1551,6 +1599,14 @@ export function createApiClient(
     admissionGuide: (guide: GuideKey) => call<GuideDetail>('GET', `/admission/guides/${guide}`),
     choicePractice: () => call<ChoiceRound>('GET', '/admission/practice'),
     allotPractice: (order: string[]) => call<ChoiceResult>('POST', '/admission/practice', { order }),
+    admissionResults: () => call<ResultsState>('GET', '/admission/results'),
+    saveAdmissionResult: (exam: string, marks: number | null, rank: number | null) =>
+      call<ResultsState>('PUT', '/admission/results', { exam, ...(marks !== null ? { marks } : {}), ...(rank !== null ? { rank } : {}) }),
+    predictColleges: (counselling: string, rank: number, category?: string, gender?: string) =>
+      call<PredictResult>(
+        'GET',
+        `/admission/predict?counselling=${counselling}&rank=${rank}${category ? `&category=${encodeURIComponent(category)}` : ''}${gender ? `&gender=${gender}` : ''}`,
+      ),
     pilot: () => call<PilotState>('GET', '/pilot'),
     startPilotCheck: () => call<{ test: TestPaper }>('POST', '/pilot/check'),
     pilotFeedback: (scores: Record<string, number>, comment?: string) => call<PilotState>('POST', '/pilot/feedback', { scores, comment }),

@@ -281,4 +281,8 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('admission')->n
     Route::get('guides/{guide}', 'guide')->whereIn('guide', ['kea', 'mcc', 'josaa', 'csab'])->name('guide');
     Route::get('practice', 'practice')->name('practice');
     Route::post('practice', 'allot')->middleware('throttle:30,1')->name('practice.allot');
+    // 22C: after results and the college predictor.
+    Route::get('results', 'results')->name('results');
+    Route::put('results', 'saveResult')->middleware('throttle:30,1')->name('results.save');
+    Route::get('predict', 'predict')->middleware('throttle:60,1')->name('predict');
 });
