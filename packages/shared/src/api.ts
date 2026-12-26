@@ -1024,6 +1024,29 @@ export interface CollegeSessionItem {
   doubts: { id: number; text: string; answer: string | null; answered_at: string | null }[];
 }
 
+/** Sprint 23C: your batch this week — the batch challenge, effort shout-outs and badges. */
+export interface BadgeItem {
+  key: string;
+  name: string;
+  why: string;
+  earned_at: string | null;
+  new: boolean;
+}
+export interface BatchWeek {
+  batch: { id: number; name: string } | null;
+  challenge: {
+    goal: number;
+    week_of: string;
+    batches: { id: number; name: string; students: number; per_student: number; percent: number }[];
+    ahead: string | null;
+    yours: number;
+  } | null;
+  shoutouts: { effort: { name: string; solved: number }[]; fastest: { name: string; seconds: number } | null; week_of: string } | null;
+  mine: { solved: number; right: number; median_seconds: number | null };
+  shoutout_ok: boolean;
+  badges: BadgeItem[];
+}
+
 export interface ExamChecklist {
   exam: { code: string; name: string } | null;
   /** Null until HQ approves this year's date. */
@@ -1685,6 +1708,8 @@ export function createApiClient(
     scholarships: () => call<ScholarshipsState>('GET', '/admission/scholarships'),
     qotd: () => call<{ questions: QotdItem[] }>('GET', '/community/qotd'),
     answerQotd: (id: number, answer: string | string[] | number) => call<{ question: QotdItem }>('POST', `/community/qotd/${id}`, { answer }),
+    batchWeek: () => call<BatchWeek>('GET', '/community/batch'),
+    setShoutouts: (on: boolean) => call<BatchWeek>('PUT', '/community/shoutouts', { on }),
     collegeSessions: () => call<{ sessions: CollegeSessionItem[] }>('GET', '/community/sessions'),
     askCollegeSession: (id: number, text: string) => call<{ sessions: CollegeSessionItem[] }>('POST', `/community/sessions/${id}/doubts`, { text }),
     whatsappChoices: () => call<WhatsappChoices>('GET', '/community/whatsapp'),
