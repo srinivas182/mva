@@ -246,7 +246,7 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
 | NTA daily JEE question on social media; teachers' quiz channels | Broadcast to all, answered in comments, no record or follow-up, nothing without data | Lecturer's question of the day (app and WhatsApp A/B/C/D), reveal with "why not", batch split for the lecturer, counted in the skill score; 5 adaptive questions a day on WhatsApp | Built (23A) |
-| Online classes replace the college teacher | College staff cut out | College sessions by the college's own staff, weak topics first; optional live doubts on the lecturer's own Meet/Zoom with doubts collected first | Planned (23B) |
+| Online classes replace the college teacher | College staff cut out | College sessions by the college's own staff, weak topics first; optional live doubts on the lecturer's own Meet/Zoom with doubts collected first | Built (23B) |
 | Weekly points leaderboards (Unacademy) | The bottom is shamed every week | Opt-in effort shout-outs (top 3–5 only), batch challenges, badges | Planned (23C) |
 | Coaching ERPs: fee, attendance and rank reports | Principals get no learning report | Principal/HOD dashboard and printable monthly report | Planned (23D) |
 | Paid 1:1 mentors (Iconic tier) | Costly; city toppers | Alumni mentors from the same district, checked by HQ, moderated | Planned (23E) |

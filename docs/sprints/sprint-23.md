@@ -96,3 +96,16 @@ From the sprint plan (S23, Scale), with the agreements of 25 Dec 2026:
 - **Webhook:** a reply from a student's phone goes to the student flow first, then the parent bot.
 - **Fix found on the way:** the lecturer's "most missed" list no longer breaks on multiple-correct answers.
 - Tests: `College/QuestionOfTheDayTest` (3); `ParentBotTest` updated for the new templates.
+
+### 23B — College sessions and optional live doubt sessions (done)
+- **The lecturer plans a session** (lecturer portal → batch → "College sessions"):
+  - **Kinds:** a common session for the batch, a one-on-one with a student from the batch, or a live doubt session.
+  - **Details:** a room and/or the lecturer's own Google Meet, Zoom or Teams link (other links are refused, and a live doubt session must have one). MVA pays nothing for video.
+  - **Weak topics first:** the panel opens with the batch's weak chapters (students still learning or needing a refresh) and its traps from the last three weeks (the question, and how many chose the tempting option). Each session keeps the snapshot it was planned with.
+- **Students:**
+  - They are told when a session is planned, reminded 30 minutes before, and told if it is cancelled.
+  - On the `sessions` screen (a card on Today for the next two days, and on Me) they see their batches' sessions and their own one-on-ones. A one-on-one is never shown to anyone else.
+  - The online link appears from 30 minutes before until the end.
+- **Doubts before the session:** up to three per student per session. The lecturer answers each in the portal, the student gets a push, and the answer stays on the session. Students see only their own doubts.
+- **After:** the lecturer marks the session done (with notes) or cancels it.
+- Tests: `College/SessionsTest` (3).

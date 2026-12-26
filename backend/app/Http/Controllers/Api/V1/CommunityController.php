@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\BatchQuestion;
+use App\Models\CollegeSession;
 use App\Services\College\QuestionOfTheDay;
+use App\Services\College\Sessions;
 use App\Services\Messaging\StudentWhatsapp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,5 +53,19 @@ class CommunityController extends Controller
             'whatsapp_ok' => (bool) $p?->whatsapp_ok, 'whatsapp_practice' => (bool) $p?->whatsapp_practice, 'whatsapp_hour' => (int) ($p?->whatsapp_hour ?? 18),
             'practice_available' => StudentWhatsapp::practiceOn(), 'daily' => StudentWhatsapp::DAILY,
         ];
+    }
+
+    /** 23B: the student's college sessions. */
+    public function sessions(Request $request, Sessions $sessions): JsonResponse
+    {
+        return response()->json(['sessions' => $sessions->forStudent($request->user())]);
+    }
+
+    public function askSession(Request $request, CollegeSession $session, Sessions $sessions): JsonResponse
+    {
+        $d = $request->validate(['text' => ['required', 'string', 'min:5', 'max:500']]);
+        $sessions->ask($request->user(), $session, $d['text']);
+
+        return response()->json(['sessions' => $sessions->forStudent($request->user())]);
     }
 }

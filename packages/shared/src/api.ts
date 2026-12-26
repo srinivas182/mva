@@ -1006,6 +1006,24 @@ export interface WhatsappChoices {
   daily: number;
 }
 
+/** Sprint 23B: sessions by the college's own staff. */
+export interface CollegeSessionItem {
+  id: number;
+  kind: 'common' | 'one_on_one' | 'live_doubts';
+  title: string;
+  batch: string | null;
+  lecturer: string | null;
+  starts_at: string;
+  minutes: number;
+  place: string | null;
+  link: string | null;
+  has_link: boolean;
+  status: string;
+  past: boolean;
+  focus: string[];
+  doubts: { id: number; text: string; answer: string | null; answered_at: string | null }[];
+}
+
 export interface ExamChecklist {
   exam: { code: string; name: string } | null;
   /** Null until HQ approves this year's date. */
@@ -1667,6 +1685,8 @@ export function createApiClient(
     scholarships: () => call<ScholarshipsState>('GET', '/admission/scholarships'),
     qotd: () => call<{ questions: QotdItem[] }>('GET', '/community/qotd'),
     answerQotd: (id: number, answer: string | string[] | number) => call<{ question: QotdItem }>('POST', `/community/qotd/${id}`, { answer }),
+    collegeSessions: () => call<{ sessions: CollegeSessionItem[] }>('GET', '/community/sessions'),
+    askCollegeSession: (id: number, text: string) => call<{ sessions: CollegeSessionItem[] }>('POST', `/community/sessions/${id}/doubts`, { text }),
     whatsappChoices: () => call<WhatsappChoices>('GET', '/community/whatsapp'),
     saveWhatsappChoices: (c: Partial<Pick<WhatsappChoices, 'whatsapp_ok' | 'whatsapp_practice' | 'whatsapp_hour'>>) => call<WhatsappChoices>('PUT', '/community/whatsapp', c),
     talentSearches: () => call<{ searches: TalentSearchItem[] }>('GET', '/admission/talent'),

@@ -301,4 +301,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('community')->n
     Route::post('qotd/{question}', 'answerQotd')->middleware('throttle:30,1')->name('qotd.answer');
     Route::get('whatsapp', 'whatsapp')->name('whatsapp');
     Route::put('whatsapp', 'saveWhatsapp')->middleware('throttle:20,1')->name('whatsapp.save');
+    // 23B: college sessions and doubts sent before.
+    Route::get('sessions', 'sessions')->name('sessions');
+    Route::post('sessions/{session}/doubts', 'askSession')->middleware('throttle:20,1')->name('sessions.ask');
 });

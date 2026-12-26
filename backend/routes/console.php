@@ -241,5 +241,6 @@ Schedule::command('mva:talent')->everyFifteenMinutes()->withoutOverlapping();
 Artisan::command('mva:qotd', function (QuestionOfTheDay $qotd, StudentWhatsapp $whatsapp) {
     $r = $qotd->tick();
     $this->info("Questions of the day sent to {$r['sent']} students; answers to {$r['revealed']}. WhatsApp practice started: ".$whatsapp->daily());
+    $this->info('College session reminders: '.app(App\Services\College\Sessions::class)->remind()); // Sprint 23B
 })->purpose('Send questions of the day, reveal their answers, and start the daily WhatsApp practice');
 Schedule::command('mva:qotd')->everyFiveMinutes()->withoutOverlapping();
