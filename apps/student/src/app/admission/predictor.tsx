@@ -10,6 +10,14 @@ import { fonts } from '@/lib/theme';
 const A = t.admission;
 const BANDS: PredictBand[] = ['safe', 'likely', 'reach'];
 
+/** KEA codes such as 2AR read as "2A · rural"; central codes stay as they are. */
+function categoryName(code: string): string {
+  const m = /^(GM|1|2A|2B|3A|3B|SC|ST)([GRK]?)$/.exec(code);
+  if (!m) return code;
+  const base = m[1] === 'GM' ? A.categoryGm : m[1] === '1' ? A.categoryOne : m[1];
+  return m[2] ? `${base} · ${A.categorySuffix[m[2]]}` : base;
+}
+
 /**
  * Sprint 22C: the college predictor, free. Last year's closing ranks (final round) in three bands,
  * with the closing rank on every line and a note that this is a guide, never a promise.
@@ -20,6 +28,7 @@ export default function Predictor() {
   const [data, setData] = useState<PredictResult | null>(null);
   const [category, setCategory] = useState<string | undefined>(undefined);
   const [female, setFemale] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(
@@ -47,19 +56,29 @@ export default function Predictor() {
           {data.note ? <Lead muted>{data.note}</Lead> : null}
           {data.demo ? <Text style={styles.demo}>{A.demo}</Text> : null}
           <Label>{A.category}</Label>
-          <Chips>
-            {data.categories.map((c) => (
-              <Chip
-                key={c}
-                label={c}
-                selected={(category ?? data.category) === c}
-                onPress={() => {
-                  setCategory(c);
-                  load(c, female);
-                }}
-              />
-            ))}
-          </Chips>
+          <View style={styles.catRow}>
+            <Text style={styles.cat}>{data.category ? `${data.category}: ${categoryName(data.category)}` : ''}</Text>
+            <Chip label={picking ? A.done : A.change} selected={false} onPress={() => setPicking(!picking)} />
+          </View>
+          {picking ? (
+            <>
+              {data.counselling === 'kea' ? <Text style={styles.small}>{A.categoryLegend}</Text> : null}
+              <Chips>
+                {data.categories.map((c) => (
+                  <Chip
+                    key={c}
+                    label={c}
+                    selected={(category ?? data.category) === c}
+                    onPress={() => {
+                      setCategory(c);
+                      setPicking(false);
+                      load(c, female);
+                    }}
+                  />
+                ))}
+              </Chips>
+            </>
+          ) : null}
           {data.counselling === 'josaa' ? (
             <Chips>
               <Chip
@@ -107,6 +126,8 @@ const styles = StyleSheet.create({
   heading: { color: colors.primaryDeep, fontFamily: fonts.display, fontSize: 24 },
   rank: { color: colors.primary, fontFamily: fonts.display, fontSize: 22 },
   demo: { color: '#9A5B00', fontFamily: fonts.strong, fontSize: 13 },
+  catRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cat: { flex: 1, color: colors.primaryDeep, fontFamily: fonts.strong, fontSize: 15 },
   group: { gap: 6, marginTop: 8 },
   bandTitle: { fontFamily: fonts.display, fontSize: 18 },
   band_safe: { color: colors.primary },

@@ -168,7 +168,8 @@ class Predictor
         return [
             'exams' => $exams->map(function ($exam) use ($student, $saved, $counsellings) {
                 $real = $saved[$exam] ?? null;
-                $result = $real && ($real['rank'] ?? null) ? $real + ['estimate' => false] : ($exam === 'jee-advanced' ? null : $this->estimate($student, $exam));
+                // The student's own result wins, even without a rank (then the app asks for the rank).
+                $result = $real ? $real + ['estimate' => false] : ($exam === 'jee-advanced' ? null : $this->estimate($student, $exam));
                 $for = match ($exam) {
                     'neet' => array_values(array_intersect(['kea', 'mcc'], $counsellings)), 'jee-main' => ['josaa', 'csab'], default => ['josaa']
                 };
