@@ -24,18 +24,20 @@ def ids(entries):
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "npm"
 if mode == "npm":
-    out = subprocess.run(["npm", "audit", "--omit=dev", "--json"], cwd=ROOT, capture_output=True, text=True).stdout
-    data = json.loads(out or "{}")
     ok = ids(allow["npm"])
-    for name, v in data.get("vulnerabilities", {}).items():
-        if v["severity"] not in ("high", "critical"):
-            continue
-        advisories = [x["url"].rsplit("/", 1)[-1] for x in v["via"] if isinstance(x, dict)]
-        if advisories and all(a in ok for a in advisories):
-            continue
-        if not advisories and all(isinstance(x, str) for x in v["via"]):
-            continue  # flagged only because a dependency is (reported under that dependency)
-        problems.append(f"npm: {name} ({v['severity']}): {', '.join(advisories)}")
+    # Sprint 25B (security audit): the portals' own lock file (backend/) was not checked before.
+    for where in (ROOT, ROOT / "backend"):
+        out = subprocess.run(["npm", "audit", "--omit=dev", "--json"], cwd=where, capture_output=True, text=True).stdout
+        data = json.loads(out or "{}")
+        for name, v in data.get("vulnerabilities", {}).items():
+            if v["severity"] not in ("high", "critical"):
+                continue
+            advisories = [x["url"].rsplit("/", 1)[-1] for x in v["via"] if isinstance(x, dict)]
+            if advisories and all(a in ok for a in advisories):
+                continue
+            if not advisories and all(isinstance(x, str) for x in v["via"]):
+                continue  # flagged only because a dependency is (reported under that dependency)
+            problems.append(f"npm ({where.name}): {name} ({v['severity']}): {', '.join(advisories)}")
 else:
     cmd = ["pip-audit", "."] + [arg for i in ids(allow["python"]) for arg in ("--ignore-vuln", i)]
     r = subprocess.run(cmd, cwd=ROOT / "services/ai-media")

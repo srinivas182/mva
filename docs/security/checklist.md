@@ -14,7 +14,7 @@ Status: ✅ done · 🟡 partly, with what is left · ⏳ planned (sprint)
 | Sign-in attempts limited | ✅ password 5 a minute per email and IP; two-step 5 a minute; student codes by number and IP | `LoginRequest`, routes |
 | Students sign in with a WhatsApp or SMS code, never a password | ✅ codes expire, attempts are counted, devices are bound | `OtpService`, `DeviceService` |
 | Session cookies are HTTP-only, SameSite=Lax, HTTPS-only in production | ✅ | `config/session.php` |
-| Student API tokens | 🟡 Kept in the phone's secure storage; revoked on sign-out, device switch and consent withdrawal. Expiry not set; review with the pen test | `Sanctum`, `lib/storage.ts` |
+| Student API tokens | ✅ Kept in the phone's secure storage; revoked on sign-out, device switch and consent withdrawal. Phone sign-ins expire after 180 days, shared tablets after 30, lab computers after 3 hours (Sprints 23F, 25B) | `Sanctum`, `DeviceService`, `SharedDevices` |
 
 ## Access control (ASVS V4)
 | Requirement | Status | Where |
@@ -22,6 +22,7 @@ Status: ✅ done · 🟡 partly, with what is left · ⏳ planned (sprint)
 | Every HQ page checks the role; experts see only review pages | ✅ `can:manage-content`, `can:review-content` on every group | `routes/content.php` |
 | A student sees only their own records (doubts, photos, tests, invoices, payments) | ✅ checked in every controller; tested | Feature tests |
 | Wellbeing messages never reach lecturers, partners or parents | ✅ kept private; parent bot never sends them; photos deleted | `Doubts`, `AskMayura`, `ParentBot` |
+| Each portal admits only its own role; a student cannot open another student's practice or test; staff sessions cannot use the student API (Sprint 25B) | ✅ tested | `Security/RoleAccessTest` |
 | Signed, short-lived links for files the app cannot send a token with | ✅ 3D models, checkout (30 minutes), invoices (10 minutes) | `URL::temporarySignedRoute` |
 
 ## Input, output and files (ASVS V5, V12)

@@ -63,3 +63,13 @@ From the sprint plan (S25, Scale), with the agreements of 25 Dec 2026:
   - no errors in any run
   - That box carries about 500–1,000 students using the app at the same moment.
 - **Server sizes** for years 1–3 and how to re-run the tests: `docs/ops/load-test.md`.
+
+### 25B — Security audit and fixes (done)
+- **Audit** against OWASP ASVS 4 level 2 and MASVS 2. Findings and actions are in `docs/security/audit-v1.md`; the checklist is updated.
+- **Fixed:**
+  - the portals' npm lock file was outside the CI audit and held 3 critical and 8 high advisories in build tools; it is updated (no breaking changes) and CI now audits both lock files
+  - student phone sign-ins now expire after 180 days
+  - a new role-separation test: each portal admits only its own role; a student cannot open another student's practice or test; staff cannot use the student API
+- **Accepted, with a review date:** a regular-expression advisory in the SVG parser, which only ever parses MVA's own SVGs.
+- **Recommended before scale (costs money, Srini's decision):** an outside penetration test by a CERT-In empanelled auditor, and a web application firewall at the host.
+- Tests: `Security/RoleAccessTest` (3).

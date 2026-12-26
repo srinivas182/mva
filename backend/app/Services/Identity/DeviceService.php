@@ -18,6 +18,8 @@ class DeviceService
 {
     public const WINDOW_DAYS = 30;
 
+    public const TOKEN_DAYS = 180;
+
     /** @return array{device: StudentDevice, token: string} */
     public function signIn(Student $student, array $device, bool $switch): array
     {
@@ -53,7 +55,8 @@ class DeviceService
             ]);
             $row->fill(['model' => $device['model'] ?? $row->model, 'app_version' => $device['app_version'] ?? $row->app_version, 'last_seen_at' => now()])->save();
             $abilities = $kind === 'phone' ? ['study', 'download'] : ['study'];
-            $token = $student->createToken("device:{$row->id}", $abilities)->plainTextToken;
+            // Sprint 25B (security audit): device sign-ins last 180 days; then the student signs in again with a code.
+            $token = $student->createToken("device:{$row->id}", $abilities, now()->addDays(self::TOKEN_DAYS))->plainTextToken;
             AuditLog::record('student.signed_in', $student, ['device' => $row->id, 'platform' => $row->platform], 'student', $student->id);
 
             return ['device' => $row, 'token' => $token];
