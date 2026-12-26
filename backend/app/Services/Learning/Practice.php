@@ -60,6 +60,9 @@ class Practice
     /** Questions in an offline pack. */
     public const PACK_MAX = 80;
 
+    /** Sprint 23A: answer formats that fit a WhatsApp reply. */
+    public const WHATSAPP_TYPES = ['single', 'numerical', 'integer'];
+
     public function __construct(private Mistakes $mistakes) {}
 
     public function rules(): array
@@ -231,7 +234,7 @@ class Practice
 
         // Every fourth question: a mistake from this chapter that is due to come back.
         $mixedIn = $attempts->filter(fn ($a) => in_array($a->question_id, $s->queue ?? [], true))->count();
-        if (($attempts->count() + 1) % 4 === 0 && $mixedIn < $rules['mistakes_mixed_in']) {
+        if ($s->kind !== 'whatsapp' && ($attempts->count() + 1) % 4 === 0 && $mixedIn < $rules['mistakes_mixed_in']) {
             $due = array_values(array_diff($this->mistakes->dueIds(Student::find($s->student_id), 5, $s->unit_id), $seen));
             if ($due) {
                 $s->update(['queue' => [...($s->queue ?? []), $due[0]]]);
@@ -241,11 +244,15 @@ class Practice
         }
 
         $pool = $this->pool($s->unit_id)->reject(fn ($q) => in_array($q->id, $seen, true));
+        if ($s->kind === 'whatsapp') {
+            // Sprint 23A: on WhatsApp only formats that fit a reply (A/B/C/D or a number).
+            $pool = $pool->whereIn('answer_type', self::WHATSAPP_TYPES)->values();
+        }
         if ($pool->isEmpty()) {
             return null;
         }
         // Sprint 19F: every sixth question, a stretch one or two levels up, so the deepest levels are seen early.
-        if (in_array($s->kind, ['practice', 'revise'], true) && ($attempts->count() + 1) % 6 === 0 && $s->level < (int) $rules['max_level']) {
+        if (in_array($s->kind, ['practice', 'revise', 'whatsapp'], true) && ($attempts->count() + 1) % 6 === 0 && $s->level < (int) $rules['max_level']) {
             foreach ([2, 1] as $up) {
                 $stretch = $pool->firstWhere('level', min((int) $rules['max_level'], $s->level + $up));
                 if ($stretch) {

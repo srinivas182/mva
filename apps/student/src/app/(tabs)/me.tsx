@@ -21,6 +21,7 @@ import {
 } from '@/lib/offline';
 import { friendlySize } from '@/lib/offlineRules';
 import { useSession } from '@/lib/session';
+import { WhatsappCard } from '@/components/WhatsappCard';
 import { fonts } from '@/lib/theme';
 
 /** Me: who is signed in, lessons on this phone, the mobile-data switch, and signing out of this phone. */
@@ -129,6 +130,7 @@ export default function Me() {
           <Text style={styles.small}>{t.invite.how(invite.hold_days)}</Text>
         </Card>
       ) : null}
+      <WhatsappCard />
       <Card>
         <Label>{t.admission.title}</Label>
         <Lead muted>{t.admission.lead}</Lead>

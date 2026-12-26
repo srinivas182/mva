@@ -9,6 +9,7 @@ use App\Services\Admission\Scholarships;
 use App\Services\Admission\TalentSearches;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
+use App\Services\College\QuestionOfTheDay;
 use App\Services\Content\DuplicateDetector;
 use App\Services\Content\ItemAnalytics;
 use App\Services\Content\QuestionIndex;
@@ -18,6 +19,7 @@ use App\Services\Costs\VideoCosts;
 use App\Services\Exams\ExamDays;
 use App\Services\Learning\Tips;
 use App\Services\Messaging\ParentBot;
+use App\Services\Messaging\StudentWhatsapp;
 use App\Services\Ops\Backups;
 use App\Services\Ops\Health;
 use App\Services\Outcomes\EarlyWarning;
@@ -234,3 +236,10 @@ Artisan::command('mva:talent', function (TalentSearches $talent) {
     $this->info("Talent searches opened: {$r['opened']}, closed: {$r['closed']}");
 })->purpose('Open and close MVA talent searches on time');
 Schedule::command('mva:talent')->everyFifteenMinutes()->withoutOverlapping();
+
+// Sprint 23A: question of the day (send and reveal on time) and the WhatsApp practice route.
+Artisan::command('mva:qotd', function (QuestionOfTheDay $qotd, StudentWhatsapp $whatsapp) {
+    $r = $qotd->tick();
+    $this->info("Questions of the day sent to {$r['sent']} students; answers to {$r['revealed']}. WhatsApp practice started: ".$whatsapp->daily());
+})->purpose('Send questions of the day, reveal their answers, and start the daily WhatsApp practice');
+Schedule::command('mva:qotd')->everyFiveMinutes()->withoutOverlapping();

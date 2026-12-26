@@ -241,3 +241,14 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Scholarship pages on coaching sites | Deadlines missed; nobody reminds the family | Scholarship finder (SSP, Vidyasiri, NSP, HQ-added) with reminders to student and parent | Built (22D) |
 | ANTHE, PWSAT scholarship tests | Discounts only on their own coaching fees | Free MVA talent search with light proctoring; sponsor-funded scholarship seats awarded by need | Built (22E) |
 | Static textbook diagrams | Not exact in 3D, not animated | Engine visuals set 2: eye, ear, chromosome, sperm, ovum, blastocyst, bacterium, phage, HIV | Built (22F); about 19 more in S23–S24 |
+
+## Sprint 23
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| NTA daily JEE question on social media; teachers' quiz channels | Broadcast to all, answered in comments, no record or follow-up, nothing without data | Lecturer's question of the day (app and WhatsApp A/B/C/D), reveal with "why not", batch split for the lecturer, counted in the skill score; 5 adaptive questions a day on WhatsApp | Built (23A) |
+| Online classes replace the college teacher | College staff cut out | College sessions by the college's own staff, weak topics first; optional live doubts on the lecturer's own Meet/Zoom with doubts collected first | Planned (23B) |
+| Weekly points leaderboards (Unacademy) | The bottom is shamed every week | Opt-in effort shout-outs (top 3–5 only), batch challenges, badges | Planned (23C) |
+| Coaching ERPs: fee, attendance and rank reports | Principals get no learning report | Principal/HOD dashboard and printable monthly report | Planned (23D) |
+| Paid 1:1 mentors (Iconic tier) | Costly; city toppers | Alumni mentors from the same district, checked by HQ, moderated | Planned (23E) |
+| One login per device | Shared family phones and lab tablets | Shared-tablet mode with PINs and lab mode | Planned (23F) |
+| Static textbook diagrams | Not exact in 3D | Engine visuals set 3 | Planned (23G) |

@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { useForm } from '@inertiajs/react';
 
 type Props = {
-    settings: { on: boolean; day: number; hour: number; contact: string; tips_whatsapp: boolean };
+    settings: { on: boolean; day: number; hour: number; contact: string; tips_whatsapp: boolean; daily_practice: boolean };
+    practice_cost: number;
     whatsapp: boolean;
     webhook: string;
     templates: { name: string; category: string; text: string }[];
@@ -26,7 +27,7 @@ const KIND: Record<string, string> = {
 };
 const select = 'border-input bg-background h-9 rounded-md border px-3 text-sm';
 
-export default function Parents({ settings, whatsapp, webhook, templates, counts, preview, log }: Props) {
+export default function Parents({ settings, whatsapp, webhook, templates, counts, preview, log, practice_cost }: Props) {
     const form = useForm(settings);
     const d = form.data;
     return (
@@ -83,6 +84,11 @@ export default function Parents({ settings, whatsapp, webhook, templates, counts
                                 tips a day).
                             </span>
                         </span>
+                    </label>
+                    <label className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={d.daily_practice} onChange={(e) => form.setData('daily_practice', e.target.checked)} /> Let
+                        students opt in to 5 questions a day on WhatsApp (about ₹{practice_cost} per student a month: one template a day; their
+                        replies within 24 hours are free)
                     </label>
                 </div>
                 <div className="mt-3">

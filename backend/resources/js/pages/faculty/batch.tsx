@@ -1,5 +1,6 @@
 import { CheckIn } from '@/components/check-in';
 import { Empty, Page, Section } from '@/components/content/ui';
+import { QotdPanel, type Qotd } from '@/components/faculty/qotd-panel';
 import { PilotFeedback, type PilotAsk } from '@/components/pilot-feedback';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ type Props = {
     } | null;
     tests: { id: number; title: string; mode: string; state: string; opens_at: string; closes_at: string; taken: number }[];
     sees: string[];
+    qotd: Qotd;
 };
 
 const select = 'border-input bg-background h-9 rounded-md border px-3 text-sm';
@@ -86,6 +88,7 @@ export default function FacultyBatch({
     alerts,
     pilotFeedback,
     doubtsWaiting,
+    qotd,
 }: Props) {
     const focusForm = useForm({ unit_id: units[0]?.id ?? 0 });
     const trapForm = useForm({ question_id: 0, note: '' });
@@ -196,6 +199,7 @@ export default function FacultyBatch({
                     </div>
                 )}
             </Section>
+            <QotdPanel batchId={batch.id} qotd={qotd} />
             <PilotFeedback asks={pilotFeedback} />
             {doubtsWaiting > 0 ? (
                 <Link href="/faculty/doubts" className="block rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">

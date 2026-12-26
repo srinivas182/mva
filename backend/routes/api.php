@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BillingController;
 use App\Http\Controllers\Api\V1\ClientReportController;
 use App\Http\Controllers\Api\V1\CollegeController;
+use App\Http\Controllers\Api\V1\CommunityController;
 use App\Http\Controllers\Api\V1\ConsentController;
 use App\Http\Controllers\Api\V1\DoubtController;
 use App\Http\Controllers\Api\V1\ExamChecklistController;
@@ -292,4 +293,12 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('admission')->n
     Route::get('talent', 'talent')->name('talent');
     Route::post('talent/{search}/start', 'startTalent')->middleware('throttle:test-start')->name('talent.start');
     Route::post('talent/away/{test}', 'talentAway')->middleware('throttle:120,1')->name('talent.away');
+});
+
+// Sprint 23: colleges and community. 23A: question of the day and WhatsApp choices.
+Route::middleware(['auth:sanctum', 'student:consented'])->prefix('community')->name('api.community.')->controller(CommunityController::class)->group(function () {
+    Route::get('qotd', 'qotd')->name('qotd');
+    Route::post('qotd/{question}', 'answerQotd')->middleware('throttle:30,1')->name('qotd.answer');
+    Route::get('whatsapp', 'whatsapp')->name('whatsapp');
+    Route::put('whatsapp', 'saveWhatsapp')->middleware('throttle:20,1')->name('whatsapp.save');
 });
