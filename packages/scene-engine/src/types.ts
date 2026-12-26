@@ -112,7 +112,35 @@ export interface GraphObject extends Base {
     points?: { x: number; y: number; label?: string }[];
 }
 
-export type SceneObject = ModelObject | LabelObject | ArrowObject | TextObject | RaysObject | BoardObject | SlideObject | EquationObject | GraphObject;
+/**
+ * Sprint 21E: an exact, labelled specimen built by MVA in the engine (cells, plant sections,
+ * apparatus), where AI models get one exam detail wrong. Part names can be labelled and
+ * highlighted; "value" is the specimen's one moving quantity, changed with a "set" event:
+ * stomata how open (0–1), meter bridge balance length (cm), optical bench object distance (cm).
+ */
+export type SpecimenPreset =
+    | 'blood_cells'
+    | 'mitochondrion'
+    | 'stomata'
+    | 'root_dicot'
+    | 'root_monocot'
+    | 'stem_dicot'
+    | 'stem_monocot'
+    | 'meter_bridge'
+    | 'optical_bench';
+
+export interface SpecimenObject extends Base {
+    kind: 'specimen';
+    preset: SpecimenPreset;
+    position: Vec3;
+    rotation: Vec3;
+    scale: number;
+    value?: number;
+    /** optical bench: focal length of the lens in cm. */
+    focalLength?: number;
+}
+
+export type SceneObject = ModelObject | LabelObject | ArrowObject | TextObject | RaysObject | BoardObject | SlideObject | EquationObject | GraphObject | SpecimenObject;
 
 export type EventAction = 'show' | 'hide' | 'move' | 'rotate' | 'highlight' | 'explode' | 'camera' | 'set';
 
@@ -130,7 +158,7 @@ export interface SceneEvent {
     color?: string | null;
     /** explode: 0 (closed) to 1 (fully apart). */
     amount?: number;
-    /** set (graph): the parameter's new value. */
+    /** set (graph or specimen): the parameter's new value. */
     value?: number;
     /** camera: preset to move to. */
     preset?: CameraPreset;

@@ -63,6 +63,7 @@ export function stateAt(doc: SceneDoc, time: number): SceneState {
             highlights: {},
             explode: 0,
             ...(o.kind === 'graph' && o.param ? { param: o.param.value } : {}),
+            ...(o.kind === 'specimen' ? { param: o.value ?? 0 } : {}),
         };
         for (const e of own) {
             if (e.t > t) break;

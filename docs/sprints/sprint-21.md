@@ -166,3 +166,28 @@ From the sprint plan (S21, Scale), with the agreements of 25 and 26 Dec 2026:
   - **Model needs:** a model (free or own AI first), a rebuild in the engine, or buy after go-live if still weak, plus a note.
   - **Order:** weakest high-traffic topics first, where priority = (10 − score) × answers in 30 days.
 - **Tests:** `VisualScoresTest` and scene-engine `finish` tests. Backend, engine (25) and app (42) tests pass.
+
+## Progress — Sprint 21E (engine-built visuals, set 1)
+
+- **A new scene object, `specimen`,** built by MVA in the scene engine (`specimens.ts`) for the things the AI models got wrong.
+  - **Named parts:** every visible part is a named mesh, so labels and highlights point at it.
+  - **One moving quantity:** each specimen has one quantity that a "set" event animates.
+  - **Visual standard:** specimens follow the 21D standard (physical materials, contact shadows, breathing glow).
+- **Set 1** (pictures in `docs/design/specimens-sprint-21.png`):
+  - **Blood cells:** the biconcave red cell with no nucleus, and the white cells by nucleus: neutrophil (many lobes), eosinophil (two lobes, orange granules), basophil (dark granules), lymphocyte (large round nucleus), monocyte (kidney-shaped). Platelets too.
+  - **Mitochondrion, cut open:** outer and inner membranes, shelf-like cristae, matrix, DNA loop, ribosomes.
+  - **Stoma:** the two guard cells and pore; "set 0–1" closes and opens it, with the guard cells swelling.
+  - **Four plant sections, each following the NCERT arrangement (tested):**
+    - dicot root: four xylem arms, no pith
+    - monocot root: many bundles round a large pith
+    - dicot stem: one ring of bundles with cambium
+    - monocot stem: scattered bundles, more near the edge, ground tissue without cortex or pith
+    - root hairs on both roots
+  - **Meter bridge:** board, copper strips, wire, metre scale, the two resistances and the galvanometer. "Set" slides the jockey; the balance rule l = 100R/(R + S) is tested.
+  - **Optical bench:** rail, candle, glass lens and screen. "Set" moves the candle; the screen stands where the image forms (lens formula, tested), with the inverted flame image, and shows no image inside F.
+- **HQ lesson builder:** a "Specimen…" menu adds any of these, with scale and starting value fields.
+- **Fixed on the way:** a fade no longer makes see-through parts (cell membranes) solid. The engine keeps each part's own opacity.
+- **Still to come (S22–S24, same style):**
+  - Biology: eye, ear, endocrine map, phage, HIV, chromosome, sperm, ovum, blastocyst, ovary, anther, ovule, flower section, maize grain, bacterium, male system, xylem and phloem cells; mitosis, meiosis, double fertilisation, antibody and embryo stages as animations.
+  - Lab: AC generator, transformer, galvanometer, distillation, electrolysis.
+- **Tests:** scene-engine tests 27 (`specimens`, `finish`).

@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { glow, LOOKS, materialRole } from './finish.ts';
+import { buildSpecimen } from './specimens.ts';
 import { rayDiagram, raysToOptic } from './optics.ts';
 import { mathPieces, PALETTE, revealed, samplePath, stageColours, type MathPiece, type MathRun } from './teach.ts';
 import { stateAt, type ObjectState } from './timeline.ts';
@@ -49,6 +50,8 @@ interface Built {
     redraw?: (t: number, s: ObjectState) => string;
     drawn?: string;
     texture?: THREE.CanvasTexture;
+    /** Sprint 21E: a specimen's one moving quantity (stomata open, jockey position, object distance). */
+    update?: (v: number) => void;
 }
 
 /** Splits text into lines of at most `max` characters, breaking at spaces. */
@@ -525,6 +528,7 @@ export class SceneEngine {
             // Sprint 21D: image-based lighting (a soft studio room) and soft shadows from the key light.
             const pmrem = new THREE.PMREMGenerator(this.renderer);
             this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+            this.scene.environmentIntensity = 0.55; // reflections without washing out the colours
             pmrem.dispose();
             this.renderer.shadowMap.enabled = true;
             this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -588,6 +592,31 @@ export class SceneEngine {
                     parts.set(n.name, { node: n, home: n.position.clone(), dir: dir.normalize().multiplyScalar(0.6) });
                 }
             });
+        } else if (def.kind === 'specimen') {
+            // Sprint 21E: built by MVA in the engine; every named part can be labelled and highlighted.
+            const sp = buildSpecimen(def.preset, def.value, def.focalLength);
+            root = sp.group;
+            root.position.set(...def.position);
+            root.rotation.copy(deg(def.rotation));
+            root.scale.setScalar(def.scale);
+            root.traverse((n) => {
+                if (n.name && n !== root) parts.set(n.name, { node: n, home: n.position.clone(), dir: new THREE.Vector3(0, 0, 0) });
+            });
+            const meshes: THREE.Mesh[] = [];
+            const baseEmissive = new Map<THREE.Mesh, THREE.Color>();
+            root.traverse((n) => {
+                const m = n as THREE.Mesh;
+                if (m.isMesh && m.material) {
+                    meshes.push(m);
+                    const mt = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial;
+                    if (mt.emissive) baseEmissive.set(m, mt.emissive.clone());
+                    m.castShadow = true;
+                }
+            });
+            root.userData.objectId = def.id;
+            this.scene.add(root);
+            this.built.set(def.id, { def, root, parts, meshes, baseEmissive, update: sp.update });
+            return;
         } else if (def.kind === 'label') {
             root = textSprite(def.text);
         } else if (def.kind === 'text') {
@@ -660,7 +689,7 @@ export class SceneEngine {
     private ground?: THREE.Group;
     private addGround(): void {
         this.ground?.removeFromParent();
-        const models = [...this.built.values()].filter((b) => b.def.kind === 'model');
+        const models = [...this.built.values()].filter((b) => b.def.kind === 'model' || b.def.kind === 'specimen');
         if (!models.length) return;
         const g = new THREE.Group();
         for (const b of models) {
@@ -706,6 +735,7 @@ export class SceneEngine {
     }
 
     private apply(b: Built, s: ObjectState, t = 0): void {
+        if (b.update && s.param !== undefined && s.visible) b.update(s.param);
         if (b.redraw && s.visible) {
             const key = b.redraw(t, s);
             if (key !== b.drawn) {
@@ -717,8 +747,11 @@ export class SceneEngine {
         b.root.traverse((n) => {
             const mat = (n as THREE.Mesh | THREE.Sprite | THREE.Line).material as THREE.Material | THREE.Material[] | undefined;
             for (const m of Array.isArray(mat) ? mat : mat ? [mat] : []) {
-                m.transparent = s.opacity < 1 || m.transparent;
-                m.opacity = s.opacity;
+                // Sprint 21E: keep a part's own see-through look (a cell membrane) under fades.
+                if (m.userData.baseOpacity === undefined) m.userData.baseOpacity = m.opacity;
+                const base = m.userData.baseOpacity as number;
+                m.transparent = s.opacity < 1 || base < 1 || m.transparent;
+                m.opacity = base * s.opacity;
             }
         });
         if (s.position && b.def.kind !== 'arrow') b.root.position.set(...s.position);
