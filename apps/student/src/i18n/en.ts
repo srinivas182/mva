@@ -12,6 +12,7 @@ export const en = {
     lead: 'The language of the app screens. Exam words stay in English, as on the question paper.',
     pick: 'Choose your language',
     names: { en: 'English', kn: 'ಕನ್ನಡ' } as Record<string, string>,
+    lessonSwitch: 'Lesson language',
   },
   app: {
     name: 'Mayura Virtual Academy',
@@ -1302,6 +1303,12 @@ export const en = {
     lead: (n: number) => `${n} NCERT lines from this chapter were asked in past papers. Practise questions on exactly those lines.`,
     soon: "NCERT line practice opens once this chapter's NCERT lines are tagged.",
     start: 'Practise NCERT lines',
+  },
+  terms: {
+    inExam: (word: string) => `In the exam paper: ${word}`,
+    close: 'Close',
+    hint: 'Tap an underlined word for its Kannada meaning.',
+    a11y: (word: string) => `${word}: tap for the Kannada meaning`,
   },
   glossary: {
     title: 'Science words: English and Kannada',

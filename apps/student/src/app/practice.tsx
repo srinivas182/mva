@@ -26,6 +26,7 @@ import { DragBench } from '@/components/practice/DragBench';
 import { MarkingCoachCard, MatchListsView, PassageCard } from '@/components/practice/AdvancedParts';
 import { AiNote } from '@/components/AiNote';
 import { ReportButton } from '@/components/ReportButton';
+import { TermText } from '@/components/Terms';
 import { ShareToGroup } from '@/components/ShareToGroup';
 import { Button, Card, ErrorText, Field, Lead, Loading, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
@@ -300,7 +301,7 @@ export default function Practice() {
 
       {q.passage ? <PassageCard body={q.passage} /> : null}
       <Text accessibilityRole="header" style={styles.stem}>
-        {q.stem}
+        <TermText text={q.stem} />
       </Text>
       {q.lists ? <MatchListsView lists={q.lists} /> : null}
       {q.figure_url ? (

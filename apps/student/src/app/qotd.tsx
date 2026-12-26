@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { AiNote } from '@/components/AiNote';
 import { ReportButton } from '@/components/ReportButton';
+import { TermText } from '@/components/Terms';
 import { Button, Card, ErrorText, Lead, Loading, Page } from '@/components/ui';
 import { friendlyTime } from '@/lib/rules';
 import { t } from '@/i18n/en';
@@ -77,7 +78,9 @@ function One({ item, onSaved, onError }: { item: QotdItem; onSaved: (q: QotdItem
   return (
     <Card>
       {item.batch ? <Text style={styles.from}>{Q.from(item.batch)}</Text> : null}
-      <Text style={styles.stem}>{q.stem}</Text>
+      <Text style={styles.stem}>
+        <TermText text={q.stem} />
+      </Text>
       {numeric ? (
         locked ? (
           <Text style={styles.body}>{mine.join(', ')}</Text>

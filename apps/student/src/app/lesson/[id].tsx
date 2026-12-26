@@ -10,6 +10,7 @@ import type { PlayerEvent, ScenePlayerHandle } from '@/components/lesson/sceneHt
 import { Protect } from '@/components/lesson/Protect';
 import { AskTeacher } from '@/components/lesson/AskTeacher';
 import { AiNote } from '@/components/AiNote';
+import { TermText } from '@/components/Terms';
 import { ReportButton } from '@/components/ReportButton';
 import { TryIt } from '@/components/lesson/TryIt';
 import { Watermark } from '@/components/lesson/Watermark';
@@ -32,7 +33,9 @@ export default function LessonScreen() {
   const { width } = useWindowDimensions();
   const stageHeight = width >= 1200 ? 460 : width >= 900 ? 400 : 250;
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { api } = useSession();
+  const { api, lang } = useSession();
+  // Sprint 24B: the lesson's own language, switchable mid-scene (captions change from this scene on).
+  const [voiceLang, setVoiceLang] = useState<'en' | 'kn'>(lang === 'kn' ? 'kn' : 'en');
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [offlineModels, setOfflineModels] = useState<Record<string, string> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -80,6 +83,8 @@ export default function LessonScreen() {
   }, [api, id]);
 
   const scene = lesson?.scenes[idx] ?? null;
+  const hasKannada = !!lesson?.scenes.some((x) => x.narration_kn);
+  const narration = voiceLang === 'kn' && scene?.narration_kn ? scene.narration_kn : (scene?.narration ?? '');
   const lens = lensIn(scene?.doc ?? null);
   const show3d = !!scene?.doc && mode === '3d' && !noGl;
 
@@ -271,7 +276,9 @@ export default function LessonScreen() {
           </View>
         ) : (
           <View style={[styles.flat, styles.captionStage]}>
-            <Text style={styles.captionBig}>{scene.narration}</Text>
+            <Text style={styles.captionBig}>
+              <TermText text={narration} />
+            </Text>
           </View>
         )}
         <Watermark text={lesson.watermark} />
@@ -295,7 +302,24 @@ export default function LessonScreen() {
       {/* Captions sit under the scene, never over it (walkthrough, 25 Dec 2026). */}
       {show3d && captions ? (
         <View style={styles.caption}>
-          <Text style={styles.captionText}>{scene.narration}</Text>
+          <Text style={styles.captionText}>
+            <TermText text={narration} />
+          </Text>
+        </View>
+      ) : null}
+      {hasKannada ? (
+        <View style={styles.langRow} accessibilityRole="radiogroup" accessibilityLabel={t.language.lessonSwitch}>
+          {(['kn', 'en'] as const).map((l) => (
+            <Pressable
+              key={l}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: voiceLang === l }}
+              onPress={() => setVoiceLang(l)}
+              style={[styles.langBtn, voiceLang === l && styles.langOn]}
+            >
+              <Text style={[styles.langText, voiceLang === l && styles.langTextOn]}>{t.language.names[l]}</Text>
+            </Pressable>
+          ))}
         </View>
       ) : null}
       {show3d ? (
@@ -357,7 +381,7 @@ export default function LessonScreen() {
 
       {show3d && captions ? null : (
         <Card>
-          <Lead>{scene.narration}</Lead>
+          <Lead>{narration}</Lead>
         </Card>
       )}
       {idx === lesson.scenes.length - 1 && lesson.models.some((m) => m.credit) ? (
@@ -488,6 +512,18 @@ const styles = StyleSheet.create({
   flat: { flex: 1, justifyContent: 'center', padding: spacing.md },
   captionStage: { backgroundColor: colors.primaryDeep, padding: spacing.xl },
   captionBig: { color: '#fff', fontFamily: fonts.heading, fontSize: 20, lineHeight: 28 },
+  langRow: { flexDirection: 'row', gap: 8, alignSelf: 'flex-end', marginTop: 6 },
+  langBtn: {
+    minHeight: 36,
+    paddingHorizontal: 14,
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: '#D5E3E3',
+  },
+  langOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  langText: { color: colors.primaryDeep, fontFamily: fonts.strong, fontSize: 14 },
+  langTextOn: { color: '#fff' },
   toggle: {
     position: 'absolute',
     top: spacing.sm,

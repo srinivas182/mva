@@ -55,6 +55,14 @@ export interface SignInResult {
   mode?: DeviceMode;
 }
 
+export interface GlossaryWord {
+  id: number;
+  term_en: string;
+  term_kn: string;
+  meaning_en: string | null;
+  meaning_kn: string | null;
+}
+
 export interface SharedMember {
   id: number;
   name: string;
@@ -194,6 +202,8 @@ export interface PlanDay {
 export interface LessonScene {
   index: number;
   narration: string;
+  /** Sprint 24B: the Kannada narration, when written; the lesson can switch to it mid-scene. */
+  narration_kn?: string | null;
   duration: number;
   /** The 3D scene (scene-engine format), or null: show the captions on a plain card. */
   doc:
@@ -1497,6 +1507,8 @@ export function createApiClient(
         device,
       }),
     labState: () => call<LabState>('GET', '/lab'),
+    /** Sprint 24B: every approved glossary word, for tap-to-see Kannada meanings. */
+    glossaryTerms: () => call<{ terms: GlossaryWord[] }>('GET', '/glossary/terms'),
     setLabPin: (partnerId: number, pin: string) => call<LabState>('PUT', '/lab/pin', { partner_id: partnerId, pin }),
     me: () =>
       call<{

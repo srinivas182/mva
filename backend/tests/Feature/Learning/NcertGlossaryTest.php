@@ -78,6 +78,8 @@ class NcertGlossaryTest extends TestCase
         Sanctum::actingAs($this->ravi, ['study']);
         $this->getJson("/api/v1/glossary?unit_id={$unit->id}")->assertJsonPath('terms.0.meaning_en', 'Distance from the optical centre to the focus.');
         $this->getJson('/api/v1/glossary?q=ನಾಭಿ')->assertJsonCount(1, 'terms');
+        // Sprint 24B: the compact list behind tap-any-term carries the approved word, fresh after approval.
+        $this->getJson('/api/v1/glossary/terms')->assertOk()->assertJsonPath('terms.0.term_kn', 'ನಾಭಿ ದೂರ')->assertJsonCount(1, 'terms');
         $this->assertSame(1, $this->getJson("/api/v1/units/{$unit->id}/pack")->json('glossary'));
         // Drafting again skips terms already there.
         $this->actingAs($admin)->post("/hq/glossary/units/{$unit->id}/draft");

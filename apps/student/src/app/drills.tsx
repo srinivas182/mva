@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AiNote } from '@/components/AiNote';
 import { Button, Card, ErrorText, Lead, Loading, Page, Title } from '@/components/ui';
 import { t } from '@/i18n/en';
+import { TermText } from '@/components/Terms';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
 
@@ -68,7 +69,9 @@ export default function Drills() {
       <Text style={styles.count}>{D.card(idx + 1, cards.length)}</Text>
       <Card>
         <Text style={styles.kind}>{card.kind === 'trap' ? D.trap : D.examiner}</Text>
-        <Text style={styles.stem}>{card.stem}</Text>
+        <Text style={styles.stem}>
+          <TermText text={card.stem} />
+        </Text>
         <Text style={styles.prompt} accessibilityRole="header">
           {card.prompt}
         </Text>

@@ -81,3 +81,12 @@ From the sprint plan (S24, Scale), with the agreements of 25 Dec 2026:
 - Exam words (NEET, JEE, mock, level) stay in English, as printed on the paper. Coverage today: 166 of 1,428 strings (12%), all of the first-run path. The rest falls back to English until the HQ translation run in 24D fills it and an expert reviews it.
 - **Server text follows the app:** the app sends its language with every request, and the server answers in it where a Kannada string exists (English otherwise). Languages HQ adds later plug into the same lookup (`Languages` service; `setLanguage(code, dictionary)` in the app).
 - Tests: `Identity/LanguageTest`, and the app's i18n test (core screens fully covered, fallback, HQ-added dictionaries).
+
+### 24B — Tap any term, and lessons that switch language mid-scene (done)
+- **Tap any term:** when the app is in Kannada, glossary words in questions, solutions, notes, drills, the question of the day and lesson captions are marked with a dotted underline.
+  - A tap opens a sheet with the Kannada word, its Kannada meaning, "In the exam paper: <English word>" and the English meaning.
+  - Words are matched whole and longest first ("electric field" before "field"), each once per text.
+  - Only approved glossary words are used (`GET /glossary/terms`, one small cached list, refreshed when HQ changes a word).
+- **Scored tests and mocks stay as the exam is:** no tap help on the CBT screen.
+- **Lessons switch language mid-scene:** a lesson with Kannada narration shows ಕನ್ನಡ / English under the scene. Switching changes the captions from the current scene on, without restarting. It opens in the app's language, and a scene without Kannada keeps its English. Kannada narration comes from the 24D translation run, which HQ edits there.
+- Tests: the app's terms test (whole words, longest first, once each), and the glossary feature test for the compact list.
