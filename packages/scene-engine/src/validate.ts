@@ -3,7 +3,7 @@ import { exprProblem } from './teach.ts';
 import type { SceneDoc } from './types.ts';
 
 const KINDS = ['model', 'label', 'arrow', 'text', 'rays', 'board', 'slide', 'equation', 'graph', 'specimen'];
-const SPECIMENS = ['blood_cells', 'mitochondrion', 'stomata', 'root_dicot', 'root_monocot', 'stem_dicot', 'stem_monocot', 'meter_bridge', 'optical_bench'];
+const SPECIMENS = ['blood_cells', 'mitochondrion', 'stomata', 'root_dicot', 'root_monocot', 'stem_dicot', 'stem_monocot', 'meter_bridge', 'optical_bench', 'eye', 'ear', 'chromosome', 'sperm', 'ovum', 'blastocyst', 'bacterium', 'bacteriophage', 'hiv'];
 const ACTIONS = ['show', 'hide', 'move', 'rotate', 'highlight', 'explode', 'camera', 'set'];
 const PRESETS = ['front', 'side', 'top', 'three_quarter', 'close_up', 'orbit'];
 const OPTICS = ['convex_lens', 'concave_lens', 'concave_mirror', 'convex_mirror'];

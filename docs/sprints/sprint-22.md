@@ -118,3 +118,19 @@ From the sprint plan (S22, Scale), with the agreements of 25 Dec 2026:
 - **No public rank list:** each student sees only their own score and percentage, and "You won a seat" if they did.
 - **Fix found on the way:** the after-results estimate now looks up NEET by its real exam code (`neet-ug`).
 - Tests: `Admission/TalentSearchTest` (3).
+
+### 22F — Engine visuals, set 2 (done)
+- **Nine new specimens** in the scene engine (`packages/scene-engine/src/specimens2.ts`). They use the MVA visual standard, every part is a named mesh so labels and highlights can point at it, and each is sized to fill the stage like set 1:
+  - **Human eye:** sclera, choroid, retina, cornea, iris, lens, optic nerve and yellow spot. Set the object distance in cm and the lens focuses: about 40 D for far objects, about 44 D at the 25 cm near point. Light rays meet on the retina.
+  - **Human ear:** pinna, ear canal, eardrum, ossicles (malleus, incus, stapes), oval window, cochlea (2½ turns), semicircular canals, auditory nerve and Eustachian tube. Set 0–1 and a sound pulse travels the path stage by stage.
+  - **Chromosome:** sister chromatids, centromere and kinetochores. Set 0–3 for metacentric, submetacentric, acrocentric and telocentric.
+  - **Sperm:** acrosome, nucleus, neck, middle piece with spiral mitochondria, and tail in true proportion (5 : 5 : 45 µm). Set 0–1 and the tail beats.
+  - **Ovum** (secondary oocyte): corona radiata, zona pellucida, membrane, nucleus, first polar body.
+  - **Blastocyst:** trophoblast, inner cell mass, blastocoel, zona pellucida.
+  - **Bacterium** (rod): capsule, cell wall, membrane, coiled nucleoid, plasmid, ribosomes, mesosome, pili, flagellum.
+  - **Bacteriophage:** head capsid with DNA, collar, tail sheath and core, base plate, six tail fibres. Set 0–1 and the sheath contracts to half as the DNA leaves.
+  - **HIV:** lipid envelope, gp120 spikes, matrix, cone-shaped capsid, two RNA strands, reverse transcriptase.
+- **Lesson builder:** the "Specimen…" menu lists all nine with what their value does. Validation accepts them, and the app's scene player is rebuilt.
+- **Rules tested** (`specimens.test.ts`): eye power, every ear stage in order, centromere positions, sperm proportions, sheath length, and every part named.
+- Renders: `docs/design/specimens-sprint-22.png`.
+- **Still to build:** about 19 more visuals (endocrine map, ovary, anther, ovule, flower LS, maize grain, male system, xylem and phloem, mitosis, meiosis, double fertilisation, antibody, embryo stages, AC generator, transformer, galvanometer, distillation, electrolysis) in S23–S24.
