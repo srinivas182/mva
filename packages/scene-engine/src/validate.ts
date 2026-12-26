@@ -2,7 +2,8 @@
 import { exprProblem } from './teach.ts';
 import type { SceneDoc } from './types.ts';
 
-const KINDS = ['model', 'label', 'arrow', 'text', 'rays', 'board', 'slide', 'equation', 'graph'];
+const KINDS = ['model', 'label', 'arrow', 'text', 'rays', 'board', 'slide', 'equation', 'graph', 'specimen'];
+const SPECIMENS = ['blood_cells', 'mitochondrion', 'stomata', 'root_dicot', 'root_monocot', 'stem_dicot', 'stem_monocot', 'meter_bridge', 'optical_bench'];
 const ACTIONS = ['show', 'hide', 'move', 'rotate', 'highlight', 'explode', 'camera', 'set'];
 const PRESETS = ['front', 'side', 'top', 'three_quarter', 'close_up', 'orbit'];
 const OPTICS = ['convex_lens', 'concave_lens', 'concave_mirror', 'convex_mirror'];
@@ -35,6 +36,8 @@ export function validateScene(doc: unknown): string[] {
         if (o.kind === 'slide' && !(isVec3(o.position) && o.width > 0 && o.title?.trim() && timed(o.bullets)))
             errors.push(`Slide "${o.id}" needs a position, a width, a title and bullets with times inside the scene.`);
         if (o.kind === 'equation' && !(isVec3(o.position) && o.tex?.trim() && o.size > 0)) errors.push(`Equation "${o.id}" needs a position, a formula and a size.`);
+        if (o.kind === 'specimen' && !(SPECIMENS.includes(o.preset) && isVec3(o.position) && isVec3(o.rotation) && o.scale > 0))
+            errors.push(`Specimen "${o.id}" needs a known preset, a position, a rotation and a scale.`);
         if (o.kind === 'graph') {
             const ok = isVec3(o.position) && o.width > 0 && o.height > 0 && Array.isArray(o.x) && o.x[1] > o.x[0] && Array.isArray(o.y) && o.y[1] > o.y[0] && o.expr?.trim();
             if (!ok) errors.push(`Graph "${o.id}" needs a position, a size, x and y ranges and a formula.`);
@@ -51,7 +54,8 @@ export function validateScene(doc: unknown): string[] {
         if ((e.action === 'move' || e.action === 'rotate') && !isVec3(e.to)) errors.push(`Event "${e.action}" at ${e.t}s needs a target value.`);
         if (e.action === 'set') {
             const g = d.objects.find((o) => o.id === e.target);
-            if (!(g?.kind === 'graph' && g.param && typeof e.value === 'number' && Number.isFinite(e.value))) errors.push(`Event "set" at ${e.t}s needs a graph with a parameter and a value.`);
+            if (!((g?.kind === 'graph' && g.param) || g?.kind === 'specimen') || !(typeof e.value === 'number' && Number.isFinite(e.value)))
+                errors.push(`Event "set" at ${e.t}s needs a graph with a parameter (or a specimen) and a value.`);
         }
     }
     return errors;

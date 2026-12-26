@@ -11,6 +11,7 @@ import {
     type SceneDoc,
     type SceneEvent,
     type SceneObject,
+    type SpecimenPreset,
     type Vec3,
 } from '@mva/scene-engine';
 import { ChevronLeft, ChevronRight, Pause, Play, Plus, Sparkles, Trash2 } from 'lucide-react';
@@ -63,7 +64,22 @@ const nameOf = (o: SceneObject) =>
               ? o.tex
               : o.kind === 'graph'
                 ? `Graph: y = ${o.expr}`
-                : o.id);
+                : o.kind === 'specimen'
+                  ? (SPECIMENS.find((x) => x.preset === o.preset)?.label ?? o.preset)
+                  : o.id);
+
+/** Sprint 21E: exact specimens built by MVA in the engine (named parts can be labelled and highlighted). */
+const SPECIMENS: { preset: SpecimenPreset; label: string; value?: number; focalLength?: number }[] = [
+    { preset: 'blood_cells', label: 'Blood cells' },
+    { preset: 'mitochondrion', label: 'Mitochondrion (cut open)' },
+    { preset: 'stomata', label: 'Stoma (set 0 closed – 1 open)', value: 1 },
+    { preset: 'root_dicot', label: 'Dicot root section' },
+    { preset: 'root_monocot', label: 'Monocot root section' },
+    { preset: 'stem_dicot', label: 'Dicot stem section' },
+    { preset: 'stem_monocot', label: 'Monocot stem section' },
+    { preset: 'meter_bridge', label: 'Meter bridge (set the jockey in cm)', value: 50 },
+    { preset: 'optical_bench', label: 'Optical bench (set the object distance in cm)', value: 45, focalLength: 15 },
+];
 
 /** Sprint 18A: board steps and slide bullets edited as lines "seconds | text". */
 const toLines = (items: { t: number; text: string }[]) => items.map((x) => `${x.t} | ${x.text}`).join('\n');
@@ -655,6 +671,32 @@ export default function Builder({ lesson, index, script, scene, library, canEdit
                                 >
                                     Graph
                                 </Button>
+                                <select
+                                    aria-label="Add a specimen"
+                                    className="bg-background h-8 rounded-md border px-2 text-sm"
+                                    value=""
+                                    onChange={(e) => {
+                                        const sp = SPECIMENS.find((x) => x.preset === e.target.value);
+                                        if (!sp) return;
+                                        addObject({
+                                            id: uid('specimen', doc),
+                                            kind: 'specimen',
+                                            preset: sp.preset,
+                                            position: [0, 0, 0],
+                                            rotation: [0, 0, 0],
+                                            scale: 1.6,
+                                            ...(sp.value !== undefined ? { value: sp.value } : {}),
+                                            ...(sp.focalLength ? { focalLength: sp.focalLength } : {}),
+                                        });
+                                    }}
+                                >
+                                    <option value="">Specimen…</option>
+                                    {SPECIMENS.map((x) => (
+                                        <option key={x.preset} value={x.preset}>
+                                            {x.label}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
                         )}
                     </Section>
@@ -843,6 +885,32 @@ export default function Builder({ lesson, index, script, scene, library, canEdit
                                             />
                                         </Field>
                                     </>
+                                )}
+                                {sel.kind === 'specimen' && (
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <Field label="Scale">
+                                            <input
+                                                type="number"
+                                                step={0.1}
+                                                className={num}
+                                                value={sel.scale}
+                                                disabled={!editable}
+                                                onChange={(e) => updateObject(sel.id, { scale: Number(e.target.value) })}
+                                            />
+                                        </Field>
+                                        {sel.value !== undefined ? (
+                                            <Field label="Starting value (a set event moves it)">
+                                                <input
+                                                    type="number"
+                                                    step={0.05}
+                                                    className={num}
+                                                    value={sel.value}
+                                                    disabled={!editable}
+                                                    onChange={(e) => updateObject(sel.id, { value: Number(e.target.value) })}
+                                                />
+                                            </Field>
+                                        ) : null}
+                                    </div>
                                 )}
                                 {sel.kind === 'graph' && (
                                     <>
