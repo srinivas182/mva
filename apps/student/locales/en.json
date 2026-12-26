@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Mayura",
+    "NSCameraUsageDescription": "Mayura uses the camera so you can photograph a question and ask about it.",
+    "NSPhotoLibraryUsageDescription": "Mayura opens your photos only when you choose a question to ask about.",
+    "NSMicrophoneUsageDescription": "Mayura uses the microphone so you can ask a question by speaking.",
+    "NSSpeechRecognitionUsageDescription": "Mayura turns your spoken question into text."
+  }
+}

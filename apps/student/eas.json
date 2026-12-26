@@ -10,18 +10,37 @@
     },
     "preview": {
       "distribution": "internal",
-      "android": { "buildType": "apk" },
-      "env": { "APP_ENV": "staging" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "APP_ENV": "staging"
+      },
+      "ios": {
+        "simulator": true
+      }
     },
     "production": {
       "autoIncrement": true,
-      "env": { "APP_ENV": "production" }
+      "env": {
+        "APP_ENV": "production"
+      },
+      "ios": {
+        "resourceClass": "m-medium"
+      }
     }
   },
   "submit": {
     "production": {
-      "android": { "track": "internal", "releaseStatus": "draft" },
-      "ios": {}
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      },
+      "ios": {
+        "appleId": "SET_WHEN_THE_APPLE_ACCOUNT_EXISTS",
+        "ascAppId": "SET_WHEN_THE_APPLE_ACCOUNT_EXISTS",
+        "appleTeamId": "SET_WHEN_THE_APPLE_ACCOUNT_EXISTS"
+      }
     }
   }
 }

@@ -124,3 +124,19 @@ From the sprint plan (S24, Scale), with the agreements of 25 Dec 2026:
   - Every build's characters go into HQ → Costs.
 - **Watching on low-end phones:** a lesson with a live video shows "Watch as a video (uses less data on a weak signal)". It opens the host's player (Bunny or VdoCipher), which steps down to 240p or 360p on a weak signal; the 240–720p ladder is already built with every video. Students in Kannada get the Kannada video when one is live, otherwise the English one.
 - Tests: `Media/LessonVideoTest` (gate, Kannada narration and voice, separate video); AI service Kannada sentence and voice test; app video-page test.
+
+### 24F — Accessibility audit and iOS readiness (done)
+- **Audit (all screens):**
+  - Screen-reader roles: every pressable now tells TalkBack/VoiceOver what it is. A new app test fails if a future button lacks a role.
+  - Text size: no text is locked against the phone's font size (also tested).
+  - Contrast: the brand's text colour pairs are tested against WCAG AA (4.5:1 body, 3:1 large text and icons), and all pass. Teal links, muted text, gold buttons and white on ink are covered.
+  - Colour-blind safe answers: practice results mark the wrong choice with ✗ as well as the right one with ✓, each with a spoken label.
+  - Touch targets: the new language and "View in" switches are 44 points high.
+  - Reduce motion: already respected in breathing, the welcome messages, the ladder, flashcards and tools.
+  - Fixed: the term sheet's backdrop now announces itself as a Close button.
+- **iOS readiness:**
+  - permission texts in English and Kannada, with the app name ಮಯೂರ on a Kannada iPhone
+  - Apple's privacy manifest, and the encryption declaration
+  - EAS iOS build profiles; submit details left as placeholders for the Apple account
+  - Checklist: `docs/release/ios.md`. Store release waits for the Apple account (Apple's yearly fee, Srini's decision).
+- Tests: the app's `a11y.test.ts` (roles, font scaling, contrast).

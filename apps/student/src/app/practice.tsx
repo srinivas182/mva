@@ -563,7 +563,15 @@ function Feedback({
                   {o.label}
                 </Text>
                 <Text style={styles.optionText}>{o.text}</Text>
-                {o.correct ? <Text style={styles.tick}>✓</Text> : null}
+                {o.correct ? (
+                  <Text style={styles.tick} accessibilityLabel={P.correctMark}>
+                    ✓
+                  </Text>
+                ) : o.chosen ? (
+                  <Text style={styles.cross} accessibilityLabel={P.wrongMark}>
+                    ✗
+                  </Text>
+                ) : null}
               </View>
               {o.chosen && !o.correct ? <Text style={styles.yourChoice}>{P.yourChoice}</Text> : null}
               {o.why_not ? (
@@ -739,6 +747,8 @@ const styles = StyleSheet.create({
   optionText: { flex: 1, color: colors.text, fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 22 },
   optionTextOn: { color: '#fff', fontFamily: fonts.strong },
   tick: { color: colors.success, fontFamily: fonts.display, fontSize: 18 },
+  // Sprint 24F: right and wrong are shown by mark as well as colour (colour-blind safe).
+  cross: { color: colors.danger, fontFamily: fonts.display, fontSize: 18 },
   yourChoice: { color: colors.danger, fontFamily: fonts.strong, fontSize: 12, marginLeft: 48 },
   whyNot: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, marginLeft: 48 },
   whyNotLabel: { color: colors.text, fontFamily: fonts.strong },
