@@ -48,7 +48,7 @@ function goBack() {
  * Gargi's words, and the mistake notebook. Ends with a kind summary: no score, no rank.
  */
 export default function Practice() {
-  const { api } = useSession();
+  const { api, lang } = useSession();
   const params = useLocalSearchParams<{ kind?: string; unit?: string; task?: string }>();
   const [state, setState] = useState<PracticeState | null>(null);
   const [step, setStep] = useState<PracticeStep | null>(null);
@@ -303,6 +303,13 @@ export default function Practice() {
       <Text accessibilityRole="header" style={styles.stem}>
         <TermText text={q.stem} />
       </Text>
+      {/* Sprint 24C: in Kannada mode the Kannada version sits under the English (English is final). */}
+      {lang === 'kn' && q.kn ? (
+        <View style={styles.knBox}>
+          <Text style={styles.knLabel}>{P.knVersion}</Text>
+          <Text style={styles.knStem}>{q.kn.stem}</Text>
+        </View>
+      ) : null}
       {q.lists ? <MatchListsView lists={q.lists} /> : null}
       {q.figure_url ? (
         offline ? (
@@ -342,7 +349,12 @@ export default function Practice() {
                     style={[styles.option, on && styles.optionOn]}
                   >
                     <Text style={[styles.letter, on && styles.letterOn]}>{o.label}</Text>
-                    <Text style={[styles.optionText, on && styles.optionTextOn]}>{o.text}</Text>
+                    <View style={styles.flexOpt}>
+                      <Text style={[styles.optionText, on && styles.optionTextOn]}>{o.text}</Text>
+                      {lang === 'kn' && q.kn?.options[o.label] ? (
+                        <Text style={[styles.knOption, on && styles.optionTextOn]}>{q.kn.options[o.label]}</Text>
+                      ) : null}
+                    </View>
                   </Pressable>
                 );
               })}
@@ -630,6 +642,11 @@ function Summary({ summary }: { summary: PracticeSummary }) {
 }
 
 const styles = StyleSheet.create({
+  knBox: { gap: 4, padding: 12, borderRadius: radius.md, backgroundColor: '#EEF6F5' },
+  knLabel: { color: colors.primary, fontFamily: fonts.strong, fontSize: 12 },
+  knStem: { color: colors.primaryDeep, fontFamily: fonts.body, fontSize: 16, lineHeight: 27 },
+  flexOpt: { flex: 1, gap: 2 },
+  knOption: { color: '#3F5560', fontFamily: fonts.body, fontSize: 14, lineHeight: 23 },
   tickRow: { gap: 6 },
   tickLabel: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
   tickChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

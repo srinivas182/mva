@@ -33,7 +33,9 @@ function goBack() {
  * is up the paper is submitted (or sent as soon as there is a signal).
  */
 export default function Exam() {
-  const { api, student } = useSession();
+  const { api, student, lang } = useSession();
+  // Sprint 24C: the paper language, as on NTA's CBT ("View in"); English is final.
+  const [paperLang, setPaperLang] = useState<'en' | 'kn'>(lang === 'kn' ? 'kn' : 'en');
   const params = useLocalSearchParams<{
     id?: string;
     kind?: string;
@@ -432,9 +434,31 @@ export default function Exam() {
                 <Text style={styles.sectionNoteText}>{paper.sections[q.section].instructions}</Text>
               </View>
             ) : null}
-            {q.passage ? <PassageCard key={q.passage.id} body={q.passage.body} /> : null}
+            {paper.sections.some((s) => s.questions.some((x) => x.kn)) ? (
+              <View style={styles.viewIn} accessibilityRole="radiogroup" accessibilityLabel={t.exam.viewIn}>
+                <Text style={styles.viewInLabel}>{t.exam.viewIn}</Text>
+                {(['en', 'kn'] as const).map((l) => (
+                  <Pressable
+                    key={l}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: paperLang === l }}
+                    onPress={() => setPaperLang(l)}
+                    style={[styles.viewInBtn, paperLang === l && styles.viewInOn]}
+                  >
+                    <Text style={[styles.viewInText, paperLang === l && styles.viewInTextOn]}>{t.language.names[l]}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+            {paperLang === 'kn' ? <Text style={styles.viewInNote}>{q.kn ? t.exam.englishFinal : t.exam.englishOnly}</Text> : null}
+            {q.passage ? (
+              <PassageCard
+                key={`${q.passage.id}-${paperLang}`}
+                body={paperLang === 'kn' && q.kn?.passage ? q.kn.passage : q.passage.body}
+              />
+            ) : null}
             <Text accessibilityRole="header" style={styles.stem}>
-              {q.stem}
+              {paperLang === 'kn' && q.kn ? q.kn.stem : q.stem}
             </Text>
             {q.lists ? <MatchListsView lists={q.lists} /> : null}
             {isNumber ? (
@@ -452,7 +476,9 @@ export default function Exam() {
                       style={[styles.option, on && styles.optionOn]}
                     >
                       <Text style={[styles.letter, on && styles.letterOn]}>{o.label}</Text>
-                      <Text style={[styles.optionText, on && styles.optionTextOn]}>{o.text}</Text>
+                      <Text style={[styles.optionText, on && styles.optionTextOn]}>
+                        {paperLang === 'kn' && q.kn?.options[o.label] ? q.kn.options[o.label] : o.text}
+                      </Text>
                     </Pressable>
                   );
                 })}
@@ -603,6 +629,20 @@ const cellStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
+  viewIn: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-end' },
+  viewInLabel: { color: '#5B6B73', fontFamily: fonts.body, fontSize: 13 },
+  viewInBtn: {
+    minHeight: 36,
+    paddingHorizontal: 12,
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: '#D5E3E3',
+  },
+  viewInOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  viewInText: { color: colors.primaryDeep, fontFamily: fonts.strong, fontSize: 13 },
+  viewInTextOn: { color: '#fff' },
+  viewInNote: { color: '#5B6B73', fontFamily: fonts.body, fontSize: 12, lineHeight: 18 },
   sectionNote: { backgroundColor: '#EEF1FF', borderColor: '#C9D0FA', borderWidth: 1, borderRadius: 12, padding: 12, gap: 4 },
   sectionNoteTitle: { color: colors.indigo, fontFamily: fonts.strong, fontSize: 13 },
   sectionNoteText: { color: colors.text, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },

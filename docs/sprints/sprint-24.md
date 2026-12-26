@@ -90,3 +90,11 @@ From the sprint plan (S24, Scale), with the agreements of 25 Dec 2026:
 - **Scored tests and mocks stay as the exam is:** no tap help on the CBT screen.
 - **Lessons switch language mid-scene:** a lesson with Kannada narration shows ಕನ್ನಡ / English under the scene. Switching changes the captions from the current scene on, without restarting. It opens in the app's language, and a scene without Kannada keeps its English. Kannada narration comes from the 24D translation run, which HQ edits there.
 - Tests: the app's terms test (whole words, longest first, once each), and the glossary feature test for the compact list.
+
+### 24C — Bilingual CBT and practice view (done)
+- **Questions carry other languages** (`questions.translations`: the Kannada stem, the options by letter, and the passage). English stays the final version.
+- **CBT (mocks and tests):** NEET and JEE Main papers show "View in English / ಕನ್ನಡ" above each question, as on NTA's screen. It opens in the app's language and applies to the whole paper.
+  - In Kannada, a line says that the English version is final if the two differ. A question not yet written in Kannada shows in English with "This question is in English only for now".
+  - JEE Advanced papers never carry Kannada, because IIT sets them in English and Hindi only.
+- **Practice:** in Kannada mode, the Kannada stem sits in a box under the English one and each option's Kannada text under its English. Answers are marked on the option letter, so the language never changes the marking.
+- Tests: `Exams/BilingualPaperTest` (NEET bilingual, JEE Advanced English, practice payload with no answers).

@@ -288,6 +288,7 @@ export const en = {
     partial: (m: number) => `Partial +${m}`,
   },
   practice: {
+    knVersion: 'In Kannada',
     label: (chapter: string | null, kind?: string) => (chapter ? chapter : kind === 'recap_week' ? 'Weekly recap' : 'Mistake round'),
     stop: 'Stop for now',
     of: (n: number, total: number) => `Question ${n} of ${total}`,
@@ -553,6 +554,9 @@ export const en = {
     notReady: 'This test is being prepared by our teachers. Practise for now and try it again soon.',
   },
   exam: {
+    viewIn: 'View in',
+    englishFinal: 'If the two versions differ, the English version is final (as NTA prints it).',
+    englishOnly: 'This question is in English only for now.',
     talentBanner: 'Talent search: stay on this screen. Leaving it is counted.',
     question: (n: number) => `Question ${n}`,
     single: 'Single correct answer',

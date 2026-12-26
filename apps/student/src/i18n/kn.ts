@@ -181,6 +181,14 @@ export const kn: Translation = {
     open: 'ಪರೀಕ್ಷಾ ದಿನದ ಪಟ್ಟಿ',
     reporting: (time: string) => `${time} ಕ್ಕಿಂತ ಮೊದಲು ಕೇಂದ್ರ ತಲುಪಿ; ಗೇಟ್ ಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ ಮುಚ್ಚುತ್ತದೆ.`,
   },
+  exam: {
+    viewIn: 'ಈ ಭಾಷೆಯಲ್ಲಿ ನೋಡಿ',
+    englishFinal: 'ಎರಡೂ ಆವೃತ್ತಿಗಳಲ್ಲಿ ವ್ಯತ್ಯಾಸವಿದ್ದರೆ ಇಂಗ್ಲಿಷ್ ಆವೃತ್ತಿಯೇ ಅಂತಿಮ (NTA ಮುದ್ರಿಸುವಂತೆ).',
+    englishOnly: 'ಈ ಪ್ರಶ್ನೆ ಸದ್ಯಕ್ಕೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇದೆ.',
+  },
+  practice: {
+    knVersion: 'ಕನ್ನಡದಲ್ಲಿ',
+  },
   me: {
     title: 'ನಾನು',
     exam: { neet: 'NEET UG', jee: 'JEE Main ಮತ್ತು Advanced', both: 'NEET ಮತ್ತು JEE' },
