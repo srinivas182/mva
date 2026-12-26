@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useR
 import { View } from 'react-native';
 import { type ApiClient, createApiClient, type DeviceMode, type StudentProfile } from '@mva/shared';
 import { router, usePathname } from 'expo-router';
+import { getLanguage, type Lang, setLanguage } from '@/i18n/en';
 import { apiBaseUrl } from './config';
 import { wipe, wipePersonal } from './offline';
 import { idleLimitMs } from './rules';
@@ -9,7 +10,8 @@ import { storage } from './storage';
 
 const TOKEN = 'mva.token';
 const PROFILE = 'mva.student';
-const MODE = 'mva.mode'; // Sprint 23F: own phone, shared tablet (family) or college lab
+const MODE = 'mva.mode';
+const LANG = 'mva.lang'; // Sprint 24A: the app's language, kept on the device // Sprint 23F: own phone, shared tablet (family) or college lab
 
 /** The sign-in token lives outside React so the API client can read it at call time. */
 const token: { value: string | null } = { value: null };
@@ -28,6 +30,7 @@ const api = createApiClient(
       }, 0);
     }
   },
+  () => getLanguage(),
 );
 
 /** For the few files that need the sign-in outside the API client (the student's own photos). */
@@ -43,6 +46,9 @@ type Session = {
   setStudent: (student: StudentProfile) => void;
   /** Own phone: signs out and removes downloads. Shared tablet: locks back to "Who is studying?". Lab: signs out. */
   signOut: () => Promise<void>;
+  /** Sprint 24A: the app's language; changing it redraws every screen in that language. */
+  lang: Lang;
+  changeLanguage: (lang: Lang) => Promise<void>;
 };
 
 const Ctx = createContext<Session | null>(null);
@@ -74,13 +80,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [student, setStudent] = useState<StudentProfile | null>(null);
   const [mode, setMode] = useState<DeviceMode>('own');
+  const [lang, setLang] = useState<Lang>('en');
   const lastTouch = useRef(0);
   const pathname = usePathname();
 
   useEffect(() => {
     let active = true;
-    Promise.all([storage.get(TOKEN), storage.get(MODE)]).then(async ([saved, savedMode]) => {
+    Promise.all([storage.get(TOKEN), storage.get(MODE), storage.get(LANG)]).then(async ([saved, savedMode, savedLang]) => {
       token.value = saved;
+      if (savedLang) {
+        setLanguage(savedLang);
+        if (active) setLang(getLanguage());
+      }
       const s = await loadStudent();
       if (active) {
         setMode(savedMode === 'family' || savedMode === 'lab' ? savedMode : 'own');
@@ -125,6 +136,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     student,
     api,
     mode,
+    lang,
+    changeLanguage: async (l) => {
+      setLanguage(l);
+      await storage.set(LANG, getLanguage());
+      setLang(getLanguage());
+      if (token.value) api.setLanguage(getLanguage()).catch(() => undefined); // tips and messages follow
+    },
     setStudent: (s) => {
       storage.set(PROFILE, JSON.stringify(s)).catch(() => undefined);
       setStudent(s);
@@ -134,6 +152,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       await storage.set(TOKEN, t);
       await storage.set(PROFILE, JSON.stringify(s));
       await storage.set(MODE, m);
+      // Sprint 24A: a new device takes the language the student chose before.
+      if (s.language && s.language !== getLanguage() && !(await storage.get(LANG))) {
+        setLanguage(s.language);
+        await storage.set(LANG, getLanguage());
+        setLang(getLanguage());
+      }
       setMode(m);
       setStudent(s);
     },
@@ -143,6 +167,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       <View
+        key={lang}
         style={{ flex: 1 }}
         onStartShouldSetResponderCapture={() => {
           lastTouch.current = Date.now();

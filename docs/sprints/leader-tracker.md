@@ -253,3 +253,14 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Paid 1:1 mentors (Iconic tier) | Costly; city toppers | Alumni mentors from the same district, checked by HQ, moderated | Built (23E) |
 | One login per device | Shared family phones and lab tablets | Shared-tablet mode with PINs and lab mode | Built (23F) |
 | Static textbook diagrams | Not exact in 3D | Engine visuals set 3 | Built (23G) |
+
+## Sprint 24
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Paid Kannada batches (PW); app and tests stay English | Kannada only in the teacher's voice | Kannada app screens with a language switch and English fallback | Built (24A) |
+| Teach in Kannada, exam in English | No bridge to English exam terms | Tap any term for its Kannada meaning with the English exam word; lessons switch language mid-scene | Planned (24B) |
+| NTA bilingual booklets (language + English) | Mocks are English only | Bilingual CBT toggle as NTA prints it; JEE Advanced English | Planned (24C) |
+| A new language means new batches and teachers | Slow and costly | HQ-added languages with AI-generated strings, glossary and content, with coverage checks | Planned (24D) |
+| Streams for good phones | Low-end phones stall | Kannada AI voice and small MP4 export per topic | Planned (24E) |
+| Accessibility claimed, not tested | Screen readers and large fonts break | Accessibility audit (labels, contrast, font scaling, targets, colour-blind states); iOS build ready | Planned (24F) |
+| Flat textbook diagrams | Not interactive | Engine visuals set 4 | Planned (24G) |

@@ -1,0 +1,83 @@
+# Sprint 24 — Kannada throughout: app screens, tap-any-term meanings, lessons that switch language, bilingual CBT, HQ-added languages, Kannada AI voice and MP4, iOS readiness, accessibility
+
+Status: **in progress** (start review posted 27 Dec 2026). Srini's standing instruction ("proceed with sprints, complete one after other, as and when its done update status here and automatically move to next", 26 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
+
+## Start-of-sprint review
+
+### Requirement
+From the sprint plan (S24, Scale), with the agreements of 25 Dec 2026:
+- **Kannada alongside English** in the app, and **languages HQ can add later** (with content generated in them).
+- **Tap any term** for its Kannada meaning; **lessons switch language mid-scene**.
+- **iOS build ready** (store release when the Apple account exists).
+- **Accessibility audit.**
+- **Carried from S18:** Kannada AI voice for the video set, and MP4 export for low-end phones.
+- **Carried:** the CBT shows questions bilingually as NTA prints them (English is final; JEE Advanced stays English), and the remaining engine visuals.
+
+### What the leaders do (checked 27 Dec 2026)
+- **PW:**
+  - Kannada batches (Yakeen NEET Kannada, Lakshya KCET, Mission 100 NEET Kannada) are paid courses taught in a mix of Kannada and English. The app itself and its tests stay in English.
+  - Kannada OTT courses: Ugram NEET, Guru NEET and NEET Rapid Revision.
+- **NTA:**
+  - NEET is offered in 13 languages. A regional-language candidate gets a bilingual booklet in their language and English.
+  - Kannada is available only at centres in Karnataka.
+  - Of 2026 registrations, 614 chose Kannada and over 18 lakh chose English. Students study in Kannada but sit the paper in English.
+- **Allen, Aakash, Unacademy:** Hindi and English apps. Regional languages come through separate batches or YouTube channels, not the product's screens.
+- **DIKSHA:** claims WCAG 2.0 AA, yet studies found screen readers announce language menus as "clickable" and miss large parts of the content. Most Indian edtech apps are not tested with TalkBack at all.
+
+### Their gaps
+- **Kannada is a paid batch, not the product:** menus, tests, analytics and tips stay in English, so a Kannada-medium student meets English everywhere except the teacher's voice.
+- **No bridge to the English paper:** students taught in Kannada still write NEET in English, but nothing helps them map Kannada understanding to English exam terms.
+- **Languages are hard-coded per batch:** adding a language means new teachers and new batches.
+- **Low-end phones:** streams stall, and downloads are big app-only files.
+- **Accessibility is an afterthought:** students with low vision or who use TalkBack, larger fonts or colour-blind palettes are not considered.
+- **iOS:** some leaders ship iOS late or with fewer features.
+
+### Our recommendations
+| For whom | What we build |
+| --- | --- |
+| Every student | **Kannada app screens (24A).** A language switch on first run and in Me (Kannada / English). Every app screen string has a Kannada version. A missing string falls back to English and is listed for HQ. Exam terms stay in English with Kannada help (see 24B), matching how the paper is set |
+| Kannada-medium students | **Tap any term (24B).** In lessons, notes, questions and solutions, a tap on a science term shows its Kannada meaning, a one-line explanation and the English exam word, from the HQ glossary. **Lessons switch language mid-scene:** captions and the AI voice change from that scene on, without restarting |
+| Students sitting the CBT | **Bilingual CBT view (24C).** As NTA prints it: a Kannada/English toggle per question in mocks for NEET and JEE Main; English is final, and the note says so; JEE Advanced stays English. Practice can show both, one above the other |
+| HQ | **HQ-added languages (24D).** HQ → Languages: add a language (for example Hindi, Telugu, Tamil), generate app strings, glossary and content with AI, check coverage, publish. The same automatic checks and expert approval rules apply. Nothing runs until the AI key is entered after deployment |
+| Students on low-end phones | **Kannada AI voice and MP4 export (24E).** The video pipeline speaks Kannada and English, with captions. Each topic video exports as a small MP4 (480p, chunked) for phones that cannot play the live 3D scene. The voice cost per minute is shown in HQ before any batch runs |
+| Students with disabilities, and iPhone users | **Accessibility audit and iOS readiness (24F).** Every screen checked for TalkBack/VoiceOver labels, roles and order; contrast (4.5:1); font scaling to 200%; touch targets (48 px); reduced motion; a colour-blind-safe answer state (icons, not only colour). An iOS build profile, permissions text and app icons ready for when the Apple account exists |
+| Biology and lab learners | **Engine visuals, set 4 (24G).** The remaining visuals: neuron and synapse, nephron, heart section, alveoli, sarcomere, DNA replication fork, transcription and translation, mitosis and meiosis stages, a leaf section with chloroplast, a pollen tube and double fertilisation |
+
+### Learning lens
+- **Understanding first, exam language second:** a concept can be learnt in Kannada, then practised with the English exam term one tap away.
+- **Every question type in both languages:** single, multiple-correct, numerical, matching, assertion-reason and passage questions show both versions in practice and switch per question in the CBT.
+- **Low-end access:** MP4 lessons and Kannada voice reach students whose phones or data cannot play live 3D.
+
+### Learner promises
+- **Adaptive toughness:** unchanged across languages. A question's level and the depth ladder do not depend on the language shown.
+- **Cheering:** Gargi's cheers and the morning and night tips come in the chosen language.
+- **Morning and night tips:** these include "exam words to know" (a Kannada meaning with the English term) from the student's weak chapters.
+
+### Proposed sub-sprints
+- **24A** Kannada app screens, language switch and fallback
+- **24B** Tap-any-term meanings and lessons that switch language mid-scene
+- **24C** Bilingual CBT and practice view
+- **24D** HQ-added languages with AI generation and coverage
+- **24E** Kannada AI voice and MP4 export
+- **24F** Accessibility audit and iOS readiness
+- **24G** Engine visuals, set 4
+- **24H** End review and learner walkthrough
+
+## Sources
+- PW Kannada batches and OTT courses: https://www.pw.live/kseab/exams/mission-100-neet-kannada-crash-course-2027, https://www.pw.live/state-prep/exams/pw-launches-kannada-ott-courses-for-neet-kcet-and-karnataka-board, https://www.pw.live/state-prep/exams/mission-100-neet-kannada-2026-crash-course
+- NEET languages, bilingual booklets and 2026 language registrations: https://www.pw.live/news/neet-ug-2026-languages-list-nta-notification, https://www.pw.live/neet/exams/neet-2026-results-is-regioal-language-neet-participation-shrinking, https://www.careers360.com/question-which-all-languages-is-neet-conducted-in
+- Accessibility in Indian e-learning: https://diksha.gov.in/screenreaderaccess.html, https://theprint.in/opinion/visually-impaired-students-cant-access-more-than-half-of-ncert-material-on-diksha-study/628100
+
+## Progress
+
+### 24A — Kannada app screens, language switch and fallback (done)
+- **Language switch:** English / ಕನ್ನಡ on the sign-in screen and in Me, each name in its own script. The choice is kept on the device and on the student's profile (`PUT /me/language`), so a new phone opens in the same language and tips and messages can follow it.
+- **Every string reads through one lookup:** the chosen language first, English when a string is missing, so a gap never shows a blank. Changing the language redraws every screen at once.
+- **Kannada written for the screens students meet first:**
+  - sign-in and its welcome messages, the code screen, onboarding
+  - Today, the tabs, Learn, Practise
+  - mastery states, the countdown, error screens
+  - parts of Me, the shared tablet and lab screens, and the language card
+- Exam words (NEET, JEE, mock, level) stay in English, as printed on the paper. Coverage today: 166 of 1,428 strings (12%), all of the first-run path. The rest falls back to English until the HQ translation run in 24D fills it and an expert reviews it.
+- **Server text follows the app:** the app sends its language with every request, and the server answers in it where a Kannada string exists (English otherwise). Languages HQ adds later plug into the same lookup (`Languages` service; `setLanguage(code, dictionary)` in the app).
+- Tests: `Identity/LanguageTest`, and the app's i18n test (core screens fully covered, fallback, HQ-added dictionaries).
