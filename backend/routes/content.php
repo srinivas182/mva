@@ -275,6 +275,8 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('admission/events', [AdmissionController::class, 'saveEvent'])->name('admission.events.store');
     Route::post('admission/events/{event}', [AdmissionController::class, 'saveEvent'])->name('admission.events.update');
     Route::delete('admission/events/{event}', [AdmissionController::class, 'deleteEvent'])->name('admission.events.destroy');
+    Route::post('admission/closing', [AdmissionController::class, 'importClosing'])->name('admission.closing');
+    Route::post('admission/curves', [AdmissionController::class, 'importCurve'])->name('admission.curves');
     Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
     Route::get('team', [TeamController::class, 'index'])->name('team.index');
     Route::post('team', [TeamController::class, 'store'])->name('team.store');

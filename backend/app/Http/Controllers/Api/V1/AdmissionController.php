@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Services\Admission\Certificates;
 use App\Services\Admission\Guides;
+use App\Services\Admission\Predictor;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -59,5 +60,42 @@ class AdmissionController extends Controller
         $d = $request->validate(['order' => ['present', 'array', 'max:10'], 'order.*' => ['string', 'max:8']]);
 
         return response()->json($guides->allot($request->user(), $d['order']));
+    }
+
+    /** 22C: after results — rank (real or estimated), where it can lead, this week's steps. */
+    public function results(Request $request, Predictor $predictor): JsonResponse
+    {
+        return response()->json($predictor->whatNow($request->user()->load('profile')));
+    }
+
+    public function saveResult(Request $request, Predictor $predictor): JsonResponse
+    {
+        $d = $request->validate([
+            'exam' => ['required', Rule::in(array_keys(Predictor::EXAMS))],
+            'marks' => ['nullable', 'integer', 'min:-200', 'max:720', 'required_without:rank'],
+            'rank' => ['nullable', 'integer', 'min:1', 'max:3000000', 'required_without:marks'],
+        ]);
+        $student = $request->user()->load('profile');
+        $predictor->saveResult($student, $d['exam'], $d['marks'] ?? null, $d['rank'] ?? null);
+
+        return response()->json($predictor->whatNow($student->fresh('profile')));
+    }
+
+    public function predict(Request $request, Predictor $predictor): JsonResponse
+    {
+        $d = $request->validate([
+            'counselling' => ['required', Rule::in(['kea', 'mcc', 'josaa'])],
+            'rank' => ['required', 'integer', 'min:1', 'max:3000000'],
+            'category' => ['nullable', 'string', 'max:16'],
+            'gender' => ['nullable', Rule::in(['neutral', 'female'])],
+        ]);
+        $student = $request->user()->load('profile');
+        $category = $d['category'] ?? $predictor->defaultCategory($student, $d['counselling']);
+        abort_unless(in_array($category, Predictor::categories($d['counselling']), true), 422, 'Unknown category.');
+
+        return response()->json($predictor->predict($d['counselling'], $d['rank'], $category, $d['gender'] ?? 'neutral') + [
+            'categories' => Predictor::categories($d['counselling']),
+            'bands' => (array) __('predictor.bands'),
+        ]);
     }
 }

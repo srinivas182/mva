@@ -22,6 +22,74 @@ type Event = {
     verified: boolean;
 };
 
+type Count = { counselling?: string; exam?: string; year: number; n: number; demo: number | boolean };
+
+function ImportForm({ kind }: { kind: 'closing' | 'curves' }) {
+    const form = useForm<{ counselling: string; exam: string; year: number; file: File | null }>({
+        counselling: 'mcc',
+        exam: 'neet',
+        year: new Date().getFullYear() - 1,
+        file: null,
+    });
+    return (
+        <form
+            className="bg-muted/30 grid gap-3 rounded-lg border p-3 sm:grid-cols-4"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.post(`/hq/admission/${kind}`, { preserveScroll: true, forceFormData: true, onSuccess: () => form.reset('file') });
+            }}
+        >
+            {kind === 'closing' ? (
+                <div className="grid gap-1">
+                    <Label htmlFor="im-c">Counselling</Label>
+                    <select
+                        id="im-c"
+                        className="bg-background h-9 rounded-md border px-2 text-sm"
+                        value={form.data.counselling}
+                        onChange={(e) => form.setData('counselling', e.target.value)}
+                    >
+                        <option value="kea">KEA</option>
+                        <option value="mcc">MCC</option>
+                        <option value="josaa">JoSAA</option>
+                    </select>
+                </div>
+            ) : (
+                <div className="grid gap-1">
+                    <Label htmlFor="im-e">Exam</Label>
+                    <select
+                        id="im-e"
+                        className="bg-background h-9 rounded-md border px-2 text-sm"
+                        value={form.data.exam}
+                        onChange={(e) => form.setData('exam', e.target.value)}
+                    >
+                        <option value="neet">NEET UG</option>
+                        <option value="jee-main">JEE Main</option>
+                        <option value="jee-advanced">JEE Advanced</option>
+                    </select>
+                </div>
+            )}
+            <div className="grid gap-1">
+                <Label htmlFor={`im-y-${kind}`}>Year</Label>
+                <Input id={`im-y-${kind}`} type="number" value={form.data.year} onChange={(e) => form.setData('year', Number(e.target.value))} />
+            </div>
+            <div className="grid gap-1 sm:col-span-2">
+                <Label htmlFor={`im-f-${kind}`}>
+                    {kind === 'closing'
+                        ? 'CSV: institute, course, category, closing_rank (+ round, quota, gender, opening_rank)'
+                        : 'CSV: marks, rank'}
+                </Label>
+                <Input id={`im-f-${kind}`} type="file" accept=".csv,text/csv" onChange={(e) => form.setData('file', e.target.files?.[0] ?? null)} />
+                {form.errors.file ? <p className="text-destructive text-sm">{form.errors.file}</p> : null}
+            </div>
+            <div className="sm:col-span-4">
+                <Button type="submit" size="sm" disabled={form.processing || !form.data.file}>
+                    Import (replaces that year)
+                </Button>
+            </div>
+        </form>
+    );
+}
+
 function EventForm({ guides, event, onDone }: { guides: Guide[]; event?: Event; onDone: () => void }) {
     const form = useForm({
         guide: event?.guide ?? guides[0]?.key ?? 'kea',
@@ -157,11 +225,15 @@ export default function Admission({
     overrides,
     guides,
     events,
+    closing,
+    curves,
 }: {
     certificates: { students_answered: number; items: Item[] };
     overrides: Record<string, Override>;
     guides: Guide[];
     events: Event[];
+    closing: Count[];
+    curves: Count[];
 }) {
     const [open, setOpen] = useState<string | null>(null);
     const [editing, setEditing] = useState<number | 'new' | null>(null);
@@ -249,6 +321,27 @@ export default function Admission({
                             ) : null}
                         </div>
                     ))}
+                </div>
+            </Section>
+            <Section
+                title="College predictor data"
+                description="Students' predictor uses the latest year of closing ranks you import here, from the official counselling files. Before results, their rank is estimated from their latest full mock using the marks-to-rank curve. Demo rows are made-up colleges for testing."
+            >
+                <div className="mb-2 flex flex-wrap gap-2 text-sm">
+                    {closing.map((c) => (
+                        <Badge key={`${c.counselling}-${c.year}`} variant={c.demo ? 'destructive' : 'secondary'}>
+                            {c.counselling?.toUpperCase()} {c.year}: {c.n} rows{c.demo ? ' (demo)' : ''}
+                        </Badge>
+                    ))}
+                    {curves.map((c) => (
+                        <Badge key={`${c.exam}-${c.year}`} variant={c.demo ? 'destructive' : 'outline'}>
+                            {c.exam} {c.year} curve: {c.n} points{c.demo ? ' (demo)' : ''}
+                        </Badge>
+                    ))}
+                </div>
+                <div className="grid gap-3">
+                    <ImportForm kind="closing" />
+                    <ImportForm kind="curves" />
                 </div>
             </Section>
         </Page>
