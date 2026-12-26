@@ -8,6 +8,7 @@ return [
         'partial' => '{1} You scored +:marks with only right ticks. Ticking :options as well would have made it +4.|[2,*] You scored +:marks with only right ticks. Ticking :options as well would have made it +4.',
     ],
     'night' => 'Today\'s one-or-more ticks: :lost marks lost to wrong ticks, :left left by stopping short. Tomorrow, prove each option before you tick it. In matching lists, find one pair you are sure of and cross out every option without it.',
+    'next_paper' => 'On exam day Paper 2 follows Paper 1 after a break (9:00–12:00, then 2:30–5:30). Eat, rest for an hour, then take Paper 2 to train the full day.',
     'risk' => [
         'over' => 'Most marks went on extra ticks. In one-or-more questions, tick only the options you can prove; a sure +2 beats a risky −1.',
         'under' => 'You stopped short a few times. When you can prove an option, tick it: each proven tick moves you towards +4.',

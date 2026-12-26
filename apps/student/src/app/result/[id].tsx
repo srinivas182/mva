@@ -143,6 +143,45 @@ export default function Result() {
         </Card>
       ) : null}
 
+      {a.next_paper ? (
+        <Card>
+          <Text style={styles.h}>{R.nextPaper}</Text>
+          <Lead muted>{a.next_paper.line}</Lead>
+          <Button
+            title={R.startPaper2}
+            onPress={() =>
+              router.push({
+                pathname: '/exam',
+                params: { kind: a.next_paper!.kind, exam: String(a.next_paper!.exam_id), paper: String(a.next_paper!.paper) },
+              })
+            }
+          />
+        </Card>
+      ) : null}
+
+      {/* Sprint 21A/B: marks by answer format, and the one-or-more risk report (JEE Advanced). */}
+      {a.formats && a.formats.length > 1 ? (
+        <Card>
+          <Text style={styles.h}>{R.formats}</Text>
+          {a.formats.map((f) => (
+            <View key={f.format} style={styles.fixRow}>
+              <Text style={styles.fixTitle}>{R.formatName(f.format)}</Text>
+              <Text style={styles.small}>
+                {R.marks(f.marks, f.max)} · {R.right} {f.right}
+                {f.partial ? ` · ${R.partial} ${f.partial}` : ''} · {R.wrong} {f.wrong} · {R.blank} {f.blank}
+              </Text>
+            </View>
+          ))}
+        </Card>
+      ) : null}
+      {a.risk ? (
+        <Card>
+          <Text style={styles.h}>{R.risk}</Text>
+          <Text style={styles.small}>{R.riskLine(a.risk.full, a.risk.questions, a.risk.marks_lost, a.risk.marks_left)}</Text>
+          <Lead muted>{a.risk.tip}</Lead>
+        </Card>
+      ) : null}
+
       <Card>
         <Text style={styles.h}>{R.subjects}</Text>
         {a.subjects.map((s) => (

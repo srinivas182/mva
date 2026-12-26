@@ -122,15 +122,20 @@ export default function Tests() {
           {hub.exams.length > 1 ? <Label>{e.name}</Label> : null}
           {e.kinds.map((k) => (
             <Pressable
-              key={k.kind}
+              key={`${k.kind}-${k.paper ?? 0}`}
               accessibilityRole="button"
               accessibilityState={{ disabled: !k.ready }}
               disabled={!k.ready}
-              onPress={() => router.push({ pathname: '/exam', params: { kind: k.kind, exam: String(e.id) } })}
+              onPress={() =>
+                router.push({
+                  pathname: '/exam',
+                  params: { kind: k.kind, exam: String(e.id), ...(k.paper ? { paper: String(k.paper) } : {}) },
+                })
+              }
               style={[styles.kind, !k.ready && styles.off]}
             >
               <View style={styles.flex}>
-                <Text style={styles.title}>{T.kinds[k.kind]}</Text>
+                <Text style={styles.title}>{k.paper ? T.paperKind(T.kinds[k.kind], k.paper) : T.kinds[k.kind]}</Text>
                 <Text style={styles.small}>
                   {k.ready && k.questions && k.minutes
                     ? `${T.kindLead[k.kind]} · ${T.meta(k.questions, k.minutes)}`
