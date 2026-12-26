@@ -411,9 +411,17 @@ export interface MarkingCoach {
   line: string;
 }
 export type PracticeKind = 'practice' | 'revise' | 'mistakes' | 'recap_week' | 'ncert';
+/** Sprint 24C: a question in Kannada (stem, options by label, passage). English is final. */
+export interface QuestionTranslation {
+  stem: string;
+  options: Record<string, string>;
+  passage: string | null;
+}
+
 export interface PracticeQuestion {
   id: number;
   stem: string;
+  kn?: QuestionTranslation | null;
   answer_type: AnswerType;
   options: { label: string; text: string }[];
   level: number;
@@ -673,6 +681,8 @@ export interface TestQuestion {
   demo: boolean;
   lists?: MatchLists | null;
   passage?: { id: number; body: string } | null;
+  /** Sprint 24C: bilingual as NTA prints it (NEET, JEE Main); null for JEE Advanced or when not written. */
+  kn?: QuestionTranslation | null;
 }
 export interface TestResponseState {
   question_id: number;

@@ -203,6 +203,8 @@ class Practice
             'kind' => $q->pattern?->name,
             'hints' => count($q->hints ?? []),
             'estimated_seconds' => $q->estimated_seconds,
+            // Sprint 24C: the Kannada version, shown with the English in practice (English is final).
+            'kn' => $q->translationFor('kn'),
             'demo' => $q->source === 'demo',
             // Sprint 13: a contributor's figure (a signed link that lasts longer than an offline pack).
             'figure_url' => $q->figure_path ? URL::temporarySignedRoute('figures.show', now()->addDays(8), ['question' => $q->id]) : null,

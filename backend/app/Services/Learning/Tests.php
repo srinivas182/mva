@@ -538,6 +538,8 @@ class Tests
     {
         $responses = $a->responses()->get()->keyBy('question_id');
         $questions = Question::query()->with(['pattern:id,name', 'passage:id,body'])->whereIn('id', $responses->keys())->get()->keyBy('id');
+        // Sprint 24C: NEET and JEE Main papers are bilingual as NTA prints them; JEE Advanced stays English.
+        $bilingual = ($a->exam?->code ?? '') !== 'jee-advanced';
         $sections = collect($a->paper['sections'])->map(fn ($s) => [
             'label' => $s['label'],
             'subject' => $s['subject'],
@@ -552,6 +554,7 @@ class Tests
                 'lists' => $questions[$id]->lists ?: null,
                 'passage' => $questions[$id]->passage_id ? ['id' => $questions[$id]->passage_id, 'body' => $questions[$id]->passage?->body] : null,
                 'demo' => $questions[$id]->source === 'demo',
+                'kn' => $bilingual ? $questions[$id]->translationFor('kn') : null,
             ])->values()->all(),
         ])->all();
 

@@ -23,6 +23,7 @@ class Question extends Model
         'topic_id', 'passage_id', 'pattern_id', 'level', 'answer_type', 'stem', 'options', 'lists', 'numerical_answer', 'tolerance',
         'hints', 'solution_steps', 'concept', 'estimated_seconds', 'fingerprint', 'status', 'flagged', 'checks',
         'version', 'source', 'provider', 'generation_run_id', 'paused', 'contributor_id', 'figure_path', 'signals', 'signals_at', 'scene',
+        'translations', // Sprint 24C
     ];
 
     protected function casts(): array
@@ -34,6 +35,7 @@ class Question extends Model
             'hints' => 'array',
             'solution_steps' => 'array',
             'scene' => 'array',
+            'translations' => 'array',
             'checks' => 'array',
             'flagged' => 'boolean',
             'paused' => 'boolean',
@@ -115,6 +117,24 @@ class Question extends Model
             'solution_steps' => $this->solution_steps ?: ['-'],
             'concept' => (string) $this->concept,
             'estimated_seconds' => $this->estimated_seconds,
+        ];
+    }
+
+    /**
+     * Sprint 24C: the question in another language for the student (stem, options by label, passage),
+     * or null when it has not been written in that language. English is always the final version.
+     */
+    public function translationFor(string $lang): ?array
+    {
+        $t = $this->translations[$lang] ?? null;
+        if (! is_array($t) || trim((string) ($t['stem'] ?? '')) === '') {
+            return null;
+        }
+
+        return [
+            'stem' => (string) $t['stem'],
+            'options' => collect((array) ($t['options'] ?? []))->map(fn ($v) => (string) $v)->all(),
+            'passage' => isset($t['passage']) ? (string) $t['passage'] : null,
         ];
     }
 }
