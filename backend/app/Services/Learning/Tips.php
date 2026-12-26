@@ -12,6 +12,7 @@ use App\Models\PracticeAttempt;
 use App\Models\PushToken;
 use App\Models\Student;
 use App\Models\StudentProfile;
+use App\Models\TestAttempt;
 use App\Models\Tip;
 use App\Models\Topic;
 use App\Models\Unit;
@@ -181,6 +182,12 @@ class Tips
         // Sprint 20B: the night before a rehearsal: kit and sleep.
         if ($rehearsalLine = app(Rehearsals::class)->tipLine($student, $day, 'night')) {
             $lines[] = $rehearsalLine;
+        }
+        // Sprint 21A: the student's own one-or-more risk report from a test submitted today.
+        $risk = TestAttempt::query()->where('student_id', $student->id)->where('status', 'submitted')
+            ->where('submitted_at', '>=', $day->startOfDay())->latest('submitted_at')->first(['id', 'analysis'])?->analysis;
+        if (is_array($risk) && ! empty($risk['risk']) && ($risk['risk']['over_ticked'] + $risk['risk']['under_ticked']) > 0) {
+            $lines[] = __('marking.night', ['lost' => $risk['risk']['marks_lost'], 'left' => $risk['risk']['marks_left']]);
         }
         // Sprint 14D: final week, the eve of the real exam and the night after it.
         if ($finalLine = app(ExamChecklist::class)->tipLine($student, $day, 'night')) {

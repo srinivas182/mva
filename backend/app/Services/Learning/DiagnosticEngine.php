@@ -170,7 +170,7 @@ class DiagnosticEngine
     public static function isCorrect(Question $q, mixed $answer): bool
     {
         return match ($q->answer_type) {
-            'single' => is_string($answer) && $answer === $q->correctKey(),
+            'single', 'match' => is_string($answer) && $answer === $q->correctKey(),
             'multiple' => is_array($answer) && collect($answer)->map(fn ($a) => (string) $a)->sort()->implode(',') === $q->correctKey(),
             default => is_numeric($answer) && abs((float) $answer - (float) $q->numerical_answer) <= max((float) $q->tolerance, 1e-6),
         };

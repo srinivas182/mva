@@ -20,7 +20,7 @@ class Question extends Model
     protected $attributes = ['version' => 1];
 
     protected $fillable = [
-        'topic_id', 'pattern_id', 'level', 'answer_type', 'stem', 'options', 'numerical_answer', 'tolerance',
+        'topic_id', 'passage_id', 'pattern_id', 'level', 'answer_type', 'stem', 'options', 'lists', 'numerical_answer', 'tolerance',
         'hints', 'solution_steps', 'concept', 'estimated_seconds', 'fingerprint', 'status', 'flagged', 'checks',
         'version', 'source', 'provider', 'generation_run_id', 'paused', 'contributor_id', 'figure_path', 'signals', 'signals_at', 'scene',
     ];
@@ -30,6 +30,7 @@ class Question extends Model
         return [
             'status' => ReviewStatus::class,
             'options' => 'array',
+            'lists' => 'array',
             'hints' => 'array',
             'solution_steps' => 'array',
             'scene' => 'array',
@@ -62,7 +63,7 @@ class Question extends Model
     public function snapshotFields(): array
     {
         return [
-            'level', 'answer_type', 'stem', 'options', 'numerical_answer', 'tolerance', 'hints', 'solution_steps',
+            'level', 'answer_type', 'stem', 'options', 'lists', 'numerical_answer', 'tolerance', 'hints', 'solution_steps',
             'concept', 'status',
         ];
     }
@@ -70,6 +71,12 @@ class Question extends Model
     public function topic(): BelongsTo
     {
         return $this->belongsTo(Topic::class);
+    }
+
+    /** Sprint 21A: the passage (question stem) this question belongs to, if any. */
+    public function passage(): BelongsTo
+    {
+        return $this->belongsTo(Passage::class);
     }
 
     public function pattern(): BelongsTo
@@ -86,7 +93,7 @@ class Question extends Model
 
     public function correctKey(): string
     {
-        if (in_array($this->answer_type, ['single', 'multiple'], true)) {
+        if (in_array($this->answer_type, ['single', 'multiple', 'match'], true)) {
             return collect($this->options ?? [])->where('is_correct', true)->pluck('label')->sort()->implode(',');
         }
 

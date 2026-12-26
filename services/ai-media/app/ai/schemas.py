@@ -10,7 +10,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 Level = Literal[1, 2, 3, 4, 5, 6, 7]  # Sprint 19F: seven levels
-AnswerType = Literal["single", "multiple", "numerical", "integer"]
+AnswerType = Literal["single", "multiple", "match", "numerical", "integer"]
 
 
 class TopicContext(BaseModel):
@@ -88,12 +88,25 @@ class Option(BaseModel):
     why_tempting: str | None = Field(None, description="For wrong options: the misconception that makes it tempting")
 
 
+class ListItem(BaseModel):
+    key: str = Field(examples=["P", "1"])
+    text: str
+
+
+class MatchLists(BaseModel):
+    """Sprint 21A: JEE Advanced matching lists: List-I (P, Q, R, S) and List-II (1-5)."""
+
+    left: list[ListItem] = Field(min_length=2)
+    right: list[ListItem] = Field(min_length=2)
+
+
 class Question(BaseModel):
     pattern_code: str
     level: Level
     answer_type: AnswerType = "single"
     stem: str
     options: list[Option] = Field(default_factory=list)
+    lists: MatchLists | None = None
     numerical_answer: float | None = None
     tolerance: float | None = None
     hints: list[str] = Field(min_length=1)
@@ -103,11 +116,13 @@ class Question(BaseModel):
 
     @model_validator(mode="after")
     def _answer_shape(self) -> Question:
-        if self.answer_type in ("single", "multiple"):
+        if self.answer_type in ("single", "multiple", "match"):
             correct = [o for o in self.options if o.is_correct]
             if len(self.options) < 2 or not correct:
                 raise ValueError("choice questions need options with at least one correct answer")
-            if self.answer_type == "single" and len(correct) != 1:
+            if self.answer_type == "match" and (self.lists is None or len(self.lists.right) < len(self.lists.left)):
+                raise ValueError("matching questions need List-I and a List-II at least as long")
+            if self.answer_type in ("single", "match") and len(correct) != 1:
                 raise ValueError("single-answer questions need exactly one correct option")
             if any(not o.is_correct and not o.why_tempting for o in self.options):
                 raise ValueError("every wrong option needs why_tempting")
@@ -116,7 +131,7 @@ class Question(BaseModel):
         return self
 
     def correct_key(self) -> str:
-        if self.answer_type in ("single", "multiple"):
+        if self.answer_type in ("single", "multiple", "match"):
             return ",".join(sorted(o.label for o in self.options if o.is_correct))
         return str(self.numerical_answer)
 

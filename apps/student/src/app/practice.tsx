@@ -20,6 +20,7 @@ import { LogoRing } from '@/components/brand';
 import { Ladder } from '@/components/practice/Ladder';
 import { GuidedSolve } from '@/components/practice/GuidedSolve';
 import { ProblemScene } from '@/components/practice/ProblemScene';
+import { MarkingCoachCard, MatchListsView, PassageCard } from '@/components/practice/AdvancedParts';
 import { AiNote } from '@/components/AiNote';
 import { ReportButton } from '@/components/ReportButton';
 import { ShareToGroup } from '@/components/ShareToGroup';
@@ -147,7 +148,13 @@ export default function Practice() {
   async function check(skipped: boolean) {
     if (!state || !step) return;
     const q = step.question;
-    const answer = skipped ? null : q.answer_type === 'single' ? choice[0] : q.answer_type === 'multiple' ? choice : Number(number);
+    const answer = skipped
+      ? null
+      : q.answer_type === 'single' || q.answer_type === 'match'
+        ? choice[0]
+        : q.answer_type === 'multiple'
+          ? choice
+          : Number(number);
     const seconds = Math.round((Date.now() - shownAt.current) / 1000);
     if (offlineRun.current) {
       const r = offlineRun.current.answer(answer, confidence, skipped, seconds);
@@ -283,9 +290,11 @@ export default function Practice() {
 
       {result ? <Verdict result={result} /> : null}
 
+      {q.passage ? <PassageCard body={q.passage} /> : null}
       <Text accessibilityRole="header" style={styles.stem}>
         {q.stem}
       </Text>
+      {q.lists ? <MatchListsView lists={q.lists} /> : null}
       {q.figure_url ? (
         offline ? (
           <Lead muted>{P.figureOffline}</Lead>
@@ -301,6 +310,7 @@ export default function Practice() {
       ) : (
         <>
           {q.answer_type === 'multiple' ? <Lead muted>{P.chooseAll}</Lead> : null}
+          {q.answer_type === 'match' ? <Lead muted>{t.advanced.chooseMatch}</Lead> : null}
           {isNumber ? (
             <Field label={P.numberLabel} value={number} onChangeText={setNumber} keyboardType="numbers-and-punctuation" />
           ) : (
@@ -474,6 +484,7 @@ function Feedback({
   const guided = !result.correct && !result.skipped && result.solution.length > 1;
   return (
     <View style={styles.feedback}>
+      {result.marking_coach && !result.skipped ? <MarkingCoachCard coach={result.marking_coach} /> : null}
       {isNumber && !Array.isArray(key) ? (
         <Card>
           <Text style={styles.answerLine}>{P.answerWas(String(key.value))}</Text>

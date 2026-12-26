@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NumericKeypad } from '@/components/NumericKeypad';
+import { MatchListsView, PassageCard } from '@/components/practice/AdvancedParts';
 import { ReportButton } from '@/components/ReportButton';
 import { Button, Card, ErrorText, Lead, Loading, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
@@ -179,7 +180,7 @@ export default function Exam() {
   const draftAnswer = (): TestResponseState['answer'] => {
     if (!q) return null;
     if (q.answer_type === 'multiple') return Array.isArray(draft) && draft.length ? draft : null;
-    if (q.answer_type === 'single') return typeof draft === 'string' && draft ? draft : null;
+    if (q.answer_type === 'single' || q.answer_type === 'match') return typeof draft === 'string' && draft ? draft : null;
     const n = Number(draft);
     return typeof draft === 'string' && draft.trim() !== '' && !Number.isNaN(n) ? n : null;
   };
@@ -388,13 +389,23 @@ export default function Exam() {
             {offline ? <Text style={styles.offline}>{X.offlineSaved}</Text> : null}
             {timeUp ? <Text style={styles.offline}>{X.timeUp}</Text> : null}
             <View style={styles.metaRow}>
-              <Text style={styles.type}>{isNumber ? X.numerical : q.answer_type === 'multiple' ? X.multiple : X.single}</Text>
-              <Text style={styles.marking}>{X.marking(paper.marking.right, paper.marking.wrong)}</Text>
+              <Text style={styles.type}>
+                {isNumber ? X.numerical : q.answer_type === 'multiple' ? X.multiple : q.answer_type === 'match' ? X.match : X.single}
+              </Text>
+              <Text style={styles.marking}>
+                {/* Sprint 21A: each section's own rule (JEE Advanced +3/−1, +4 with partial, +4/0). */}
+                {(() => {
+                  const rule = paper.sections[q.section]?.marking ?? paper.marking;
+                  return rule.partial ? X.markingPartial(rule.right, rule.wrong) : X.marking(rule.right, rule.wrong);
+                })()}
+              </Text>
             </View>
             {q.demo ? <Text style={styles.demo}>{t.practice.demo}</Text> : null}
+            {q.passage ? <PassageCard key={q.passage.id} body={q.passage.body} /> : null}
             <Text accessibilityRole="header" style={styles.stem}>
               {q.stem}
             </Text>
+            {q.lists ? <MatchListsView lists={q.lists} /> : null}
             {isNumber ? (
               <NumericKeypad value={typeof draft === 'string' ? draft : ''} onChange={setDraft} />
             ) : (

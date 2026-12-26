@@ -17,6 +17,7 @@ use App\Models\Topic;
 use App\Models\Unit;
 use App\Services\Content\Publishing;
 use App\Services\Content\Templates;
+use App\Services\Exams\Marking;
 use App\Support\Levels;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Collection;
@@ -95,7 +96,7 @@ class Tests
             foreach ($bp['sections'] as $section) {
                 $units = $this->sectionUnits($exam, $section)->all();
                 foreach ($section['parts'] as $part) {
-                    $parts[] = ['label' => $part['label'], 'subject' => $section['subject'], 'types' => $part['types'], 'count' => max(1, (int) round($part['count'] * $scale)), 'units' => $units];
+                    $parts[] = ['label' => $part['label'], 'subject' => $section['subject'], 'types' => $part['types'], 'count' => max(1, (int) round($part['count'] * $scale)), 'units' => $units, 'marking' => $part['marking'] ?? null, 'instructions' => $part['instructions'] ?? null];
                 }
             }
 
@@ -178,6 +179,37 @@ class Tests
         return ['title' => 'Weekly test · '.$bp['name'], 'minutes' => (int) $plan['weekly']['minutes'], 'marking' => $bp['marking'], 'parts' => $parts];
     }
 
+    /** Sprint 21A: the marking rule for every question of a paper (a section's own rule, else the paper's). */
+    public static function rules(array $paper): array
+    {
+        $out = [];
+        foreach ($paper['sections'] ?? [] as $s) {
+            $rule = Marking::rule($paper['marking'] ?? [], $s['marking'] ?? null);
+            foreach ($s['question_ids'] as $id) {
+                $out[$id] = $rule;
+            }
+        }
+
+        return $out;
+    }
+
+    /** The highest possible score: every question right under its section's rule. */
+    public static function maxScore(array $sections, array $marking): int
+    {
+        return (int) collect($sections)->sum(fn ($s) => count($s['question_ids']) * (int) Marking::rule($marking, $s['marking'] ?? null)['right']);
+    }
+
+    /** A short name for a part's answer formats ("choice", "one or more", "matching", "numerical"). */
+    public static function formatName(array $types): string
+    {
+        return match (true) {
+            in_array('multiple', $types, true) => 'one or more',
+            in_array('match', $types, true) => 'matching',
+            in_array('single', $types, true) => 'choice',
+            default => 'numerical',
+        };
+    }
+
     /** Splits a number of questions between a section's answer formats in the exam's ratio. */
     private function split(array $section, int $count, array $units, string $label): array
     {
@@ -188,8 +220,8 @@ class Tests
             $n = $i === count($section['parts']) - 1 ? $left : (int) round($count * $part['count'] / $total);
             $left -= $n;
             if ($n > 0) {
-                $out[] = ['label' => count($section['parts']) > 1 ? $label.' · '.(in_array('single', $part['types'], true) ? 'choice' : 'numerical') : $label,
-                    'subject' => $section['subject'], 'types' => $part['types'], 'count' => $n, 'units' => $units];
+                $out[] = ['label' => count($section['parts']) > 1 ? $label.' · '.self::formatName($part['types']) : $label,
+                    'subject' => $section['subject'], 'types' => $part['types'], 'count' => $n, 'units' => $units, 'marking' => $part['marking'] ?? null];
             }
         }
 
@@ -263,7 +295,8 @@ class Tests
         foreach ($layout['parts'] as $part) {
             $ids = $this->pick($student, $part, $kind, $taken);
             $taken = [...$taken, ...$ids];
-            $sections[] = ['label' => $part['label'], 'subject' => $part['subject'], 'types' => $part['types'], 'question_ids' => $ids];
+            $sections[] = ['label' => $part['label'], 'subject' => $part['subject'], 'types' => $part['types'], 'question_ids' => $ids]
+                + array_filter(['marking' => $part['marking'] ?? null, 'instructions' => $part['instructions'] ?? null]);
         }
         $marking = $layout['marking'];
 
@@ -271,7 +304,7 @@ class Tests
             $attempt = TestAttempt::create([
                 'student_id' => $student->id, 'status' => 'in_progress', 'exam_id' => $exam->id, 'kind' => $kind, 'unit_id' => $unit?->id, 'topic_id' => $topic?->id, 'plan_task_id' => $task?->id,
                 'title' => $layout['title'], 'paper' => ['sections' => $sections, 'marking' => $marking], 'minutes' => $layout['minutes'],
-                'started_at' => now(), 'deadline_at' => now()->addMinutes($layout['minutes']), 'max_score' => count($taken) * $marking['right'],
+                'started_at' => now(), 'deadline_at' => now()->addMinutes($layout['minutes']), 'max_score' => self::maxScore($sections, $marking),
             ]);
             foreach ($taken as $i => $qid) {
                 TestResponse::create(['test_attempt_id' => $attempt->id, 'question_id' => $qid, 'position' => $i + 1]);
@@ -298,7 +331,8 @@ class Tests
         foreach ($layout['parts'] as $part) {
             $ids = $this->pick(null, $part, $kind, $taken);
             $taken = [...$taken, ...$ids];
-            $sections[] = ['label' => $part['label'], 'subject' => $part['subject'], 'types' => $part['types'], 'question_ids' => $ids];
+            $sections[] = ['label' => $part['label'], 'subject' => $part['subject'], 'types' => $part['types'], 'question_ids' => $ids]
+                + array_filter(['marking' => $part['marking'] ?? null, 'instructions' => $part['instructions'] ?? null]);
         }
 
         return ['sections' => $sections, 'marking' => $layout['marking'], 'minutes' => $layout['minutes'], 'title' => $layout['title'], 'count' => count($taken) - count($exclude)];
@@ -312,7 +346,7 @@ class Tests
             $attempt = TestAttempt::create([
                 'student_id' => $student->id, 'status' => 'in_progress', 'exam_id' => $exam->id, 'kind' => $kind, 'unit_id' => $unit?->id,
                 'title' => $paper['title'], 'paper' => ['sections' => $paper['sections'], 'marking' => $paper['marking']] + $extra, 'minutes' => $paper['minutes'],
-                'started_at' => now(), 'deadline_at' => now()->addDays(7), 'max_score' => count($ids) * $paper['marking']['right'],
+                'started_at' => now(), 'deadline_at' => now()->addDays(7), 'max_score' => self::maxScore($paper['sections'], $paper['marking']),
             ]);
             foreach ($ids as $i => $qid) {
                 TestResponse::create(['test_attempt_id' => $attempt->id, 'question_id' => $qid, 'position' => $i + 1]);
@@ -452,7 +486,7 @@ class Tests
     public function paper(TestAttempt $a): array
     {
         $responses = $a->responses()->get()->keyBy('question_id');
-        $questions = Question::query()->with('pattern:id,name')->whereIn('id', $responses->keys())->get()->keyBy('id');
+        $questions = Question::query()->with(['pattern:id,name', 'passage:id,body'])->whereIn('id', $responses->keys())->get()->keyBy('id');
         $sections = collect($a->paper['sections'])->map(fn ($s) => [
             'label' => $s['label'],
             'subject' => $s['subject'],
@@ -460,6 +494,8 @@ class Tests
                 'id' => $id, 'position' => $responses[$id]->position,
                 'stem' => $questions[$id]->stem, 'answer_type' => $questions[$id]->answer_type,
                 'options' => collect($questions[$id]->options ?? [])->map(fn ($o) => ['label' => $o['label'], 'text' => $o['text']])->values()->all(),
+                'lists' => $questions[$id]->lists ?: null,
+                'passage' => $questions[$id]->passage_id ? ['id' => $questions[$id]->passage_id, 'body' => $questions[$id]->passage?->body] : null,
                 'demo' => $questions[$id]->source === 'demo',
             ])->values()->all(),
         ])->all();
@@ -513,16 +549,17 @@ class Tests
 
         DB::transaction(function () use ($a, $marking, $late) {
             $rows = $a->responses()->with('question.topic')->get();
+            $rules = self::rules($a->paper);
             foreach ($rows as $r) {
                 $value = $r->answer['value'] ?? null;
-                if ($value === null) {
-                    $r->update(['correct' => null, 'marks' => $marking['blank']]);
-
+                // Sprint 21A: each section's own rule (JEE Advanced partial marking, +3/−1, +4/0 …).
+                $s = Marking::score($r->question, $value, $rules[$r->question_id] ?? $marking);
+                $r->update(['correct' => $s['correct'], 'partial' => $s['partial'], 'marks' => $s['marks']]);
+                if ($s['correct'] === null) {
                     continue;
                 }
-                $correct = DiagnosticEngine::isCorrect($r->question, $value);
-                $r->update(['correct' => $correct, 'marks' => $correct ? $marking['right'] : $marking['wrong']]);
-                if (! $correct) {
+                $correct = $s['correct'];
+                if (! $correct && ! $s['partial']) {
                     $this->mistakes->recordAnswer($a->student_id, $r->question_id, $r->question->topic?->unit_id, ['value' => $value]);
                 } elseif ($open = $this->mistakes->open(Student::find($a->student_id), $r->question_id)) {
                     $this->mistakes->rightAgain($open);
@@ -559,10 +596,18 @@ class Tests
                 $section[$id] = $s['subject'];
             }
         }
+        $rules = self::rules($a->paper);
+        $format = [];
+        foreach ($a->paper['sections'] as $s) {
+            foreach ($s['question_ids'] as $id) {
+                $format[$id] = self::formatName($s['types'] ?? ['single']);
+            }
+        }
         $count = fn (Collection $c) => [
-            'right' => $c->filter(fn ($r) => $r->correct === true)->count(), 'wrong' => $c->filter(fn ($r) => $r->correct === false)->count(),
+            'right' => $c->filter(fn ($r) => $r->correct === true)->count(), 'wrong' => $c->filter(fn ($r) => $r->correct === false && ! $r->partial)->count(),
             'blank' => $c->filter(fn ($r) => $r->correct === null)->count(),
-            'marks' => (int) $c->sum('marks'), 'max' => $c->count() * $marking['right'], 'seconds' => (int) $c->sum('seconds'),
+            'partial' => $c->filter(fn ($r) => (bool) $r->partial)->count(),
+            'marks' => (int) $c->sum('marks'), 'max' => (int) $c->sum(fn ($r) => ($rules[$r->question_id] ?? Marking::rule($marking))['right']), 'seconds' => (int) $c->sum('seconds'),
         ];
         $attempted = $rows->filter(fn ($r) => $r->correct !== null);
         $chapters = $rows->groupBy(fn ($r) => $r->question->topic?->unit?->id)->map(fn (Collection $c, $id) => [
@@ -578,12 +623,16 @@ class Tests
             ->orderByDesc('id')->limit(6)->get(['id', 'score', 'max_score', 'submitted_at'])->reverse()
             ->map(fn ($t) => ['id' => $t->id, 'score' => $t->score, 'max' => $t->max_score, 'date' => $t->submitted_at?->toDateString()])->values();
         $previous = $trend->count() > 1 ? $trend[$trend->count() - 2] : null;
-        $wrong = $attempted->filter(fn ($r) => $r->correct === false)->count();
+        $wrong = $attempted->filter(fn ($r) => $r->correct === false && ! $r->partial)->count();
         $accuracy = $attempted->count() ? round($attempted->filter(fn ($r) => $r->correct === true)->count() / $attempted->count(), 2) : 0.0;
 
         return [
             'totals' => $count($rows) + ['questions' => $rows->count(), 'accuracy' => $accuracy, 'score' => (int) $a->score, 'max_score' => $a->max_score],
-            'marks_lost_to_wrong' => $wrong * abs($marking['wrong']),
+            'marks_lost_to_wrong' => (int) abs($rows->filter(fn ($r) => $r->marks < 0)->sum('marks')),
+            // Sprint 21A: marks by answer format (choice, one or more, matching, numerical) and the
+            // partial-marking risk report for one-or-more questions.
+            'formats' => $rows->groupBy(fn ($r) => $format[$r->question_id] ?? 'choice')->map(fn (Collection $c, $f) => ['format' => $f] + $count($c))->values()->all(),
+            'risk' => $this->risk($rows),
             'subjects' => $rows->groupBy(fn ($r) => $section[$r->question_id] ?? 'Other')->map(fn (Collection $c, $s) => ['subject' => $s] + $count($c))->values()->all(),
             'chapters' => $chapters->all(),
             'types' => $rows->filter(fn ($r) => $r->question->pattern)->groupBy(fn ($r) => $r->question->pattern->name)
@@ -601,6 +650,32 @@ class Tests
             // Sprint 14C: exam technique for mocks and Mayura Exam Day.
             'readiness' => in_array($a->kind, ['mock', 'mini_mock'], true) ? $this->readiness($a, $rows, $section) : null,
             'exam_day' => $a->exam_day_id !== null,
+        ];
+    }
+
+    /**
+     * Sprint 21A: the risk report for one-or-more questions: marks lost by ticking a wrong option
+     * (over-ticking) and marks left by stopping short (under-ticking, partial marks).
+     */
+    private function risk(Collection $rows): ?array
+    {
+        $multi = $rows->filter(fn ($r) => $r->question->answer_type === 'multiple' && $r->correct !== null);
+        if ($multi->isEmpty()) {
+            return null;
+        }
+        $over = $multi->filter(fn ($r) => $r->correct === false && ! $r->partial);
+        $under = $multi->filter(fn ($r) => (bool) $r->partial);
+
+        return [
+            'questions' => $multi->count(),
+            'full' => $multi->where('correct', true)->count(),
+            'over_ticked' => $over->count(), 'marks_lost' => (int) abs($over->sum('marks')),
+            'under_ticked' => $under->count(), 'marks_left' => (int) $under->sum(fn ($r) => 4 - $r->marks),
+            'tip' => match (true) {
+                $over->count() > $under->count() => __('marking.risk.over'),
+                $under->count() > 0 => __('marking.risk.under'),
+                default => __('marking.risk.good'),
+            },
         ];
     }
 
@@ -663,7 +738,7 @@ class Tests
         return $a->responses()->with('question.pattern:id,name')->get()->map(fn (TestResponse $r) => [
             'position' => $r->position, 'question_id' => $r->question_id, 'stem' => $r->question->stem, 'answer_type' => $r->question->answer_type,
             'kind' => $r->question->pattern?->name, 'level' => $r->question->level,
-            'yours' => $r->answer['value'] ?? null, 'correct' => $r->correct, 'marks' => $r->marks, 'seconds' => $r->seconds,
+            'yours' => $r->answer['value'] ?? null, 'correct' => $r->correct, 'partial' => (bool) $r->partial, 'marks' => $r->marks, 'seconds' => $r->seconds,
         ] + Practice::feedback($r->question, (array) ($r->answer['value'] ?? [])))->all();
     }
 

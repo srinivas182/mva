@@ -174,7 +174,7 @@ class ReviewController extends Controller
             'note' => ['nullable', 'string', 'max:1000'],
             'approve' => ['boolean'],
         ]);
-        if (in_array($question->answer_type, ['single', 'multiple'], true)) {
+        if (in_array($question->answer_type, ['single', 'multiple', 'match'], true)) {
             $correct = collect($data['options'] ?? [])->where('is_correct', true)->count();
             abort_if($correct === 0 || ($question->answer_type === 'single' && $correct !== 1), 422, 'Mark the correct answer.');
         }

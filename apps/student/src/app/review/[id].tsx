@@ -2,6 +2,7 @@ import { ApiError, colors, type TestReviewItem } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { MarkingCoachCard, MatchListsView } from '@/components/practice/AdvancedParts';
 import { SolveVideoButton } from '@/components/SolveVideo';
 import { ReportButton } from '@/components/ReportButton';
 import { Button, ErrorText, HeroTitle, Loading, Screen } from '@/components/ui';
@@ -33,15 +34,20 @@ export default function Review() {
         const right = Array.isArray(q.answer) ? q.answer.join(', ') : String(q.answer.value);
         const yours = q.yours === null ? R.leftBlank : R.yours(Array.isArray(q.yours) ? q.yours.join(', ') : String(q.yours));
         return (
-          <View key={q.position} style={[styles.item, q.correct === true ? styles.right : q.correct === false ? styles.wrong : null]}>
+          <View
+            key={q.position}
+            style={[styles.item, q.correct === true ? styles.right : q.partial ? styles.part : q.correct === false ? styles.wrong : null]}
+          >
             <View style={styles.head}>
               <Text style={styles.pos}>{t.exam.question(q.position)}</Text>
               <Text style={[styles.marks, q.marks < 0 && styles.marksDown]}>{R.marksFor(q.marks)}</Text>
             </View>
             {q.kind ? <Text style={styles.small}>{t.practice.kind(q.kind)}</Text> : null}
             <Text style={styles.stem}>{q.stem}</Text>
+            {q.lists ? <MatchListsView lists={q.lists} /> : null}
             <Text style={styles.answer}>{t.practice.answerWas(right)}</Text>
             <Text style={styles.small}>{yours}</Text>
+            {q.marking_coach && q.yours !== null ? <MarkingCoachCard coach={q.marking_coach} /> : null}
             {q.options
               .filter((o) => o.why_not && (o.chosen || q.correct !== true))
               .map((o) => (
@@ -68,6 +74,7 @@ const styles = StyleSheet.create({
   item: { gap: 6, padding: 16, borderRadius: 18, backgroundColor: colors.surface, borderLeftWidth: 4, borderLeftColor: '#D5E3E4' },
   right: { borderLeftColor: colors.success },
   wrong: { borderLeftColor: '#E8613C' },
+  part: { borderLeftColor: colors.gold },
   head: { flexDirection: 'row', justifyContent: 'space-between' },
   pos: { color: colors.textMuted, fontFamily: fonts.strong, fontSize: 13 },
   marks: { color: colors.success, fontFamily: fonts.heading, fontSize: 15 },

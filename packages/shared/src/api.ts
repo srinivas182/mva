@@ -370,7 +370,20 @@ export interface Doubt {
 
 /** Sprint 5: practice. Answers, hints and solutions never arrive before the student answers. */
 export type Confidence = 'sure' | 'think' | 'guess';
-export type AnswerType = 'single' | 'multiple' | 'numerical' | 'integer';
+export type AnswerType = 'single' | 'multiple' | 'match' | 'numerical' | 'integer';
+/** Sprint 21A: JEE Advanced matching lists (List-I P–S, List-II 1–5). */
+export interface MatchLists {
+  left: { key: string; text: string }[];
+  right: { key: string; text: string }[];
+}
+/** Sprint 21A: the partial-marking coach after a one-or-more answer (IIT's rule). */
+export interface MarkingCoach {
+  marks: number;
+  best: number;
+  missed: string[];
+  extra: string[];
+  line: string;
+}
 export type PracticeKind = 'practice' | 'revise' | 'mistakes' | 'recap_week' | 'ncert';
 export interface PracticeQuestion {
   id: number;
@@ -393,6 +406,9 @@ export interface PracticeQuestion {
   figure_url?: string | null;
   /** Sprint 18D: a model-free problem scene to watch before solving. */
   scene?: unknown;
+  /** Sprint 21A: matching lists, and the passage (question stem) shared with other questions. */
+  lists?: MatchLists | null;
+  passage?: string | null;
 }
 export interface PracticeStep {
   question: PracticeQuestion;
@@ -412,6 +428,9 @@ export interface PracticeResult {
   credit?: string | null;
   /** Sprint 19D: "Read in your NCERT" (page and lines; never the text). */
   ncert?: { label: string; book: string; page: number; lines: [number, number] } | null;
+  /** Sprint 21A: lists for a matching question, and the partial-marking coach. */
+  lists?: MatchLists | null;
+  marking_coach?: MarkingCoach | null;
   /** Gargi's words. */
   cheer: string;
   notebook: { added: true; returns_on: string; ask_cause: boolean } | { status: 'right' | 'fixed' } | null;
@@ -626,6 +645,8 @@ export interface TestQuestion {
   answer_type: AnswerType;
   options: { label: string; text: string }[];
   demo: boolean;
+  lists?: MatchLists | null;
+  passage?: { id: number; body: string } | null;
 }
 export interface TestResponseState {
   question_id: number;
@@ -641,17 +662,26 @@ export interface TestPaper {
   status: 'in_progress' | 'submitted';
   exam: string | null;
   minutes: number;
-  marking: { right: number; wrong: number; blank: number };
+  marking: { right: number; wrong: number; blank: number; partial?: string | null };
   started_at: string;
   deadline_at: string;
   seconds_left: number;
-  sections: { label: string; subject: string; questions: TestQuestion[] }[];
+  sections: {
+    label: string;
+    subject: string;
+    questions: TestQuestion[];
+    /** Sprint 21A: the section's own marking rule and instructions (JEE Advanced). */
+    marking?: { right: number; wrong: number; blank: number; partial?: string | null } | null;
+    instructions?: string | null;
+  }[];
   responses: TestResponseState[];
 }
 export interface TestCount {
   right: number;
   wrong: number;
   blank: number;
+  /** Sprint 21A: answers that earned partial marks. */
+  partial?: number;
   marks: number;
   max: number;
   seconds: number;
@@ -659,6 +689,9 @@ export interface TestCount {
 export interface TestAnalysis {
   totals: TestCount & { questions: number; accuracy: number; score: number; max_score: number };
   marks_lost_to_wrong: number;
+  /** Sprint 21A: marks by answer format, and the one-or-more risk report. */
+  formats?: (TestCount & { format: string })[];
+  risk?: { questions: number; full: number; over_ticked: number; marks_lost: number; under_ticked: number; marks_left: number; tip: string } | null;
   subjects: (TestCount & { subject: string })[];
   chapters: (TestCount & { unit_id: number; title: string | null; questions: number })[];
   types: (TestCount & { type: string })[];
@@ -687,12 +720,15 @@ export interface TestReviewItem {
   level: number;
   yours: string | string[] | number | null;
   correct: boolean | null;
+  partial?: boolean;
   marks: number;
   seconds: number;
   answer: string[] | { value: number; tolerance: number };
   options: { label: string; text: string; correct: boolean; chosen: boolean; why_not: string | null }[];
   solution: string[];
   concept: string | null;
+  lists?: MatchLists | null;
+  marking_coach?: MarkingCoach | null;
 }
 export interface TestHub {
   exams: {

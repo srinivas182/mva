@@ -260,6 +260,19 @@ export const en = {
     practiseThis: 'Practise',
     minutes: (n: number) => `${n} min`,
   },
+  // Sprint 21A: JEE Advanced formats.
+  advanced: {
+    passage: 'Read the passage',
+    fold: 'Hide',
+    unfold: 'Show',
+    listsLabel: 'List-I and List-II',
+    listOne: 'List-I',
+    listTwo: 'List-II',
+    chooseMatch: 'Choose the option that matches every entry in List-I correctly',
+    coachTitle: 'How IIT would mark your ticks',
+    marks: (m: number) => (m > 0 ? `+${m}` : `${m}`),
+    partial: (m: number) => `Partial +${m}`,
+  },
   practice: {
     label: (chapter: string | null, kind?: string) => (chapter ? chapter : kind === 'recap_week' ? 'Weekly recap' : 'Mistake round'),
     stop: 'Stop for now',
@@ -496,8 +509,11 @@ export const en = {
     question: (n: number) => `Question ${n}`,
     single: 'Single correct answer',
     multiple: 'One or more correct answers',
+    match: 'Matching lists: one correct option',
     numerical: 'Numerical answer',
     marking: (right: number, wrong: number) => `+${right} if right · ${wrong} if wrong · 0 if left`,
+    markingPartial: (right: number, wrong: number) =>
+      `+${right} if all right · partial +1 to +3 for only right ticks · ${wrong} for any wrong tick · 0 if left`,
     numberLabel: 'Type your answer',
     clear: 'Clear Response',
     markNext: 'Mark for Review & Next',

@@ -127,7 +127,7 @@ class ItemAnalytics
         $n = $rows->count();
         $p = round($rows->filter(fn ($r) => $r->correct)->count() / $n, 3);
         $seconds = $rows->pluck('seconds')->filter()->sort()->values();
-        $choice = in_array($q->answer_type, ['single', 'multiple'], true);
+        $choice = in_array($q->answer_type, ['single', 'multiple', 'match'], true);
         $first = fn ($r) => is_array($r->answer) ? (string) ($r->answer[0] ?? $r->answer['value'] ?? '') : (string) $r->answer;
         $options = $choice ? $rows->countBy($first)->map(fn ($c) => round($c / $n, 3))->sortKeys()->all() : null;
 

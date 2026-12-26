@@ -52,7 +52,7 @@ class AnswerSignals
         $right = $attempts->where('correct', true)->count() / $n;
         $out = [];
         $wrong = $attempts->where('correct', false);
-        if ($wrong->count() >= 10 && in_array($q->answer_type, ['single', 'multiple'], true)) {
+        if ($wrong->count() >= 10 && in_array($q->answer_type, ['single', 'multiple', 'match'], true)) {
             $picks = $wrong->map(fn ($a) => is_array($a->answer['value'] ?? null) ? implode(',', $a->answer['value']) : (string) ($a->answer['value'] ?? ''))
                 ->filter()->countBy()->sortDesc();
             $top = $picks->keys()->first();
