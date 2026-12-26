@@ -288,4 +288,8 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('admission')->n
     // 22D: the scholarship finder.
     Route::get('scholarships', 'scholarships')->name('scholarships');
     Route::put('scholarships/{scholarship}', 'markScholarship')->middleware('throttle:60,1')->name('scholarships.mark');
+    // 22E: the free talent search with light proctoring.
+    Route::get('talent', 'talent')->name('talent');
+    Route::post('talent/{search}/start', 'startTalent')->middleware('throttle:test-start')->name('talent.start');
+    Route::post('talent/away/{test}', 'talentAway')->middleware('throttle:120,1')->name('talent.away');
 });

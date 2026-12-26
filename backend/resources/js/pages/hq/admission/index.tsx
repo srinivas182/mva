@@ -203,6 +203,122 @@ function ScholarshipForm({ item, onDone }: { item?: Scholarship; onDone: () => v
     );
 }
 
+type TalentRow = {
+    id: number;
+    student: string | null;
+    score: number | null;
+    max: number | null;
+    away: number;
+    flags: string[];
+    cleared: boolean;
+    award: string;
+};
+type Talent = {
+    id: number;
+    title: string;
+    exam: string | null;
+    status: string;
+    seats: number;
+    award_days: number;
+    sponsor: string | null;
+    opens_at: string;
+    closes_at: string;
+    entries: number;
+    list: TalentRow[];
+};
+
+function TalentForm({
+    exams,
+    packages,
+    onDone,
+}: {
+    exams: { id: number; name: string }[];
+    packages: { id: number; name: string }[];
+    onDone: () => void;
+}) {
+    const form = useForm({
+        title: '',
+        exam_id: exams[0]?.id ?? 0,
+        opens_at: '',
+        closes_at: '',
+        seats: 10,
+        award_days: 365,
+        package_id: packages[0]?.id ?? '',
+        sponsor: '',
+    });
+    return (
+        <form
+            className="bg-muted/30 grid gap-3 rounded-lg border p-3 sm:grid-cols-4"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.transform((d) => ({ ...d, package_id: d.package_id || null, sponsor: d.sponsor || null }));
+                form.post('/hq/admission/talent', { preserveScroll: true, onSuccess: onDone });
+            }}
+        >
+            <div className="grid gap-1 sm:col-span-2">
+                <Label htmlFor="ts-title">Title</Label>
+                <Input id="ts-title" value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} />
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor="ts-exam">Exam</Label>
+                <select
+                    id="ts-exam"
+                    className="bg-background h-9 rounded-md border px-2 text-sm"
+                    value={form.data.exam_id}
+                    onChange={(e) => form.setData('exam_id', Number(e.target.value))}
+                >
+                    {exams.map((x) => (
+                        <option key={x.id} value={x.id}>
+                            {x.name}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor="ts-pkg">Seat gives (package)</Label>
+                <select
+                    id="ts-pkg"
+                    className="bg-background h-9 rounded-md border px-2 text-sm"
+                    value={form.data.package_id}
+                    onChange={(e) => form.setData('package_id', Number(e.target.value))}
+                >
+                    {packages.map((x) => (
+                        <option key={x.id} value={x.id}>
+                            {x.name}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor="ts-open">Opens</Label>
+                <Input id="ts-open" type="datetime-local" value={form.data.opens_at} onChange={(e) => form.setData('opens_at', e.target.value)} />
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor="ts-close">Closes</Label>
+                <Input id="ts-close" type="datetime-local" value={form.data.closes_at} onChange={(e) => form.setData('closes_at', e.target.value)} />
+                {form.errors.closes_at ? <p className="text-destructive text-sm">{form.errors.closes_at}</p> : null}
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor="ts-seats">Scholarship seats</Label>
+                <Input id="ts-seats" type="number" value={form.data.seats} onChange={(e) => form.setData('seats', Number(e.target.value))} />
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor="ts-days">Free access days</Label>
+                <Input id="ts-days" type="number" value={form.data.award_days} onChange={(e) => form.setData('award_days', Number(e.target.value))} />
+            </div>
+            <div className="grid gap-1 sm:col-span-2">
+                <Label htmlFor="ts-sponsor">Funded by (shown to winners)</Label>
+                <Input id="ts-sponsor" value={form.data.sponsor} onChange={(e) => form.setData('sponsor', e.target.value)} />
+            </div>
+            <div className="sm:col-span-4">
+                <Button type="submit" size="sm" disabled={form.processing}>
+                    Create talent search
+                </Button>
+            </div>
+        </form>
+    );
+}
+
 function EventForm({ guides, event, onDone }: { guides: Guide[]; event?: Event; onDone: () => void }) {
     const form = useForm({
         guide: event?.guide ?? guides[0]?.key ?? 'kea',
@@ -341,6 +457,9 @@ export default function Admission({
     closing,
     curves,
     scholarships,
+    talent,
+    exams,
+    packages,
 }: {
     certificates: { students_answered: number; items: Item[] };
     overrides: Record<string, Override>;
@@ -349,7 +468,11 @@ export default function Admission({
     closing: Count[];
     curves: Count[];
     scholarships: Scholarship[];
+    talent: Talent[];
+    exams: { id: number; name: string }[];
+    packages: { id: number; name: string }[];
 }) {
+    const [newTalent, setNewTalent] = useState(false);
     const [schol, setSchol] = useState<number | 'new' | null>(null);
     const [open, setOpen] = useState<string | null>(null);
     const [editing, setEditing] = useState<number | 'new' | null>(null);
@@ -487,6 +610,94 @@ export default function Admission({
                                 <div className="mt-2">
                                     <ScholarshipForm item={s} onDone={() => setSchol(null)} />
                                 </div>
+                            ) : null}
+                        </div>
+                    ))}
+                </div>
+            </Section>
+            <Section
+                title="Talent search and scholarship seats"
+                description="One paper for everyone on the exam screen, free. Light proctoring only: leaving the test screen is counted; very fast high scores and the same wrong answers as another student are flagged. No camera. After it closes, seats go to the top scorers by need: the best clean scores (twice the seats) ordered by family income band, then score. Winners get free access at once."
+            >
+                <div className="mb-3">
+                    <Button size="sm" onClick={() => setNewTalent(!newTalent)}>
+                        {newTalent ? 'Close' : 'New talent search'}
+                    </Button>
+                </div>
+                {newTalent ? <TalentForm exams={exams} packages={packages} onDone={() => setNewTalent(false)} /> : null}
+                <div className="mt-2 grid gap-3">
+                    {talent.map((t) => (
+                        <div key={t.id} className="rounded-xl border p-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-medium">{t.title}</span>
+                                <Badge variant="secondary">{t.status}</Badge>
+                                <span className="text-muted-foreground text-sm">
+                                    {t.exam} · {t.opens_at} to {t.closes_at} · {t.entries} students · {t.seats} seats
+                                </span>
+                                <div className="ml-auto flex gap-1">
+                                    {t.status === 'draft' ? (
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => router.post(`/hq/admission/talent/${t.id}/open`, {}, { preserveScroll: true })}
+                                        >
+                                            Open now
+                                        </Button>
+                                    ) : null}
+                                    {t.status === 'open' ? (
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => router.post(`/hq/admission/talent/${t.id}/close`, {}, { preserveScroll: true })}
+                                        >
+                                            Close and score
+                                        </Button>
+                                    ) : null}
+                                    {t.status === 'closed' ? (
+                                        <Button
+                                            size="sm"
+                                            onClick={() => {
+                                                if (window.confirm(`Award ${t.seats} seats now?`))
+                                                    router.post(`/hq/admission/talent/${t.id}/award`, {}, { preserveScroll: true });
+                                            }}
+                                        >
+                                            Award seats
+                                        </Button>
+                                    ) : null}
+                                </div>
+                            </div>
+                            {t.list.length ? (
+                                <table className="mt-2 w-full text-sm">
+                                    <tbody>
+                                        {t.list.map((e) => (
+                                            <tr key={e.id} className="border-t">
+                                                <td className="py-1">{e.student}</td>
+                                                <td>
+                                                    {e.score} / {e.max}
+                                                </td>
+                                                <td className="text-muted-foreground">{e.flags.join('; ')}</td>
+                                                <td>{e.award === 'awarded' ? <Badge>Seat</Badge> : null}</td>
+                                                <td className="text-right">
+                                                    {e.flags.length ? (
+                                                        <Button
+                                                            size="sm"
+                                                            variant="ghost"
+                                                            onClick={() =>
+                                                                router.post(
+                                                                    `/hq/admission/talent-entries/${e.id}/clear`,
+                                                                    {},
+                                                                    { preserveScroll: true },
+                                                                )
+                                                            }
+                                                        >
+                                                            {e.cleared ? 'Restore flag' : 'Clear after review'}
+                                                        </Button>
+                                                    ) : null}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
                             ) : null}
                         </div>
                     ))}

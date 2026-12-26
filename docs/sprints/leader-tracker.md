@@ -237,5 +237,5 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Blogs and live pages for KEA, MCC, JoSAA | Dates scattered; no practice; Freeze/Float/Slide only explained | Step-by-step guides with official links, HQ-set dates, practice choice filling, a personal counselling calendar | Built (22B) |
 | PW Career Wallah, Careers360 predictors | Full predictor and counselling paid or offline; a list, not a decision | Free predictor on official closing ranks, safe / likely / reach, estimate mode before results | Built (22C) |
 | Scholarship pages on coaching sites | Deadlines missed; nobody reminds the family | Scholarship finder (SSP, Vidyasiri, NSP, HQ-added) with reminders to student and parent | Built (22D) |
-| ANTHE, PWSAT scholarship tests | Discounts only on their own coaching fees | Free MVA talent search with light proctoring; sponsor-funded scholarship seats awarded by need | Planned (22E) |
+| ANTHE, PWSAT scholarship tests | Discounts only on their own coaching fees | Free MVA talent search with light proctoring; sponsor-funded scholarship seats awarded by need | Built (22E) |
 | Static textbook diagrams | Not exact in 3D, not animated | Engine visuals set 2: eye, ear, chromosome, sperm, ovum, blastocyst, bacterium, phage, HIV | Planned (22F) |

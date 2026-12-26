@@ -107,3 +107,14 @@ From the sprint plan (S22, Scale), with the agreements of 25 Dec 2026:
 - **Deadline reminders** 14 and 3 days before (6:20 pm): a push to the student and WhatsApp to the consented parent in Kannada; never twice for the same deadline.
 - **HQ → Admission → Scholarships:** add and edit, official portal links only, tick-box rules, deadline, "checked" and "shown" switches.
 - Tests: `Admission/ScholarshipsTest` (4).
+
+### 22E — Talent search with light proctoring, and scholarship seats (done)
+- **Free MVA talent search** (HQ → Admission → Talent search): title, exam, open and close times, number of scholarship seats, free-access days, the package the seat gives, and who funds it. It opens on time (every 15 minutes the scheduler opens and closes searches) with **one paper for everyone**, built once from checked questions on the mini-mock blueprint. Students take it on the exam's CBT screen; one go only (an open test resumes, a finished one stays finished).
+- **Light proctoring, no camera, no photo:**
+  - Leaving the test screen is counted (app in background or tab hidden), with a banner on the exam screen saying so.
+  - At close, HQ sees flags for leaving three or more times, very fast answers (median under 8 seconds) with a score of 70% or more, and the same wrong answers in the same places as another student (three or more). Identical right answers are expected and never flagged.
+  - HQ can clear a flag after review.
+- **Seats by need:** the best clean scores (twice as many as seats) are ordered by family income band (lowest first), then score. The top ones win free access at once and get a push saying who funded the seat.
+- **No public rank list:** each student sees only their own score and percentage, and "You won a seat" if they did.
+- **Fix found on the way:** the after-results estimate now looks up NEET by its real exam code (`neet-ug`).
+- Tests: `Admission/TalentSearchTest` (3).

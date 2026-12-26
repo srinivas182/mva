@@ -27,6 +27,9 @@ class Predictor
 
     public const EXAMS = ['neet' => 720, 'jee-main' => 300, 'jee-advanced' => 360];
 
+    /** The exams' codes in the exams table. */
+    public const EXAM_CODES = ['neet' => 'neet-ug', 'jee-main' => 'jee-main', 'jee-advanced' => 'jee-advanced'];
+
     public function __construct(private readonly Certificates $certificates, private readonly Guides $guides) {}
 
     public static function categories(string $counselling): array
@@ -127,7 +130,7 @@ class Predictor
     /** Before results: marks and rank estimated from the latest full mock for an exam. */
     public function estimate(Student $student, string $exam): ?array
     {
-        $examModel = Exam::query()->where('code', $exam)->first();
+        $examModel = Exam::query()->where('code', self::EXAM_CODES[$exam] ?? $exam)->first();
         if (! $examModel) {
             return null;
         }

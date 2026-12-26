@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Scholarship;
+use App\Models\TalentSearch;
+use App\Models\TestAttempt;
 use App\Services\Admission\Certificates;
 use App\Services\Admission\Guides;
 use App\Services\Admission\Predictor;
 use App\Services\Admission\Scholarships;
+use App\Services\Admission\TalentSearches;
+use App\Services\Learning\Tests;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -113,5 +117,21 @@ class AdmissionController extends Controller
         $d = $request->validate(['status' => ['nullable', Rule::in(['applied', 'not_for_me'])]]);
 
         return response()->json($scholarships->mark($request->user()->load('profile'), $scholarship, $d['status'] ?? null));
+    }
+
+    /** 22E: talent searches for the student's exams. */
+    public function talent(Request $request, TalentSearches $talent): JsonResponse
+    {
+        return response()->json(['searches' => $talent->forStudent($request->user()->load('profile'))]);
+    }
+
+    public function startTalent(Request $request, TalentSearch $search, TalentSearches $talent, Tests $tests): JsonResponse
+    {
+        return response()->json(['test' => $tests->paper($talent->start($request->user()->load('profile'), $search))]);
+    }
+
+    public function talentAway(Request $request, TestAttempt $test, TalentSearches $talent): JsonResponse
+    {
+        return response()->json(['away' => $talent->away($request->user(), $test)]);
     }
 }

@@ -2,7 +2,7 @@ import { ApiError, colors, radius, type TestKind, type TestPaper, type TestQuest
 import { router, useLocalSearchParams } from 'expo-router';
 import { BoxBreathing } from '@/components/BoxBreathing';
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AppState, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NumericKeypad } from '@/components/NumericKeypad';
 import { MatchListsView, PassageCard } from '@/components/practice/AdvancedParts';
@@ -70,6 +70,16 @@ export default function Exam() {
   const [blocked, setBlocked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const shownAt = useRef(0);
+
+  // Sprint 22E: light proctoring in a talent search. Leaving the test screen is counted (no camera).
+  const talentId = paper?.kind === 'talent' && paper.status === 'in_progress' ? paper.id : null;
+  useEffect(() => {
+    if (!talentId) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background' || state === 'inactive') api.talentAway(talentId).catch(() => undefined);
+    });
+    return () => sub.remove();
+  }, [api, talentId]);
 
   const questions = useMemo<(TestQuestion & { section: number })[]>(
     () => paper?.sections.flatMap((s, si) => s.questions.map((q) => ({ ...q, section: si }))) ?? [],
@@ -399,6 +409,7 @@ export default function Exam() {
         <ScrollView style={styles.flex} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <View style={styles.column}>
             {tour ? <Text style={styles.offline}>{X.brief.tourBanner}</Text> : null}
+            {talentId ? <Text style={styles.offline}>{X.talentBanner}</Text> : null}
             {offline ? <Text style={styles.offline}>{X.offlineSaved}</Text> : null}
             {timeUp ? <Text style={styles.offline}>{X.timeUp}</Text> : null}
             <View style={styles.metaRow}>
