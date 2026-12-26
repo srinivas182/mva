@@ -141,3 +141,28 @@ From the sprint plan (S21, Scale), with the agreements of 25 and 26 Dec 2026:
   - **Readouts:** u, v and m, plus the nature of the image (real or virtual, erect or inverted, larger, smaller or same size).
   - **Labels and controls:** F and 2F labels are big and white. The bench is flat, so there is no turn hint. It is shown after the answer, so it never gives the answer away.
 - **Tests:** `solveSteps`, `advancedMarks` and `opticsLab` tests added. The app runs 42 tests.
+
+## Progress — Sprint 21D (MVA visual standard, models in scenes, HQ visual scores)
+
+- **The visual standard in the scene engine** (`finish.ts`, `engine.ts`):
+  - **Studio finish** (default): image-based lighting from a soft studio room, soft shadows from the key light onto a shadow-catching floor, and a contact shadow under every model.
+  - **Lite finish:** on slow phones (the player's low quality) the contact shadows and materials stay, without the environment map or shadow maps.
+  - **One look per material:** every model's materials get a role from their part names (glass, metal, liquid, tissue or matte). Each role has one physical look: transmission and clearcoat for glass, metalness for metal, sheen and clearcoat for tissue. Free, bought and AI-made models therefore look like one studio made them, while keeping their own colours and textures.
+  - **Focus glow:** the glow on the part being explained breathes gently (0.35–0.75, one breath every 1.6 s) instead of switching on.
+  - **Model scale:** a model in a strange unit (the AI files come at 0.003) is fitted so its longest side is 1 before the scene's scale.
+  - **Before and after:** `docs/design/visual-standard-sprint-21.png` (the approved heart and chloroplast).
+- **The 21 approved Biology models** are optimised for phones (about 48k triangles, 1024 px textures, under 1.6 MB). After deployment they are uploaded to HQ → Models with the "AI-generated 3D illustration" label. They live in the workspace with a manifest; models are never committed.
+- **HQ → Visual scores** (new page):
+  - **Automatic score out of 10** for every topic, counting what the topic has:
+    - lesson scenes 2
+    - 3D, rays or graphs 2
+    - models approved and labelled 1
+    - video set 2
+    - something to do 1
+    - no open reports about how it looks 1
+    - Mayura stage 1
+  - **What is missing** is listed in words.
+  - **Reviewer's score** replaces the automatic one, with the leader sample it was compared with.
+  - **Model needs:** a model (free or own AI first), a rebuild in the engine, or buy after go-live if still weak, plus a note.
+  - **Order:** weakest high-traffic topics first, where priority = (10 − score) × answers in 30 days.
+- **Tests:** `VisualScoresTest` and scene-engine `finish` tests. Backend, engine (25) and app (42) tests pass.
