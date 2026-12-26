@@ -7,12 +7,14 @@ use App\Models\Batch;
 use App\Models\BatchFocus;
 use App\Models\BatchTest;
 use App\Models\BatchTrap;
+use App\Models\CollegeSession;
 use App\Models\CounsellorReferral;
 use App\Models\Doubt;
 use App\Models\Exam;
 use App\Models\OmrSheet;
 use App\Models\Pilot;
 use App\Models\Question;
+use App\Models\SessionDoubt;
 use App\Models\Student;
 use App\Models\StudyAlert;
 use App\Models\Unit;
@@ -21,6 +23,7 @@ use App\Services\College\BatchTests;
 use App\Services\College\Faculty;
 use App\Services\College\Mentors;
 use App\Services\College\QuestionOfTheDay;
+use App\Services\College\Sessions;
 use App\Services\Exams\ExamDays;
 use App\Services\Exams\PaperTests;
 use App\Services\Learning\Doubts;
@@ -31,6 +34,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -80,7 +84,42 @@ class PortalController extends Controller
             'pilotFeedback' => app(Pilots::class)->forLecturer($request->user()), // Sprint 15C
             'doubtsWaiting' => Doubt::query()->where('lecturer_id', $request->user()->id)->where('status', 'flagged')->count(), // Sprint 20D
             'qotd' => app(QuestionOfTheDay::class)->forLecturer($request->user(), $batch), // Sprint 23A
+            'sessions' => app(Sessions::class)->forLecturer($request->user(), $batch), // Sprint 23B
         ]);
+    }
+
+    /** Sprint 23B: plan a common session, a one-on-one or a live doubt session (the lecturer's own link). */
+    public function storeSession(Request $request, Batch $batch, Sessions $sessions): RedirectResponse
+    {
+        $this->teach($request, $batch);
+        $d = $request->validate([
+            'kind' => ['required', Rule::in(CollegeSession::KINDS)],
+            'title' => ['required', 'string', 'max:120'],
+            'starts_at' => ['required', 'date', 'after:now'],
+            'minutes' => ['required', 'integer', 'between:10,180'],
+            'place' => ['nullable', 'string', 'max:120'],
+            'link' => ['nullable', 'url:https', 'max:255'],
+            'student_id' => ['nullable', 'integer'],
+        ]);
+        $sessions->create($request->user(), $batch, $d);
+
+        return back()->with('success', 'Session planned. Students are told.');
+    }
+
+    public function answerSessionDoubt(Request $request, SessionDoubt $doubt, Sessions $sessions): RedirectResponse
+    {
+        $d = $request->validate(['answer' => ['required', 'string', 'max:2000']]);
+        $sessions->answer($request->user(), $doubt, $d['answer']);
+
+        return back()->with('success', 'Answer sent.');
+    }
+
+    public function finishSession(Request $request, CollegeSession $session, Sessions $sessions): RedirectResponse
+    {
+        $d = $request->validate(['status' => ['required', Rule::in(['done', 'cancelled'])], 'notes' => ['nullable', 'string', 'max:2000']]);
+        $sessions->finish($request->user(), $session, $d['status'], $d['notes'] ?? null);
+
+        return back()->with('success', $d['status'] === 'done' ? 'Marked done.' : 'Cancelled. Students are told.');
     }
 
     /** Sprint 23A: set the batch's question of the day (a chosen question, or MVA's suggestion). */

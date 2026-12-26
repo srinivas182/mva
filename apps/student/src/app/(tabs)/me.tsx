@@ -130,6 +130,11 @@ export default function Me() {
           <Text style={styles.small}>{t.invite.how(invite.hold_days)}</Text>
         </Card>
       ) : null}
+      <Card>
+        <Label>{t.collegeSessions.title}</Label>
+        <Lead muted>{t.collegeSessions.lead}</Lead>
+        <Button title={t.admission.open} kind="secondary" onPress={() => router.push('/sessions')} />
+      </Card>
       <WhatsappCard />
       <Card>
         <Label>{t.admission.title}</Label>

@@ -175,6 +175,9 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:faculty'])->p
     Route::post('batches/{batch}/focus', 'focus')->name('focus');
     Route::post('batches/{batch}/trap', 'trap')->name('trap');
     Route::post('batches/{batch}/qotd', 'qotd')->name('qotd'); // Sprint 23A
+    Route::post('batches/{batch}/sessions', 'storeSession')->name('sessions.store'); // Sprint 23B
+    Route::post('session-doubts/{doubt}', 'answerSessionDoubt')->middleware('throttle:60,1')->name('sessions.doubt');
+    Route::post('sessions/{session}/finish', 'finishSession')->name('sessions.finish');
     Route::post('batches/{batch}/tests', 'storeTest')->name('tests.store');
     Route::post('batches/{batch}/lab', 'storeLab')->name('lab.store');
     Route::post('batches/{batch}/paper', 'storePaper')->name('paper.store');

@@ -737,6 +737,28 @@ export const en = {
     answerFirst: 'Answer the seven certificate questions first: the same answers find your scholarships.',
     none: 'No colleges within reach at this rank in last year’s list. Look at the other paths below, and at state counselling.',
   },
+  collegeSessions: {
+    title: 'College sessions',
+    lead: 'Sessions by your own lecturers. Send your doubt before, so it is answered in the session and kept here.',
+    none: 'No sessions yet. When your lecturer plans one, it shows here.',
+    kinds: { common: 'Class session', one_on_one: 'Just you and your lecturer', live_doubts: 'Live doubt session' } as Record<
+      string,
+      string
+    >,
+    when: (date: string, minutes: number) => `${date} · ${minutes} min`,
+    by: (name: string) => `With ${name}`,
+    focus: (list: string) => `Planned for: ${list}`,
+    join: 'Join online',
+    linkLater: 'The link opens 30 minutes before.',
+    ask: 'Send a doubt before the session',
+    askPlaceholder: 'Write your doubt (at least 5 letters)',
+    send: 'Send',
+    yourDoubts: 'Your doubts',
+    waiting: 'Your lecturer will answer this.',
+    answer: (a: string) => `Answer: ${a}`,
+    past: 'Done',
+    homeTitle: 'College session',
+  },
   qotd: {
     title: 'Question of the day',
     from: (batch: string) => `From your lecturer · ${batch}`,

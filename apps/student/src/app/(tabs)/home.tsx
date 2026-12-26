@@ -1,4 +1,15 @@
-import type { CertificatesState, QotdItem, ChapterRow, ExamChecklist, ExamDay, PilotState, PlanDay, PlanTask, Tip } from '@mva/shared';
+import type {
+  CertificatesState,
+  CollegeSessionItem,
+  QotdItem,
+  ChapterRow,
+  ExamChecklist,
+  ExamDay,
+  PilotState,
+  PlanDay,
+  PlanTask,
+  Tip,
+} from '@mva/shared';
 import { colors } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -82,6 +93,7 @@ export default function Home() {
   const [pilot, setPilot] = useState<PilotState | null>(null);
   const [certs, setCerts] = useState<CertificatesState | null>(null);
   const [qotd, setQotd] = useState<QotdItem | null>(null);
+  const [nextSession, setNextSession] = useState<CollegeSessionItem | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -126,6 +138,11 @@ export default function Home() {
           // Sprint 14D: countdown to the real exam once HQ has approved the date.
           api.examChecklist().then(
             (r) => active && setCountdown(r),
+            () => undefined,
+          );
+          // Sprint 23B: the next college session in the coming two days.
+          api.collegeSessions().then(
+            (r) => active && setNextSession(r.sessions.find((x) => !x.past && Date.parse(x.starts_at) - Date.now() < 2 * 86400000) ?? null),
             () => undefined,
           );
           // Sprint 23A: the lecturer's question of the day.
@@ -290,6 +307,17 @@ export default function Home() {
         </Pressable>
       ) : null}
       {day?.light ? <Text style={styles.meta}>{t.wellbeing.lighterDone}</Text> : null}
+      {nextSession ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/sessions')} style={[styles.tip, styles.certs]}>
+          <View style={styles.flex}>
+            <Text style={styles.tipLabel}>{t.collegeSessions.homeTitle}</Text>
+            <Text style={styles.tipText}>
+              {nextSession.title} ·{' '}
+              {new Date(nextSession.starts_at).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}
+            </Text>
+          </View>
+        </Pressable>
+      ) : null}
       {qotd ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/qotd')} style={[styles.tip, styles.qotd]}>
           <View style={styles.flex}>
