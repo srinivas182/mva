@@ -150,7 +150,7 @@ class ParentBotTest extends TestCase
     {
         $admin = User::factory()->hqAdmin()->create();
         $this->actingAs($admin)->get('/hq/parents')->assertOk()->assertInertia(fn ($p) => $p->component('hq/parents/index')
-            ->where('counts.parents', 1)->where('preview.student', 'Ravi')->where('settings.tips_whatsapp', false)->has('templates', 2));
+            ->where('counts.parents', 1)->where('preview.student', 'Ravi')->where('settings.tips_whatsapp', false)->has('templates', 6));
         $this->actingAs($admin)->post('/hq/parents', ['on' => true, 'day' => 0, 'hour' => 19, 'contact' => 'help@example.test', 'tips_whatsapp' => true])->assertSessionHasNoErrors();
         $this->assertTrue((bool) AppSetting::get('tips.whatsapp'));
         $this->assertSame(19, ParentBot::settings()['hour']);

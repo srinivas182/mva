@@ -981,6 +981,31 @@ export interface TalentSearchItem {
   rules: string;
 }
 
+/** Sprint 23A: the lecturer's question of the day and the student's WhatsApp choices. */
+export interface QotdItem {
+  id: number;
+  batch: string | null;
+  reveal_at: string;
+  question: PracticeQuestion;
+  answered: boolean;
+  your_answer: string | string[] | number | null;
+  correct: boolean | null;
+  revealed: boolean;
+  reveal: {
+    key: string;
+    options: { label: string; text: string; correct: boolean; why: string | null }[];
+    solution: string | null;
+    split: { answered: number; right: number; choices: Record<string, number> };
+  } | null;
+}
+export interface WhatsappChoices {
+  whatsapp_ok: boolean;
+  whatsapp_practice: boolean;
+  whatsapp_hour: number;
+  practice_available: boolean;
+  daily: number;
+}
+
 export interface ExamChecklist {
   exam: { code: string; name: string } | null;
   /** Null until HQ approves this year's date. */
@@ -1640,6 +1665,10 @@ export function createApiClient(
     allotPractice: (order: string[]) => call<ChoiceResult>('POST', '/admission/practice', { order }),
     admissionResults: () => call<ResultsState>('GET', '/admission/results'),
     scholarships: () => call<ScholarshipsState>('GET', '/admission/scholarships'),
+    qotd: () => call<{ questions: QotdItem[] }>('GET', '/community/qotd'),
+    answerQotd: (id: number, answer: string | string[] | number) => call<{ question: QotdItem }>('POST', `/community/qotd/${id}`, { answer }),
+    whatsappChoices: () => call<WhatsappChoices>('GET', '/community/whatsapp'),
+    saveWhatsappChoices: (c: Partial<Pick<WhatsappChoices, 'whatsapp_ok' | 'whatsapp_practice' | 'whatsapp_hour'>>) => call<WhatsappChoices>('PUT', '/community/whatsapp', c),
     talentSearches: () => call<{ searches: TalentSearchItem[] }>('GET', '/admission/talent'),
     startTalent: (id: number) => call<{ test: TestPaper }>('POST', `/admission/talent/${id}/start`),
     talentAway: (testId: number) => call<{ away: number }>('POST', `/admission/talent/away/${testId}`),

@@ -174,6 +174,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:faculty'])->p
     Route::post('pilots/{pilot}/feedback', 'pilotFeedback')->middleware('throttle:10,1')->name('pilot.feedback'); // Sprint 15C
     Route::post('batches/{batch}/focus', 'focus')->name('focus');
     Route::post('batches/{batch}/trap', 'trap')->name('trap');
+    Route::post('batches/{batch}/qotd', 'qotd')->name('qotd'); // Sprint 23A
     Route::post('batches/{batch}/tests', 'storeTest')->name('tests.store');
     Route::post('batches/{batch}/lab', 'storeLab')->name('lab.store');
     Route::post('batches/{batch}/paper', 'storePaper')->name('paper.store');

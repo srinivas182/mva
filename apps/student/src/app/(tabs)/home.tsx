@@ -1,4 +1,4 @@
-import type { CertificatesState, ChapterRow, ExamChecklist, ExamDay, PilotState, PlanDay, PlanTask, Tip } from '@mva/shared';
+import type { CertificatesState, QotdItem, ChapterRow, ExamChecklist, ExamDay, PilotState, PlanDay, PlanTask, Tip } from '@mva/shared';
 import { colors } from '@mva/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -81,6 +81,7 @@ export default function Home() {
   const [countdown, setCountdown] = useState<ExamChecklist | null>(null);
   const [pilot, setPilot] = useState<PilotState | null>(null);
   const [certs, setCerts] = useState<CertificatesState | null>(null);
+  const [qotd, setQotd] = useState<QotdItem | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -125,6 +126,11 @@ export default function Home() {
           // Sprint 14D: countdown to the real exam once HQ has approved the date.
           api.examChecklist().then(
             (r) => active && setCountdown(r),
+            () => undefined,
+          );
+          // Sprint 23A: the lecturer's question of the day.
+          api.qotd().then(
+            (r) => active && setQotd(r.questions.find((q) => !q.answered || q.revealed) ?? null),
             () => undefined,
           );
           // Sprint 22A: certificates ready early, from sign-up.
@@ -284,6 +290,14 @@ export default function Home() {
         </Pressable>
       ) : null}
       {day?.light ? <Text style={styles.meta}>{t.wellbeing.lighterDone}</Text> : null}
+      {qotd ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/qotd')} style={[styles.tip, styles.qotd]}>
+          <View style={styles.flex}>
+            <Text style={styles.tipLabel}>{t.qotd.homeTitle}</Text>
+            <Text style={styles.tipText}>{qotd.revealed ? t.qotd.homeReveal : t.qotd.homeOpen}</Text>
+          </View>
+        </Pressable>
+      ) : null}
       {certs && (!certs.answered || (certs.phase !== 'early' && certs.ready < certs.total)) ? (
         <Pressable accessibilityRole="button" onPress={() => router.push('/certificates')} style={[styles.tip, styles.certs]}>
           <View style={styles.flex}>
@@ -376,6 +390,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   certs: { backgroundColor: colors.primary },
+  qotd: { backgroundColor: colors.indigo },
   tip: { borderRadius: 26, backgroundColor: colors.primaryDeep, padding: 20, flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   tipIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
   tipLabel: { marginBottom: 4, color: colors.gold, fontFamily: fonts.display, fontSize: 12 },

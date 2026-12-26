@@ -20,6 +20,7 @@ use App\Services\College\Batches;
 use App\Services\College\BatchTests;
 use App\Services\College\Faculty;
 use App\Services\College\Mentors;
+use App\Services\College\QuestionOfTheDay;
 use App\Services\Exams\ExamDays;
 use App\Services\Exams\PaperTests;
 use App\Services\Learning\Doubts;
@@ -78,7 +79,23 @@ class PortalController extends Controller
             'alerts' => app(EarlyWarning::class)->openFor($batch->activeStudentIds()), // Sprint 15B
             'pilotFeedback' => app(Pilots::class)->forLecturer($request->user()), // Sprint 15C
             'doubtsWaiting' => Doubt::query()->where('lecturer_id', $request->user()->id)->where('status', 'flagged')->count(), // Sprint 20D
+            'qotd' => app(QuestionOfTheDay::class)->forLecturer($request->user(), $batch), // Sprint 23A
         ]);
+    }
+
+    /** Sprint 23A: set the batch's question of the day (a chosen question, or MVA's suggestion). */
+    public function qotd(Request $request, Batch $batch, QuestionOfTheDay $qotd): RedirectResponse
+    {
+        $this->teach($request, $batch);
+        $d = $request->validate([
+            'question_id' => ['required', 'integer', 'exists:questions,id'],
+            'day' => ['required', 'date', 'after_or_equal:today'],
+            'send_at' => ['required', 'date_format:H:i'],
+            'reveal_at' => ['required', 'date_format:H:i'],
+        ]);
+        $qotd->set($request->user(), $batch, Question::query()->with('topic')->findOrFail($d['question_id']), $d['day'], $d['send_at'], $d['reveal_at']);
+
+        return back()->with('success', 'Question of the day set.');
     }
 
     /** Sprint 20D: doubts the AI teacher was unsure of, from this lecturer's own students. */

@@ -122,7 +122,12 @@ class Faculty
                 ->get(['test_responses.question_id', 'test_attempts.student_id', 'test_responses.correct', 'test_responses.answer']));
         $stats = $rows->groupBy('question_id')->map(function (Collection $g, $qid) {
             $wrong = $g->filter(fn ($r) => ! $r->correct);
-            $choice = $wrong->map(fn ($r) => is_array($r->answer) ? implode(',', $r->answer) : (string) $r->answer)->countBy()->sortDesc();
+            // Practice answers are stored as {"value": …}; a multiple-correct value is a list of letters.
+            $choice = $wrong->map(function ($r) {
+                $v = is_array($r->answer) && array_key_exists('value', $r->answer) ? $r->answer['value'] : $r->answer;
+
+                return is_array($v) ? implode(',', array_map('strval', $v)) : (string) $v;
+            })->countBy()->sortDesc();
 
             return ['question_id' => (int) $qid, 'tried' => $g->pluck('student_id')->unique()->count(), 'wrong' => $wrong->pluck('student_id')->unique()->count(), 'choice' => $choice->keys()->first()];
         })->filter(fn ($s) => $s['wrong'] >= 2 && $s['wrong'] / max(1, $s['tried']) >= 0.4)->sortByDesc(fn ($s) => [$s['wrong'] / max(1, $s['tried']), $s['wrong']])->take($limit);
