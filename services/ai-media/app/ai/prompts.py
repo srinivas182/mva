@@ -64,7 +64,9 @@ def questions_prompt(
     return (
         f"{context_block(c)}\n\nPattern: {pattern_name} — {pattern_desc}\nLevel: {LEVELS[level]}\n"
         f"Allowed answer types: {types}\n\nWrite {count} original questions of this pattern at this level.\n"
-        "Rules: four options labelled A-D for choice questions; exactly one correct for 'single'. For EVERY wrong "
+        "Rules: four options labelled A-D for choice questions; exactly one correct for 'single'; one or more "
+        "correct for 'multiple'. For 'match', give lists.left (P, Q, R, S) and lists.right (1-5) and four options "
+        "that each code a full matching such as 'P-3, Q-1, R-4, S-2', exactly one correct. For EVERY wrong "
         "option, why_tempting names the misconception or slip that makes a student choose it. Give 1-3 graded "
         "hints that do not reveal the answer, and a step-by-step solution a weak student can follow. "
         "Check your own arithmetic. Do not repeat these existing questions:\n"

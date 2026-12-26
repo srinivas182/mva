@@ -138,7 +138,7 @@ class ContentGenerator
                 $question = Question::create([
                     'topic_id' => $topic->id, 'pattern_id' => $pattern->id, 'level' => $level,
                     'answer_type' => $q['answer_type'] ?? 'single', 'stem' => $q['stem'],
-                    'options' => $q['options'] ?? [], 'numerical_answer' => $q['numerical_answer'] ?? null,
+                    'options' => $q['options'] ?? [], 'lists' => $q['lists'] ?? null, 'numerical_answer' => $q['numerical_answer'] ?? null,
                     'tolerance' => $q['tolerance'] ?? null, 'hints' => $q['hints'], 'solution_steps' => $q['solution_steps'],
                     'concept' => Str::limit((string) ($q['concept'] ?? ''), 250, ''), 'estimated_seconds' => (int) ($q['estimated_seconds'] ?? 90),
                     'status' => ReviewStatus::InReview, 'provider' => $run?->provider, 'generation_run_id' => $run?->id,

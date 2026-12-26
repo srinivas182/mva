@@ -1,0 +1,107 @@
+# Sprint 21 — JEE Advanced formats and mocks, interactive Solve with me, the MVA premium look
+
+Status: **start review posted 26 Dec 2026**. Srini's standing instruction ("proceed with sprints, complete one after other, as and when its done update status here and automatically move to next", 26 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
+
+## Start-of-sprint review
+
+### Requirement
+From the sprint plan (S21, Scale), with the agreements of 25 and 26 Dec 2026:
+- **JEE Advanced formats:** more than one correct with partial marking, paragraph (question stems), matrix match, numerical; Advanced paper mocks.
+- **Carried from S18:** Solve with me as choose-the-step and fill-a-value, and drag-the-object problem scenes (bigger labels, no turn hint on flat scenes).
+- **Added 25–26 Dec 2026 (Srini's quality bar):** every video, quiz, Solve with me, flashcard and cheat sheet must look ultra rich and modern, as good as the best leader. This means:
+  - the MVA visual standard in the scene engine
+  - HQ sees a visual score out of 10 and "model needs" notes per topic
+  - free-first: no money spent on models in the first two years
+- **Added 26 Dec 2026 (models):**
+  - **21 Biology models** made with CGTrader AI are approved and optimised for phones, each shown with "AI-generated 3D illustration".
+  - **About 28 Biology visuals and 7 lab instruments** failed the AI check and are built by MVA in the engine instead.
+  - Generation is closed; the rest of the monthly CGTrader quota is kept for lessons HQ flags after go-live.
+
+### What the leaders do (checked 26 Dec 2026)
+- **The exam itself (official 2026 papers, jeeadv.ac.in):**
+  - Two papers of 3 hours, each with Physics, Chemistry and Mathematics.
+  - **Paper 1, per subject:**
+    - single correct: 4 questions, +3/−1
+    - one or more correct: 4 questions, +4 with partial +3/+2/+1, −1 for any wrong option
+    - numerical: 4 questions, +4/0
+    - matching lists: 4 sets (List-I P–S, List-II 1–5, four combinations), +4/−1
+  - **Paper 2, per subject:**
+    - single correct: 4 questions, +3/−1
+    - one or more correct: 5 questions, same partial rule
+    - numerical: 5 questions, +4/0
+    - two question stems with two numerical answers each, +2/0
+  - **The pattern changes every year.** For example, Paper 2 has no matching section in 2026, and coaching sites disagree about negative marks.
+- **Aakash** sells a JEE Advanced test series with full, subject and chapter tests in all four types.
+- **PW** runs REAL Test Pass and a JEE Advanced series (10 tests: 8 full, 2 part), plus marking-scheme explainers.
+- **Allen** runs Main+Advanced test series in CBT and pen-and-paper, with national ranks.
+- **Solutions:** all three show solutions as text or recorded video after the test.
+
+### Their gaps
+- **Partial marking is explained in blogs, not trained.** No one shows the student, question by question, whether ticking one more option was worth the risk.
+- **Matching lists and question stems arrive only in full mocks.** There is no ladder that builds the skill step by step.
+- **The pattern is hard-coded for one year.** When IIT changes it, the old series keeps the old shape until the next season.
+- **Ranks and percentiles create pressure,** and there is no adaptive mix: everyone gets the same paper.
+- **Solutions are watched, not done.** A student who could not start a problem watches someone else solve it.
+- **Visuals are flat slides or a teacher at a board.** The few 3D animations are not interactive.
+
+### Our recommendations
+| For whom | What we build |
+| --- | --- |
+| JEE students | **JEE Advanced formats (21A).** The four answer formats in practice, tests and mocks:<br>- one or more correct, with IIT's exact partial marking: +4 / +3 / +2 / +1 / 0 / −1<br>- matching lists: List-I P–S, List-II 1–5, the four coded options<br>- question stems: one passage with two or more numerical questions<br>- numerical, with tolerance<br><br>One marking engine reads each section's rule from the blueprint, so a new year's pattern is an HQ setting, not code. After every one-or-more question, the review says "you scored +2: ticking C as well would have made it +4" or "ticking D cost you −1", so the risk decision is trained |
+| JEE students | **Partial-marking coach (21A).** In practice, before the student submits a one-or-more answer: "How sure are you of each option?" After the answer, Gargi shows whether to tick or leave each option. A weekly "risk report" shows marks won and lost by over-ticking and under-ticking. Night tips cover the matching-list trick of eliminating by one sure pair |
+| JEE students | **JEE Advanced mocks (21B).** Paper 1 and Paper 2 on the 2026 blueprint (editable in HQ), with the CBT screen from 20A, IIT's section instructions before each section, and the two papers on the same day with a break, as in the exam. Results show marks by section type, so the student sees which format leaks marks. Mini mocks (a quarter paper) for practice. Demo questions in all four formats per subject, clearly marked demo |
+| Students | **Solve with me, interactive (21C).** In choose-the-step, the student picks the next step from three (one right, two common wrong turns, each with "why not"). In fill-a-value, the student types the number at a step and gets checked within tolerance. Drag-the-object scenes let the student place a lens, a charge or a block and see the result, with bigger labels and no turn hint on flat scenes. Coach first stays: the full solution opens only after an attempt |
+| Every learner | **The MVA visual standard (21D).** Every scene gets the same premium finish:<br>- **Light and materials:** image-based lighting, soft shadows, ambient occlusion, glass and metal materials<br>- **Focus:** a gentle glow on the part being explained<br>- **Motion and text:** eased motion and kinetic text<br>- **Palette:** free and AI models restyled into one palette<br><br>GLB models load in scenes. The 21 approved AI models carry the "AI-generated 3D illustration" line, and CC BY models show their credit. A side-by-side check against a named leader sample is part of the quality gate |
+| HQ | **Visual score and model needs (21D).** Every topic gets a visual score out of 10 (automatic checks plus reviewer score) and a "model needs" note (for example "needs a real nephron model"). Free and owned sources are checked first: licence allows in-app use, no NC/ND/SA, no "NoAI" tag. Purchases only for weak, high-traffic lessons after go-live |
+| Biology and lab students | **Engine-built visuals, set 1 (21E).** Exact, labelled and animated where it helps:<br>- **Biology:** blood cells, mitochondrion, stomata (open/close), dicot and monocot root and stem sections<br>- **Lab:** meter bridge (sliding jockey, balance point) and optical bench (move the object, see the image)<br><br>The remaining ~28 visuals (eye, ear, endocrine map, phage, HIV, chromosome, sperm, ovum, blastocyst, ovary, anther, ovule, flower section, maize grain, bacterium, male system, xylem and phloem, mitosis, meiosis, double fertilisation, antibody, embryo stages, AC generator, transformer, galvanometer, distillation, electrolysis) are spread over S22–S24 in the same style |
+
+### Learning lens
+- **New question types trained:** one or more correct with partial marking, matching lists and question stems (paragraph). Each format gets its own ladder rung and its own section in the results.
+- **Scenarios:**
+  - the "should I tick one more?" decision under negative marking
+  - two 3-hour papers on one day
+  - eliminating by one sure pair in a matching list
+  - reading a passage once for two numerical answers
+- **Solve with me becomes doing, not watching:** choosing the next step and filling the value. Drag-the-object scenes train the spatial questions (lens position, charge placement).
+- **Still open:** the rest of the engine visuals (S22–S24), Kannada voice for videos (S24), and real past-paper questions in Advanced formats (content production after S25).
+
+### Learner promises
+- **Adaptive toughness:** the Advanced formats sit at L6–L7 on the depth ladder. One or more correct starts at L4 for JEE students. Matching lists and question stems climb as the student clears them. Stretch questions follow the every-sixth rule. NEET-only students never see Advanced formats except as "beyond NEET" stretch.
+- **Cheering:** a negative partial-marking result gets a calm line ("one risky tick cost one mark; your three right picks are real skill") and never a red wall. Gargi celebrates the first full +4 in each format.
+- **Morning and night tips:**
+  - Morning: "Today's Advanced trap: in one-or-more questions, tick only what you can prove."
+  - Night: the student's own risk report, plus one matching-list elimination trick.
+
+### Proposed sub-sprints
+- **21A** JEE Advanced answer formats, partial-marking engine and coach
+- **21B** JEE Advanced Paper 1 and Paper 2 mocks
+- **21C** Solve with me: choose-the-step, fill-a-value, drag-the-object scenes
+- **21D** MVA visual standard, GLB models in scenes, HQ visual score and model needs
+- **21E** Engine-built visuals, set 1 (Biology cells and sections, meter bridge, optical bench)
+- **21F** End review with learner walkthrough and gap scorecard
+
+## Sources
+- JEE Advanced 2026 Paper 1 and Paper 2 (English), official question papers, instructions pages (checked 26 Dec 2026).
+- Physics Wallah, JEE Advanced marking scheme and test series pages: https://www.pw.live/iit-jee/exams/jee-advanced-negative-marking-scheme, https://www.pw.live/iit-jee/dropper/test-series/698dc0376576cbda52f85c1a-online
+- Aakash JEE Advanced mock tests: https://aakash.ac.in/jee-advanced-mock-tests
+- Allen JEE (Main + Advanced) test series: https://allen.in/jee/main-adv-enthusiast-dlp-test-series
+
+## Progress — Sprint 21A (JEE Advanced formats, partial-marking engine and coach)
+
+- **One marking engine** (`App\Services\Exams\Marking`). Every section of a paper can carry its own rule (`right`, `wrong`, `blank`, `partial`). Submit, maximum score and analysis all read the section's rule, so next year's pattern is a blueprint setting, not code.
+- **IIT's partial rule**, exactly as printed on the 2026 papers: +4 for all correct options; +3, +2 or +1 for only right ticks; −1 for any wrong tick; 0 if left. Tested against every combination in the rule.
+- **New formats:**
+  - **Matching lists:** answer type `match`, with List-I (P–S) and List-II (1–5) shown side by side.
+  - **Passages (question stems):** a new `passages` table; each question can point to its passage.
+  - **Where they appear:** in practice, on the CBT screen (with each section's marking line) and in review. The AI service, contributor sheets and the HQ answer types accept them too.
+- **Partial-marking coach:**
+  - **After every one-or-more answer** (practice and test review), a card shows how IIT would mark the ticks on a −1 to +4 scale, and names the tick that would have made +4 or the tick that cost −1.
+  - **Results** show marks by format (choice, one or more, matching, numerical) and a risk report: marks lost by over-ticking and marks left by under-ticking, with one tip.
+  - **That night's tip** repeats the student's own figures and adds the matching-list elimination trick.
+- **Moved:** "How sure are you of each option?" before submitting moves to 21C with the interactive Solve with me. The confidence tag per question stays as it is.
+- **Standing rules added to CLAUDE.md:** the visual standard, the models strategy (free first, licences, phone budget, AI for organs and whole objects, engine for sections, cells and apparatus) and the access plan (year 1 free).
+- **Checks:**
+  - backend 406 tests pass
+  - app 34 tests pass
+  - AI service 84 tests pass
+  - `AdvancedMarkingTest` and `AdvancedFormatsTest` added

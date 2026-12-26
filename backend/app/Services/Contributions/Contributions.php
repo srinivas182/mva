@@ -237,7 +237,7 @@ class Contributions
     /** Keeps the shape of a question the contributor edited. */
     public static function cleanQuestion(array $q): array
     {
-        $type = in_array($q['answer_type'] ?? 'single', ['single', 'multiple', 'numerical', 'integer'], true) ? $q['answer_type'] : 'single';
+        $type = in_array($q['answer_type'] ?? 'single', ['single', 'multiple', 'match', 'numerical', 'integer'], true) ? $q['answer_type'] : 'single';
         $options = collect($q['options'] ?? [])->filter(fn ($o) => trim((string) ($o['text'] ?? '')) !== '')->values()
             ->map(fn ($o, $i) => [
                 'label' => chr(65 + $i), 'text' => trim((string) $o['text']), 'is_correct' => (bool) ($o['is_correct'] ?? false),
@@ -247,12 +247,24 @@ class Contributions
 
         return [
             'stem' => trim((string) ($q['stem'] ?? '')), 'answer_type' => $type,
-            'options' => in_array($type, ['single', 'multiple'], true) ? $options : [],
+            'options' => in_array($type, ['single', 'multiple', 'match'], true) ? $options : [],
+            'lists' => $type === 'match' ? self::cleanLists($q['lists'] ?? null) : null,
             'numerical_answer' => in_array($type, ['numerical', 'integer'], true) && is_numeric($q['numerical_answer'] ?? null) ? (float) $q['numerical_answer'] : null,
             'tolerance' => is_numeric($q['tolerance'] ?? null) ? (float) $q['tolerance'] : null,
             'hints' => $lines($q['hints'] ?? []), 'solution_steps' => $lines($q['solution_steps'] ?? []),
             'has_figure' => (bool) ($q['has_figure'] ?? false), 'own_confirmed' => (bool) ($q['own_confirmed'] ?? false),
         ];
+    }
+
+    /** Sprint 21A: List-I (P, Q, R, S…) and List-II (1, 2, 3…) of a matching-list question. */
+    public static function cleanLists(mixed $lists): ?array
+    {
+        $side = fn ($rows, $keys) => collect((array) $rows)->map(fn ($r) => trim((string) (is_array($r) ? ($r['text'] ?? '') : $r)))
+            ->filter(fn ($t) => $t !== '')->values()->map(fn ($t, $i) => ['key' => $keys[$i] ?? (string) ($i + 1), 'text' => $t])->all();
+        $left = $side($lists['left'] ?? [], ['P', 'Q', 'R', 'S', 'T', 'U']);
+        $right = $side($lists['right'] ?? [], ['1', '2', '3', '4', '5', '6', '7']);
+
+        return $left && $right ? ['left' => $left, 'right' => $right] : null;
     }
 
     /** What still stops an item being sent, in plain words (empty when it is ready). */
@@ -269,7 +281,7 @@ class Contributions
         if (trim((string) ($q['stem'] ?? '')) === '') {
             $p[] = 'The question is empty.';
         }
-        if (in_array($q['answer_type'] ?? 'single', ['single', 'multiple'], true)) {
+        if (in_array($q['answer_type'] ?? 'single', ['single', 'multiple', 'match'], true)) {
             $opts = collect($q['options'] ?? []);
             $right = $opts->where('is_correct', true)->count();
             if ($opts->count() < 2) {

@@ -17,7 +17,7 @@ use Inertia\Response;
 /** HQ: exams and their curriculum tree. */
 class ExamController extends Controller
 {
-    public const ANSWER_TYPES = ['single', 'multiple', 'numerical', 'integer'];
+    public const ANSWER_TYPES = ['single', 'multiple', 'match', 'numerical', 'integer'];
 
     public function index(AiMediaClient $ai): Response
     {

@@ -5,6 +5,7 @@ namespace App\Services\Learning;
 use App\Enums\ContentType;
 use App\Models\AppSetting;
 use App\Models\Mistake;
+use App\Models\Passage;
 use App\Models\Pattern;
 use App\Models\PlanTask;
 use App\Models\PracticeAttempt;
@@ -17,6 +18,7 @@ use App\Services\Content\Publishing;
 use App\Services\Content\QuestionSupply;
 use App\Services\Content\Templates;
 use App\Services\Contributions\Contributing;
+use App\Services\Exams\Marking;
 use App\Support\Levels;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Carbon;
@@ -191,6 +193,9 @@ class Practice
             'stem' => $q->stem,
             'answer_type' => $q->answer_type,
             'options' => collect($q->options ?? [])->map(fn ($o) => ['label' => $o['label'], 'text' => $o['text']])->values()->all(),
+            // Sprint 21A: matching lists and the passage (question stem) a question belongs to.
+            'lists' => $q->lists ?: null,
+            'passage' => $q->passage_id ? Passage::query()->whereKey($q->passage_id)->value('body') : null,
             'level' => $q->level,
             'kind' => $q->pattern?->name,
             'hints' => count($q->hints ?? []),
@@ -525,7 +530,7 @@ class Practice
     /** The worked solution and "why not B?" for every wrong option. */
     public static function feedback(Question $q, array $chosen = []): array
     {
-        $choice = in_array($q->answer_type, ['single', 'multiple'], true);
+        $choice = in_array($q->answer_type, ['single', 'multiple', 'match'], true);
 
         return [
             'answer' => $choice ? explode(',', $q->correctKey()) : ['value' => (float) $q->numerical_answer, 'tolerance' => (float) $q->tolerance],
@@ -536,6 +541,9 @@ class Practice
             ])->values()->all() : [],
             'solution' => array_values($q->solution_steps ?? []),
             'concept' => $q->concept,
+            'lists' => $q->lists ?: null,
+            // Sprint 21A: the partial-marking coach for one-or-more answers (IIT's rule).
+            'marking_coach' => $q->answer_type === 'multiple' ? Marking::coach($q, $chosen ?: null) : null,
             'ncert' => Ncert::refFor($q), // Sprint 19D: "Read in your NCERT: page, lines" (never the text)
             'credit' => Contributing::publicCredit($q->contributor_id), // Sprint 13: "Question by …" when the contributor chose it
         ];

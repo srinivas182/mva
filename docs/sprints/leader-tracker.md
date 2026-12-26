@@ -18,10 +18,10 @@ The question Srini asked every sprint to answer: *does this make learning engagi
 | Question type or scenario | Where it is trained | Status |
 | --- | --- | --- |
 | Single correct answer (NEET, JEE Main) | Practice ladder L1–L5, tests, mocks (S5, S6) | Built |
-| More than one correct (JEE Advanced) | Answer format in practice (S5); Advanced partial marking and paper layout | Partly: format built; partial marking and Advanced mocks in S21 |
+| More than one correct (JEE Advanced) | Answer format in practice (S5); IIT partial marking, coach and risk report (S21A); Advanced mocks (S21B) | Built: partial marking and coach (21A); mocks in 21B |
 | Numerical / integer answer | Practice and JEE Main mocks (S5, S6) | Built; Maths pipeline in S20 |
 | Assertion–reason, statement I/II, "how many statements are correct" (NEET patterns) | Pattern catalogue per topic (S1), every pattern in turn on the ladder (S5), wanted board steering contributors to thin types (S13) | Built as patterns; past-paper frequency needs past papers uploaded |
-| Paragraph / comprehension, matrix match (JEE Advanced) | — | Moved to S21 |
+| Paragraph / comprehension, matrix match (JEE Advanced) | Passages (question stems) and matching lists in practice, tests and review (S21A) | Built (21A); demo content and mocks in 21B |
 | Diagram and graph reading | 3D scenes and ray diagrams (S2, S4); diagram questions from past papers need HQ completion (S1) | Partly |
 | Traps and misconceptions | "Why not B?" for every wrong option (S1, S5); trap clips (S2); traps in night tips (S7); batch trap of the week (S10); lecturers' classroom traps (S13) | Built |
 | Lucky guesses vs real learning | "How sure are you?" confidence tag; sure-but-wrong first in the notebook (S5) | Built |
@@ -217,3 +217,14 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Nerves left to the student | No routine for the opening minutes | Two-minute breathing routine, own first-10-minutes plan | Built |
 | Doubts to anonymous experts | Not the student's own lecturer | Doubts escalate to the batch lecturer, then MVA experts | Built |
 | PDF or long-video past-paper solutions | Hard to follow on a phone | Short solve-with-me board video per past question | Built (also for every test question) |
+
+## Sprint 21
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Aakash, PW, Allen: JEE Advanced test series in all four formats | Partial marking explained in blogs, not trained | One marking engine with IIT's partial rule; a coach after every one-or-more answer; weekly risk report | Planned (21A) |
+| Matching lists and passages only in full mocks | No ladder for these formats | Matching lists and question stems on the depth ladder (L6–L7), in practice and tests | Planned (21A) |
+| One year's pattern fixed for the season | IIT changes the pattern every year | Each section's rule in the blueprint, editable in HQ | Planned (21A, 21B) |
+| Full mocks with ranks | Pressure, same paper for all | Paper 1 and Paper 2 mocks on the CBT screen, marks by format, no rank | Planned (21B) |
+| Recorded or text solutions | Watched, not done | Solve with me: choose the step, fill the value; drag-the-object scenes | Planned (21C) |
+| Flat slides, few non-interactive 3D animations | Not modern, not interactive | MVA visual standard; GLB models with labels; HQ visual score and model needs | Planned (21D) |
+| Static textbook diagrams | Not exact in 3D, not animated | Engine-built Biology cells and sections, meter bridge, optical bench (set 1) | Planned (21E) |

@@ -66,7 +66,7 @@ class ExplainBack
 
     private function answerText(Question $q): string
     {
-        if (in_array($q->answer_type, ['single', 'multiple'], true)) {
+        if (in_array($q->answer_type, ['single', 'multiple', 'match'], true)) {
             return collect($q->options ?? [])->where('is_correct', true)->map(fn ($o) => "{$o['label']}. {$o['text']}")->implode('; ');
         }
 

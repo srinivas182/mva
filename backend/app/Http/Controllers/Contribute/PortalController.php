@@ -124,7 +124,7 @@ class PortalController extends Controller
             'level' => ['nullable', 'integer', 'between:1,5'],
             'payload' => ['nullable', 'array'],
             'payload.stem' => ['sometimes', 'string', 'max:4000'],
-            'payload.answer_type' => ['sometimes', Rule::in(['single', 'multiple', 'numerical', 'integer'])],
+            'payload.answer_type' => ['sometimes', Rule::in(['single', 'multiple', 'match', 'numerical', 'integer'])],
             'payload.numerical_answer' => ['sometimes', 'nullable', 'numeric'],
             'payload.tolerance' => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'payload.has_figure' => ['sometimes', 'boolean'],

@@ -22,14 +22,14 @@ export function nextLevel(
 
 /** Checks an answer the way the server does: exact labels, or a number within the tolerance. */
 export function isRight(
-  type: 'single' | 'multiple' | 'numerical' | 'integer',
+  type: 'single' | 'multiple' | 'match' | 'numerical' | 'integer',
   answer: string | string[] | number | null,
   key: string[] | { value: number; tolerance: number },
 ): boolean {
   if (answer === null) return false;
   if (Array.isArray(key)) {
     const given = (Array.isArray(answer) ? answer : [String(answer)]).map(String).sort().join(',');
-    return (type === 'single' ? !Array.isArray(answer) : Array.isArray(answer)) && given === [...key].sort().join(',');
+    return (type === 'multiple' ? Array.isArray(answer) : !Array.isArray(answer)) && given === [...key].sort().join(',');
   }
   const n = typeof answer === 'number' ? answer : Number(answer);
   return !Number.isNaN(n) && Math.abs(n - key.value) <= Math.max(key.tolerance, 1e-6);
