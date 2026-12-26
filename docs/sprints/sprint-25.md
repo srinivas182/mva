@@ -1,6 +1,6 @@
 # Sprint 25 — Ready for launch: load testing, security audit, DPDP review, running costs and clean import files, release v1.0
 
-Status: **in progress** (start review posted 27 Dec 2026). Srini's standing instruction ("proceed with sprints, complete one after other, as and when its done update status here and automatically move to next", 26 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
+Status: **done** (start review posted 27 Dec 2026; end review posted 27 Dec 2026 after the last merge). The 26-sprint plan is complete; the whole-project status is in `docs/sprints/final-status.md`. Srini's standing instruction ("proceed with sprints, complete one after other, as and when its done update status here and automatically move to next", 26 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
 
 ## Start-of-sprint review
 
@@ -44,6 +44,74 @@ From the sprint plan (S25, Scale), with the agreements of 25 Dec 2026:
 - **25D** Running-cost estimate and clean import files
 - **25E** Release v1.0
 - **25F** Final review and whole-journey walkthrough
+
+## End-of-sprint review (27 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| Load testing | Built: 25A (#135). k6 scripts for the student peak and a state-wide mock start; the test list went from 309 to 86 queries; 80 users gave 49 requests a second at p95 561 ms on 2 vCPU. Server sizes per year in `docs/ops/load-test.md`. A run on the production stack is part of the release runbook |
+| Security audit | Built: 25B (#136). OWASP ASVS L2 checklist, role and IDOR tests for every portal, token expiry (180 days), dependency audits for backend and app in CI (`docs/security/audit-v1.md`). **Waiting:** the outside penetration test by a CERT-In empanelled auditor and a web firewall (both cost money; Srini's yes) |
+| DPDP review | Built: 25C (#137). Notice v3 (English and Kannada), deletion across every student table, "My data", retention job, breach runbook (`docs/security/dpdp-review.md`). **Before launch:** appoint the grievance officer, a lawyer's review of the notice and the consent method, processor terms |
+| Running costs | Built: 25D (#138). HQ → Economics → "Running costs, years 1 to 3": about ₹32 per student per month; year 1 (5,000 students, free) about ₹19.4 lakh |
+| Clean import files | Built: 25D. Closing-ranks and marks-to-rank templates with example rows. **Waiting:** official figures, scholarships and 2027 dates to import in HQ |
+| Release v1.0 | Built: 25E (#139). Production image (built in CI), production compose, version 1.0.0 in the health check, runbook, changelog. **For Srini:** add the `v1.0.0` tag on GitHub (this connection cannot create tags) |
+| Expert accounts after Sprint 25 | Steps ready (runbook section 5); created after deployment |
+| Final whole-journey walkthrough | Done: 25F, below |
+
+### Where MVA stands against the leaders
+- **Exam and result days:** leaders publish no load numbers. MVA has published numbers, the server size for each year and a production check in every release.
+- **Privacy:** most coaching apps use a consent checkbox and children's data sits alongside ads and tracking. MVA has a plain notice in Kannada and English, parental consent, no ads or trackers, "My data" and deletion in the app, and a breach runbook.
+- **Cost to colleges:** leaders sell fees, not costs. MVA shows the cost of a free year and the levers to lower it.
+- **Overall (26 sprints):** every leader gap the plan named has a built answer, apart from the items in "Still open" in `final-status.md`, which wait on accounts, money or people rather than code.
+
+### Learning lens
+- **The journey a student walks end to end** goes Today → Learn → chapter → topic pack → practice up to L7 → exam screen → result → skills. It now reads the same everywhere: the same exam first (NEET for "both" students), the same level on the topic page and in practice, and readiness that explains itself.
+- **Every question type** is covered by the walkthroughs of S20–S21 (single, multiple correct, numerical, matching, assertion-reason, passage, partial marking). This walkthrough re-checked a numerical answer and the CBT.
+- **Still open:** real teaching content replaces the demo packs once experts are in. The quality gate (10/10, side-by-side with a named leader) applies to every item.
+
+### Learner promises
+- **Adaptive toughness:** the depth ladder and stretch questions are unchanged. The topic page now names the chapter's practice level apart from the topic's ladder.
+- **Cheering:** readiness no longer shows 0 to a student who is at 38. "Plan done this week" no longer looks like no work was done when practice happened outside the plan.
+- **Morning and night tips:** they arrive at 6:30 and 21:00 (scheduler checked in the runbook's monitoring list).
+
+### Gap scorecard
+0–10: how well a rural student with no coaching is served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| No load numbers or peak plan | 3 | 8 | k6 peaks, fixes, published sizes (production run at release) |
+| Security rarely published | 3 | 8 | ASVS L2 audit, role tests, CI audits (outside pen test pending) |
+| Parental consent is a checkbox | 2 | 8 | DPDP notice v3, verifiable consent, no tracking (lawyer review pending) |
+| No breach runbook or "my data" | 2 | 9 | Breach runbook, My data, full deletion, retention |
+| Colleges don't know the cost per student | 2 | 9 | Running costs for years 1 to 3 in HQ |
+| Releases without runbooks | 4 | 8 | Production image, runbook, rollback, monitoring |
+| **Average** | **2.7** | **8.3** | |
+
+### Learner walkthrough
+Walked on 27 Dec 2026 in the app's web build (phone 390 × 844) against the sandbox, as Ravi (NEET and JEE, Kolar), in English. This is the whole journey, not only this sprint's screens. Screenshots are in `docs/sprints/walkthroughs/sprint-25/`.
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| Today | Ravi | 7 | Today's plan sat below four cards. Readiness showed 0 (JEE Advanced) while NEET was 38. "This week 0 m" after practice | Plan comes right after the check-in; exams in the student's order everywhere (NEET first); readiness says it counts the whole syllabus; "Plan done this week" | 9 |
+| Learn | Ravi | 9 | – | – | 9 |
+| Chapter (concept map, cheat sheet, past papers) | Ravi | 9 | – | – | 9 |
+| Topic pack and depth ladder | Ravi | 8 | Topic page said level 3 while practice resumed at level 7 | Level comes from the session practice resumes; the line names the chapter's level apart from the topic ladder | 9 |
+| Practice question and worked solution | Ravi | 9 | – | – | 9 |
+| Exam screen (weekly test) | Ravi | 9 | – | – | 9 |
+| Tests and mocks | Ravi | 7 | An expired paper said "0:00 left · Continue" | "Time is up. Open it to send your saved answers and see your result" · "See result" | 9 |
+| Ask Mayura | Ravi | 9 | – | – | 9 |
+| Wellbeing check-in | Ravi | 9 | – | – | 9 |
+| My skills | Ravi | 7 | JEE Advanced listed first (0/100) for a NEET-and-JEE student | Same exam order as Today | 9 |
+| My data | Ravi | 6 | Field names and codes ("exam_choice", "both", "true") | Plain names and values ("Exam: NEET and JEE", "Notifications: Yes") | 9 |
+| **Average** | | **8.1** | | | **9.0** |
+
+Still to improve (all 9):
+- Demo content (marked "Demo question", "Demo pack") until experts review. Formulas like f1 and f2 need subscripts in real content.
+- Most Kannada strings and content come from the HQ run after deployment, then review by a native Kannada teacher.
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 25 rows marked Built, the running totals row, and the final averages.
 
 ## Sources
 - DPDP Rules, 2025 notified (November 2025), timelines and children's data: https://lakshmisri.com/insights/articles/digital-personal-data-protection-rules-2025-incremental-tweaks-and-the-way-ahead, https://www.livelaw.in/articles/dpdp-child-data-rules-demand-edtech-platforms-555317, https://www.orfonline.org/expert-speak/dpdp-rules-and-the-future-of-child-data-safety, https://ssrana.in/?p=45905
@@ -106,3 +174,16 @@ From the sprint plan (S25, Scale), with the agreements of 25 Dec 2026:
 - **Version:** `config('app.version')` is 1.0.0; `/api/v1/health` reports it so every release can be checked after deploying.
 - **Release runbook** (`docs/release/runbook.md`): first deployment, every release (back up, migrate first, restart, check), rollback, monitoring, and the expert accounts agreed on 25 Dec 2026 (portal account plus an expert-learner student account).
 - **CHANGELOG.md** with v1.0.0 and every sprint. Tag `v1.0.0` after the merge.
+
+### 25F — Final review and whole-journey walkthrough (done)
+- Walked the whole student journey (11 steps) and fixed every step below 9:
+  - exams in the student's own order everywhere
+  - readiness explained on Today
+  - Today's plan first
+  - "Plan done this week"
+  - topic level taken from the session practice resumes
+  - expired papers say "See result"
+  - plain labels in My data
+- Tests: `Learning/ExamOrderTest`.
+- `docs/sprints/final-status.md`: the status of every sprint and what is still open.
+

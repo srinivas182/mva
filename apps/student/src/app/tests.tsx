@@ -112,9 +112,10 @@ export default function Tests() {
         >
           <View style={styles.flex}>
             <Text style={styles.title}>{p.title}</Text>
-            <Text style={styles.small}>{T.left(clock(p.seconds_left))}</Text>
+            {/* Sprint 25F: past its time the paper is sent on opening, so say that instead of "0:00 left". */}
+            <Text style={styles.small}>{p.seconds_left > 0 ? T.left(clock(p.seconds_left)) : T.timeUp}</Text>
           </View>
-          <Text style={styles.go}>{T.resume}</Text>
+          <Text style={styles.go}>{p.seconds_left > 0 ? T.resume : T.finish}</Text>
         </Pressable>
       ))}
       {hub?.exams.map((e) => (

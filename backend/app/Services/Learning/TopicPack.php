@@ -52,7 +52,9 @@ class TopicPack
         $videos = collect($this->lessons->forUnit($topic->unit, $student))->filter(fn ($l) => $l['topic'] === $topic->title)->values();
         $levels = Question::query()->where('topic_id', $topic->id)->tap(fn ($q) => Publishing::questions($q))
             ->selectRaw('level, count(*) as n')->groupBy('level')->pluck('n', 'level');
-        $level = (int) (PracticeSession::query()->where('student_id', $student->id)->where('unit_id', $topic->unit_id)->latest('id')->value('level') ?? 1);
+        // Sprint 25F: the session touched last, the one practice resumes.
+        $level = (int) (PracticeSession::query()->where('student_id', $student->id)->where('unit_id', $topic->unit_id)
+            ->latest('updated_at')->latest('id')->value('level') ?? 1);
         $test = TestAttempt::query()->where('student_id', $student->id)->where('kind', 'topic')->where('topic_id', $topic->id)->latest('id')->first();
         $body = fn (string $k) => $items->get($k)?->body ?? null;
         $sample = $items->contains(fn (ContentItem $i) => (bool) ($i->body['sample'] ?? false));
