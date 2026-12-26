@@ -80,6 +80,12 @@ function ImportForm({ kind }: { kind: 'closing' | 'curves' }) {
                 </Label>
                 <Input id={`im-f-${kind}`} type="file" accept=".csv,text/csv" onChange={(e) => form.setData('file', e.target.files?.[0] ?? null)} />
                 {form.errors.file ? <p className="text-destructive text-sm">{form.errors.file}</p> : null}
+                <a
+                    className="text-sm text-teal-700 underline"
+                    href={`/hq/admission/templates/${kind === 'closing' ? 'closing-ranks' : 'marks-to-rank'}`}
+                >
+                    Download the template (example rows: replace with official figures)
+                </a>
             </div>
             <div className="sm:col-span-4">
                 <Button type="submit" size="sm" disabled={form.processing || !form.data.file}>

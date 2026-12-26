@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /** Sprint 22: HQ → Admission. 22A: certificate readiness across students and catalogue overrides. */
 class AdmissionController extends Controller
@@ -117,7 +118,15 @@ class AdmissionController extends Controller
         });
         AuditLog::record('admission.closing_import', null, ['counselling' => $d['counselling'], 'year' => $d['year'], 'rows' => $n], 'user', $request->user()->id);
 
-        return back()->with('success', "Imported {$n} closing ranks.");
+        return back()->with('success', "Imported {$n} closing ranks.".($predictor->skipped ? " Skipped {$predictor->skipped} lines without an institute or rank." : ''));
+    }
+
+    /** Sprint 25D: the import templates (example rows, to be replaced with official figures). */
+    public function template(string $name): BinaryFileResponse
+    {
+        abort_unless(in_array($name, ['closing-ranks', 'marks-to-rank'], true), 404);
+
+        return response()->download(resource_path("import-templates/{$name}.csv"), "mva-{$name}-template.csv", ['Content-Type' => 'text/csv']);
     }
 
     /** 22C: import a marks-vs-rank curve (CSV: marks,rank), replacing that exam's year. */

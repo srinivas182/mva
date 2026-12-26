@@ -195,8 +195,12 @@ class Predictor
     }
 
     /** HQ: import closing ranks from an official file (CSV with a header row). Returns rows added. */
+    /** Sprint 25D: lines skipped by the last import (no institute or rank), for HQ's message. */
+    public int $skipped = 0;
+
     public function importClosing(string $counselling, int $year, string $csv, bool $demo = false): int
     {
+        $this->skipped = 0;
         $lines = array_values(array_filter(array_map('trim', preg_split('/\r?\n/', $csv))));
         if (count($lines) < 2) {
             return 0;
@@ -211,6 +215,8 @@ class Predictor
                 $v = array_combine($head, array_pad(str_getcsv($line), count($head), null));
                 $closing = (int) preg_replace('/\D/', '', (string) $v['closing_rank']);
                 if (! $closing || ! trim((string) $v['institute'])) {
+                    $this->skipped++;
+
                     continue;
                 }
                 $rows[] = [
