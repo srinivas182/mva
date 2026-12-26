@@ -138,3 +138,13 @@ From the sprint plan (S23, Scale), with the agreements of 25 Dec 2026:
   - question-of-the-day days and answer rate (23A)
 - **One-page branded PDF** ("Download the monthly report") for staff meetings, logged in the audit trail. Sample: `docs/design/principal-report-sprint-23.png`. Figures are cached for 15 minutes.
 - Tests: `College/PrincipalReportTest`.
+
+### 23E — Alumni mentors from the same districts (done)
+- **HQ adds alumni mentors** (HQ → MVA mentors: name, email, "Alumni mentor", district, what they now study, exam and year, an optional note in their own words). Students see them only after HQ marks them checked (identity and past MVA account). HQ can hide them again.
+- **Students** (`alumni` screen, on Me):
+  - They enter their district and see checked alumni for their exam: their own district first, then their state, newest exam year first.
+  - Each alumnus shows a short name, their course and college, languages and their note. There is no contact detail.
+  - A student can ask one at a time, with an optional short note; notes with phone numbers or links are refused.
+  - A student who already has a mentor cannot ask, and nobody can ask a mentor whose caseload (5 by default) is full.
+- **Alumni accept or decline** in the mentor portal ("Students asking you to be their mentor"). On accept, the student is assigned in MVA's existing mentor system: cheers, goals, check-ins and screened notes (no phone numbers or links; tested). Mentors see learning, never wellbeing. The student is told either way.
+- Tests: `College/AlumniMentorsTest` (2).

@@ -168,6 +168,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:mentor'])->pr
     Route::post('students/{student}/checkin', 'checkin')->name('checkin');
     Route::post('students/{student}/refer', 'refer')->middleware('throttle:10,1')->name('refer');
     Route::post('alerts/{alert}/done', 'alertDone')->name('alert.done'); // Sprint 15B
+    Route::post('alumni-requests/{alumniRequest}', 'answerAlumni')->name('alumni.answer'); // Sprint 23E
 });
 
 // Sprint 10B: the faculty portal (a college's lecturers).

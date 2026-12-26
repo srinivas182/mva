@@ -8,12 +8,27 @@ type Props = {
     on: boolean;
     caseload: number;
     link: { name: string; url: string } | null;
-    mentors: { id: number; name: string; email: string; students: number }[];
+    mentors: {
+        id: number;
+        name: string;
+        email: string;
+        students: number;
+        alumni: { district: string; now_studying: string; exam: string; exam_year: number; verified: boolean; active: boolean } | null;
+    }[];
     requests: { id: number; name: string; exam: string | null; state: string | null; at: string }[];
 };
 
 export default function HqMentors({ on, caseload, link, mentors, requests }: Props) {
-    const form = useForm({ name: '', email: '' });
+    const form = useForm({
+        name: '',
+        email: '',
+        alumni: false as boolean,
+        district: '',
+        now_studying: '',
+        exam: 'neet',
+        exam_year: new Date().getFullYear() - 1,
+        story: '',
+    });
     const [pick, setPick] = useState<Record<number, number>>({});
     const free = mentors.filter((m) => m.students < caseload);
     return (
@@ -74,6 +89,26 @@ export default function HqMentors({ on, caseload, link, mentors, requests }: Pro
                         <span>
                             {m.students} of {caseload}
                         </span>
+                        {m.alumni ? (
+                            <>
+                                <span className="text-muted-foreground">
+                                    Alumni · {m.alumni.district} · {m.alumni.exam.toUpperCase()} {m.alumni.exam_year} · {m.alumni.now_studying}
+                                </span>
+                                <Button
+                                    size="sm"
+                                    variant={m.alumni.verified ? 'outline' : 'default'}
+                                    onClick={() =>
+                                        router.post(
+                                            `/hq/mentors/${m.id}/alumni`,
+                                            { verified: !m.alumni?.verified, active: true },
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                >
+                                    {m.alumni.verified ? 'Checked: hide' : 'Mark checked and show to students'}
+                                </Button>
+                            </>
+                        ) : null}
                         <Button
                             size="sm"
                             variant="ghost"
@@ -90,6 +125,10 @@ export default function HqMentors({ on, caseload, link, mentors, requests }: Pro
                 <div className="flex flex-wrap gap-2">
                     <Input className="w-56" placeholder="Name" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
                     <Input className="w-64" placeholder="Email" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
+                    <label className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={form.data.alumni} onChange={(e) => form.setData('alumni', e.target.checked)} /> Alumni mentor
+                        (a past MVA student)
+                    </label>
                     <Button
                         disabled={form.processing}
                         onClick={() => form.post('/hq/mentors', { preserveScroll: true, onSuccess: () => form.reset() })}
@@ -97,6 +136,41 @@ export default function HqMentors({ on, caseload, link, mentors, requests }: Pro
                         Add MVA mentor
                     </Button>
                 </div>
+                {form.data.alumni ? (
+                    <div className="grid gap-2 sm:grid-cols-3">
+                        <Input placeholder="District" value={form.data.district} onChange={(e) => form.setData('district', e.target.value)} />
+                        <Input
+                            placeholder="Now studying (course, college)"
+                            value={form.data.now_studying}
+                            onChange={(e) => form.setData('now_studying', e.target.value)}
+                        />
+                        <select
+                            aria-label="Exam"
+                            className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+                            value={form.data.exam}
+                            onChange={(e) => form.setData('exam', e.target.value)}
+                        >
+                            <option value="neet">NEET</option>
+                            <option value="jee">JEE</option>
+                        </select>
+                        <Input
+                            type="number"
+                            placeholder="Exam year"
+                            value={form.data.exam_year}
+                            onChange={(e) => form.setData('exam_year', Number(e.target.value))}
+                        />
+                        <Input
+                            className="sm:col-span-2"
+                            placeholder="A short note in their own words (optional)"
+                            value={form.data.story}
+                            onChange={(e) => form.setData('story', e.target.value)}
+                        />
+                        <p className="text-muted-foreground text-xs sm:col-span-3">
+                            Students see alumni only after you check who they are and their past MVA account. Their notes are screened: no phone
+                            numbers or links.
+                        </p>
+                    </div>
+                ) : null}
                 {form.errors.email ? <p className="text-sm text-red-600">{form.errors.email}</p> : null}
             </Section>
         </Page>

@@ -1047,6 +1047,27 @@ export interface BatchWeek {
   badges: BadgeItem[];
 }
 
+/** Sprint 23E: alumni mentors from the same districts. */
+export interface AlumniItem {
+  id: number;
+  name: string;
+  district: string;
+  same_district: boolean;
+  now_studying: string;
+  exam: string;
+  exam_year: number;
+  languages: string[];
+  story: string | null;
+  has_room: boolean;
+  request: 'pending' | 'accepted' | 'declined' | 'cancelled' | null;
+}
+export interface AlumniState {
+  district: string | null;
+  mentor: { name: string; alumni: boolean } | null;
+  alumni: AlumniItem[];
+  pending: boolean;
+}
+
 export interface ExamChecklist {
   exam: { code: string; name: string } | null;
   /** Null until HQ approves this year's date. */
@@ -1708,6 +1729,9 @@ export function createApiClient(
     scholarships: () => call<ScholarshipsState>('GET', '/admission/scholarships'),
     qotd: () => call<{ questions: QotdItem[] }>('GET', '/community/qotd'),
     answerQotd: (id: number, answer: string | string[] | number) => call<{ question: QotdItem }>('POST', `/community/qotd/${id}`, { answer }),
+    alumni: () => call<AlumniState>('GET', '/community/alumni'),
+    setDistrict: (district: string) => call<AlumniState>('PUT', '/community/district', { district }),
+    askAlumni: (id: number, message?: string) => call<AlumniState>('POST', `/community/alumni/${id}`, message ? { message } : {}),
     batchWeek: () => call<BatchWeek>('GET', '/community/batch'),
     setShoutouts: (on: boolean) => call<BatchWeek>('PUT', '/community/shoutouts', { on }),
     collegeSessions: () => call<{ sessions: CollegeSessionItem[] }>('GET', '/community/sessions'),

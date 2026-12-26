@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Mentor;
 
 use App\Http\Controllers\Controller;
+use App\Models\AlumniRequest;
 use App\Models\CounsellorReferral;
 use App\Models\Student;
 use App\Models\StudyAlert;
+use App\Services\College\Alumni;
 use App\Services\College\Mentors;
 use App\Services\Outcomes\EarlyWarning;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +23,7 @@ class PortalController extends Controller
     public function index(Request $request): Response
     {
         return Inertia::render('mentor/index', [
+            'alumniRequests' => app(Alumni::class)->pendingFor($request->user()), // Sprint 23E
             'week' => $this->mentors->thisWeek($request->user()), 'cards' => Mentors::CARDS,
             'alerts' => app(EarlyWarning::class)->openFor($this->mentors->students($request->user())->pluck('id')->all()), // Sprint 15B
         ]);
@@ -71,5 +74,14 @@ class PortalController extends Controller
         Mentors::refer($request->user(), $student, $d['reason'], 'mentor');
 
         return back()->with('success', 'The counsellor team has been told. They reach out to the student; you will not see what is said.');
+    }
+
+    /** Sprint 23E: an alumni mentor accepts or declines a student's request. */
+    public function answerAlumni(Request $request, AlumniRequest $alumniRequest, Alumni $alumni): RedirectResponse
+    {
+        $d = $request->validate(['accept' => ['required', 'boolean']]);
+        $alumni->answer($request->user(), $alumniRequest, (bool) $d['accept']);
+
+        return back()->with('success', $d['accept'] ? 'You are their mentor now. Say hello with a cheer or a note.' : 'Declined. They can choose another mentor.');
     }
 }

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\BatchQuestion;
 use App\Models\CollegeSession;
+use App\Models\User;
+use App\Services\College\Alumni;
 use App\Services\College\Effort;
 use App\Services\College\QuestionOfTheDay;
 use App\Services\College\Sessions;
@@ -82,5 +84,26 @@ class CommunityController extends Controller
         $request->user()->profile()->firstOrCreate([], ['exam_choice' => 'neet'])->update(['shoutout_ok' => $d['on']]);
 
         return response()->json($effort->forStudent($request->user()->load('profile')));
+    }
+
+    /** 23E: alumni mentors from the student's district. */
+    public function alumni(Request $request, Alumni $alumni): JsonResponse
+    {
+        return response()->json($alumni->forStudent($request->user()->load('profile')));
+    }
+
+    public function district(Request $request, Alumni $alumni): JsonResponse
+    {
+        $d = $request->validate(['district' => ['required', 'string', 'min:3', 'max:60']]);
+
+        return response()->json($alumni->setDistrict($request->user()->load('profile'), $d['district']));
+    }
+
+    public function askAlumni(Request $request, User $mentor, Alumni $alumni): JsonResponse
+    {
+        $d = $request->validate(['message' => ['nullable', 'string', 'max:300']]);
+        $alumni->request($request->user()->load('profile'), $mentor, $d['message'] ?? null);
+
+        return response()->json($alumni->forStudent($request->user()->load('profile')));
     }
 }
