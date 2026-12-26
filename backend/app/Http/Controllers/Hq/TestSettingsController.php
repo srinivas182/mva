@@ -17,7 +17,17 @@ class TestSettingsController extends Controller
 {
     public function index(Tests $tests, Mastery $mastery): Response
     {
-        $blueprints = Exam::query()->orderBy('id')->get()->mapWithKeys(fn (Exam $e) => [$e->code => $tests->blueprint($e)])->filter()->all();
+        // Sprint 21B: an exam with two papers shows one form per paper ("jee-advanced:1", "jee-advanced:2").
+        $blueprints = Exam::query()->orderBy('id')->get()->flatMap(function (Exam $e) use ($tests) {
+            $bp = $tests->blueprint($e);
+            if (! $bp) {
+                return [];
+            }
+
+            return isset($bp['papers'])
+                ? collect($bp['papers'])->mapWithKeys(fn ($p) => ["{$e->code}:{$p}" => ['name' => "{$bp['name']} · Paper {$p}"] + $tests->blueprint($e, $p)])->all()
+                : [$e->code => $bp];
+        })->all();
 
         return Inertia::render('hq/tests/index', [
             'plan' => $tests->plan(),
@@ -52,11 +62,19 @@ class TestSettingsController extends Controller
         return back()->with('success', 'Test settings saved. New tests use them straight away.');
     }
 
-    /** Minutes, marking and the number of questions in each part (the structure stays the exam's). */
+    /**
+     * Minutes, marking and the number of questions in each part (the structure stays the exam's).
+     * Sprint 21B: a paper of a two-paper exam ("jee-advanced:2"), and each part's own marking
+     * (right, wrong, IIT partial marking), because IIT changes the pattern every year.
+     */
     public function blueprint(Request $request, Tests $tests, string $code): RedirectResponse
     {
-        $exam = Exam::query()->where('code', $code)->firstOrFail();
-        $current = $tests->blueprint($exam) ?? abort(404);
+        [$examCode, $paper] = array_pad(explode(':', $code, 2), 2, null);
+        $exam = Exam::query()->where('code', $examCode)->firstOrFail();
+        $raw = $tests->rawBlueprint($exam) ?? abort(404);
+        $paper = $paper !== null ? (int) $paper : null;
+        abort_if(isset($raw['papers']) && ! isset($raw['papers'][$paper]), 404);
+        $sections = isset($raw['papers']) ? $raw['papers'][$paper]['sections'] : $raw['sections'];
         $d = $request->validate([
             'minutes' => ['required', 'integer', 'between:30,300'],
             'marking.right' => ['required', 'integer', 'between:1,10'],
@@ -64,19 +82,34 @@ class TestSettingsController extends Controller
             'counts' => ['required', 'array'],
             'counts.*' => ['required', 'array'],
             'counts.*.*' => ['required', 'integer', 'between:0,200'],
+            'part_marking' => ['nullable', 'array'],
+            'part_marking.*.*.right' => ['required_with:part_marking', 'integer', 'between:1,10'],
+            'part_marking.*.*.wrong' => ['required_with:part_marking', 'integer', 'between:-5,0'],
+            'part_marking.*.*.partial' => ['nullable', 'boolean'],
         ]);
-        foreach ($current['sections'] as $si => $section) {
+        foreach ($sections as $si => $section) {
             foreach ($section['parts'] as $pi => $part) {
-                $current['sections'][$si]['parts'][$pi]['count'] = (int) ($d['counts'][$si][$pi] ?? $part['count']);
+                $sections[$si]['parts'][$pi]['count'] = (int) ($d['counts'][$si][$pi] ?? $part['count']);
+                if (isset($d['part_marking'][$si][$pi])) {
+                    $m = $d['part_marking'][$si][$pi];
+                    $sections[$si]['parts'][$pi]['marking'] = ['right' => (int) $m['right'], 'wrong' => (int) $m['wrong'], 'blank' => 0]
+                        + (! empty($m['partial']) && in_array('multiple', $part['types'], true) ? ['partial' => 'jee-advanced'] : []);
+                }
             }
         }
-        $current['minutes'] = (int) $d['minutes'];
-        $current['marking'] = ['right' => (int) $d['marking']['right'], 'wrong' => (int) $d['marking']['wrong'], 'blank' => 0];
+        if (isset($raw['papers'])) {
+            $raw['papers'][$paper]['sections'] = $sections;
+        } else {
+            $raw['sections'] = $sections;
+        }
+        $raw['minutes'] = (int) $d['minutes'];
+        $raw['marking'] = ['right' => (int) $d['marking']['right'], 'wrong' => (int) $d['marking']['wrong'], 'blank' => 0];
         $all = (array) AppSetting::get('tests.blueprints', []);
-        $all[$code] = $current;
+        $all[$examCode] = $raw;
         AppSetting::put('tests.blueprints', $all);
+        $name = $raw['name'].($paper ? " · Paper {$paper}" : '');
 
-        return back()->with('success', "{$current['name']} pattern saved. New mocks use it; tests already started keep their paper.");
+        return back()->with('success', "{$name} pattern saved. New mocks use it; tests already started keep their paper.");
     }
 
     public function mastery(Request $request): RedirectResponse

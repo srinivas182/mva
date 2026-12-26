@@ -708,6 +708,8 @@ export interface TestAnalysis {
   /** Sprint 14C: exam technique for mocks, and whether this was Mayura Exam Day. */
   readiness?: Readiness | null;
   exam_day?: boolean;
+  /** Sprint 21B: after JEE Advanced Paper 1, Paper 2 after a break. */
+  next_paper?: { paper: number; kind: TestKind; exam_id: number; line: string } | null;
   /** Sprint 6C: chapters added to the plan from this test. */
   planned?: { unit_id: number; title: string; day: string }[];
 }
@@ -735,7 +737,7 @@ export interface TestHub {
     id: number;
     code: string;
     name: string;
-    kinds: { kind: TestKind; title?: string; minutes?: number; questions?: number; ready: boolean; reason: string | null }[];
+    kinds: { kind: TestKind; paper?: number | null; title?: string; minutes?: number; questions?: number; ready: boolean; reason: string | null }[];
   }[];
   in_progress: { id: number; kind: TestKind; title: string; seconds_left: number }[];
   history: { id: number; kind: TestKind; title: string; score: number; max: number; date: string | null; change: number | null }[];
@@ -1445,7 +1447,7 @@ export function createApiClient(
     confirmPaper: (id: number, answers: Record<number, string | string[] | number | null>) =>
       call<{ test_id: number; score: number; max_score: number }>('POST', `/paper-tests/${id}/confirm`, { answers }),
     /** Starts or resumes. A 409 ApiError: "not_enough_questions" (with coverage) or "weekly_not_ready". */
-    startTest: (p: { kind: TestKind; exam_id?: number; unit_id?: number; topic_id?: number; plan_task_id?: number }) =>
+    startTest: (p: { kind: TestKind; exam_id?: number; unit_id?: number; topic_id?: number; plan_task_id?: number; paper?: number }) =>
       call<{ test: TestPaper }>('POST', '/tests', p),
     test: (id: number) => call<{ test: TestPaper; analysis?: TestAnalysis; score?: number }>('GET', `/tests/${id}`),
     saveTest: (id: number, responses: TestResponseState[]) =>

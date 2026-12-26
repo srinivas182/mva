@@ -105,3 +105,25 @@ From the sprint plan (S21, Scale), with the agreements of 25 and 26 Dec 2026:
   - app 34 tests pass
   - AI service 84 tests pass
   - `AdvancedMarkingTest` and `AdvancedFormatsTest` added
+
+## Progress — Sprint 21B (JEE Advanced Paper 1 and Paper 2 mocks)
+
+- **The 2026 pattern as a blueprint** (`config/tests.php`):
+  - Two papers of 180 minutes, each with Physics, Chemistry and Mathematics, in IIT's section order.
+  - Each part carries IIT's marking and IIT's instructions (single +3/−1, one or more +4 partial/−1, numerical +4/0, matching +4/−1, question stems +2/0).
+  - JEE Advanced draws on the JEE Main chapters (`units_from`), so there is one syllabus and no copy.
+- **JEE students take both exams.** The test hub lists four entries: Mini mock and Full mock for Paper 1, and the same for Paper 2. Asking again resumes the same paper.
+- **Question stems come whole:** two questions per passage, together and in order. Coverage counts whole passages only.
+- **The CBT screen** shows each section's instructions above its first question, IIT style, and the section's own marking line.
+- **Results:**
+  - **Marks by question type** (single, one or more, matching, numerical) and the one-or-more risk report.
+  - **After Paper 1,** a card says "Paper 2 is next": on exam day it follows after a break, so the student eats, rests and then trains the full day.
+- **HQ → Tests:**
+  - **One form per paper** ("JEE Advanced · Paper 1", "· Paper 2"), with minutes, counts and **each part's own marking** (right, wrong, IIT partial marking on one-or-more parts). Next year's pattern is a setting.
+  - **Coverage** shows each paper's mini and full mock.
+- **Demo questions** (`DemoAdvancedSeeder`, all marked demo):
+  - **Per subject, 34 questions:** 8 single, 9 one or more, 9 numerical, 4 matching lists, 2 passages of 2.
+  - **Topics:** Physics (thin lenses), Chemistry (mole concept and combustion), Mathematics (quadratics).
+  - **Exact keys:** every key is worked out in code, and the test checks that each key is well formed and that the options differ.
+  - **Families:** each question is its own family, so Paper 1 and Paper 2 never share one (fresh-papers rule).
+- **Tests:** `AdvancedMocksTest` covers both full papers (180 marks each, no repeat), passages kept whole, and HQ changing a part's marking for a new year. Backend 409 tests pass.

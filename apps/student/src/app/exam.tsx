@@ -45,6 +45,7 @@ export default function Exam() {
     tour?: string;
     examDay?: string;
     rehearsal?: string;
+    paper?: string;
   }>();
   const tour = params.tour === '1';
   // Sprint 14A: like the NTA hall, a full or mini mock begins with the instructions (before the clock starts).
@@ -101,6 +102,7 @@ export default function Exam() {
                     topic_id: params.topic ? Number(params.topic) : undefined,
                     exam_id: params.exam ? Number(params.exam) : undefined,
                     plan_task_id: params.task ? Number(params.task) : undefined,
+                    paper: params.paper ? Number(params.paper) : undefined,
                   })
                   .then((r) => r.test);
     load.then(
@@ -135,6 +137,7 @@ export default function Exam() {
     params.classTest,
     params.examDay,
     params.rehearsal,
+    params.paper,
   ]);
 
   useEffect(() => {
@@ -401,6 +404,13 @@ export default function Exam() {
               </Text>
             </View>
             {q.demo ? <Text style={styles.demo}>{t.practice.demo}</Text> : null}
+            {/* Sprint 21B: IIT prints each section's instructions above its first question. */}
+            {paper.sections[q.section]?.instructions && questions.findIndex((x) => x.section === q.section) === current ? (
+              <View style={styles.sectionNote}>
+                <Text style={styles.sectionNoteTitle}>{paper.sections[q.section].label}</Text>
+                <Text style={styles.sectionNoteText}>{paper.sections[q.section].instructions}</Text>
+              </View>
+            ) : null}
             {q.passage ? <PassageCard key={q.passage.id} body={q.passage.body} /> : null}
             <Text accessibilityRole="header" style={styles.stem}>
               {q.stem}
@@ -572,6 +582,9 @@ const cellStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
+  sectionNote: { backgroundColor: '#EEF1FF', borderColor: '#C9D0FA', borderWidth: 1, borderRadius: 12, padding: 12, gap: 4 },
+  sectionNoteTitle: { color: colors.indigo, fontFamily: fonts.strong, fontSize: 13 },
+  sectionNoteText: { color: colors.text, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   main: { flex: 1, flexDirection: 'row' },

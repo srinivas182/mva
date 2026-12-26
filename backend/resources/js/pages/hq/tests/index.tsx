@@ -5,7 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useForm } from '@inertiajs/react';
 
-type Part = { label: string; types: string[]; count: number };
+type PartMarking = { right: number; wrong: number; blank?: number; partial?: string | null };
+type Part = { label: string; types: string[]; count: number; marking?: PartMarking; instructions?: string };
 type Blueprint = {
     name: string;
     minutes: number;
@@ -23,7 +24,7 @@ type Mastery = { overall: number; tough: number; min_days: number; min_answers: 
 type CoveragePart = { label: string; need: number; have: number };
 type Coverage = {
     exam: { id: number; code: string; name: string };
-    papers: { kind: string; ready: boolean; parts: CoveragePart[] }[];
+    papers: { kind: string; paper?: number | null; ready: boolean; parts: CoveragePart[] }[];
     chapters: { unit_id: number; subject: string; title: string; ready: boolean; need: number; have: number }[];
     chapters_ready: number;
 };
@@ -153,20 +154,38 @@ function BlueprintForm({ code, blueprint }: { code: string; blueprint: Blueprint
         minutes: blueprint.minutes,
         marking: { right: blueprint.marking.right, wrong: blueprint.marking.wrong },
         counts: blueprint.sections.map((s) => s.parts.map((p) => p.count)),
+        // Sprint 21B: each part's own marking (JEE Advanced changes it every year).
+        part_marking: blueprint.sections.map((s) =>
+            s.parts.map((p) => ({
+                right: p.marking?.right ?? blueprint.marking.right,
+                wrong: p.marking?.wrong ?? blueprint.marking.wrong,
+                partial: p.marking?.partial === 'jee-advanced',
+            })),
+        ),
     });
+    const perPart = blueprint.sections.some((s) => s.parts.some((p) => p.marking));
     const total = form.data.counts.flat().reduce((a, b) => a + Number(b), 0);
+    const marks = perPart
+        ? form.data.counts.reduce((sum, row, si) => sum + row.reduce((a, c, pi) => a + Number(c) * form.data.part_marking[si][pi].right, 0), 0)
+        : total * form.data.marking.right;
+    const setPart = (si: number, pi: number, patch: Partial<{ right: number; wrong: number; partial: boolean }>) =>
+        form.setData(
+            'part_marking',
+            form.data.part_marking.map((row, i) => (i === si ? row.map((m, j) => (j === pi ? { ...m, ...patch } : m)) : row)),
+        );
     return (
         <form
             className="grid gap-4 rounded-xl border p-4"
             onSubmit={(e) => {
                 e.preventDefault();
+                form.transform((d) => (perPart ? d : { ...d, part_marking: null }));
                 form.post(`/hq/tests/blueprints/${code}`, { preserveScroll: true });
             }}
         >
             <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-medium">{blueprint.name}</h3>
                 <Badge variant="secondary">
-                    {total} questions · {total * form.data.marking.right} marks
+                    {total} questions · {marks} marks
                 </Badge>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
@@ -187,18 +206,45 @@ function BlueprintForm({ code, blueprint }: { code: string; blueprint: Blueprint
             <div className="grid gap-3 sm:grid-cols-3">
                 {blueprint.sections.map((s, si) =>
                     s.parts.map((p, pi) => (
-                        <NumberField
-                            key={`${si}-${pi}`}
-                            id={`${code}-${si}-${pi}`}
-                            label={`${p.label} (${p.types.join(' / ')})`}
-                            value={form.data.counts[si][pi]}
-                            onChange={(n) =>
-                                form.setData(
-                                    'counts',
-                                    form.data.counts.map((row, i) => (i === si ? row.map((c, j) => (j === pi ? n : c)) : row)),
-                                )
-                            }
-                        />
+                        <div key={`${si}-${pi}`} className="grid gap-2 rounded-lg border p-2">
+                            <NumberField
+                                id={`${code}-${si}-${pi}`}
+                                label={`${p.label} (${p.types.join(' / ')})`}
+                                value={form.data.counts[si][pi]}
+                                onChange={(n) =>
+                                    form.setData(
+                                        'counts',
+                                        form.data.counts.map((row, i) => (i === si ? row.map((c, j) => (j === pi ? n : c)) : row)),
+                                    )
+                                }
+                            />
+                            {perPart ? (
+                                <div className="grid grid-cols-2 gap-2">
+                                    <NumberField
+                                        id={`${code}-${si}-${pi}-r`}
+                                        label="If right"
+                                        value={form.data.part_marking[si][pi].right}
+                                        onChange={(n) => setPart(si, pi, { right: n })}
+                                    />
+                                    <NumberField
+                                        id={`${code}-${si}-${pi}-w`}
+                                        label="If wrong"
+                                        value={form.data.part_marking[si][pi].wrong}
+                                        onChange={(n) => setPart(si, pi, { wrong: n })}
+                                    />
+                                    {p.types.includes('multiple') ? (
+                                        <label className="col-span-2 flex items-center gap-2 text-sm">
+                                            <input
+                                                type="checkbox"
+                                                checked={form.data.part_marking[si][pi].partial}
+                                                onChange={(e) => setPart(si, pi, { partial: e.target.checked })}
+                                            />
+                                            IIT partial marking (+3 / +2 / +1 for only right ticks)
+                                        </label>
+                                    ) : null}
+                                </div>
+                            ) : null}
+                        </div>
                     )),
                 )}
             </div>
@@ -284,7 +330,10 @@ export default function TestSettings({
                                 {c.papers.map((p) => (
                                     <div key={p.kind} className="rounded-lg border p-3">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-medium">{PAPER[p.kind]}</span>
+                                            <span className="font-medium">
+                                                {PAPER[p.kind]}
+                                                {p.paper ? ` · Paper ${p.paper}` : ''}
+                                            </span>
                                             <Badge variant={p.ready ? 'default' : 'destructive'}>{p.ready ? 'Ready' : 'Short'}</Badge>
                                         </div>
                                         <ul className="mt-2 grid gap-1 text-sm">

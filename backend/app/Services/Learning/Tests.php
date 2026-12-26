@@ -46,12 +46,32 @@ class Tests
 
     public const TRACK_EXAM = ['neet' => 'neet-ug', 'jee' => 'jee-main'];
 
+    /** Sprint 21B: the exams of each path (JEE students take JEE Main and JEE Advanced). */
+    public const TRACK_EXAMS = ['neet' => ['neet-ug'], 'jee' => ['jee-main', 'jee-advanced']];
+
     /** Sprint 17C: the student's readiness while a paper is being made (null: no shift). */
     private ?int $readiness = null;
 
     public function __construct(private Mistakes $mistakes) {}
 
-    public function blueprint(Exam $exam): ?array
+    /**
+     * The exam's pattern. Sprint 21B: an exam with two papers (JEE Advanced) keeps them under
+     * "papers"; this returns one paper's view (Paper 1 unless asked), with "paper" and "papers" set.
+     */
+    public function blueprint(Exam $exam, ?int $paper = null): ?array
+    {
+        $raw = $this->rawBlueprint($exam);
+        if (! $raw || empty($raw['papers'])) {
+            return $raw;
+        }
+        $papers = array_map('intval', array_keys($raw['papers']));
+        $p = in_array($paper, $papers, true) ? $paper : $papers[0];
+
+        return array_merge(collect($raw)->except('papers')->all(), $raw['papers'][$p], ['paper' => $p, 'papers' => $papers]);
+    }
+
+    /** The pattern as stored (HQ's saved copy, else the config file). */
+    public function rawBlueprint(Exam $exam): ?array
     {
         $saved = (array) AppSetting::get('tests.blueprints', []);
 
@@ -66,7 +86,7 @@ class Tests
     /** The exams of the student's path(s) that have a blueprint. */
     public function exams(Student $student): Collection
     {
-        $codes = collect($student->profile?->tracks() ?? [])->map(fn ($t) => self::TRACK_EXAM[$t] ?? null)->filter();
+        $codes = collect($student->profile?->tracks() ?? [])->flatMap(fn ($t) => self::TRACK_EXAMS[$t] ?? [])->filter();
 
         return Exam::query()->whereIn('code', $codes)->get()->filter(fn (Exam $e) => $this->blueprint($e) !== null)->values();
     }
@@ -75,7 +95,10 @@ class Tests
     public function sectionUnits(Exam $exam, array $section): Collection
     {
         $names = collect([$section['subject'], ...($section['aliases'] ?? [])])->map(fn ($n) => mb_strtolower($n));
-        $subjects = Subject::query()->where('exam_id', $exam->id)->get()->filter(fn (Subject $s) => $names->contains(mb_strtolower($s->name)))->pluck('id');
+        // Sprint 21B: JEE Advanced draws on the JEE Main chapters (one syllabus, two exams).
+        $from = $this->rawBlueprint($exam)['units_from'] ?? null;
+        $examId = $from ? (Exam::query()->where('code', $from)->value('id') ?? $exam->id) : $exam->id;
+        $subjects = Subject::query()->where('exam_id', $examId)->get()->filter(fn (Subject $s) => $names->contains(mb_strtolower($s->name)))->pluck('id');
 
         return Unit::query()->whereIn('subject_id', $subjects)->orderBy('position')->pluck('id');
     }
@@ -86,9 +109,9 @@ class Tests
      *
      * @return array{title: string, minutes: int, marking: array, parts: array<int, array{label: string, subject: string, types: array, count: int, units: array}>}
      */
-    public function layout(?Student $student, string $kind, Exam $exam, ?Unit $unit = null, ?Topic $topic = null): array
+    public function layout(?Student $student, string $kind, Exam $exam, ?Unit $unit = null, ?Topic $topic = null, ?int $paper = null): array
     {
-        $bp = $this->blueprint($exam);
+        $bp = $this->blueprint($exam, $paper);
         $plan = $this->plan();
         $parts = [];
         if ($kind === 'mock' || $kind === 'mini_mock') {
@@ -96,12 +119,20 @@ class Tests
             foreach ($bp['sections'] as $section) {
                 $units = $this->sectionUnits($exam, $section)->all();
                 foreach ($section['parts'] as $part) {
-                    $parts[] = ['label' => $part['label'], 'subject' => $section['subject'], 'types' => $part['types'], 'count' => max(1, (int) round($part['count'] * $scale)), 'units' => $units, 'marking' => $part['marking'] ?? null, 'instructions' => $part['instructions'] ?? null];
+                    $count = max(1, (int) round($part['count'] * $scale));
+                    if (! empty($part['passage'])) {
+                        // Sprint 21B: question stems come whole (two questions per passage).
+                        $per = (int) ($part['per_passage'] ?? 2);
+                        $count = max($per, (int) (round($count / $per) * $per));
+                    }
+                    $parts[] = ['label' => $part['label'], 'subject' => $section['subject'], 'types' => $part['types'], 'count' => $count, 'units' => $units]
+                        + array_filter(['marking' => $part['marking'] ?? null, 'instructions' => $part['instructions'] ?? null,
+                            'passage' => $part['passage'] ?? null, 'per_passage' => $part['per_passage'] ?? null]);
                 }
             }
 
             return [
-                'title' => ($kind === 'mock' ? 'Full mock' : 'Mini mock').' · '.$bp['name'],
+                'title' => ($kind === 'mock' ? 'Full mock' : 'Mini mock').' · '.$bp['name'].(isset($bp['paper']) ? ' · Paper '.$bp['paper'] : ''),
                 'minutes' => max(10, (int) round($bp['minutes'] * $scale)),
                 'marking' => $bp['marking'],
                 'parts' => $parts,
@@ -250,7 +281,8 @@ class Tests
     /** Live questions available for each part, and whether the paper can be built. */
     public function coverage(array $layout): array
     {
-        $parts = collect($layout['parts'])->map(fn ($p) => ['label' => $p['label'], 'need' => $p['count'], 'have' => $this->pool($p)->count()]);
+        $parts = collect($layout['parts'])->map(fn ($p) => ['label' => $p['label'], 'need' => $p['count'], 'have' => empty($p['passage']) ? $this->pool($p)->count()
+            : $this->pool($p)->groupBy('passage_id')->filter(fn ($g) => $g->count() >= (int) ($p['per_passage'] ?? 2))->count() * (int) ($p['per_passage'] ?? 2)]);
 
         return ['ready' => $parts->every(fn ($p) => $p['have'] >= $p['need']), 'parts' => $parts->all()];
     }
@@ -259,14 +291,17 @@ class Tests
     {
         return Question::query()->join('topics', 'topics.id', '=', 'questions.topic_id')
             ->whereIn('topics.unit_id', $part['units'])->whereIn('questions.answer_type', $part['types'])
+            // Sprint 21B: passage questions only come with their passage, in a passage part.
+            ->when(! empty($part['passage']), fn ($q) => $q->whereNotNull('questions.passage_id'), fn ($q) => $q->whereNull('questions.passage_id'))
             ->when(isset($part['topics']), fn ($q) => $q->whereIn('questions.topic_id', $part['topics']))
             ->tap(fn ($q) => Publishing::questions($q))
-            ->get(['questions.id', 'questions.level', 'questions.pattern_id', 'questions.family_key', 'topics.unit_id as unit_id']);
+            ->get(['questions.id', 'questions.level', 'questions.pattern_id', 'questions.family_key', 'questions.passage_id', 'topics.unit_id as unit_id']);
     }
 
     /** Starts a test, or resumes the one in progress of the same kind. */
-    public function start(Student $student, string $kind, Exam $exam, ?Unit $unit = null, ?PlanTask $task = null, bool $fresh = false, ?Topic $topic = null): TestAttempt
+    public function start(Student $student, string $kind, Exam $exam, ?Unit $unit = null, ?PlanTask $task = null, bool $fresh = false, ?Topic $topic = null, ?int $paper = null): TestAttempt
     {
+        $paper = in_array($kind, ['mock', 'mini_mock'], true) ? ($this->blueprint($exam, $paper)['paper'] ?? null) : null;
         if ($kind === 'topic') {
             $unit = $topic?->unit;
         }
@@ -274,11 +309,12 @@ class Tests
         $open = $fresh ? null : TestAttempt::query()->where('student_id', $student->id)->where('status', 'in_progress')->where('kind', $kind)->where('exam_id', $exam->id)
             ->when($kind === 'chapter', fn ($q) => $q->where('unit_id', $unit?->id))
             ->when($kind === 'topic', fn ($q) => $q->where('topic_id', $topic?->id))
-            ->when($kind === 'part' && $unit, fn ($q) => $q->where('title', 'Part test · '.app(Revision::class)->title($unit)))->latest('id')->first();
+            ->when($kind === 'part' && $unit, fn ($q) => $q->where('title', 'Part test · '.app(Revision::class)->title($unit)))
+            ->when($paper, fn ($q) => $q->where('title', 'like', '% · Paper '.$paper))->latest('id')->first();
         if ($open) {
             return $open;
         }
-        $layout = $this->layout($student, $kind, $exam, $unit, $topic);
+        $layout = $this->layout($student, $kind, $exam, $unit, $topic, $paper);
         $coverage = $this->coverage($layout);
         if (! $coverage['ready']) {
             throw new HttpResponseException(response()->json([
@@ -362,6 +398,9 @@ class Tests
      */
     private function pick(?Student $student, array $part, string $kind, array $exclude): array
     {
+        if (! empty($part['passage'])) {
+            return $this->pickPassages($student, $part, $exclude);
+        }
         $sid = $student?->id ?? 0; // no student: a shared class paper (Sprint 14B)
         $pool = $this->freshPool($student, $part, $exclude);
         $targets = $this->targetLevels($student, $part, $kind);
@@ -403,6 +442,18 @@ class Tests
         $levels = Question::query()->whereIn('id', $out)->pluck('level', 'id');
 
         return collect($out)->sortBy(fn ($id) => [$levels[$id], $id])->values()->all();
+    }
+
+    /**
+     * Sprint 21B: a passage part takes whole passages (two questions each, in order), unseen ones first.
+     */
+    private function pickPassages(?Student $student, array $part, array $exclude): array
+    {
+        $per = (int) ($part['per_passage'] ?? 2);
+        $groups = $this->freshPool($student, $part, $exclude)->groupBy('passage_id')->filter(fn ($g) => $g->count() >= $per)
+            ->sortBy(fn ($g, $pid) => random_int(0, 1000))->take(intdiv((int) $part['count'], $per));
+
+        return $groups->flatMap(fn ($g) => $g->sortBy('id')->take($per)->pluck('id'))->values()->all();
     }
 
     /**
@@ -490,6 +541,9 @@ class Tests
         $sections = collect($a->paper['sections'])->map(fn ($s) => [
             'label' => $s['label'],
             'subject' => $s['subject'],
+            // Sprint 21A/B: the section's own rule and instructions (JEE Advanced).
+            'marking' => isset($s['marking']) ? Marking::rule($a->paper['marking'], $s['marking']) : null,
+            'instructions' => $s['instructions'] ?? null,
             'questions' => collect($s['question_ids'])->map(fn ($id) => [
                 'id' => $id, 'position' => $responses[$id]->position,
                 'stem' => $questions[$id]->stem, 'answer_type' => $questions[$id]->answer_type,
@@ -650,6 +704,9 @@ class Tests
             // Sprint 14C: exam technique for mocks and Mayura Exam Day.
             'readiness' => in_array($a->kind, ['mock', 'mini_mock'], true) ? $this->readiness($a, $rows, $section) : null,
             'exam_day' => $a->exam_day_id !== null,
+            // Sprint 21B: after Paper 1, Paper 2 comes after a break, as on the real day.
+            'next_paper' => in_array($a->kind, ['mock', 'mini_mock'], true) && str_ends_with((string) $a->title, ' · Paper 1')
+                ? ['paper' => 2, 'kind' => $a->kind, 'exam_id' => $a->exam_id, 'line' => __('marking.next_paper')] : null,
         ];
     }
 
@@ -746,17 +803,22 @@ class Tests
     public function hub(Student $student): array
     {
         $exams = $this->exams($student)->map(function (Exam $exam) use ($student) {
-            $kinds = collect(['mini_mock', 'mock', 'weekly'])->map(function (string $kind) use ($student, $exam) {
+            // Sprint 21B: an exam with two papers lists each paper's mini mock and full mock.
+            $papers = $this->blueprint($exam)['papers'] ?? [null];
+            $entries = collect($papers)->flatMap(fn ($p) => [['mini_mock', $p], ['mock', $p]])
+                ->when(empty($this->rawBlueprint($exam)['units_from']), fn ($c) => $c->push(['weekly', null]));
+            $kinds = $entries->map(function (array $entry) use ($student, $exam) {
+                [$kind, $paper] = $entry;
                 try {
-                    $layout = $this->layout($student, $kind, $exam);
+                    $layout = $this->layout($student, $kind, $exam, null, null, $paper);
                 } catch (HttpResponseException $e) {
-                    return ['kind' => $kind, 'ready' => false, 'reason' => $e->getResponse()->getData(true)['code'] ?? 'not_ready'];
+                    return ['kind' => $kind, 'paper' => $paper, 'ready' => false, 'reason' => $e->getResponse()->getData(true)['code'] ?? 'not_ready'];
                 }
                 $coverage = $this->coverage($layout);
 
-                return ['kind' => $kind, 'title' => $layout['title'], 'minutes' => $layout['minutes'], 'questions' => array_sum(array_column($layout['parts'], 'count')),
+                return ['kind' => $kind, 'paper' => $paper, 'title' => $layout['title'], 'minutes' => $layout['minutes'], 'questions' => array_sum(array_column($layout['parts'], 'count')),
                     'ready' => $coverage['ready'], 'reason' => $coverage['ready'] ? null : 'not_enough_questions'];
-            })->all();
+            })->values()->all();
 
             return ['id' => $exam->id, 'code' => $exam->code, 'name' => $this->blueprint($exam)['name'], 'kinds' => $kinds];
         })->all();
@@ -777,8 +839,11 @@ class Tests
     public function coverageReport(): array
     {
         return Exam::query()->orderBy('id')->get()->filter(fn (Exam $e) => $this->blueprint($e) !== null)->map(function (Exam $exam) {
-            $papers = collect(['mini_mock', 'mock'])->map(fn ($kind) => ['kind' => $kind] + $this->coverage($this->layout(null, $kind, $exam)))->all();
-            $chapters = collect($this->blueprint($exam)['sections'])->flatMap(fn ($section) => $this->sectionUnits($exam, $section)->map(function ($unitId) use ($exam, $section) {
+            $paperNos = $this->blueprint($exam)['papers'] ?? [null];
+            $papers = collect($paperNos)->flatMap(fn ($p) => collect(['mini_mock', 'mock'])
+                ->map(fn ($kind) => ['kind' => $kind, 'paper' => $p] + $this->coverage($this->layout(null, $kind, $exam, null, null, $p))))->values()->all();
+            // Sprint 21B: an exam drawing on another exam's chapters (JEE Advanced) shows its papers only.
+            $chapters = collect(empty($this->rawBlueprint($exam)['units_from']) ? $this->blueprint($exam)['sections'] : [])->flatMap(fn ($section) => $this->sectionUnits($exam, $section)->map(function ($unitId) use ($exam, $section) {
                 $unit = Unit::find($unitId);
                 $c = $this->coverage($this->layout(null, 'chapter', $exam, $unit));
 

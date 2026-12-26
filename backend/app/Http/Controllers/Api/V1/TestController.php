@@ -31,6 +31,7 @@ class TestController extends Controller
             'unit_id' => ['nullable', 'integer', 'exists:units,id'],
             'topic_id' => ['nullable', 'integer', 'exists:topics,id'],
             'plan_task_id' => ['nullable', 'integer'],
+            'paper' => ['nullable', 'integer', 'between:1,2'],
         ]);
         $student = $request->user();
         $topic = isset($data['topic_id']) ? Topic::find($data['topic_id']) : null;
@@ -41,7 +42,7 @@ class TestController extends Controller
         abort_unless($exam, 422, 'Choose your exam in your profile first.');
         $task = isset($data['plan_task_id']) ? PlanTask::query()->where('student_id', $student->id)->find($data['plan_task_id']) : null;
 
-        return response()->json(['test' => $this->tests->paper($this->tests->start($student, $data['kind'], $exam, $unit, $task, false, $topic))]);
+        return response()->json(['test' => $this->tests->paper($this->tests->start($student, $data['kind'], $exam, $unit, $task, false, $topic, $data['paper'] ?? null))]);
     }
 
     public function show(Request $request, TestAttempt $test): JsonResponse

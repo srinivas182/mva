@@ -465,6 +465,7 @@ export const en = {
     lead: 'The real exam screen, the real marking, and what to fix the moment you finish. Never a rank.',
     tile: 'Tests and mocks',
     kinds: { chapter: 'Chapter test', weekly: 'Weekly test', mini_mock: 'Mini mock', mock: 'Full mock' } as Record<string, string>,
+    paperKind: (kind: string, paper: number) => `${kind} · Paper ${paper}`,
     kindLead: {
       chapter: 'One chapter, at your level',
       weekly: 'This week’s chapters and a few to keep fresh',
@@ -752,6 +753,16 @@ export const en = {
     closed: 'This lab test has closed.',
   },
   result: {
+    formats: 'Marks by question type',
+    nextPaper: 'Paper 2 is next',
+    startPaper2: 'Start Paper 2',
+    formatName: (f: string) =>
+      ({ choice: 'Single correct', 'one or more': 'One or more correct', matching: 'Matching lists', numerical: 'Numerical value' })[f] ??
+      f,
+    partial: 'partial',
+    risk: 'Your ticking in one-or-more questions',
+    riskLine: (full: number, all: number, lost: number, left: number) =>
+      `${full} of ${all} fully right · ${lost} marks lost to wrong ticks · ${left} marks left by stopping short`,
     title: 'Your result',
     marks: (s: number, max: number) => `${s} / ${max}`,
     right: 'Right',
