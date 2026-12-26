@@ -13,6 +13,7 @@ class HealthTest extends TestCase
             ->assertJson([
                 'status' => 'ok',
                 'api_version' => 'v1',
+                'version' => '1.0.0', // Sprint 25E
                 'checks' => ['database' => true, 'cache' => true],
             ]);
     }

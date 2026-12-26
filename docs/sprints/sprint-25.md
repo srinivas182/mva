@@ -99,3 +99,10 @@ From the sprint plan (S25, Scale), with the agreements of 25 Dec 2026:
   - Levers, with AI first, and what is not included: `docs/ops/running-costs.md`.
 - **Import templates:** HQ → Admission downloads closing-ranks and marks-to-rank CSV templates, with example rows to replace with official figures (`resources/import-templates`). The closing-rank import now reports skipped lines.
 - Tests: `Ops/RunningCostsTest` (plan and templates).
+
+### 25E — Release v1.0 (done)
+- **Production image:** `backend/Dockerfile.prod` builds one image for the API, portals, queue workers and scheduler (FrankenPHP with PHP 8.3, OPcache, PostgreSQL and Redis drivers; portal assets built inside). Config, routes and views are cached when the container starts. `docker-compose.prod.yml` runs web, worker, worker-media, scheduler and ai-media against a managed database and Redis.
+- **CI:** a new `prod-image` job builds the image and checks its PHP extensions whenever the recipe changes.
+- **Version:** `config('app.version')` is 1.0.0; `/api/v1/health` reports it so every release can be checked after deploying.
+- **Release runbook** (`docs/release/runbook.md`): first deployment, every release (back up, migrate first, restart, check), rollback, monitoring, and the expert accounts agreed on 25 Dec 2026 (portal account plus an expert-learner student account).
+- **CHANGELOG.md** with v1.0.0 and every sprint. Tag `v1.0.0` after the merge.

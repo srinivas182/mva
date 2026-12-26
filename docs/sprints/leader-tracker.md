@@ -273,4 +273,4 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Security rarely published; edtech breaches | Student records exposed | OWASP ASVS L2 audit, role authorisation tests, dependency audits in CI | Built (25B) |
 | Parental consent as a checkbox | Not verifiable; children tracked | DPDP Rules 2025 review: notice, verifiable consent, no tracking, download/erase, breach runbook | Built (25C) |
 | Colleges asked to adopt without costs | Unknown cost per student | Per-student cost estimate per year; clean import templates | Built (25D) |
-| Releases without runbooks | Outages and lost data | v1.0 release with deployment, backup, restore drill and monitoring runbooks | Planned (25E) |
+| Releases without runbooks | Outages and lost data | v1.0 release with deployment, backup, restore drill and monitoring runbooks | Built (25E) |

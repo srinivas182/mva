@@ -31,6 +31,7 @@ class HealthController extends Controller
             'status' => $healthy ? 'ok' : 'degraded',
             'app' => config('app.name'),
             'api_version' => 'v1',
+            'version' => config('app.version'),
             'checks' => $checks,
         ], $healthy ? 200 : 503);
     }

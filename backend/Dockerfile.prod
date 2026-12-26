@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1
+# Sprint 25E: production image for the API, portals, workers and scheduler (one image, several commands).
+# Build from the repository root (the portals use the shared scene engine in packages/):
+#   docker build -f backend/Dockerfile.prod -t mva-backend:1.0.0 .
+# Web:        (default)  FrankenPHP serves public/ on :8000 with OPcache
+# Worker:     php artisan queue:work --tries=3 --timeout=900
+# Media:      php artisan queue:work redis-media --queue=media --tries=1 --timeout=3600
+# Scheduler:  php artisan schedule:work
+
+# PHP packages (no dev tools). The portals' build needs ziggy from vendor too.
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY backend/composer.json backend/composer.lock ./
+RUN composer install --no-dev --no-interaction --no-scripts --prefer-dist --ignore-platform-reqs --no-autoloader
+
+# Portal assets (React + Vite), with the workspace packages they import.
+FROM node:22-bookworm AS assets
+WORKDIR /repo
+COPY package.json package-lock.json ./
+COPY packages ./packages
+COPY apps/student/package.json ./apps/student/package.json
+RUN npm ci --no-audit --no-fund
+COPY backend/package.json backend/package-lock.json ./backend/
+RUN cd backend && npm ci --no-audit --no-fund
+COPY backend ./backend
+COPY --from=vendor /app/vendor ./backend/vendor
+RUN cd backend && npm run build
+
+FROM dunglas/frankenphp:1-php8.3-bookworm
+RUN install-php-extensions pdo_pgsql redis zip pcntl opcache intl gd bcmath
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /app
+COPY backend ./
+COPY --from=vendor /app/vendor ./vendor
+COPY --from=assets /repo/backend/public/build ./public/build
+RUN composer dump-autoload --optimize --classmap-authoritative --no-dev \
+    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app/public bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && printf "opcache.enable=1\nopcache.validate_timestamps=0\nopcache.memory_consumption=192\nopcache.max_accelerated_files=20000\nupload_max_filesize=100M\npost_max_size=110M\nmemory_limit=512M\nexpose_php=0\n" > /usr/local/etc/php/conf.d/mva.ini
+
+ENV SERVER_NAME=":8000" APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD curl -fsS http://127.0.0.1:8000/api/v1/health || exit 1
+# Config and routes are cached at start, when the real environment is present.
+CMD ["sh", "-c", "php artisan storage:link --force >/dev/null 2>&1; php artisan config:cache && php artisan route:cache && php artisan view:cache && exec frankenphp run --config /etc/caddy/Caddyfile"]

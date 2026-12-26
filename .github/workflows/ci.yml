@@ -27,6 +27,7 @@ jobs:
       shared: ${{ steps.f.outputs.shared }}
       aimedia: ${{ steps.f.outputs.aimedia }}
       sprintdocs: ${{ steps.f.outputs.sprintdocs }}
+      image: ${{ steps.f.outputs.image }}
     steps:
       - uses: actions/checkout@v4
       - id: f
@@ -62,6 +63,10 @@ jobs:
             sprintdocs:
               - 'docs/sprints/**'
               - 'scripts/check_sprint_reviews.py'
+            image:
+              - 'backend/Dockerfile.prod'
+              - 'docker-compose.prod.yml'
+              - '.dockerignore'
 
   backend-quick:
     needs: changes
@@ -203,6 +208,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/check_sprint_reviews.py
+
+  # Sprint 25E: the production image builds (only when its recipe changes; no push).
+  prod-image:
+    needs: changes
+    if: needs.changes.outputs.image == 'true' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build backend production image
+        run: docker buildx build -f backend/Dockerfile.prod -t mva-backend:ci --load .
+      - name: The image starts PHP with the needed extensions
+        run: docker run --rm --entrypoint php mva-backend:ci -r 'foreach (["pdo_pgsql","redis","intl","gd","Zend OPcache","pcntl","bcmath","zip"] as $e) { if (! extension_loaded($e)) { fwrite(STDERR, "missing $e\n"); exit(1); } } echo "ok\n";'
 
   dependencies:
     if: github.event.pull_request.draft == false
