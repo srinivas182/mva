@@ -79,6 +79,16 @@ const SPECIMENS: { preset: SpecimenPreset; label: string; value?: number; focalL
     { preset: 'stem_monocot', label: 'Monocot stem section' },
     { preset: 'meter_bridge', label: 'Meter bridge (set the jockey in cm)', value: 50 },
     { preset: 'optical_bench', label: 'Optical bench (set the object distance in cm)', value: 45, focalLength: 15 },
+    // Sprint 22F: set 2
+    { preset: 'eye', label: 'Human eye (set the object distance in cm: the lens focuses)', value: 1000 },
+    { preset: 'ear', label: 'Human ear (set 0–1: the sound pulse moves along its path)', value: 0 },
+    { preset: 'chromosome', label: 'Chromosome (set 0 metacentric, 1 sub-, 2 acro-, 3 telocentric)', value: 0 },
+    { preset: 'sperm', label: 'Human sperm (set 0–1: the tail beats)', value: 0 },
+    { preset: 'ovum', label: 'Human ovum (secondary oocyte)' },
+    { preset: 'blastocyst', label: 'Blastocyst' },
+    { preset: 'bacterium', label: 'Bacterium (rod, with capsule, pili and flagellum)' },
+    { preset: 'bacteriophage', label: 'Bacteriophage (set 0–1: the sheath contracts and injects DNA)', value: 0 },
+    { preset: 'hiv', label: 'HIV' },
 ];
 
 /** Sprint 18A: board steps and slide bullets edited as lines "seconds | text". */

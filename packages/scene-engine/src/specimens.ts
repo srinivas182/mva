@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { LOOKS, type MaterialRole } from './finish.ts';
 import { imageOf } from './optics.ts';
+import { buildSet2, SET2, type Set2Preset } from './specimens2.ts';
 import type { SpecimenPreset } from './types.ts';
 
 // ---------- pure layout rules ----------
@@ -76,11 +77,11 @@ const COLOURS = {
     flame: 0xffc247,
 };
 
-function mat(color: number, role: MaterialRole = 'matte', extra: Partial<THREE.MeshPhysicalMaterialParameters> = {}): THREE.MeshPhysicalMaterial {
+export function mat(color: number, role: MaterialRole = 'matte', extra: Partial<THREE.MeshPhysicalMaterialParameters> = {}): THREE.MeshPhysicalMaterial {
     return new THREE.MeshPhysicalMaterial({ color, ...LOOKS[role], ...extra });
 }
 
-function named<T extends THREE.Object3D>(o: T, name: string): T {
+export function named<T extends THREE.Object3D>(o: T, name: string): T {
     o.name = name;
     return o;
 }
@@ -405,6 +406,7 @@ function opticalBench(f: number, u: number): { group: THREE.Group; update: (v: n
 
 /** Builds a specimen; "update" moves its one quantity (from "set" events), when it has one. */
 export function buildSpecimen(preset: SpecimenPreset, value: number | undefined, focal = 15): { group: THREE.Group; update?: (v: number) => void } {
+    if ((SET2 as readonly string[]).includes(preset)) return buildSet2(preset as Set2Preset, value);
     switch (preset) {
         case 'blood_cells':
             return { group: bloodCells() };
@@ -432,6 +434,6 @@ export function buildSpecimen(preset: SpecimenPreset, value: number | undefined,
             return { group: b.group, update: b.update };
         }
         default:
-            return { group: section(preset) };
+            return { group: section(preset as 'root_dicot' | 'root_monocot' | 'stem_dicot' | 'stem_monocot') };
     }
 }

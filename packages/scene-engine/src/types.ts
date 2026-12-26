@@ -127,7 +127,17 @@ export type SpecimenPreset =
     | 'stem_dicot'
     | 'stem_monocot'
     | 'meter_bridge'
-    | 'optical_bench';
+    | 'optical_bench'
+    // Sprint 22F: set 2
+    | 'eye'
+    | 'ear'
+    | 'chromosome'
+    | 'sperm'
+    | 'ovum'
+    | 'blastocyst'
+    | 'bacterium'
+    | 'bacteriophage'
+    | 'hiv';
 
 export interface SpecimenObject extends Base {
     kind: 'specimen';
