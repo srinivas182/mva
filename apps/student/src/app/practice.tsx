@@ -291,6 +291,8 @@ export default function Practice() {
         {q.step === 'easier' ? <Tag text={P.stepEasier} tone="notebook" /> : null}
         {q.step === 'back' ? <Tag text={P.stepBack} tone="notebook" /> : null}
         {q.step === 'stretch' ? <Tag text={P.stretch(q.level)} /> : null}
+        {/* Sprint 21F (walkthrough): say so when the question is not at the ladder's level (a short pool). */}
+        {q.step !== 'stretch' && step && q.level !== step.progress.level ? <Tag text={P.questionLevel(q.level)} /> : null}
         {q.kind ? <Tag text={P.kind(q.kind)} /> : null}
       </View>
 

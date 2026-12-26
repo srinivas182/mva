@@ -1,6 +1,6 @@
 # Sprint 21 — JEE Advanced formats and mocks, interactive Solve with me, the MVA premium look
 
-Status: **start review posted 26 Dec 2026**. Srini's standing instruction ("proceed with sprints, complete one after other, as and when its done update status here and automatically move to next", 26 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
+Status: **done 26 Dec 2026** (start review posted 26 Dec 2026). Srini's standing instruction ("proceed with sprints, complete one after other, as and when its done update status here and automatically move to next", 26 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
 
 ## Start-of-sprint review
 
@@ -79,6 +79,90 @@ From the sprint plan (S21, Scale), with the agreements of 25 and 26 Dec 2026:
 - **21D** MVA visual standard, GLB models in scenes, HQ visual score and model needs
 - **21E** Engine-built visuals, set 1 (Biology cells and sections, meter bridge, optical bench)
 - **21F** End review with learner walkthrough and gap scorecard
+
+## End-of-sprint review (26 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| One or more correct with IIT partial marking | Built: 21A (#106). `AdvancedMarkingTest` covers every case of the 2026 rule |
+| Matching lists and question stems (paragraph) | Built: 21A, 21B (#106, #107). Practice, CBT, review; passages come whole |
+| Numerical with tolerance, +4/0 and +2/0 | Built: 21B, per-section rule |
+| JEE Advanced Paper 1 and Paper 2 mocks | Built: 21B (#107). 2026 pattern, 180 marks each, no repeat across papers (`AdvancedMocksTest`) |
+| A new year's pattern is an HQ setting | Built: 21B. HQ → Tests, one form per paper, each part's marking |
+| Partial-marking coach, risk report, night tip | Built: 21A |
+| "How sure is each tick?" | Built: 21C (#108), moved from 21A |
+| Solve with me: choose the step, fill a value (carried from S18) | Built: 21C. Steps that end in a value ask for it; others offer three choices with "why not" |
+| Drag-the-object scenes, bigger labels, no turn hint on flat scenes (carried from S18) | Built: 21C. Optics bench after the answer; flat, big F/2F labels. More drag scenes come with the engine visuals in S22–S24 |
+| MVA visual standard (Srini, 25–26 Dec) | Built: 21D (#109). Lighting, shadows, physical materials, focus glow; written into CLAUDE.md. Side-by-side leader scoring is in HQ → Visual scores |
+| HQ visual score out of 10 and model needs | Built: 21D. `VisualScoresTest` |
+| Free-first models: 21 approved Biology models, phone budget, AI label | Ready: optimised in the workspace with a manifest; uploaded to HQ → Models after deployment |
+| Engine-built visuals (the models AI got wrong) | Partly: set 1 built in 21E (#110): blood cells, mitochondrion, stoma, four plant sections, meter bridge, optical bench. About 28 more in S22–S24 |
+| Walkthrough fixes (21F) | Built: 21F. Partial tile, Advanced brief, section tab follows, natural openers, passage wording, question level tag, safe paper view |
+
+### Where MVA stands against the leaders
+- **Partial marking:** Aakash, PW and Allen explain it in blogs and notes. MVA trains it on every answer: how IIT marks the ticks, which tick would have made +4, a weekly risk report and a night tip with the student's own figures.
+- **Formats:** the leaders' Advanced series mix all four formats only in full tests. MVA has them in practice, chapter tests and mocks, with matching lists drawn side by side and passages kept whole.
+- **Pattern changes:** a test series keeps one season's pattern. In MVA each part's marking is an HQ setting, so a change on the official papers is copied in minutes.
+- **Solutions:** the leaders show text or video. MVA makes the student do the steps (type the value, pick the next step) before showing them, then asks them to explain it back.
+- **Visuals:** the leaders use flat slides and lecture boards. MVA scenes now have studio lighting and physical materials, plus exact engine-built specimens and a drag bench. AI models are used only where they are right (organs) and are always labelled.
+
+### Learning lens
+- **New question types trained:** one or more correct (with partial marking), matching lists, question stems with two numerical answers, and +4/0 numerical.
+- **Scenarios:**
+  - "Should I tick one more?" with negative marking
+  - two papers on one day
+  - eliminating by one sure pair
+  - reading one passage for two answers
+  - placing an object and predicting the image
+- **Doing instead of watching:** fill-a-value and choose-the-step in Solve with me.
+- **Still open:**
+  - the rest of the engine visuals and more drag scenes (S22–S24)
+  - Kannada voice (S24)
+  - real Advanced questions from past papers (content production after S25)
+
+### Learner promises
+- **Adaptive toughness:** Advanced formats sit at L6–L7. Mocks use the readiness-based level mix up to L7. NEET-only students meet them only as "beyond NEET" stretch, which never lowers NEET readiness.
+- **Cheering:** a risky tick gets a calm line ("one risky tick cost one mark; your right picks are real skill"), and the Solve-with-me close says "You did 3 of 4 steps yourself".
+- **Morning and night tips:** that night, the student's own ticking figures and a matching-list elimination trick.
+
+### Gap scorecard
+0–10: how well a rural student with no coaching is served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| Partial marking explained, not trained | 3 | 9 | Coach on every one-or-more answer, "how sure is each tick", risk report, night tip |
+| Matching lists and passages only in full mocks | 4 | 8 | In practice, tests and mocks; side-by-side lists; passages whole (real past questions come with content) |
+| One year's pattern fixed for the season | 5 | 9 | Each part's marking editable in HQ; one marking engine |
+| Advanced mocks with ranks, same paper for all | 6 | 8 | Paper 1 and 2 on the CBT, section instructions, marks by format, no rank, Paper 2 after a break |
+| Solutions watched, not done | 4 | 8 | Fill a value, choose the step with "why not", explain it back |
+| Flat, non-interactive visuals | 4 | 7 | Visual standard; engine-built specimens (set 1); drag bench. 28 more visuals in S22–S24 |
+| **Average** | **4.3** | **8.2** | |
+
+### Learner walkthrough
+Walked on 26 Dec 2026 in the app's web build (phone 390 × 844) against the sandbox, as Kiran (JEE, just failed a topic test), using Ravi's account switched to NEET and JEE, with the demo Advanced questions. Screenshots are in `docs/sprints/walkthroughs/sprint-21/`. Specimens and the visual standard were checked in the engine (`docs/design/specimens-sprint-21.png`, `visual-standard-sprint-21.png`).
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| Tests hub: Paper 1 and Paper 2 | Kiran | 9 | – | – | 9 |
+| Mock instructions | Kiran | 7 | Nothing said that Advanced sections mark differently; the keypad line said "as in JEE Main" | Advanced line on the instructions; keypad line made general | 9 |
+| CBT question with section instructions | Kiran | 8 | The section tabs did not follow the current section (12 sections) | The current section's tab scrolls into view | 9 |
+| Passage (question stem) | Kiran | 7 | The passage question began "In the lab," (demo wording) | Passage questions keep their own wording; other demo openers made natural per subject | 9 |
+| Result after Paper 1 | Kiran | 7 | Right, wrong and left did not add up: the partial answer had no tile | A "Partial" tile in gold | 9 |
+| Review with the tick coach | Kiran | 9 | – | – | 9 |
+| Matching lists in practice | Kiran | 8 | The header said Level 1 for a Level 6 demo question | "This question: Level 6" tag when the question is not at the ladder's level | 9 |
+| How sure is each tick | Kiran | 9 | – | – | 9 |
+| Solve with me: fill a value, choose the step | Kiran | 9 | – | – | 9 |
+| Drag the object | Ravi | 9 | – | – | 9 |
+| Engine specimens | Asha | 7 | Plant-section bundles small and pale; the monocot stem showed a cortex | Saturated colours, larger bundles, ground tissue only in the monocot stem | 9 |
+| **Average** | | **8.1** | | | **9.0** |
+
+Still to improve (all 9):
+- The level tag is needed only while demo pools are short. With real content every level has questions.
+- The drag bench was checked rendering on the phone layout; dragging is tested in the formulas and should be tried on real phones in the pilot.
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 21 rows marked Built (one Partly), plus the running totals row.
 
 ## Sources
 - JEE Advanced 2026 Paper 1 and Paper 2 (English), official question papers, instructions pages (checked 26 Dec 2026).

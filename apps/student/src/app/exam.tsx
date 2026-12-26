@@ -1,7 +1,7 @@
 import { ApiError, colors, radius, type TestKind, type TestPaper, type TestQuestion, type TestResponseState } from '@mva/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BoxBreathing } from '@/components/BoxBreathing';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NumericKeypad } from '@/components/NumericKeypad';
@@ -180,6 +180,13 @@ export default function Exam() {
   }
 
   const q = questions[current];
+  // Sprint 21F (walkthrough): the current section's tab scrolls into view (JEE Advanced has 12 sections).
+  const tabs = useRef<ComponentRef<typeof ScrollView>>(null);
+  const tabX = useRef<number[]>([]);
+  const section = q?.section ?? 0;
+  useEffect(() => {
+    tabs.current?.scrollTo({ x: Math.max(0, (tabX.current[section] ?? 0) - 16), animated: true });
+  }, [section]);
   const draftAnswer = (): TestResponseState['answer'] => {
     if (!q) return null;
     if (q.answer_type === 'multiple') return Array.isArray(draft) && draft.length ? draft : null;
@@ -246,7 +253,7 @@ export default function Exam() {
               <Button title={t.calm.entry} kind="secondary" onPress={() => setCalm(true)} />
             )
           ) : null}
-          {X.brief.points.map((line) => (
+          {[...X.brief.points, ...(params.paper ? [X.brief.advanced] : [])].map((line) => (
             <Text key={line} style={styles.briefLine}>
               • {line}
             </Text>
@@ -366,13 +373,16 @@ export default function Exam() {
             </Pressable>
           )}
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sections}>
+        <ScrollView ref={tabs} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sections}>
           {paper.sections.map((s, si) => {
             const on = q.section === si;
             const firstOfSection = questions.findIndex((x) => x.section === si);
             return (
               <Pressable
                 key={s.label}
+                onLayout={(e) => {
+                  tabX.current[si] = e.nativeEvent.layout.x;
+                }}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
                 onPress={() => open(firstOfSection)}
