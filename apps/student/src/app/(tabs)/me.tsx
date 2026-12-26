@@ -87,6 +87,32 @@ export default function Me() {
         </>
       }
     >
+      {/* Sprint 23F: on a shared tablet or a lab computer, switching or signing out comes first. */}
+      {mode === 'family' ? (
+        <Card>
+          <Label>{t.shared.meTitle}</Label>
+          <Lead muted>{t.shared.meLead}</Lead>
+          <Button title={t.shared.switch} onPress={() => signOut()} />
+          <Lead muted>{t.shared.leaveLead}</Lead>
+          <Button
+            title={t.shared.leave}
+            kind="link"
+            onPress={() =>
+              api.sharedLeave().then(
+                () => signOut(),
+                () => undefined,
+              )
+            }
+          />
+        </Card>
+      ) : null}
+      {mode === 'lab' ? (
+        <Card>
+          <Label>{t.collegeLab.meTitle}</Label>
+          <Lead muted>{t.collegeLab.meLead}</Lead>
+          <Button title={t.collegeLab.signOut} onPress={() => signOut()} />
+        </Card>
+      ) : null}
       <Pressable accessibilityRole="button" onPress={() => router.push('/plans')} style={styles.planRow}>
         <View style={styles.flex}>
           <Text style={styles.itemTitle}>{t.plans.meRow}</Text>
@@ -151,37 +177,13 @@ export default function Me() {
         <Lead muted>{t.admission.lead}</Lead>
         <Button title={t.admission.open} kind="secondary" onPress={() => router.push('/admission')} />
       </Card>
-      {mode === 'family' ? (
-        <Card>
-          <Label>{t.shared.meTitle}</Label>
-          <Lead muted>{t.shared.meLead}</Lead>
-          <Button title={t.shared.switch} onPress={() => signOut()} />
-          <Lead muted>{t.shared.leaveLead}</Lead>
-          <Button
-            title={t.shared.leave}
-            kind="link"
-            onPress={() =>
-              api.sharedLeave().then(
-                () => signOut(),
-                () => undefined,
-              )
-            }
-          />
-        </Card>
-      ) : null}
-      {mode === 'lab' ? (
-        <Card>
-          <Label>{t.collegeLab.meTitle}</Label>
-          <Lead muted>{t.collegeLab.meLead}</Lead>
-          <Button title={t.me.signOut} onPress={() => signOut()} />
-        </Card>
-      ) : (
+      {mode !== 'lab' ? (
         <Card>
           <Label>{t.wellbeing.title}</Label>
           <Lead muted>{t.wellbeing.lead}</Lead>
           <Button title={t.wellbeing.open} kind="secondary" onPress={() => router.push('/wellbeing')} />
         </Card>
-      )}
+      ) : null}
       {mode === 'own' ? (
         <Card>
           <Label>{t.collegeLab.pinTitle}</Label>
@@ -349,70 +351,75 @@ export default function Me() {
         </Card>
       ) : null}
 
-      <Card>
-        <Label>{t.me.signOut}</Label>
-        <Lead muted>{t.me.signOutLead}</Lead>
-        {confirm ? (
-          <View style={styles.row}>
-            <View style={styles.flex}>
-              <Button title={t.me.cancel} kind="secondary" onPress={() => setConfirm(false)} />
-            </View>
-            <View style={styles.flex}>
-              <Button
-                title={t.me.signOutConfirm}
-                onPress={async () => {
-                  await signOut();
-                  if (mode === 'own') router.replace('/sign-in');
-                }}
-              />
-            </View>
-          </View>
-        ) : (
-          <Button title={t.me.signOut} kind="link" onPress={() => setConfirm(true)} />
-        )}
-      </Card>
-
-      <Card>
-        <Label>{t.deleteAccount.title}</Label>
-        <Lead muted>{t.deleteAccount.lead}</Lead>
-        {deleting ? (
-          <>
-            <TextInput
-              accessibilityLabel={t.deleteAccount.typeLabel}
-              placeholder={t.deleteAccount.typeLabel}
-              placeholderTextColor={colors.textMuted}
-              autoCapitalize="characters"
-              style={styles.input}
-              value={typed}
-              onChangeText={setTyped}
-            />
-            {deleteError ? <Text style={styles.danger}>{deleteError}</Text> : null}
-            <View style={styles.row}>
-              <View style={styles.flex}>
-                <Button title={t.me.cancel} kind="secondary" onPress={() => setDeleting(false)} />
-              </View>
-              <View style={styles.flex}>
-                <Button
-                  title={t.deleteAccount.confirm}
-                  disabled={typed.trim().toUpperCase() !== 'DELETE'}
-                  onPress={async () => {
-                    setDeleteError(null);
-                    try {
-                      await api.deleteAccount(typed.trim());
+      {/* Own phone only: a shared tablet switches and a lab computer signs out from the card at the top. */}
+      {mode === 'own' ? (
+        <>
+          <Card>
+            <Label>{t.me.signOut}</Label>
+            <Lead muted>{t.me.signOutLead}</Lead>
+            {confirm ? (
+              <View style={styles.row}>
+                <View style={styles.flex}>
+                  <Button title={t.me.cancel} kind="secondary" onPress={() => setConfirm(false)} />
+                </View>
+                <View style={styles.flex}>
+                  <Button
+                    title={t.me.signOutConfirm}
+                    onPress={async () => {
                       await signOut();
-                      router.replace('/sign-in');
-                    } catch {
-                      setDeleteError(t.deleteAccount.failed);
-                    }
-                  }}
-                />
+                      if (mode === 'own') router.replace('/sign-in');
+                    }}
+                  />
+                </View>
               </View>
-            </View>
-          </>
-        ) : (
-          <Button title={t.deleteAccount.title} kind="link" onPress={() => setDeleting(true)} />
-        )}
-      </Card>
+            ) : (
+              <Button title={t.me.signOut} kind="link" onPress={() => setConfirm(true)} />
+            )}
+          </Card>
+
+          <Card>
+            <Label>{t.deleteAccount.title}</Label>
+            <Lead muted>{t.deleteAccount.lead}</Lead>
+            {deleting ? (
+              <>
+                <TextInput
+                  accessibilityLabel={t.deleteAccount.typeLabel}
+                  placeholder={t.deleteAccount.typeLabel}
+                  placeholderTextColor={colors.textMuted}
+                  autoCapitalize="characters"
+                  style={styles.input}
+                  value={typed}
+                  onChangeText={setTyped}
+                />
+                {deleteError ? <Text style={styles.danger}>{deleteError}</Text> : null}
+                <View style={styles.row}>
+                  <View style={styles.flex}>
+                    <Button title={t.me.cancel} kind="secondary" onPress={() => setDeleting(false)} />
+                  </View>
+                  <View style={styles.flex}>
+                    <Button
+                      title={t.deleteAccount.confirm}
+                      disabled={typed.trim().toUpperCase() !== 'DELETE'}
+                      onPress={async () => {
+                        setDeleteError(null);
+                        try {
+                          await api.deleteAccount(typed.trim());
+                          await signOut();
+                          router.replace('/sign-in');
+                        } catch {
+                          setDeleteError(t.deleteAccount.failed);
+                        }
+                      }}
+                    />
+                  </View>
+                </View>
+              </>
+            ) : (
+              <Button title={t.deleteAccount.title} kind="link" onPress={() => setDeleting(true)} />
+            )}
+          </Card>
+        </>
+      ) : null}
     </Screen>
   );
 }

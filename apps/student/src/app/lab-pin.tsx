@@ -55,7 +55,7 @@ export default function LabPin() {
           {editing === c.id ? (
             <>
               <Field
-                label={t.shared.pinNew}
+                label={L.pinNew}
                 value={pin}
                 onChangeText={(v) => setPin(v.replace(/\D/g, '').slice(0, 4))}
                 keyboardType="number-pad"
