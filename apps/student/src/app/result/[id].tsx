@@ -65,6 +65,8 @@ export default function Result() {
           <View style={styles.tiles}>
             {[
               [R.right, tt.right, '#3DDC84'],
+              // Sprint 21F (walkthrough): partial marks count as their own tile, so the tiles add up.
+              ...(tt.partial ? [[R.partialTile, tt.partial, '#F2B233']] : []),
               [R.wrong, tt.wrong, '#FF8A65'],
               [R.blank, tt.blank, '#A9C3C5'],
             ].map(([label, n, c]) => (

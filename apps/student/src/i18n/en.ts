@@ -285,6 +285,7 @@ export const en = {
     level: (n: number) => `Level ${n}`,
     levelNames: ['', 'Recall', 'Apply', 'Exam standard', 'Tough', 'Toughest NEET', 'JEE Main toughest', 'JEE Advanced'],
     stretch: (l: number) => `Stretch: a Level ${l} taste`,
+    questionLevel: (l: number) => `This question: Level ${l}`,
     demo: 'Demo question',
     fromNotebook: 'Back from your notebook',
     stepEasier: 'One step back',
@@ -596,9 +597,12 @@ export const en = {
         'Choose an answer, then press "Save & Next". Going to another question with the palette, Back or Next does not save the answer.',
         '"Save & Mark for Review" saves the answer and marks it: it is still evaluated. "Mark for Review & Next" only marks the question; an answer you have not saved is not kept.',
         '"Clear Response" removes the saved answer to the question on screen.',
-        'For a numerical answer use the on-screen keypad, as in JEE Main. Your keyboard is not used.',
+        'For a numerical answer use the on-screen keypad, as in the exam. Your keyboard is not used.',
         'Use paper for rough work. You cannot write on the screen.',
       ],
+      // Sprint 21F (walkthrough): JEE Advanced papers mark each section differently.
+      advanced:
+        'JEE Advanced: each section has its own marking, shown above its first question. One-or-more questions give partial marks for right ticks, and any wrong tick makes it −1. Numerical answers lose nothing.',
       agree: 'I have read and understood the instructions',
       ready: 'I am ready to begin',
       startTour: 'Start the practice round',
@@ -791,6 +795,7 @@ export const en = {
   result: {
     formats: 'Marks by question type',
     nextPaper: 'Paper 2 is next',
+    partialTile: 'Partial',
     startPaper2: 'Start Paper 2',
     formatName: (f: string) =>
       ({ choice: 'Single correct', 'one or more': 'One or more correct', matching: 'Matching lists', numerical: 'Numerical value' })[f] ??

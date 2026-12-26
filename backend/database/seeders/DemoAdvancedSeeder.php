@@ -45,6 +45,7 @@ class DemoAdvancedSeeder extends Seeder
             }
             Question::query()->where('topic_id', $topic->id)->where('source', 'demo')->delete();
             Passage::query()->where('topic_id', $topic->id)->where('source', 'demo')->delete();
+            $this->subject = $subject;
             $items = $this->{$kind}();
             foreach ($items['questions'] as $q) {
                 $this->store($topic, $patterns, $q);
@@ -62,16 +63,27 @@ class DemoAdvancedSeeder extends Seeder
     /** Skeletons already used, so each demo question is its own family (the fresh-papers rule). */
     private array $skeletons = [];
 
-    private const OPENERS = ['In a practice set,', 'In a revision sheet,', 'In a mock paper,', 'For a quick check,', 'In a lab exercise,',
-        'As a warm-up,', 'In a class test,', 'In a JEE-style item,', 'In a homework problem,', 'At the end of the chapter,', 'In a doubt session,', 'In a worked example,'];
+    /** Natural opening words per subject, so the same wording with new numbers is still its own family. */
+    private const OPENERS = [
+        'Physics' => ['In the lab,', 'On an optical bench,', 'In a class demonstration,', 'During a practical,', 'In a science fair model,', 'For a camera lens,',
+            'In a projector,', 'For a magnifying glass,', 'In a microscope set-up,', 'In a workshop,', 'In a ray-diagram exercise,', 'In a physics project,'],
+        'Chemistry' => ['In the lab,', 'In a factory,', 'During a practical,', 'In a fuel test,', 'In a teacher\'s demonstration,', 'At a gas plant,',
+            'In a quality check,', 'In a project,', 'In a field kit,', 'In a lab report,', 'In a chemistry club,', 'In a research note,'],
+        'Mathematics' => ['Consider this:', 'Work this out:', 'Try this one:', 'Think it through:', 'One more:', 'Here is a twist:',
+            'Look closely:', 'Solve this:', 'Check this:', 'A quick one:', 'Take this:', 'Last one:'],
+    ];
+
+    private string $subject = 'Physics';
 
     private function store(Topic $topic, array $patterns, array $q): void
     {
         // Same wording with new numbers is one family; give every demo question its own opening words.
+        // Passage questions read on from their passage, so they keep their wording (a passage comes whole anyway).
         $sk = TextFingerprint::skeleton($q['stem']);
-        $used = $this->skeletons[$sk] = ($this->skeletons[$sk] ?? -1) + 1;
+        $used = isset($q['passage_id']) ? 0 : ($this->skeletons[$sk] = ($this->skeletons[$sk] ?? -1) + 1);
         if ($used > 0) {
-            $q['stem'] = self::OPENERS[($used - 1) % count(self::OPENERS)].' '.lcfirst($q['stem']);
+            $openers = self::OPENERS[$this->subject] ?? self::OPENERS['Physics'];
+            $q['stem'] = $openers[($used - 1) % count($openers)].' '.(str_ends_with($openers[0], ':') ? $q['stem'] : lcfirst($q['stem']));
         }
         Question::create([
             'topic_id' => $topic->id, 'passage_id' => $q['passage_id'] ?? null, 'pattern_id' => $patterns[$q['pattern']], 'level' => $q['level'],

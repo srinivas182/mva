@@ -189,15 +189,16 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | 18 | 3.8 | 7.5 | 9.0 (7.3 before fixes) |
 | 19 | 3.8 | 7.2 | 9.0 (8.1 before fixes) |
 | 20 | 4.5 | 8.0 | 9.0 (7.1 before fixes) |
+| 21 | 4.3 | 8.2 | 9.0 (8.1 before fixes) |
 
 ## Sprint 18
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
 | PW, Allen, Aakash, Unacademy: long filmed or live lectures | Hard to finish on a phone and patchy data; passive watching | Six short chunks per topic, a "now you try" every 60–90 seconds, board, slides, equations and graphs, no avatar | Built (Kannada voice and MP4 export with S24) |
 | Doubts handled outside the video | Student leaves the lesson and waits | Ask the teacher on every scene, about that scene | Built |
-| Written or recorded solutions after a wrong answer | Student watches; does not do | Solve with me: the student does each step, with hints | Built in a simpler form (steps open one at a time, guess first); choose-the-step and fill-a-value moved to S21 |
+| Written or recorded solutions after a wrong answer | Student watches; does not do | Solve with me: the student does each step, with hints | Built: choose-the-step and fill-a-value (S21C) |
 | No check of understanding in the student's own words | Memorised answers pass as understanding | Explain it back, checked by the AI teacher | Built |
-| Trap lists in notes | Traps are read, not practised | Spot the trap, be the examiner, 3D problem scenes | Built (problem scenes watch-only; drag-the-object scenes moved to S21) |
+| Trap lists in notes | Traps are read, not practised | Spot the trap, be the examiner, 3D problem scenes | Built: drag-the-object optics bench (S21C); more drag scenes with the engine visuals (S22–S24) |
 
 ## Sprint 19
 | Leaders do | Their gap | Our recommendation | Status |
@@ -221,10 +222,10 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 ## Sprint 21
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
-| Aakash, PW, Allen: JEE Advanced test series in all four formats | Partial marking explained in blogs, not trained | One marking engine with IIT's partial rule; a coach after every one-or-more answer; weekly risk report | Planned (21A) |
-| Matching lists and passages only in full mocks | No ladder for these formats | Matching lists and question stems on the depth ladder (L6–L7), in practice and tests | Planned (21A) |
-| One year's pattern fixed for the season | IIT changes the pattern every year | Each section's rule in the blueprint, editable in HQ | Planned (21A, 21B) |
-| Full mocks with ranks | Pressure, same paper for all | Paper 1 and Paper 2 mocks on the CBT screen, marks by format, no rank | Planned (21B) |
-| Recorded or text solutions | Watched, not done | Solve with me: choose the step, fill the value; drag-the-object scenes | Planned (21C) |
-| Flat slides, few non-interactive 3D animations | Not modern, not interactive | MVA visual standard; GLB models with labels; HQ visual score and model needs | Planned (21D) |
-| Static textbook diagrams | Not exact in 3D, not animated | Engine-built Biology cells and sections, meter bridge, optical bench (set 1) | Planned (21E) |
+| Aakash, PW, Allen: JEE Advanced test series in all four formats | Partial marking explained in blogs, not trained | One marking engine with IIT's partial rule; a coach after every one-or-more answer; weekly risk report | Built (21A) |
+| Matching lists and passages only in full mocks | No ladder for these formats | Matching lists and question stems on the depth ladder (L6–L7), in practice and tests | Built (21A, 21B) |
+| One year's pattern fixed for the season | IIT changes the pattern every year | Each section's rule in the blueprint, editable in HQ | Built (21B) |
+| Full mocks with ranks | Pressure, same paper for all | Paper 1 and Paper 2 mocks on the CBT screen, marks by format, no rank | Built (21B) |
+| Recorded or text solutions | Watched, not done | Solve with me: choose the step, fill the value; drag-the-object scenes | Built (21C) |
+| Flat slides, few non-interactive 3D animations | Not modern, not interactive | MVA visual standard; GLB models with labels; HQ visual score and model needs | Built (21D) |
+| Static textbook diagrams | Not exact in 3D, not animated | Engine-built Biology cells and sections, meter bridge, optical bench (set 1) | Partly: set 1 built (21E); about 28 more in S22–S24 |

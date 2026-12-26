@@ -544,7 +544,8 @@ class Tests
             // Sprint 21A/B: the section's own rule and instructions (JEE Advanced).
             'marking' => isset($s['marking']) ? Marking::rule($a->paper['marking'], $s['marking']) : null,
             'instructions' => $s['instructions'] ?? null,
-            'questions' => collect($s['question_ids'])->map(fn ($id) => [
+            // A question removed since (a demo re-seed) is left out rather than breaking the paper.
+            'questions' => collect($s['question_ids'])->filter(fn ($id) => isset($questions[$id], $responses[$id]))->map(fn ($id) => [
                 'id' => $id, 'position' => $responses[$id]->position,
                 'stem' => $questions[$id]->stem, 'answer_type' => $questions[$id]->answer_type,
                 'options' => collect($questions[$id]->options ?? [])->map(fn ($o) => ['label' => $o['label'], 'text' => $o['text']])->values()->all(),
