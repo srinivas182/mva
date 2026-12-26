@@ -775,6 +775,41 @@ export interface ExamChecklistItem {
   text: string;
   ticked: boolean;
 }
+/** Sprint 22A: certificates for college admission, from a few answers. Only statuses are stored. */
+export type CertificateStatus = 'not_started' | 'applied' | 'ready' | 'not_needed';
+export interface CertificateItem {
+  key: string;
+  name: string;
+  why: string;
+  office: string;
+  form: string | null;
+  usual_days: number;
+  for: string[];
+  link: string | null;
+  after_results: boolean;
+  status: CertificateStatus;
+  applied_on: string | null;
+}
+export interface CertificateQuestion {
+  key: string;
+  label: string;
+  options: { value: string; label: string }[];
+}
+export interface CertificatesState {
+  answered: boolean;
+  answers: Record<string, string>;
+  questions: CertificateQuestion[];
+  counsellings: ('kea' | 'mcc' | 'josaa')[];
+  phase: 'early' | 'steady' | 'final' | 'after';
+  phase_line: string;
+  items: CertificateItem[];
+  ready: number;
+  total: number;
+  next: string | null;
+  carry: string[];
+  parent: boolean;
+}
+
 export interface ExamChecklist {
   exam: { code: string; name: string } | null;
   /** Null until HQ approves this year's date. */
@@ -1424,6 +1459,10 @@ export function createApiClient(
     tests: () => call<TestHub>('GET', '/tests'),
     examDays: () => call<{ exam_days: ExamDay[] }>('GET', '/exam-days'),
     examChecklist: () => call<ExamChecklist>('GET', '/exam-checklist'),
+    certificates: () => call<CertificatesState>('GET', '/admission/certificates'),
+    saveCertificateAnswers: (answers: Record<string, string>) => call<CertificatesState>('PUT', '/admission/certificates/answers', answers),
+    setCertificate: (item: string, status: CertificateStatus) => call<CertificatesState>('PUT', `/admission/certificates/${item}`, { status }),
+    sendCertificatesToParent: () => call<{ sent: number }>('POST', '/admission/certificates/parent'),
     pilot: () => call<PilotState>('GET', '/pilot'),
     startPilotCheck: () => call<{ test: TestPaper }>('POST', '/pilot/check'),
     pilotFeedback: (scores: Record<string, number>, comment?: string) => call<PilotState>('POST', '/pilot/feedback', { scores, comment }),

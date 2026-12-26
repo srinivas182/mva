@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\GateController;
+use App\Http\Controllers\Hq\AdmissionController;
 use App\Http\Controllers\Hq\AuditController;
 use App\Http\Controllers\Hq\BillingController as HqBillingController;
 use App\Http\Controllers\Hq\CollegeSettingsController;
@@ -268,6 +269,9 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     // Sprint 21D: visual score out of 10 per topic and model needs.
     Route::get('visuals', [VisualsController::class, 'index'])->name('visuals.index');
     Route::post('visuals/{topic}', [VisualsController::class, 'update'])->name('visuals.update');
+    // Sprint 22: admission (certificates, counselling guides, predictor, scholarships).
+    Route::get('admission', [AdmissionController::class, 'index'])->name('admission.index');
+    Route::post('admission/certificates/{item}', [AdmissionController::class, 'certificate'])->name('admission.certificate');
     Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
     Route::get('team', [TeamController::class, 'index'])->name('team.index');
     Route::post('team', [TeamController::class, 'store'])->name('team.store');

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A parent who gave consent, as the WhatsApp bot knows them. */
 class ParentContact extends Model
 {
-    protected $fillable = ['student_id', 'phone', 'name', 'stopped_at', 'last_inbound_at', 'last_week'];
+    protected $fillable = ['student_id', 'phone', 'name', 'stopped_at', 'last_inbound_at', 'last_week', 'language'];
 
     protected function casts(): array
     {

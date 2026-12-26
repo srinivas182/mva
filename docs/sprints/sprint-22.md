@@ -1,0 +1,82 @@
+# Sprint 22 — From exam to college seat: certificates, counselling, predictor, scholarships, talent search
+
+Status: **in progress** (start review posted 26 Dec 2026). Srini's standing instruction ("proceed with sprints, complete one after other, as and when its done update status here and automatically move to next", 26 Dec 2026) covers building on these recommendations. Anything that costs money still needs a yes.
+
+## Start-of-sprint review
+
+### Requirement
+From the sprint plan (S22, Scale), with the agreements of 25 Dec 2026:
+- **Certificates and counselling readiness reminders from sign-up**, for the student and the parent, in Kannada.
+- **A step-by-step guide to KEA, MCC and JoSAA**, with official links.
+- **After-results guide and college predictor.**
+- **Scholarship finder.**
+- **Talent search with light proctoring.**
+- **Scholarship seats** (CSR impact reports moved to S11 earlier).
+- **Carried from S21:** engine visuals, set 2 (the rest of the ~28 are spread over S22–S24).
+
+### What the leaders do (checked 26 Dec 2026)
+- **The official processes** (KEA, MCC, JoSAA pages and 2026 notices, as reported by Shiksha, Careers360 and PW):
+  - **KEA (Karnataka state quota):** online application, then the NEET roll number is linked, then slot booking, then document verification (4–8 August in 2026), then option entry, mock allotment, rounds and reporting. Caste, income and 371(J) certificates are checked online through their **RD numbers**. Kannada medium and rural study are checked through SATS. Rural and Kannada medium claims need **ten full years (Class 1–10)** of study certificates. Caste and income certificates must be issued by a Karnataka Tahsildar in the prescribed form; out-of-state certificates are not valid.
+  - **MCC (15% All India Quota, AIIMS, JIPMER, central and deemed universities):** three rounds plus a stray vacancy round. Round 1 registration in 2026 opened on 5 August. AIQ seats are domicile-free.
+  - **JoSAA (IITs, NITs, IIITs, GFTIs):** registration and choice filling, mock allocations, then five to six rounds. Each round needs online reporting, the seat acceptance fee (₹35,000, or ₹15,000 for SC/ST/PwD in 2026) and a choice of **Freeze, Float or Slide**. CSAB special rounds follow for vacant NIT+ seats.
+- **PW:**
+  - Career Wallah college predictors for NEET and JEE, using last year's cutoffs.
+  - The full JEE predictor (branch-wise probabilities) unlocks only with the paid "JEE College Counselling Masterclass".
+  - Offline one-on-one counselling at Vidyapeeth centres.
+  - PWSAT scholarship-cum-admission test (up to 90% off coaching fees).
+- **Aakash:** ANTHE is the "biggest scholarship exam" (online and offline modes, up to 100% off fees, cash awards). Practice mocks for it cost ₹50. The scholarship applies to Aakash courses, and keeping it needs 40% in their tests.
+- **Allen:** a JoSAA guide page with dates and fees; scholarship tests tied to admission.
+- **Careers360** (partner to PW for predictors): a paid MBBS counselling package (₹5,999 tier) with group sessions, chat support and choice-filling help.
+- **Scholarships:** Karnataka's SSP portal (post-matric schemes by department, Vidyasiri food and accommodation, 50% fee help for engineering and medical between ₹2.5–10 lakh family income in some schemes) and the National Scholarship Portal (NSP). Each has its own deadlines, often months after admission.
+
+### Their gaps
+- **Certificates start too late.** Guides list documents only after results. A rural student then discovers in July that the 10-year Kannada medium certificate, the RD-numbered caste certificate or the 371(J) eligibility certificate takes weeks from the taluk office. Missing one means losing a reserved seat.
+- **Parents are left out.** Everything is in English and aimed at the student. The parent who has to visit the Tahsildar gets nothing.
+- **The good help is paid or offline.** Full predictors, choice-filling help and counselling are paywalled (PW masterclass, Careers360 package) or at city centres.
+- **Predictors give a list, not a decision.** No one explains "safe, likely, reach" or why a lower choice placed first can lock you out of a better seat.
+- **Freeze, Float, Slide and seat acceptance are explained in blogs.** No one lets the student practise choice filling before the real thing.
+- **Scholarship tests are admission funnels.** ANTHE and PWSAT discounts only work on the coaching's own fees. They do not lead to government scholarships the student is entitled to.
+- **Scholarship deadlines are missed.** SSP and NSP open after admission, with different dates per department, and nobody reminds the family.
+
+### Our recommendations
+| For whom | What we build |
+| --- | --- |
+| Students and parents | **Certificates ready early (22A).** From sign-up, the student answers seven quick questions:<br>- state of study<br>- category<br>- rural school Class 1–10?<br>- Kannada medium Class 1–10?<br>- Kalyana Karnataka (371J)?<br>- family income band<br><br>MVA builds their own certificate checklist: what, why, which office, the form name, how long it usually takes, and "ready / applied / not needed". Reminders run on a timeline: start in Class 12 term 1, chase every month, final check before results. The parent gets the same list in Kannada on WhatsApp, with "what to carry to the Tahsildar". RD numbers and certificate numbers are never stored: only the status |
+| Students | **Counselling guide (22B).** Step-by-step KEA, MCC, JoSAA and CSAB guides: each step has what happens, what you do, documents, fee and official link. Dates and fees are an HQ setting per year with "last checked" and the official notice link, never guessed. Freeze, Float and Slide get a "what happens if" explainer. There is a **practice choice-filling round**: the student orders 10 demo colleges, the simulator allots by rank, and Gargi shows how the order changed the result. The student's own counselling calendar sends reminders for each round |
+| Students | **After results and college predictor (22C).** On results day: a calm "what now" screen (your score, which counsellings you can join, what to do this week). The predictor is free, built on last year's closing ranks that HQ imports from official files (KEA, MCC, JoSAA), by exam, quota, category and gender. It shows colleges as **safe / likely / reach** bands with the closing rank, never a promise. Practice mode works before results using the student's mock-based estimate, clearly marked "estimate" |
+| Students and parents | **Scholarship finder (22D).** Answer the same profile questions once and see government scholarships the student may qualify for (SSP schemes, Vidyasiri, NSP central schemes, plus ones HQ adds): who it's for, amount, documents, deadline, official link. Deadline reminders to student and parent, in Kannada |
+| Talented rural students, sponsors | **Talent search and scholarship seats (22E).** A free MVA talent search test (NEET or JEE style, set by HQ) with **light proctoring**: full screen, tab-switch count, time per question, unusual answer patterns flagged to HQ. No camera, no photo stored. Results feed **scholarship seats**: sponsors (CSR, colleges) fund seats and HQ awards them to top scorers by need, with access codes issued automatically. No public rank lists; each student sees their own result |
+| Biology learners | **Engine visuals, set 2 (22F).** Human eye (with focusing), ear (sound path), chromosome, sperm, ovum, blastocyst, bacterium, bacteriophage and HIV. Same MVA visual standard, labelled and animated where it helps |
+
+### Learning lens
+- **Scenarios trained:** filling choices in the right order, deciding Freeze/Float/Slide, reading a closing-rank table, planning documents months ahead, a talent test under timed conditions.
+- **Question types:** the talent search uses the existing formats (single, numerical; Advanced formats for JEE). The practice choice-filling round is a new "decision" exercise with feedback, scored as a skill, never as a rank.
+- **Engine visuals set 2** make the eye, ear, cells of reproduction and microbes interactive for Biology chapters that are mostly diagrams in NCERT.
+- **Still open:** the remaining visuals (endocrine map, ovary, anther, ovule, flower LS, maize grain, male system, xylem and phloem, mitosis, meiosis, double fertilisation, antibody, embryo stages, AC generator, transformer, galvanometer, distillation, electrolysis) move to S23–S24. Real closing-rank data is imported in HQ after deployment.
+
+### Learner promises
+- **Adaptive toughness:** the talent search adapts nothing during the test (it is fair for all), but its result sets the student's starting level on the depth ladder and the readiness score.
+- **Cheering:** a "reach" college or a missed certificate never gets a red alarm. The message says what can still be done ("you can still apply for this certificate; most taluk offices take 15–30 days"). After results, a low score gets a calm "every path from here" screen, not a list of losses.
+- **Morning and night tips:**
+  - Morning (counselling season): "Today's counselling step: …", one action.
+  - Night: "One document to check before you sleep", and choice-filling traps ("never put a college you would not join above one you would").
+
+### Proposed sub-sprints
+- **22A** Certificates checklist and reminders from sign-up (student and parent, Kannada)
+- **22B** Counselling guides (KEA, MCC, JoSAA, CSAB), practice choice filling, counselling calendar
+- **22C** After-results guide and college predictor
+- **22D** Scholarship finder with deadline reminders
+- **22E** Talent search with light proctoring, and scholarship seats
+- **22F** Engine visuals, set 2
+- **22G** End review and learner walkthrough
+
+## Progress
+
+### 22A — Certificates ready early (done)
+- **Seven questions** (state, category, rural Class 1–10, Kannada medium Class 1–10, Kalyana Karnataka, income band, disability) give the student their own list from a catalogue of 17 certificates (`config/certificates.php`). The counsellings come from the exam choice: NEET → KEA (if Karnataka) and MCC, JEE → JoSAA.
+- **Each certificate card:** why it matters (e.g. "must carry an RD number: KEA checks it online"), where it comes from, the form (D, E, F, Annexure-A, UDID, central OBC-NCL), how long offices usually take, the counsellings that ask for it and the official government link. Still-to-do items come first, longest office wait at the top. Marks card and scorecard are listed as "comes after your results" and not counted.
+- **Status only:** not started, applied (with the date), ready, not needed. Certificate and RD numbers are never stored (tested).
+- **Reminders:** monthly from June of Class 12 (after the 5th, 6:10 pm) and weekly in April–May before results, to the student by push and to the parent (consent given, not stopped) on WhatsApp **in Kannada**: what is ready, what is still needed (longest wait first) and what to carry to the taluk office. No reminder once everything is ready. The student can also send the list to the parent (three times a day at most).
+- **Home and Me:** a card on Today until the questions are answered, then while anything is pending (not in Class 11); a card on Me always.
+- **HQ → Admission:** counts per certificate (ready, applied, not started, not needed), and HQ can change usual days, the official link (.gov.in or .nic.in only) or hide a certificate when a counselling stops asking for it.
+- Tests: `Admission/CertificatesTest` (6).

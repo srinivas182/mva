@@ -130,6 +130,11 @@ export default function Me() {
         </Card>
       ) : null}
       <Card>
+        <Label>{t.certificates.title}</Label>
+        <Lead muted>{t.certificates.homeLead}</Lead>
+        <Button title={t.certificates.see} kind="secondary" onPress={() => router.push('/certificates')} />
+      </Card>
+      <Card>
         <Label>{t.wellbeing.title}</Label>
         <Lead muted>{t.wellbeing.lead}</Lead>
         <Button title={t.wellbeing.open} kind="secondary" onPress={() => router.push('/wellbeing')} />

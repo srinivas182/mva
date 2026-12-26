@@ -229,3 +229,13 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Recorded or text solutions | Watched, not done | Solve with me: choose the step, fill the value; drag-the-object scenes | Built (21C) |
 | Flat slides, few non-interactive 3D animations | Not modern, not interactive | MVA visual standard; GLB models with labels; HQ visual score and model needs | Built (21D) |
 | Static textbook diagrams | Not exact in 3D, not animated | Engine-built Biology cells and sections, meter bridge, optical bench (set 1) | Partly: set 1 built (21E); about 28 more in S22–S24 |
+
+## Sprint 22
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| PW, Allen, Careers360: document lists in counselling guides | Listed only after results; taluk offices need weeks; nothing for parents or in Kannada | Certificates checklist from sign-up, monthly and weekly reminders, the parent's list in Kannada on WhatsApp | Built (22A) |
+| Blogs and live pages for KEA, MCC, JoSAA | Dates scattered; no practice; Freeze/Float/Slide only explained | Step-by-step guides with official links, HQ-set dates, practice choice filling, a personal counselling calendar | Planned (22B) |
+| PW Career Wallah, Careers360 predictors | Full predictor and counselling paid or offline; a list, not a decision | Free predictor on official closing ranks, safe / likely / reach, estimate mode before results | Planned (22C) |
+| Scholarship pages on coaching sites | Deadlines missed; nobody reminds the family | Scholarship finder (SSP, Vidyasiri, NSP, HQ-added) with reminders to student and parent | Planned (22D) |
+| ANTHE, PWSAT scholarship tests | Discounts only on their own coaching fees | Free MVA talent search with light proctoring; sponsor-funded scholarship seats awarded by need | Planned (22E) |
+| Static textbook diagrams | Not exact in 3D, not animated | Engine visuals set 2: eye, ear, chromosome, sperm, ovum, blastocyst, bacterium, phage, HIV | Planned (22F) |

@@ -109,6 +109,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Planner and practice', url: '/hq/planner', icon: CalendarDays });
     if (can?.manage) items.push({ title: 'Tests and mastery', url: '/hq/tests', icon: ClipboardCheck });
     if (can?.manage) items.push({ title: 'Visual scores', url: '/hq/visuals', icon: Sparkles });
+    if (can?.manage) items.push({ title: 'Admission', url: '/hq/admission', icon: School });
     if (can?.manage) items.push({ title: 'AI teachers', url: '/hq/teachers', icon: GraduationCap });
     if (can?.manage) items.push({ title: 'Voice and presenter', url: '/hq/media', icon: Mic });
     if (can?.manage) items.push({ title: 'Video provider test', url: '/hq/video-test', icon: Signal });
