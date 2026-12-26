@@ -65,6 +65,12 @@ class ConsentController extends Controller
      * Sprint 8E: deletes the account. The student types DELETE to confirm; they are signed out
      * everywhere and everything about their learning is erased (see AccountDeletion).
      */
+    /** Sprint 25C (DPDP): a summary of what MVA holds about the student. */
+    public function data(Request $request, AccountDeletion $deletion): JsonResponse
+    {
+        return response()->json($deletion->summary($request->user()));
+    }
+
     public function destroy(Request $request, AccountDeletion $deletion): JsonResponse
     {
         $request->validate(['confirm' => ['required', 'string', 'in:DELETE,delete']], ['confirm.in' => 'Type DELETE to confirm.']);

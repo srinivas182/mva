@@ -5,6 +5,10 @@ namespace Tests\Feature\Identity;
 use App\Models\AuditLog;
 use App\Models\Payment;
 use App\Models\Student;
+use App\Models\StudentBadge;
+use App\Models\WellbeingCheckin;
+use App\Models\WhatsappState;
+use App\Services\Identity\AccountDeletion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -50,6 +54,28 @@ class AccountDeletionTest extends TestCase
         $again = $this->signIn();
         $this->assertSame('consent', $again['student']['next']);
         $this->assertSame(2, Student::count());
+    }
+
+    public function test_deletion_reaches_every_feature_and_the_summary_lists_what_is_held(): void
+    {
+        $res = $this->signIn();
+        $student = Student::firstOrFail();
+        $student->update(['name' => 'Asha']);
+        WellbeingCheckin::create(['student_id' => $student->id, 'day' => now()->toDateString(), 'mood' => 3, 'energy' => 2]);
+        StudentBadge::create(['student_id' => $student->id, 'badge' => 'week_strong', 'earned_at' => now()]);
+        WhatsappState::create(['student_id' => $student->id]);
+
+        // Sprint 25C: the summary (DPDP right to know what is held).
+        $summary = $this->withToken($res['token'])->getJson('/api/v1/account/data')->assertOk()->json();
+        $this->assertSame('Asha', $summary['account']['name']);
+        $this->assertSame(1, $summary['records']['wellbeing_checkins']);
+        $this->assertSame(1, $summary['records']['student_badges']);
+        $this->assertStringNotContainsString('9876543210', json_encode($summary)); // the number is masked
+
+        $this->withToken($res['token'])->postJson('/api/v1/account/delete', ['confirm' => 'DELETE'])->assertOk();
+        foreach (AccountDeletion::studentTables() as $table) {
+            $this->assertSame(0, \DB::table($table)->where('student_id', $student->id)->count(), "{$table} still holds the student");
+        }
     }
 
     public function test_the_legal_pages_play_store_links_to_are_public(): void

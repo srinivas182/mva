@@ -46,6 +46,8 @@ return [
     'mva' => [
         // Shown in the privacy notice; set when the grievance officer is appointed.
         'privacy_contact' => env('MVA_PRIVACY_CONTACT'),
+        // Sprint 25C (DPDP): the person who answers privacy questions and grievances (name, email, phone).
+        'grievance_contact' => env('MVA_GRIEVANCE_CONTACT'),
     ],
 
     // App notifications (Sprint 7A). The access token is optional (Expo push security setting).

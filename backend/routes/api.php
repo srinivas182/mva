@@ -69,6 +69,7 @@ Route::middleware(['auth:sanctum', 'student'])->name('api.')->group(function () 
     Route::post('consent', [ConsentController::class, 'store'])->middleware('throttle:parent-consent')->name('consent.store');
     Route::post('consent/parent', [ConsentController::class, 'requestParent'])->middleware('throttle:parent-consent')->name('consent.parent');
     Route::post('consent/withdraw', [ConsentController::class, 'withdraw'])->middleware('throttle:parent-consent')->name('consent.withdraw');
+    Route::get('account/data', [ConsentController::class, 'data'])->middleware('throttle:10,1')->name('account.data'); // Sprint 25C
     Route::post('account/delete', [ConsentController::class, 'destroy'])->middleware('throttle:parent-consent')->name('account.delete');
 });
 

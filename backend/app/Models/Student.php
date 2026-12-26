@@ -20,7 +20,7 @@ class Student extends Authenticatable
 
     protected function casts(): array
     {
-        return ['last_seen_at' => 'datetime', 'expert_reviewer' => 'boolean'];
+        return ['last_seen_at' => 'datetime', 'expert_reviewer' => 'boolean', 'retention_notice_at' => 'datetime'];
     }
 
     public function devices(): HasMany

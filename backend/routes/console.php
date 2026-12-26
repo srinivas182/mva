@@ -18,6 +18,7 @@ use App\Services\Content\QuestionSupply;
 use App\Services\Contributions\AnswerSignals;
 use App\Services\Costs\VideoCosts;
 use App\Services\Exams\ExamDays;
+use App\Services\Identity\Retention;
 use App\Services\Learning\Tips;
 use App\Services\Messaging\ParentBot;
 use App\Services\Messaging\StudentWhatsapp;
@@ -251,3 +252,9 @@ Artisan::command('mva:badges', function (Effort $effort) {
     $this->info('Badges awarded: '.$effort->awardAll());
 })->purpose('Award effort and mastery badges to recently active students');
 Schedule::command('mva:badges')->dailyAt('20:40')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 25C (DPDP): unused accounts (3 years, 48-hour notice), old sign-in codes, security log after 2 years.
+Artisan::command('mva:retention', function (Retention $retention) {
+    $this->info(json_encode($retention->run()));
+})->purpose('Delete what is no longer needed (DPDP retention)');
+Schedule::command('mva:retention')->dailyAt('03:40')->timezone('Asia/Kolkata')->withoutOverlapping();

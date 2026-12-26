@@ -178,6 +178,13 @@ export default function Me() {
         <Lead muted>{t.admission.lead}</Lead>
         <Button title={t.admission.open} kind="secondary" onPress={() => router.push('/admission')} />
       </Card>
+      {mode === 'own' ? (
+        <Card>
+          <Label>{t.myData.title}</Label>
+          <Lead muted>{t.myData.meLead}</Lead>
+          <Button title={t.admission.open} kind="secondary" onPress={() => router.push('/my-data')} />
+        </Card>
+      ) : null}
       <Card>
         <Label>{t.language.title}</Label>
         <Lead muted>{t.language.lead}</Lead>

@@ -271,6 +271,6 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | --- | --- | --- | --- |
 | Apps slow or fail on result and mock days | No load numbers, no peak plan | k6 load tests for real peaks; fixes; published numbers and server sizes | Built (25A) |
 | Security rarely published; edtech breaches | Student records exposed | OWASP ASVS L2 audit, role authorisation tests, dependency audits in CI | Built (25B) |
-| Parental consent as a checkbox | Not verifiable; children tracked | DPDP Rules 2025 review: notice, verifiable consent, no tracking, download/erase, breach runbook | Planned (25C) |
+| Parental consent as a checkbox | Not verifiable; children tracked | DPDP Rules 2025 review: notice, verifiable consent, no tracking, download/erase, breach runbook | Built (25C) |
 | Colleges asked to adopt without costs | Unknown cost per student | Per-student cost estimate per year; clean import templates | Planned (25D) |
 | Releases without runbooks | Outages and lost data | v1.0 release with deployment, backup, restore drill and monitoring runbooks | Planned (25E) |
