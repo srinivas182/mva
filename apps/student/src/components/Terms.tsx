@@ -30,9 +30,9 @@ export function TermsProvider({ children }: { children: ReactNode }) {
     <TermsCtx.Provider value={{ on, words, matcher, open: setShown }}>
       {children}
       <Modal visible={!!shown} transparent animationType="fade" onRequestClose={() => setShown(null)}>
-        <Pressable style={styles.backdrop} onPress={() => setShown(null)} accessibilityLabel={t.terms.close}>
+        <Pressable style={styles.backdrop} onPress={() => setShown(null)} accessibilityRole="button" accessibilityLabel={t.terms.close}>
           {shown ? (
-            <Pressable style={styles.sheet} onPress={() => undefined}>
+            <Pressable style={styles.sheet} onPress={() => undefined} accessible={false}>
               <Text style={styles.kn} accessibilityLanguage="kn">
                 {shown.term_kn}
               </Text>

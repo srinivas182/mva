@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "ಮಯೂರ",
+    "NSCameraUsageDescription": "ಪ್ರಶ್ನೆಯ ಫೋಟೋ ತೆಗೆದು ಕೇಳಲು ಮಯೂರ ಕ್ಯಾಮೆರಾ ಬಳಸುತ್ತದೆ.",
+    "NSPhotoLibraryUsageDescription": "ನೀವು ಕೇಳಲು ಪ್ರಶ್ನೆಯನ್ನು ಆರಿಸಿದಾಗ ಮಾತ್ರ ಮಯೂರ ನಿಮ್ಮ ಫೋಟೋಗಳನ್ನು ತೆರೆಯುತ್ತದೆ.",
+    "NSMicrophoneUsageDescription": "ಮಾತನಾಡಿ ಪ್ರಶ್ನೆ ಕೇಳಲು ಮಯೂರ ಮೈಕ್ರೋಫೋನ್ ಬಳಸುತ್ತದೆ.",
+    "NSSpeechRecognitionUsageDescription": "ನೀವು ಮಾತನಾಡಿದ ಪ್ರಶ್ನೆಯನ್ನು ಮಯೂರ ಪಠ್ಯವಾಗಿ ಬದಲಿಸುತ್ತದೆ."
+  }
+}

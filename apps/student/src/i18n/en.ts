@@ -289,6 +289,8 @@ export const en = {
   },
   practice: {
     knVersion: 'In Kannada',
+    correctMark: 'Right answer',
+    wrongMark: 'Your answer, not right',
     label: (chapter: string | null, kind?: string) => (chapter ? chapter : kind === 'recap_week' ? 'Weekly recap' : 'Mistake round'),
     stop: 'Stop for now',
     of: (n: number, total: number) => `Question ${n} of ${total}`,
