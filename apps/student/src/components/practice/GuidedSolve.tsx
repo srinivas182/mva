@@ -4,11 +4,13 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button, Card, ErrorText, Field } from '@/components/ui';
 import { t } from '@/i18n/en';
+import { fillTarget, stepChoices, valueIsRight } from '@/lib/solveSteps';
 import { fonts } from '@/lib/theme';
 
 const G = t.practice.guided;
 
 /**
+ * Sprint 21C: each step is done, not just read: type its value or pick it from three.
  * Sprint 18C: solve with me after a wrong answer. The worked solution opens one step at a time, and
  * before each new step the student is asked to think what comes next. When every step is out, the
  * student can explain it back in their own words; the AI teacher checks it kindly (never a mark).
@@ -27,11 +29,16 @@ export function GuidedSolve({
   online: boolean;
 }) {
   const [shown, setShown] = useState(1);
+  const [won, setWon] = useState(0);
   const done = shown >= steps.length;
+  const reveal = (right: boolean) => {
+    if (right) setWon((w) => w + 1);
+    setShown((n) => n + 1);
+  };
   return (
     <Card>
       <Text style={styles.title}>{G.title}</Text>
-      <Text style={styles.lead}>{G.lead}</Text>
+      <Text style={styles.lead}>{G.leadDo}</Text>
       {steps.slice(0, shown).map((s, i) => (
         <View key={i} style={styles.row} accessibilityLiveRegion={i === shown - 1 ? 'polite' : 'none'}>
           <Text style={[styles.num, i === shown - 1 && styles.numNew]}>{i + 1}</Text>
@@ -40,18 +47,15 @@ export function GuidedSolve({
       ))}
       {!done ? (
         <View style={styles.next}>
-          <Text style={styles.think}>{G.think(shown + 1)}</Text>
-          <View style={styles.buttons}>
-            <View style={styles.flex}>
-              <Button title={G.nextStep} onPress={() => setShown(shown + 1)} />
-            </View>
-            <Pressable accessibilityRole="button" onPress={() => setShown(steps.length)} style={styles.all}>
-              <Text style={styles.link}>{G.showAll}</Text>
-            </Pressable>
-          </View>
+          {/* Sprint 21C: the student does the next step: types its value, or picks it from three. */}
+          <NextStep key={shown} steps={steps} k={shown} onDone={reveal} />
+          <Pressable accessibilityRole="button" onPress={() => setShown(steps.length)} style={styles.all}>
+            <Text style={styles.link}>{G.showAll}</Text>
+          </Pressable>
         </View>
       ) : (
         <>
+          {won > 0 ? <Text style={styles.cheer}>{G.youDid(won, steps.length - 1)}</Text> : null}
           {concept ? (
             <Text style={styles.concept}>
               <Text style={styles.conceptLabel}>{t.practice.concept}: </Text>
@@ -62,6 +66,70 @@ export function GuidedSolve({
         </>
       )}
     </Card>
+  );
+}
+
+/** One step to do: fill its value, choose it, or (when neither fits) think and open it. */
+function NextStep({ steps, k, onDone }: { steps: string[]; k: number; onDone: (right: boolean) => void }) {
+  const target = fillTarget(steps[k]);
+  const choices = target ? null : stepChoices(steps, k, G.jump);
+  const [value, setValue] = useState('');
+  const [tries, setTries] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  if (target) {
+    const check = () => {
+      if (valueIsRight(value, target.value)) return onDone(true);
+      const n = tries + 1;
+      setTries(n);
+      if (n >= 2) onDone(false);
+      else setNote(G.notYet);
+    };
+    return (
+      <View style={styles.doBox}>
+        <Text style={styles.think}>{G.fill(k + 1)}</Text>
+        <Text style={styles.fillLine}>
+          {target.before}
+          <Text style={styles.blank}> ? </Text>
+          {target.after}
+        </Text>
+        <Field label={G.yourValue} value={value} onChangeText={setValue} keyboardType="numbers-and-punctuation" />
+        {note ? <Text style={styles.nudge}>{note}</Text> : null}
+        <Button title={G.checkValue} onPress={check} />
+      </View>
+    );
+  }
+  if (choices) {
+    return (
+      <View style={styles.doBox}>
+        <Text style={styles.think}>{G.choose(k + 1)}</Text>
+        {choices.map((c, i) => {
+          const wrongPick = picked === i && !c.right;
+          return (
+            <Pressable
+              key={i}
+              accessibilityRole="button"
+              onPress={() => {
+                if (c.right) return onDone(picked === null);
+                setPicked(i);
+                setNote(c.why === 'jump' ? G.whyJump : G.whyLater);
+              }}
+              style={[styles.choice, wrongPick && styles.choiceWrong]}
+            >
+              <Text style={styles.step}>{c.text}</Text>
+            </Pressable>
+          );
+        })}
+        {note ? <Text style={styles.nudge}>{note}</Text> : null}
+      </View>
+    );
+  }
+  return (
+    <>
+      <Text style={styles.think}>{G.think(k + 1)}</Text>
+      <Button title={G.nextStep} onPress={() => onDone(false)} />
+    </>
   );
 }
 
@@ -149,6 +217,12 @@ const styles = StyleSheet.create({
   concept: { color: colors.text, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, marginTop: spacing.md },
   conceptLabel: { fontFamily: fonts.strong },
   explain: { marginTop: spacing.lg, gap: 6 },
+  doBox: { gap: 8, padding: spacing.md, borderRadius: radius.md, backgroundColor: '#F1F7F7', borderWidth: 1, borderColor: colors.border },
+  fillLine: { color: colors.text, fontFamily: fonts.strong, fontSize: 16, lineHeight: 24 },
+  blank: { color: colors.primary, backgroundColor: '#DDF0F0', fontFamily: fonts.strong },
+  choice: { padding: 12, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  choiceWrong: { borderColor: '#E8A08A', backgroundColor: '#FDF1EC' },
+  nudge: { color: colors.primaryDeep, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
   input: { minHeight: 84, textAlignVertical: 'top' },
   check: { borderRadius: radius.md, padding: spacing.md, gap: 6 },
   good: { backgroundColor: '#E7F5EE' },

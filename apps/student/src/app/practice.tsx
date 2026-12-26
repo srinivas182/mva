@@ -20,6 +20,9 @@ import { LogoRing } from '@/components/brand';
 import { Ladder } from '@/components/practice/Ladder';
 import { GuidedSolve } from '@/components/practice/GuidedSolve';
 import { ProblemScene } from '@/components/practice/ProblemScene';
+import { sureOnly } from '@/lib/advancedMarks';
+import { opticsOf } from '@/lib/opticsLab';
+import { DragBench } from '@/components/practice/DragBench';
 import { MarkingCoachCard, MatchListsView, PassageCard } from '@/components/practice/AdvancedParts';
 import { AiNote } from '@/components/AiNote';
 import { ReportButton } from '@/components/ReportButton';
@@ -52,6 +55,8 @@ export default function Practice() {
   const [after, setAfter] = useState<{ next: PracticeStep | null; summary: PracticeSummary | null } | null>(null);
   const [summary, setSummary] = useState<PracticeSummary | null>(null);
   const [choice, setChoice] = useState<string[]>([]);
+  // Sprint 21C: one-or-more answers: the ticks the student is not sure of.
+  const [unsure, setUnsure] = useState<string[]>([]);
   const [number, setNumber] = useState('');
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [hints, setHints] = useState<string[]>([]);
@@ -120,6 +125,7 @@ export default function Practice() {
     setResult(null);
     setAfter(null);
     setChoice([]);
+    setUnsure([]);
     setNumber('');
     setConfidence(null);
     setHints([]);
@@ -306,7 +312,14 @@ export default function Practice() {
       {q.scene ? <ProblemScene doc={q.scene} /> : null}
 
       {result ? (
-        <Feedback result={result} isNumber={isNumber} given={number} api={api} online={!offline} />
+        <>
+          <Feedback result={result} isNumber={isNumber} given={number} api={api} online={!offline} unsure={unsure} />
+          {/* Sprint 21C: after the answer, drag the object and watch the image move. */}
+          {(() => {
+            const o = opticsOf(q.scene);
+            return o ? <DragBench optic={o.optic} f={o.f} u0={o.u} /> : null;
+          })()}
+        </>
       ) : (
         <>
           {q.answer_type === 'multiple' ? <Lead muted>{P.chooseAll}</Lead> : null}
@@ -332,6 +345,27 @@ export default function Practice() {
               })}
             </View>
           )}
+          {q.answer_type === 'multiple' && choice.length > 0 ? (
+            <View style={styles.tickRow}>
+              <Text style={styles.tickLabel}>{P.unsureAsk}</Text>
+              <View style={styles.tickChips}>
+                {[...choice].sort().map((l) => {
+                  const off = unsure.includes(l);
+                  return (
+                    <Pressable
+                      key={l}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: off }}
+                      onPress={() => setUnsure((cur) => (off ? cur.filter((x) => x !== l) : [...cur, l]))}
+                      style={[styles.tickChip, off && styles.tickChipOn]}
+                    >
+                      <Text style={[styles.tickChipText, off && styles.tickChipTextOn]}>{off ? P.unsureTag(l) : P.sureTag(l)}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
 
           {hints.map((h, i) => (
             <View key={i} style={styles.hint}>
@@ -472,19 +506,31 @@ function Feedback({
   given,
   api,
   online,
+  unsure = [],
 }: {
   result: PracticeResult;
   isNumber: boolean;
   given: string;
   api: ApiClient;
   online: boolean;
+  unsure?: string[];
 }) {
+  // Sprint 21C: what leaving out the unsure ticks would have scored (IIT's rule).
+  const better =
+    result.marking_coach && Array.isArray(result.answer)
+      ? sureOnly(
+          result.answer,
+          result.options.filter((o) => o.chosen).map((o) => o.label),
+          unsure,
+        )
+      : null;
   const key = result.answer;
   // Sprint 18C: after a wrong answer the solution opens step by step, then "explain it back".
   const guided = !result.correct && !result.skipped && result.solution.length > 1;
   return (
     <View style={styles.feedback}>
       {result.marking_coach && !result.skipped ? <MarkingCoachCard coach={result.marking_coach} /> : null}
+      {better ? <Text style={styles.sureTip}>{P.sureBetter(better.left.join(', '), better.marks)}</Text> : null}
       {isNumber && !Array.isArray(key) ? (
         <Card>
           <Text style={styles.answerLine}>{P.answerWas(String(key.value))}</Text>
@@ -581,6 +627,21 @@ function Summary({ summary }: { summary: PracticeSummary }) {
 }
 
 const styles = StyleSheet.create({
+  tickRow: { gap: 6 },
+  tickLabel: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
+  tickChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  tickChip: {
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    backgroundColor: '#E6F4F4',
+  },
+  tickChipOn: { borderColor: colors.gold, backgroundColor: '#FFF6DD' },
+  tickChipText: { color: colors.primary, fontFamily: fonts.strong, fontSize: 13 },
+  tickChipTextOn: { color: '#8A5A00' },
+  sureTip: { color: colors.primaryDeep, fontFamily: fonts.strong, fontSize: 14, lineHeight: 20 },
   flex: { flex: 1, gap: 8 },
   band: { gap: 16, width: '100%' },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },

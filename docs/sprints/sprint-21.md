@@ -127,3 +127,17 @@ From the sprint plan (S21, Scale), with the agreements of 25 and 26 Dec 2026:
   - **Exact keys:** every key is worked out in code, and the test checks that each key is well formed and that the options differ.
   - **Families:** each question is its own family, so Paper 1 and Paper 2 never share one (fresh-papers rule).
 - **Tests:** `AdvancedMocksTest` covers both full papers (180 marks each, no repeat), passages kept whole, and HQ changing a part's marking for a new year. Backend 409 tests pass.
+
+## Progress — Sprint 21C (Solve with me: choose the step, fill a value, drag the object)
+
+- **Solve with me becomes doing.** After a wrong answer, each next step is worked by the student:
+  - **Fill a value:** a step that ends in "= value" shows its line with a blank. The student types the number and it is checked within the key's tolerance. A miss gives one nudge; a second miss shows the step.
+  - **Choose the step:** otherwise the student picks the next step from three. The two wrong ones are true steps that come later, or "write the final answer now". Each wrong pick gets a plain "why not" ("that step is true, but it comes later; what do we need first?").
+  - **At the end:** "You did 3 of 4 steps yourself", then the explain-it-back check (18C) as before.
+  - **Coach first holds:** this all opens only after the student's own attempt.
+- **"How sure is each tick?"** (moved from 21A). For one-or-more questions, the student taps the ticks they are not sure of before checking. When leaving those out would have scored more under IIT's rule, the result says so: "Leaving out your not-sure tick D would have scored +2". The phone uses the same rule as the server, tested.
+- **Drag the object:** after answering an optics question that has a problem scene, a flat bench lets the student drag the object.
+  - **Drawn from the formula:** the two principal rays and the image follow the formula (lens or mirror, NCERT sign convention), with real images solid and virtual ones dashed.
+  - **Readouts:** u, v and m, plus the nature of the image (real or virtual, erect or inverted, larger, smaller or same size).
+  - **Labels and controls:** F and 2F labels are big and white. The bench is flat, so there is no turn hint. It is shown after the answer, so it never gives the answer away.
+- **Tests:** `solveSteps`, `advancedMarks` and `opticsLab` tests added. The app runs 42 tests.
