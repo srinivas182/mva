@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { LOOKS, type MaterialRole } from './finish.ts';
 import { imageOf } from './optics.ts';
 import { buildSet2, SET2, type Set2Preset } from './specimens2.ts';
+import { buildSet3, SET3, type Set3Preset } from './specimens3.ts';
 import type { SpecimenPreset } from './types.ts';
 
 // ---------- pure layout rules ----------
@@ -407,6 +408,7 @@ function opticalBench(f: number, u: number): { group: THREE.Group; update: (v: n
 /** Builds a specimen; "update" moves its one quantity (from "set" events), when it has one. */
 export function buildSpecimen(preset: SpecimenPreset, value: number | undefined, focal = 15): { group: THREE.Group; update?: (v: number) => void } {
     if ((SET2 as readonly string[]).includes(preset)) return buildSet2(preset as Set2Preset, value);
+    if ((SET3 as readonly string[]).includes(preset)) return buildSet3(preset as Set3Preset, value);
     switch (preset) {
         case 'blood_cells':
             return { group: bloodCells() };

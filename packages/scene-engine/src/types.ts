@@ -137,7 +137,16 @@ export type SpecimenPreset =
     | 'blastocyst'
     | 'bacterium'
     | 'bacteriophage'
-    | 'hiv';
+    | 'hiv'
+    // Sprint 23G: set 3
+    | 'endocrine'
+    | 'ovary_section'
+    | 'anther'
+    | 'ovule'
+    | 'flower_ls'
+    | 'maize_grain'
+    | 'male_reproductive'
+    | 'xylem_phloem';
 
 export interface SpecimenObject extends Base {
     kind: 'specimen';
