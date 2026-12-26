@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { glow, LOOKS, materialRole } from './finish.ts';
 import { rayDiagram, raysToOptic } from './optics.ts';
 import { mathPieces, PALETTE, revealed, samplePath, stageColours, type MathPiece, type MathRun } from './teach.ts';
 import { stateAt, type ObjectState } from './timeline.ts';
@@ -23,6 +25,12 @@ export interface EngineOptions {
     interactive?: boolean;
     /** Smooth edges; off on low-end phones (Sprint 8D). */
     antialias?: boolean;
+    /**
+     * Sprint 21D: the MVA visual standard. "studio" (default): image-based lighting, soft
+     * shadows, contact shadows, physical glass, metal and tissue. "lite": contact shadows and
+     * the same materials without the environment map or shadow maps (slow phones).
+     */
+    finish?: 'studio' | 'lite';
 }
 
 const CM = 0.1; // ray diagrams: 1 cm = 0.1 scene units
@@ -444,6 +452,52 @@ export function buildRays(o: RaysObject): THREE.Group {
     return g;
 }
 
+/** Sprint 21D: one physical look per material role (glass, metal, liquid, tissue, matte), keeping the model's own colour and maps. */
+function restyle(root: THREE.Object3D): void {
+    root.traverse((n) => {
+        const m = n as THREE.Mesh;
+        if (!m.isMesh || !m.material) return;
+        const role = materialRole(`${m.name} ${n.parent?.name ?? ''} ${Array.isArray(m.material) ? '' : m.material.name}`);
+        const look = LOOKS[role];
+        const convert = (old: THREE.Material): THREE.Material => {
+            const src = old as THREE.MeshStandardMaterial;
+            const mat = new THREE.MeshPhysicalMaterial({
+                color: src.color ?? new THREE.Color(0xffffff),
+                map: src.map ?? null,
+                normalMap: src.normalMap ?? null,
+                emissive: src.emissive ?? new THREE.Color(0),
+                emissiveMap: src.emissiveMap ?? null,
+                transparent: src.transparent,
+                opacity: src.opacity,
+                side: src.side,
+                ...look,
+            });
+            if (src.roughnessMap) mat.roughnessMap = src.roughnessMap;
+            if (src.metalnessMap) mat.metalnessMap = src.metalnessMap;
+            mat.name = src.name;
+            return mat;
+        };
+        m.material = Array.isArray(m.material) ? m.material.map(convert) : convert(m.material);
+    });
+}
+
+let contact: THREE.Texture | undefined;
+/** A soft radial shadow used under models (one shared texture). */
+function contactTexture(): THREE.Texture {
+    if (contact) return contact;
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d')!;
+    const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(0,0,0,0.45)');
+    grad.addColorStop(0.6, 'rgba(0,0,0,0.15)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+    contact = new THREE.CanvasTexture(c);
+    return contact;
+}
+
 export class SceneEngine {
     readonly renderer: THREE.WebGLRenderer;
     readonly scene = new THREE.Scene();
@@ -463,9 +517,23 @@ export class SceneEngine {
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.camera = new THREE.PerspectiveCamera(40, opts.width / opts.height, 0.05, 200);
-        this.scene.add(new THREE.HemisphereLight(0xffffff, 0xcfe7e9, 1.6));
+        const studio = (opts.finish ?? 'studio') === 'studio';
+        this.scene.add(new THREE.HemisphereLight(0xffffff, 0xcfe7e9, studio ? 0.9 : 1.6));
         const key = new THREE.DirectionalLight(0xffffff, 2.2);
         key.position.set(4, 8, 6);
+        if (studio) {
+            // Sprint 21D: image-based lighting (a soft studio room) and soft shadows from the key light.
+            const pmrem = new THREE.PMREMGenerator(this.renderer);
+            this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+            pmrem.dispose();
+            this.renderer.shadowMap.enabled = true;
+            this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            key.castShadow = true;
+            key.shadow.mapSize.set(1024, 1024);
+            key.shadow.radius = 6;
+            key.shadow.bias = -0.0005;
+            Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 30 });
+        }
         this.scene.add(key);
         const rim = new THREE.DirectionalLight(0xffffff, 0.8);
         rim.position.set(-6, 3, -4);
@@ -491,6 +559,7 @@ export class SceneEngine {
         this.scene.background = stageTexture(doc.background);
         await Promise.all(doc.objects.map((o) => this.build(o)));
         for (const b of this.built.values()) if (b.def.kind === 'label') this.attachLeader(b);
+        this.addGround();
         this.setTime(0);
     }
 
@@ -503,7 +572,13 @@ export class SceneEngine {
             } catch {
                 root = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshStandardMaterial({ color: 0xcbd8dc, wireframe: true }));
             }
-            root.scale.setScalar(def.scale);
+            // Sprint 21D: AI-made and downloaded models come in any unit (0.003 or 300); one outside a
+            // sensible range is fitted so its longest side is 1 before the scene's own scale.
+            const raw = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
+            const longest = Math.max(raw.x, raw.y, raw.z);
+            const fit = longest > 0 && (longest < 0.3 || longest > 5) ? 1 / longest : 1;
+            root.scale.setScalar(def.scale * fit);
+            restyle(root);
             const centre = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
             root.traverse((n) => {
                 if (n.name && n !== root && (n as THREE.Mesh).isMesh !== undefined) {
@@ -578,6 +653,42 @@ export class SceneEngine {
         this.built.set(def.id, { def, root, parts, meshes, baseEmissive });
     }
 
+    /**
+     * Sprint 21D: models stand on the stage: a soft contact shadow under each model (cheap, all
+     * phones) and, in studio finish, a shadow-catching floor for the key light's soft shadow.
+     */
+    private ground?: THREE.Group;
+    private addGround(): void {
+        this.ground?.removeFromParent();
+        const models = [...this.built.values()].filter((b) => b.def.kind === 'model');
+        if (!models.length) return;
+        const g = new THREE.Group();
+        for (const b of models) {
+            const box = new THREE.Box3().setFromObject(b.root);
+            if (box.isEmpty()) continue;
+            const size = box.getSize(new THREE.Vector3());
+            const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: contactTexture(), transparent: true, depthWrite: false }));
+            blob.rotation.x = -Math.PI / 2;
+            blob.scale.set(size.x * 1.5 + 0.2, size.z * 1.5 + 0.2, 1);
+            blob.position.set((box.min.x + box.max.x) / 2, box.min.y + 0.002, (box.min.z + box.max.z) / 2);
+            blob.renderOrder = -1;
+            g.add(blob);
+            b.root.traverse((n) => {
+                const m = n as THREE.Mesh;
+                if (m.isMesh) m.castShadow = true;
+            });
+            if (this.renderer.shadowMap.enabled) {
+                const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: 0.25 }));
+                floor.rotation.x = -Math.PI / 2;
+                floor.position.y = box.min.y;
+                floor.receiveShadow = true;
+                g.add(floor);
+            }
+        }
+        this.ground = g;
+        this.scene.add(g);
+    }
+
     private attachLeader(b: Built): void {
         const def = b.def;
         if (def.kind !== 'label' || !def.target) return;
@@ -620,7 +731,7 @@ export class SceneEngine {
             const colour = (partName && s.highlights[partName]) || s.highlights[''];
             if (colour) {
                 mat.emissive.set(colour);
-                mat.emissiveIntensity = 0.55;
+                mat.emissiveIntensity = glow(t); // Sprint 21D: the focus glow breathes gently
             } else {
                 mat.emissive.copy(b.baseEmissive.get(m) ?? new THREE.Color(0));
                 mat.emissiveIntensity = 1;

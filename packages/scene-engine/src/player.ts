@@ -117,6 +117,7 @@ async function handle(msg: In): Promise<void> {
                     height: window.innerHeight,
                     pixelRatio: ratio,
                     antialias: quality !== 'low',
+                    finish: quality === 'low' ? 'lite' : 'studio', // Sprint 21D
                     interactive: true,
                     modelUrl: (id) => msg.models[String(id)] ?? '',
                 });

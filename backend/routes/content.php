@@ -39,6 +39,7 @@ use App\Http\Controllers\Hq\TeacherController;
 use App\Http\Controllers\Hq\TeamController;
 use App\Http\Controllers\Hq\TestSettingsController;
 use App\Http\Controllers\Hq\TopicController;
+use App\Http\Controllers\Hq\VisualsController;
 use App\Http\Controllers\Media\LessonSceneController;
 use App\Http\Controllers\Media\LessonVideoController;
 use App\Http\Controllers\Media\MediaSettingsController;
@@ -264,6 +265,9 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('tests/plan', [TestSettingsController::class, 'plan'])->name('tests.plan');
     Route::post('tests/mastery', [TestSettingsController::class, 'mastery'])->name('tests.mastery');
     Route::post('tests/blueprints/{code}', [TestSettingsController::class, 'blueprint'])->name('tests.blueprint');
+    // Sprint 21D: visual score out of 10 per topic and model needs.
+    Route::get('visuals', [VisualsController::class, 'index'])->name('visuals.index');
+    Route::post('visuals/{topic}', [VisualsController::class, 'update'])->name('visuals.update');
     Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
     Route::get('team', [TeamController::class, 'index'])->name('team.index');
     Route::post('team', [TeamController::class, 'store'])->name('team.store');
