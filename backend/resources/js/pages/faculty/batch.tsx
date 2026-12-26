@@ -1,5 +1,6 @@
 import { CheckIn } from '@/components/check-in';
 import { Empty, Page, Section } from '@/components/content/ui';
+import { EffortPanel, type Challenge, type EffortRow } from '@/components/faculty/effort-panel';
 import { QotdPanel, type Qotd } from '@/components/faculty/qotd-panel';
 import { SessionsPanel, type SessionsData } from '@/components/faculty/sessions-panel';
 import { PilotFeedback, type PilotAsk } from '@/components/pilot-feedback';
@@ -51,6 +52,8 @@ type Props = {
     sees: string[];
     qotd: Qotd;
     sessions: SessionsData;
+    effort: EffortRow[];
+    challenge: Challenge;
 };
 
 const select = 'border-input bg-background h-9 rounded-md border px-3 text-sm';
@@ -92,6 +95,8 @@ export default function FacultyBatch({
     doubtsWaiting,
     qotd,
     sessions,
+    effort,
+    challenge,
 }: Props) {
     const focusForm = useForm({ unit_id: units[0]?.id ?? 0 });
     const trapForm = useForm({ question_id: 0, note: '' });
@@ -204,6 +209,7 @@ export default function FacultyBatch({
             </Section>
             <QotdPanel batchId={batch.id} qotd={qotd} />
             <SessionsPanel batchId={batch.id} data={sessions} />
+            <EffortPanel effort={effort} challenge={challenge} />
             <PilotFeedback asks={pilotFeedback} />
             {doubtsWaiting > 0 ? (
                 <Link href="/faculty/doubts" className="block rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">

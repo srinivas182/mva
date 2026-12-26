@@ -304,4 +304,7 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('community')->n
     // 23B: college sessions and doubts sent before.
     Route::get('sessions', 'sessions')->name('sessions');
     Route::post('sessions/{session}/doubts', 'askSession')->middleware('throttle:20,1')->name('sessions.ask');
+    // 23C: your batch this week (challenge, shout-outs, badges).
+    Route::get('batch', 'batch')->name('batch');
+    Route::put('shoutouts', 'shoutouts')->middleware('throttle:20,1')->name('shoutouts');
 });

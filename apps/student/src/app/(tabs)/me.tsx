@@ -131,6 +131,11 @@ export default function Me() {
         </Card>
       ) : null}
       <Card>
+        <Label>{t.batchWeek.title}</Label>
+        <Lead muted>{t.batchWeek.meLead}</Lead>
+        <Button title={t.admission.open} kind="secondary" onPress={() => router.push('/batch')} />
+      </Card>
+      <Card>
         <Label>{t.collegeSessions.title}</Label>
         <Lead muted>{t.collegeSessions.lead}</Lead>
         <Button title={t.admission.open} kind="secondary" onPress={() => router.push('/sessions')} />

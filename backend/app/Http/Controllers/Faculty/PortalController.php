@@ -20,6 +20,7 @@ use App\Models\StudyAlert;
 use App\Models\Unit;
 use App\Services\College\Batches;
 use App\Services\College\BatchTests;
+use App\Services\College\Effort;
 use App\Services\College\Faculty;
 use App\Services\College\Mentors;
 use App\Services\College\QuestionOfTheDay;
@@ -85,6 +86,8 @@ class PortalController extends Controller
             'doubtsWaiting' => Doubt::query()->where('lecturer_id', $request->user()->id)->where('status', 'flagged')->count(), // Sprint 20D
             'qotd' => app(QuestionOfTheDay::class)->forLecturer($request->user(), $batch), // Sprint 23A
             'sessions' => app(Sessions::class)->forLecturer($request->user(), $batch), // Sprint 23B
+            'effort' => app(Effort::class)->forLecturer($batch), // Sprint 23C: private to lecturers
+            'challenge' => app(Effort::class)->challenge($batch),
         ]);
     }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\BatchQuestion;
 use App\Models\CollegeSession;
+use App\Services\College\Effort;
 use App\Services\College\QuestionOfTheDay;
 use App\Services\College\Sessions;
 use App\Services\Messaging\StudentWhatsapp;
@@ -67,5 +68,19 @@ class CommunityController extends Controller
         $sessions->ask($request->user(), $session, $d['text']);
 
         return response()->json(['sessions' => $sessions->forStudent($request->user())]);
+    }
+
+    /** 23C: your batch this week: the batch challenge, effort shout-outs and badges. */
+    public function batch(Request $request, Effort $effort): JsonResponse
+    {
+        return response()->json($effort->forStudent($request->user()->load('profile')));
+    }
+
+    public function shoutouts(Request $request, Effort $effort): JsonResponse
+    {
+        $d = $request->validate(['on' => ['required', 'boolean']]);
+        $request->user()->profile()->firstOrCreate([], ['exam_choice' => 'neet'])->update(['shoutout_ok' => $d['on']]);
+
+        return response()->json($effort->forStudent($request->user()->load('profile')));
     }
 }

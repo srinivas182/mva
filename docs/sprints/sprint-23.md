@@ -109,3 +109,18 @@ From the sprint plan (S23, Scale), with the agreements of 25 Dec 2026:
 - **Doubts before the session:** up to three per student per session. The lecturer answers each in the portal, the student gets a push, and the answer stays on the session. Students see only their own doubts.
 - **After:** the lecturer marks the session done (with notes) or cancels it.
 - Tests: `College/SessionsTest` (3).
+
+### 23C — Effort shout-outs, batch challenges and badges (done)
+- **Effort shout-outs** (`batch` screen, "Your batch this week" on Me):
+  - **Who is named:** only students who switch on "Name me in shout-outs", and only once at least three of them have solved 20 or more questions that week.
+  - **How many:** the top 3 by questions solved (top 5 when the batch has 20 or more students), plus one "fastest right answers" (median seconds over at least 15 right practice answers).
+  - Names are short ("Asha K."). There are never marks, never a bottom list, and nothing about anyone who did not opt in.
+- **Batch challenge:** every active batch of the college works towards the same weekly goal (100 questions per student by default, set in `community.weekly_goal`). Each batch shows a bar towards the goal, so every batch can reach it. "Ahead this week" appears only when two or more batches have students.
+- **Badges for effort and mastery, never rank:**
+  - one week and one month of habit
+  - 100, 500 and 1,000 questions
+  - first level-5 answer, first chapter mastered, first full mock
+
+  They are awarded each evening (with a push for the first new one) and whenever the student opens the page. Badges not yet earned show as "Not yet".
+- **Lecturers see effort privately:** solved, right, accuracy and median seconds for every student, plus the college's challenge bars (lecturer portal → batch).
+- Tests: `College/EffortTest` (3).

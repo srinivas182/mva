@@ -9,6 +9,7 @@ use App\Services\Admission\Scholarships;
 use App\Services\Admission\TalentSearches;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
+use App\Services\College\Effort;
 use App\Services\College\QuestionOfTheDay;
 use App\Services\Content\DuplicateDetector;
 use App\Services\Content\ItemAnalytics;
@@ -244,3 +245,9 @@ Artisan::command('mva:qotd', function (QuestionOfTheDay $qotd, StudentWhatsapp $
     $this->info('College session reminders: '.app(App\Services\College\Sessions::class)->remind()); // Sprint 23B
 })->purpose('Send questions of the day, reveal their answers, and start the daily WhatsApp practice');
 Schedule::command('mva:qotd')->everyFiveMinutes()->withoutOverlapping();
+
+// Sprint 23C: badges for effort and mastery, awarded each evening.
+Artisan::command('mva:badges', function (Effort $effort) {
+    $this->info('Badges awarded: '.$effort->awardAll());
+})->purpose('Award effort and mastery badges to recently active students');
+Schedule::command('mva:badges')->dailyAt('20:40')->timezone('Asia/Kolkata')->withoutOverlapping();
