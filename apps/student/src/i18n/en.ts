@@ -1,10 +1,18 @@
 import type { MistakeCause } from '@mva/shared';
+import { kn, type Translation } from './kn.ts';
 
 /**
  * Every word the student sees (English at launch; more languages later from HQ settings).
  * Functions are used where a value is inserted.
  */
 export const en = {
+  // Sprint 24A: the language switch (first run and Me).
+  language: {
+    title: 'Language',
+    lead: 'The language of the app screens. Exam words stay in English, as on the question paper.',
+    pick: 'Choose your language',
+    names: { en: 'English', kn: 'ಕನ್ನಡ' } as Record<string, string>,
+  },
   app: {
     name: 'Mayura Virtual Academy',
     tagline: 'NEET · JEE Main · JEE Advanced',
@@ -1719,4 +1727,66 @@ export const en = {
   },
 } as const;
 
-export const t = en;
+export type Lang = 'en' | 'kn' | (string & {});
+
+/** Languages the app knows; HQ-added languages are registered at run time (Sprint 24D). */
+const dicts: Record<string, Translation> = { kn };
+let current: Lang = 'en';
+
+export function setLanguage(lang: Lang, dict?: Translation): void {
+  if (dict) dicts[lang] = dict;
+  current = lang === 'en' || dicts[lang] ? lang : 'en';
+  cache.clear();
+}
+
+export function getLanguage(): Lang {
+  return current;
+}
+
+function at(obj: unknown, path: string[]): unknown {
+  let o = obj as Record<string, unknown> | undefined;
+  for (const k of path) {
+    if (o === null || typeof o !== 'object') return undefined;
+    o = o[k] as Record<string, unknown> | undefined;
+  }
+  return o;
+}
+
+const cache = new Map<string, object>();
+
+/**
+ * Every string reads through here: the chosen language first, English when a string is missing.
+ * Arrays and functions are whole values, so a translation replaces them as a unit.
+ */
+function node(path: string[]): object {
+  const key = path.join('.');
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const base = (at(en, path) ?? {}) as object;
+  const proxy = new Proxy(base, {
+    get(_, k) {
+      if (typeof k !== 'string') return undefined;
+      const p = [...path, k];
+      const e = at(en, p);
+      if (e !== null && typeof e === 'object' && !Array.isArray(e)) return node(p);
+      const v = current === 'en' ? undefined : at(dicts[current], p);
+      return v ?? e;
+    },
+  });
+  cache.set(key, proxy);
+  return proxy;
+}
+
+export const t = node([]) as typeof en;
+
+/** Sprint 24A: the English strings a translation does not cover yet (for HQ and the coverage test). */
+export function missing(dict: Translation, base: unknown = en, prefix = ''): string[] {
+  const out: string[] = [];
+  for (const [k, v] of Object.entries(base as Record<string, unknown>)) {
+    const p = prefix ? `${prefix}.${k}` : k;
+    const d = (dict as Record<string, unknown> | undefined)?.[k];
+    if (v !== null && typeof v === 'object' && !Array.isArray(v)) out.push(...missing(d as Translation, v, p));
+    else if (d === undefined && typeof v !== 'number') out.push(p);
+  }
+  return out;
+}

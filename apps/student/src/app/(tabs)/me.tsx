@@ -21,6 +21,7 @@ import {
 } from '@/lib/offline';
 import { friendlySize } from '@/lib/offlineRules';
 import { useSession } from '@/lib/session';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { WhatsappCard } from '@/components/WhatsappCard';
 import { fonts } from '@/lib/theme';
 
@@ -176,6 +177,11 @@ export default function Me() {
         <Label>{t.admission.title}</Label>
         <Lead muted>{t.admission.lead}</Lead>
         <Button title={t.admission.open} kind="secondary" onPress={() => router.push('/admission')} />
+      </Card>
+      <Card>
+        <Label>{t.language.title}</Label>
+        <Lead muted>{t.language.lead}</Lead>
+        <LanguageSwitch />
       </Card>
       {mode !== 'lab' ? (
         <Card>

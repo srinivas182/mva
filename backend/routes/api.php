@@ -56,6 +56,7 @@ Route::middleware(['auth:sanctum', 'student'])->name('api.')->group(function () 
     Route::post('auth/logout', [AuthController::class, 'logout'])->middleware('throttle:auth')->name('auth.logout');
     Route::post('auth/shared/leave', [AuthController::class, 'sharedLeave'])->middleware('throttle:auth')->name('auth.shared.leave');
     Route::get('lab', [AuthController::class, 'labState'])->name('lab.state');
+    Route::put('me/language', [AuthController::class, 'language'])->middleware('throttle:10,1')->name('me.language');
     Route::put('lab/pin', [AuthController::class, 'labPin'])->middleware('throttle:10,1')->name('lab.pin');
 
     Route::get('consent/notice', [ConsentController::class, 'notice'])->name('consent.notice');

@@ -41,6 +41,8 @@ export interface StudentProfile {
   next: NextStep;
   /** Sprint 17A: an expert who checks content by using the app. */
   expert?: boolean;
+  /** Sprint 24A: the language chosen for the app (en, kn, or one HQ added). */
+  language?: string;
 }
 
 /** Sprint 23F: the student's own phone, a shared tablet at home, or a college lab computer. */
@@ -1436,6 +1438,8 @@ export function createApiClient(
   getToken: () => string | null = () => null,
   /** Called for every failed request, e.g. to open the plans screen on 402 plan_needed. */
   onError?: (e: ApiError) => void,
+  /** Sprint 24A: the app's language, so server-made text (tips, messages) comes back in it. */
+  getLanguage: () => string = () => 'en',
 ) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
@@ -1448,6 +1452,7 @@ export function createApiClient(
         Accept: 'application/json',
         ...(body !== undefined && !form ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        'Accept-Language': getLanguage(),
       },
       body: body === undefined ? undefined : form ? (body as FormData) : JSON.stringify(body),
     });
@@ -1501,6 +1506,7 @@ export function createApiClient(
         mode?: DeviceMode;
       }>('GET', '/me'),
     logout: () => call<{ ok: true }>('POST', '/auth/logout'),
+    setLanguage: (language: string) => call<{ language: string }>('PUT', '/me/language', { language }),
     notice: () => call<PrivacyNotice>('GET', '/consent/notice'),
     consent: (name: string, birthYear: number, birthMonth: number, noticeVersion: string) =>
       call<{ student: StudentProfile }>('POST', '/consent', {

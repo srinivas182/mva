@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { ApiError, colors, radius } from '@mva/shared';
 import { LogoMark } from '@/components/brand';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { WelcomeCarousel } from '@/components/WelcomeCarousel';
 import { Button, ErrorText, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
@@ -88,6 +89,9 @@ export default function SignIn() {
         </View>
       }
     >
+      <View style={styles.lang}>
+        <LanguageSwitch dark />
+      </View>
       <View pointerEvents="none" style={styles.ring1} />
       <View pointerEvents="none" style={styles.ring2} />
       <View style={styles.emblem} accessibilityRole="header" accessibilityLabel="Mayura Virtual Academy">
@@ -102,6 +106,7 @@ export default function SignIn() {
 const styles = StyleSheet.create({
   ring1: { position: 'absolute', right: -140, top: 10, width: 420, height: 420, borderRadius: 210, borderWidth: 1, borderColor: '#16323D' },
   ring2: { position: 'absolute', right: -80, top: 70, width: 300, height: 300, borderRadius: 150, borderWidth: 1, borderColor: '#1E4250' },
+  lang: { position: 'absolute', top: 16, right: 0, zIndex: 2 },
   emblem: { marginTop: 72, gap: 14 },
   name: { color: '#fff', fontFamily: fonts.heading, fontSize: 20, letterSpacing: -0.3 },
   form: { gap: 14, width: '100%' },

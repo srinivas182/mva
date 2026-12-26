@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\OtpChallenge;
 use App\Models\Student;
+use App\Models\StudentProfile;
 use App\Services\Identity\DeviceService;
 use App\Services\Identity\OtpService;
 use App\Services\Identity\Phone;
 use App\Services\Identity\SharedDevices;
+use App\Services\Languages\Languages;
 use App\Services\Messaging\Messenger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -144,6 +146,17 @@ class AuthController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    /** Sprint 24A: the student's language, for tips and messages sent while the app is closed. */
+    public function language(Request $request): JsonResponse
+    {
+        $data = $request->validate(['language' => ['required', 'string', 'max:8']]);
+        abort_unless(Languages::supports($data['language']), 422, 'That language is not available yet.');
+        $student = $request->user()->load('profile');
+        $student->profile?->update(['language' => $data['language']]);
+
+        return response()->json(['language' => $data['language']]);
+    }
+
     // ---- Sprint 23F: shared tablets and college labs ----
 
     public function sharedMembers(Request $request, SharedDevices $shared): JsonResponse
@@ -202,6 +215,7 @@ class AuthController extends Controller
             'id' => $s->id, 'phone' => Phone::mask($s->phone), 'name' => $s->name, 'consent_state' => $s->consent_state,
             'minor' => $s->isMinor(), 'next' => $s->nextStep(),
             'expert' => (bool) $s->expert_reviewer, // Sprint 17A: shows "Looks right" next to "Report a problem"
+            'language' => StudentProfile::query()->where('student_id', $s->id)->value('language') ?? 'en', // Sprint 24A
         ];
     }
 }
