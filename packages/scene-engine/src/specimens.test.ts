@@ -42,3 +42,27 @@ test('set 2: the eye focuses, sound travels in order, chromosome types, sperm, p
         assert.ok(group.children.every((c) => c.name !== ''), `${p}: every part is named`);
     }
 });
+
+test('set 3: glands, follicle stages in order, the embryo sac, anther wall, flows, every part named', async () => {
+    const { GLANDS, FOLLICLE_STAGES, follicleStage, EMBRYO_SAC, ANTHER_WALL, SPERM_PATH, flowDirection, buildSet3, SET3 } = await import('./specimens3.ts');
+    assert.equal(GLANDS.length, 9);
+    assert.equal(follicleStage(0), 'primary');
+    assert.equal(follicleStage(1), 'corpus_luteum');
+    const seen = Array.from({ length: 60 }, (_, i) => follicleStage(i / 59));
+    assert.deepEqual([...new Set(seen)], [...FOLLICLE_STAGES]);
+    assert.equal(EMBRYO_SAC.cells.length, 7);
+    assert.equal(EMBRYO_SAC.nuclei, 8);
+    assert.deepEqual([...ANTHER_WALL], ['epidermis', 'endothecium', 'middle_layers', 'tapetum']);
+    assert.equal(SPERM_PATH[3], 'epididymis');
+    assert.equal(flowDirection('xylem', true), 'up');
+    assert.equal(flowDirection('phloem', true), 'down');
+    assert.equal(flowDirection('phloem', false), 'up');
+    for (const p of SET3) {
+        const { group, update } = buildSet3(p, 0.5);
+        assert.ok(group.children.length > 0, p);
+        group.traverse((o) => {
+            if ((o as { isMesh?: boolean }).isMesh && o.parent === group.children[0]) assert.ok(o.name !== '', `${p}: every part is named`);
+        });
+        update?.(0.9);
+    }
+});

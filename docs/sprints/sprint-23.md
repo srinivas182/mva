@@ -166,3 +166,16 @@ From the sprint plan (S23, Scale), with the agreements of 25 Dec 2026:
   - The college sees its lab code on the Principal report page with "Make a new code" (the old code stops at once), the number of lab computers used and the sign-ins this week.
 - All PINs are stored hashed. Sign-ins, joins and code changes go to the audit log, and the PIN routes are rate-limited.
 - Tests: `Identity/SharedDevicesTest` (2), plus app rules tests for lock times and PINs.
+
+### 23G — Engine visuals, set 3 (done)
+- Eight new engine-built specimens, each with named parts for labels and highlights:
+  - **endocrine**: the glands map (hypothalamus, pituitary, pineal, thyroid, parathyroid, thymus, adrenal, pancreas, gonads) in a glass body outline
+  - **ovary_section**: the "set" value moves a follicle from primary to Graafian, then ovulation and the corpus luteum
+  - **anther**: TS with four microsporangia, the epidermis, endothecium, middle layers and tapetum, and pollen
+  - **ovule**: anatropous, with integuments, nucellus, micropyle, chalaza, funicle and hilum; the embryo sac has 7 cells and 8 nuclei
+  - **flower_ls**: pedicel, thalamus, sepals, petals, stamens, ovary with ovules, style and stigma
+  - **maize_grain**: LS cut face with pericarp, aleurone, endosperm, scutellum, coleoptile, plumule, radicle and coleorhiza
+  - **male_reproductive**: testes, epididymis, vas deferens, seminal vesicles, prostate, bulbourethral glands and urethra
+  - **xylem_phloem**: vessel with lignin rings, tracheid, sieve tubes with sieve plates, companion cells and phloem parenchyma; water rises in the xylem and sugar moves down the phloem as the value plays
+- The rules behind them are pure and tested: gland list, follicle stages in order, embryo sac counts, anther wall order, the sperm path, and flow direction.
+- All eight are in the lesson builder's specimen menu. Render sheet: `docs/design/specimens-sprint-23.png`.

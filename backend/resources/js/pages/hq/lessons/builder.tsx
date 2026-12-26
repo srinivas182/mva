@@ -89,6 +89,15 @@ const SPECIMENS: { preset: SpecimenPreset; label: string; value?: number; focalL
     { preset: 'bacterium', label: 'Bacterium (rod, with capsule, pili and flagellum)' },
     { preset: 'bacteriophage', label: 'Bacteriophage (set 0–1: the sheath contracts and injects DNA)', value: 0 },
     { preset: 'hiv', label: 'HIV' },
+    // Sprint 23G: set 3
+    { preset: 'endocrine', label: 'Endocrine glands map' },
+    { preset: 'ovary_section', label: 'Ovary section (set 0–1: a follicle matures, ovulates, becomes the corpus luteum)', value: 0.5 },
+    { preset: 'anther', label: 'Anther TS (four microsporangia, wall layers, pollen)' },
+    { preset: 'ovule', label: 'Anatropous ovule (embryo sac: 7 cells, 8 nuclei)' },
+    { preset: 'flower_ls', label: 'Flower LS' },
+    { preset: 'maize_grain', label: 'Maize grain LS' },
+    { preset: 'male_reproductive', label: 'Male reproductive system' },
+    { preset: 'xylem_phloem', label: 'Xylem and phloem cells (set 0–1: water rises, food moves)', value: 0 },
 ];
 
 /** Sprint 18A: board steps and slide bullets edited as lines "seconds | text". */
