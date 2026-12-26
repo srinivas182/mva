@@ -92,7 +92,24 @@ class Tests
     }
 
     /** Chapters of a blueprint section: the exam's subjects with that name (or an alias). */
+    /**
+     * Sprint 25A: chapters per section are asked many times in one listing (and by the skill
+     * score); kept for 60 seconds in this process. Chapters change only with a syllabus import.
+     */
+    private static array $sectionMemo = [];
+
     public function sectionUnits(Exam $exam, array $section): Collection
+    {
+        $memoKey = $exam->id.'|'.json_encode([$section['subject'], $section['aliases'] ?? [], $this->rawBlueprint($exam)['units_from'] ?? null]);
+        $hit = self::$sectionMemo[$memoKey] ?? null;
+        if ($hit === null || $hit[1] < microtime(true) || app()->runningUnitTests()) {
+            $hit = self::$sectionMemo[$memoKey] = [$this->findSectionUnits($exam, $section), microtime(true) + 60];
+        }
+
+        return $hit[0];
+    }
+
+    private function findSectionUnits(Exam $exam, array $section): Collection
     {
         $names = collect([$section['subject'], ...($section['aliases'] ?? [])])->map(fn ($n) => mb_strtolower($n));
         // Sprint 21B: JEE Advanced draws on the JEE Main chapters (one syllabus, two exams).
