@@ -25,8 +25,9 @@ class EnsureStudent
         if ($need === 'consented' && $student->consent_state !== 'granted') {
             return response()->json(['message' => 'Consent is needed first.', 'code' => 'consent_needed', 'next' => $student->nextStep()], 403);
         }
-        if (! $student->last_seen_at || $student->last_seen_at->lt(now()->subMinutes(5))) {
-            $student->forceFill(['last_seen_at' => now()])->saveQuietly();
+        if (! $student->last_seen_at || $student->last_seen_at->lt(now()->subMinutes(5)) || $student->retention_notice_at) {
+            // Sprint 25C: coming back cancels a pending deletion for inactivity.
+            $student->forceFill(['last_seen_at' => now(), 'retention_notice_at' => null])->saveQuietly();
         }
 
         return $next($request);

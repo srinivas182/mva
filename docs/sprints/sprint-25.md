@@ -73,3 +73,19 @@ From the sprint plan (S25, Scale), with the agreements of 25 Dec 2026:
 - **Accepted, with a review date:** a regular-expression advisory in the SVG parser, which only ever parses MVA's own SVGs.
 - **Recommended before scale (costs money, Srini's decision):** an outside penetration test by a CERT-In empanelled auditor, and a web application firewall at the host.
 - Tests: `Security/RoleAccessTest` (3).
+
+### 25C — DPDP review and fixes (done)
+- **Review** against the DPDP Act 2023 and Rules 2025, duty by duty: `docs/security/dpdp-review.md`. It is an engineering review, and a lawyer should confirm it before launch.
+- **Fixed:**
+  - **Deletion was incomplete:** "Delete my account" reached only 17 of the 71 tables holding student data, so every feature since Sprint 9 was missed. It now finds every table at run time. Records kept for others (content reports, partner money, sponsor reports) lose the link to the student, and payments, invoices and consent evidence stay as the law asks. Tested across every table.
+  - **Notice v3, in English and Kannada:** adds colleges and lecturers, mentors and alumni, wellbeing and counselling, WhatsApp practice, shared tablets and labs, talent-search checks, the student's rights, how long data is kept, the breach promise (Board within 72 hours) and the grievance contact. Students consent again to v3.
+- **New:**
+  - **Me → My data** (`GET /account/data`): account, choices, what the student has done by kind, what is kept by law, and consents. The number is masked.
+  - **Retention** (`mva:retention`, daily): accounts unused for 3 years get a WhatsApp notice and are deleted 48 hours later unless the student signs in, which cancels it. Sign-in codes go after 30 days; the security log is kept at least 1 year and removed after 2.
+  - **Breach runbook:** `docs/security/breach-runbook.md` (first hour, 24 hours, 72 hours, messages in Kannada and English).
+- **For Srini before launch:**
+  - appoint the grievance officer
+  - a lawyer's review of the notice and the parental consent method (phone link, or add DigiLocker age tokens)
+  - data-processing terms with every processor
+  - register two WhatsApp templates
+- Tests: `Identity/AccountDeletionTest` (+1), `Identity/RetentionTest`.

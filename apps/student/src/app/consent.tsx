@@ -69,6 +69,22 @@ export default function Consent() {
             • {line}
           </Lead>
         ))}
+        {notice.rights?.length ? (
+          <>
+            <Label>{t.consent.rights}</Label>
+            {notice.rights.map((line) => (
+              <Lead key={line}>• {line}</Lead>
+            ))}
+          </>
+        ) : null}
+        {notice.retention?.length ? (
+          <>
+            <Label>{t.consent.retention}</Label>
+            {notice.retention.map((line) => (
+              <Lead key={line}>• {line}</Lead>
+            ))}
+          </>
+        ) : null}
         <Lead muted>{notice.contact}</Lead>
       </Card>
       <Field label={t.consent.name} value={name} onChangeText={setName} autoComplete="name" textContentType="name" maxLength={80} />

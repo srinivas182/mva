@@ -79,7 +79,19 @@ export interface PrivacyNotice {
   collected: string[];
   purposes: Record<string, string>;
   promises: string[];
+  /** Sprint 25C (DPDP): the student's rights and how long data is kept. */
+  rights?: string[];
+  retention?: string[];
   contact: string;
+}
+
+/** Sprint 25C (DPDP): what MVA holds about the student. */
+export interface AccountData {
+  account: { phone: string; name: string | null; born: string | null; created: string | null; consent: string };
+  profile: Record<string, string | number | boolean>;
+  records: Record<string, number>;
+  kept_by_law: { payments: number; invoices: number };
+  consents: { given_by: string; status: string; notice_version: string; created_at: string; withdrawn_at: string | null }[];
 }
 
 export type ExamChoice = 'neet' | 'jee' | 'both';
@@ -1528,6 +1540,7 @@ export function createApiClient(
         mode?: DeviceMode;
       }>('GET', '/me'),
     logout: () => call<{ ok: true }>('POST', '/auth/logout'),
+    accountData: () => call<AccountData>('GET', '/account/data'),
     /** Sprint 24D: languages students can choose, and HQ's app words for one (flat "key → text"). */
     languages: () => call<{ languages: { code: string; name: string }[] }>('GET', '/languages'),
     languageStrings: (code: string) => call<{ language: string; strings: Record<string, string> }>('GET', `/languages/${code}`),
