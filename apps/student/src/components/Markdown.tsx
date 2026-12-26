@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { fonts } from '@/lib/theme';
 import { type Inline, parseMarkdown } from '@/lib/markdown';
+import { TermText } from './Terms';
 
 /** Sprint 19A: topic notes in the app (safe Markdown: no HTML, links or images). */
 export function Markdown({ source }: { source: string }) {
@@ -36,7 +37,7 @@ function Parts({ parts }: { parts: Inline[] }) {
     <>
       {parts.map((p, i) => (
         <Text key={i} style={p.bold ? styles.bold : p.code ? styles.code : undefined}>
-          {p.text}
+          {p.code ? p.text : <TermText text={p.text} />}
         </Text>
       ))}
     </>

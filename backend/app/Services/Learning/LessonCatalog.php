@@ -118,6 +118,8 @@ class LessonCatalog
             return [
                 'index' => $i,
                 'narration' => (string) ($s['narration'] ?? ''),
+                // Sprint 24B: the Kannada narration, when it exists, so the lesson can switch mid-scene.
+                'narration_kn' => isset($s['narration_kn']) && trim((string) $s['narration_kn']) !== '' ? (string) $s['narration_kn'] : null,
                 'duration' => $duration,
                 'doc' => $doc,
                 'checkpoint' => $s['checkpoint_question'] ?? null,

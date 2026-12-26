@@ -14,6 +14,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -66,6 +67,19 @@ class PackController extends Controller
             ->when($d['q'] ?? null, fn ($q, $t) => $q->where(fn ($w) => $w->where('term_en', 'like', "%{$t}%")->orWhere('term_kn', 'like', "%{$t}%")))
             ->with('unit:id,title')->orderBy('term_en')->limit(200)->get()
             ->map(fn (GlossaryTerm $g) => $g->only(['id', 'term_en', 'term_kn', 'meaning_en', 'meaning_kn', 'example']) + ['chapter' => $g->unit?->title]);
+
+        return response()->json(['terms' => $terms]);
+    }
+
+    /**
+     * Sprint 24B: every approved glossary word in one small list, so the app can mark them in
+     * questions, notes and lessons for a tap-to-see Kannada meaning. Cached for 10 minutes.
+     */
+    public function terms(): JsonResponse
+    {
+        $terms = Cache::remember('glossary.terms.v1', 600, fn () => GlossaryTerm::query()->where('status', 'approved')
+            ->whereNotNull('term_kn')->orderBy('term_en')->limit(5000)->get(['id', 'term_en', 'term_kn', 'meaning_en', 'meaning_kn'])
+            ->map(fn (GlossaryTerm $g) => $g->only(['id', 'term_en', 'term_kn', 'meaning_en', 'meaning_kn']))->all());
 
         return response()->json(['terms' => $terms]);
     }

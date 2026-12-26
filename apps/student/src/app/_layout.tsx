@@ -13,6 +13,7 @@ import { saveCrash, takeCrashes } from '@/lib/offline';
 import { setDeviceTier, startReporting } from '@/lib/reporting';
 import { listenForTipTaps } from '@/lib/notifications';
 import { SessionProvider } from '@/lib/session';
+import { TermsProvider } from '@/components/Terms';
 
 export default function RootLayout() {
   // If the font cannot load (offline first run), the app carries on with the system font.
@@ -37,13 +38,15 @@ export default function RootLayout() {
       <SessionProvider>
         <StatusBar style="light" />
         <ErrorBoundary>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.background },
-              animation: 'fade',
-            }}
-          />
+          <TermsProvider>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.background },
+                animation: 'fade',
+              }}
+            />
+          </TermsProvider>
         </ErrorBoundary>
       </SessionProvider>
     </SafeAreaProvider>
