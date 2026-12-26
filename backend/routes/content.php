@@ -272,6 +272,9 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     // Sprint 22: admission (certificates, counselling guides, predictor, scholarships).
     Route::get('admission', [AdmissionController::class, 'index'])->name('admission.index');
     Route::post('admission/certificates/{item}', [AdmissionController::class, 'certificate'])->name('admission.certificate');
+    Route::post('admission/events', [AdmissionController::class, 'saveEvent'])->name('admission.events.store');
+    Route::post('admission/events/{event}', [AdmissionController::class, 'saveEvent'])->name('admission.events.update');
+    Route::delete('admission/events/{event}', [AdmissionController::class, 'deleteEvent'])->name('admission.events.destroy');
     Route::get('audit', [AuditController::class, 'index'])->name('audit.index');
     Route::get('team', [TeamController::class, 'index'])->name('team.index');
     Route::post('team', [TeamController::class, 'store'])->name('team.store');

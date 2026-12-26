@@ -4,6 +4,7 @@ use App\Models\Backup;
 use App\Models\Pilot;
 use App\Models\StudentProfile;
 use App\Services\Admission\Certificates;
+use App\Services\Admission\Guides;
 use App\Services\Billing\PlanReminders;
 use App\Services\Billing\Referrals;
 use App\Services\Content\DuplicateDetector;
@@ -212,3 +213,9 @@ Artisan::command('mva:certificate-reminders', function (Certificates $certificat
     $this->info('Certificate reminders sent: '.$certificates->remind());
 })->purpose('Remind Class 12 students and their parents about certificates for college admission');
 Schedule::command('mva:certificate-reminders')->dailyAt('18:10')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 22B: the counselling calendar — the day before a step opens and on its last day.
+Artisan::command('mva:admission-reminders', function (Guides $guides) {
+    $this->info('Counselling reminders sent: '.$guides->remind());
+})->purpose('Remind students the day before a counselling step opens and on its last day');
+Schedule::command('mva:admission-reminders')->dailyAt('07:40')->timezone('Asia/Kolkata')->withoutOverlapping();

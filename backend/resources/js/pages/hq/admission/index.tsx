@@ -3,12 +3,114 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
 type Counts = { not_started: number; applied: number; ready: number; not_needed: number };
 type Item = { key: string; name: string; usual_days: number; link: string | null; counts: Counts };
 type Override = { days?: number; link?: string; off?: boolean };
+type Guide = { key: string; name: string; steps: { key: string; title: string }[] };
+type Event = {
+    id: number;
+    guide: string;
+    step: string;
+    year: number;
+    starts_on: string;
+    ends_on: string | null;
+    note: string | null;
+    source_url: string | null;
+    verified: boolean;
+};
+
+function EventForm({ guides, event, onDone }: { guides: Guide[]; event?: Event; onDone: () => void }) {
+    const form = useForm({
+        guide: event?.guide ?? guides[0]?.key ?? 'kea',
+        step: event?.step ?? guides[0]?.steps[0]?.key ?? '',
+        year: event?.year ?? new Date().getFullYear() + 1,
+        starts_on: event?.starts_on ?? '',
+        ends_on: event?.ends_on ?? '',
+        note: event?.note ?? '',
+        source_url: event?.source_url ?? '',
+        verified: event?.verified ?? true,
+    });
+    const steps = guides.find((g) => g.key === form.data.guide)?.steps ?? [];
+    return (
+        <form
+            className="bg-muted/30 grid gap-3 rounded-lg border p-3 sm:grid-cols-4"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.transform((d) => ({ ...d, ends_on: d.ends_on || null, note: d.note || null, source_url: d.source_url || null }));
+                form.post(event ? `/hq/admission/events/${event.id}` : '/hq/admission/events', { preserveScroll: true, onSuccess: onDone });
+            }}
+        >
+            <div className="grid gap-1">
+                <Label htmlFor="ev-guide">Counselling</Label>
+                <select
+                    id="ev-guide"
+                    className="bg-background h-9 rounded-md border px-2 text-sm"
+                    value={form.data.guide}
+                    onChange={(e) => {
+                        const g = guides.find((x) => x.key === e.target.value);
+                        form.setData({ ...form.data, guide: e.target.value, step: g?.steps[0]?.key ?? '' });
+                    }}
+                >
+                    {guides.map((g) => (
+                        <option key={g.key} value={g.key}>
+                            {g.name}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor="ev-step">Step</Label>
+                <select
+                    id="ev-step"
+                    className="bg-background h-9 rounded-md border px-2 text-sm"
+                    value={form.data.step}
+                    onChange={(e) => form.setData('step', e.target.value)}
+                >
+                    {steps.map((s) => (
+                        <option key={s.key} value={s.key}>
+                            {s.title}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor="ev-year">Season (exam year)</Label>
+                <Input id="ev-year" type="number" value={form.data.year} onChange={(e) => form.setData('year', Number(e.target.value))} />
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor="ev-start">Opens</Label>
+                <Input id="ev-start" type="date" value={form.data.starts_on} onChange={(e) => form.setData('starts_on', e.target.value)} />
+                {form.errors.starts_on ? <p className="text-destructive text-sm">{form.errors.starts_on}</p> : null}
+            </div>
+            <div className="grid gap-1">
+                <Label htmlFor="ev-end">Closes (optional)</Label>
+                <Input id="ev-end" type="date" value={form.data.ends_on} onChange={(e) => form.setData('ends_on', e.target.value)} />
+                {form.errors.ends_on ? <p className="text-destructive text-sm">{form.errors.ends_on}</p> : null}
+            </div>
+            <div className="grid gap-1 sm:col-span-3">
+                <Label htmlFor="ev-note">Note (e.g. fee)</Label>
+                <Input id="ev-note" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />
+            </div>
+            <div className="grid gap-1 sm:col-span-3">
+                <Label htmlFor="ev-src">Official notice (.gov.in, .nic.in or .ac.in)</Label>
+                <Input id="ev-src" value={form.data.source_url} onChange={(e) => form.setData('source_url', e.target.value)} />
+                {form.errors.source_url ? <p className="text-destructive text-sm">{form.errors.source_url}</p> : null}
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={form.data.verified} onChange={(e) => form.setData('verified', e.target.checked)} />
+                Checked against the official notice
+            </label>
+            <div className="sm:col-span-4">
+                <Button type="submit" size="sm" disabled={form.processing}>
+                    Save date
+                </Button>
+            </div>
+        </form>
+    );
+}
 
 function ItemForm({ item, override, onDone }: { item: Item; override?: Override; onDone: () => void }) {
     const form = useForm({ days: override?.days ?? item.usual_days, link: override?.link ?? item.link ?? '', off: override?.off ?? false });
@@ -53,11 +155,17 @@ function ItemForm({ item, override, onDone }: { item: Item; override?: Override;
 export default function Admission({
     certificates,
     overrides,
+    guides,
+    events,
 }: {
     certificates: { students_answered: number; items: Item[] };
     overrides: Record<string, Override>;
+    guides: Guide[];
+    events: Event[];
 }) {
     const [open, setOpen] = useState<string | null>(null);
+    const [editing, setEditing] = useState<number | 'new' | null>(null);
+    const stepTitle = (g: string, s: string) => guides.find((x) => x.key === g)?.steps.find((y) => y.key === s)?.title ?? s;
     return (
         <Page
             title="Admission"
@@ -91,6 +199,52 @@ export default function Admission({
                             {open === i.key ? (
                                 <div className="mt-2">
                                     <ItemForm item={i} override={overrides[i.key]} onDone={() => setOpen(null)} />
+                                </div>
+                            ) : null}
+                        </div>
+                    ))}
+                </div>
+            </Section>
+            <Section
+                title="Counselling dates"
+                description="Students see this season's dates in their guide and calendar, with a reminder the day before a step opens and on its last day. Until this season's are in, last season's show labelled 'last year'. Unchecked dates show 'from news reports; check the official notice'."
+            >
+                <div className="mb-3">
+                    <Button size="sm" onClick={() => setEditing(editing === 'new' ? null : 'new')}>
+                        {editing === 'new' ? 'Close' : 'Add a date'}
+                    </Button>
+                </div>
+                {editing === 'new' ? <EventForm guides={guides} onDone={() => setEditing(null)} /> : null}
+                <div className="mt-2 grid gap-2">
+                    {events.map((e) => (
+                        <div key={e.id} className="rounded-xl border p-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Badge variant="outline">{e.year}</Badge>
+                                <Badge variant="secondary">{e.guide.toUpperCase()}</Badge>
+                                <span className="font-medium">{stepTitle(e.guide, e.step)}</span>
+                                <span className="text-muted-foreground text-sm">
+                                    {e.starts_on}
+                                    {e.ends_on && e.ends_on !== e.starts_on ? ` to ${e.ends_on}` : ''}
+                                </span>
+                                {e.verified ? <Badge>Checked</Badge> : <Badge variant="destructive">Not checked</Badge>}
+                                <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setEditing(editing === e.id ? null : e.id)}>
+                                    {editing === e.id ? 'Close' : 'Edit'}
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => {
+                                        if (window.confirm('Remove this date?'))
+                                            router.delete(`/hq/admission/events/${e.id}`, { preserveScroll: true });
+                                    }}
+                                >
+                                    Remove
+                                </Button>
+                            </div>
+                            {e.note ? <p className="text-muted-foreground mt-1 text-sm">{e.note}</p> : null}
+                            {editing === e.id ? (
+                                <div className="mt-2">
+                                    <EventForm guides={guides} event={e} onDone={() => setEditing(null)} />
                                 </div>
                             ) : null}
                         </div>
