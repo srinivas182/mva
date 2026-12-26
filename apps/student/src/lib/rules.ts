@@ -60,3 +60,19 @@ export function nextTrack(choice: 'neet' | 'jee' | 'both', done: ('neet' | 'jee'
   const tracks: ('neet' | 'jee')[] = choice === 'both' ? ['neet', 'jee'] : [choice];
   return tracks.find((t) => !done.includes(t)) ?? null;
 }
+
+/**
+ * Sprint 23F: how long a shared tablet (5 minutes) or a college lab computer (10 minutes) waits
+ * untouched before it locks or signs out. During a scored test it waits 30 minutes, so a long
+ * think never ends a paper; the test's answers are saved anyway.
+ */
+export function idleLimitMs(mode: 'own' | 'family' | 'lab', pathname: string): number {
+  if (mode === 'own') return Number.POSITIVE_INFINITY;
+  if (/^\/(exam|paper)/.test(pathname)) return 30 * 60_000;
+  return (mode === 'family' ? 5 : 10) * 60_000;
+}
+
+/** Sprint 23F: a 4-digit PIN that is not one of the easy ones. */
+export function goodPin(pin: string): boolean {
+  return /^\d{4}$/.test(pin) && !['0000', '1111', '1234', '4321', '2222', '9999', '1212'].includes(pin);
+}

@@ -148,3 +148,21 @@ From the sprint plan (S23, Scale), with the agreements of 25 Dec 2026:
   - A student who already has a mentor cannot ask, and nobody can ask a mentor whose caseload (5 by default) is full.
 - **Alumni accept or decline** in the mentor portal ("Students asking you to be their mentor"). On accept, the student is assigned in MVA's existing mentor system: cheers, goals, check-ins and screened notes (no phone numbers or links; tested). Mentors see learning, never wellbeing. The student is told either way.
 - Tests: `College/AlumniMentorsTest` (2).
+
+### 23F — Shared-tablet mode and college lab mode (done)
+- **Shared tablet at home** (sign-in → "Shared tablet at home"):
+  - Up to 6 students on one tablet. Each joins once with their mobile code and chooses a 4-digit PIN; easy PINs (1234, 0000…) are refused.
+  - The tablet never counts as anyone's own phone, so joining it never signs a student out of their phone or uses up a phone switch.
+  - "Who is studying?" shows short names only (Asha K.). Tap a name and type the PIN.
+  - Five wrong PINs pause that name for 15 minutes. Ten take the student off the tablet, and they join again with their mobile code.
+  - **Privacy:** the tablet locks after 5 quiet minutes (30 during a scored test, whose answers are saved anyway). When a student switches out, their unsent answers are sent first, then their plan and tests in progress are removed.
+  - **Shared downloads:** downloaded lessons and practice packs stay for the next student, which saves data.
+  - On Me, a student can switch student or take themselves off the tablet.
+- **College lab computer** (sign-in → "College lab computer"):
+  - The student types the college lab code (kept on the computer), their mobile number and their lab PIN.
+  - They set the lab PIN once in their own app (Me → College lab PIN), and only for a college where they are in an active batch. PINs never change on a lab computer.
+  - Lab sign-ins last 3 hours at most and end after 10 quiet minutes. A new lab sign-in ends the student's earlier one. Nothing downloads.
+  - **Wellbeing, Saathi and counselling never open on a lab computer.** The server refuses them and the app hides them.
+  - The college sees its lab code on the Principal report page with "Make a new code" (the old code stops at once), the number of lab computers used and the sign-ins this week.
+- All PINs are stored hashed. Sign-ins, joins and code changes go to the audit log, and the PIN routes are rate-limited.
+- Tests: `Identity/SharedDevicesTest` (2), plus app rules tests for lock times and PINs.

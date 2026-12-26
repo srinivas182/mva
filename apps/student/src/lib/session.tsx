@@ -1,12 +1,15 @@
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
-import { type ApiClient, createApiClient, type StudentProfile } from '@mva/shared';
-import { router } from 'expo-router';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { type ApiClient, createApiClient, type DeviceMode, type StudentProfile } from '@mva/shared';
+import { router, usePathname } from 'expo-router';
 import { apiBaseUrl } from './config';
-import { wipe } from './offline';
+import { wipe, wipePersonal } from './offline';
+import { idleLimitMs } from './rules';
 import { storage } from './storage';
 
 const TOKEN = 'mva.token';
 const PROFILE = 'mva.student';
+const MODE = 'mva.mode'; // Sprint 23F: own phone, shared tablet (family) or college lab
 
 /** The sign-in token lives outside React so the API client can read it at call time. */
 const token: { value: string | null } = { value: null };
@@ -34,8 +37,11 @@ type Session = {
   ready: boolean;
   student: StudentProfile | null;
   api: ApiClient;
-  signedIn: (token: string, student: StudentProfile) => Promise<void>;
+  /** Sprint 23F: own phone, shared tablet at home, or college lab computer. */
+  mode: DeviceMode;
+  signedIn: (token: string, student: StudentProfile, mode?: DeviceMode) => Promise<void>;
   setStudent: (student: StudentProfile) => void;
+  /** Own phone: signs out and removes downloads. Shared tablet: locks back to "Who is studying?". Lab: signs out. */
   signOut: () => Promise<void>;
 };
 
@@ -67,13 +73,17 @@ async function loadStudent(): Promise<StudentProfile | null> {
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [student, setStudent] = useState<StudentProfile | null>(null);
+  const [mode, setMode] = useState<DeviceMode>('own');
+  const lastTouch = useRef(0);
+  const pathname = usePathname();
 
   useEffect(() => {
     let active = true;
-    storage.get(TOKEN).then(async (saved) => {
+    Promise.all([storage.get(TOKEN), storage.get(MODE)]).then(async ([saved, savedMode]) => {
       token.value = saved;
       const s = await loadStudent();
       if (active) {
+        setMode(savedMode === 'family' || savedMode === 'lab' ? savedMode : 'own');
         setStudent(s);
         setReady(true);
       }
@@ -83,35 +93,66 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const signOut = useCallback(async () => {
+    if (mode !== 'own' && token.value) await wipePersonal(api); // their unsent answers go first
+    try {
+      await api.logout();
+    } catch {
+      /* signed out on this device anyway */
+    }
+    token.value = null;
+    await storage.remove(TOKEN);
+    await storage.remove(PROFILE);
+    // Downloaded lessons belong to this account on an own phone; on a shared tablet they stay to save data.
+    if (mode === 'own') await wipe();
+    setStudent(null);
+    if (mode === 'family') router.replace('/shared');
+    if (mode === 'lab') router.replace('/college-lab');
+  }, [mode]);
+
+  // Sprint 23F: shared tablets lock and lab computers sign out when nobody touches them for a while.
+  useEffect(() => {
+    if (mode === 'own' || !student) return;
+    lastTouch.current = Date.now();
+    const timer = setInterval(() => {
+      if (Date.now() - lastTouch.current > idleLimitMs(mode, pathname)) signOut();
+    }, 15_000);
+    return () => clearInterval(timer);
+  }, [mode, student, pathname, signOut]);
+
   const value: Session = {
     ready,
     student,
     api,
+    mode,
     setStudent: (s) => {
       storage.set(PROFILE, JSON.stringify(s)).catch(() => undefined);
       setStudent(s);
     },
-    signedIn: async (t, s) => {
+    signedIn: async (t, s, m = 'own') => {
       token.value = t;
       await storage.set(TOKEN, t);
       await storage.set(PROFILE, JSON.stringify(s));
+      await storage.set(MODE, m);
+      setMode(m);
       setStudent(s);
     },
-    signOut: async () => {
-      try {
-        await api.logout();
-      } catch {
-        /* signed out on this phone anyway */
-      }
-      token.value = null;
-      await storage.remove(TOKEN);
-      await storage.remove(PROFILE);
-      await wipe(); // downloaded lessons belong to this account only
-      setStudent(null);
-    },
+    signOut,
   };
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      <View
+        style={{ flex: 1 }}
+        onStartShouldSetResponderCapture={() => {
+          lastTouch.current = Date.now();
+          return false;
+        }}
+      >
+        {children}
+      </View>
+    </Ctx.Provider>
+  );
 }
 
 export function useSession(): Session {

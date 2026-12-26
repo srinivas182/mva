@@ -368,6 +368,18 @@ export function cachedPlan(): PlanDay | null {
   }
 }
 
+/**
+ * Sprint 23F: on a shared tablet, one student's own things go when they switch out: their unsent
+ * answers are sent first, then today's plan and tests in progress are removed. Downloaded lessons
+ * and practice packs stay for the next student, which saves data.
+ */
+export async function wipePersonal(api: ApiClient): Promise<void> {
+  await flush(api).catch(() => 0);
+  for (const f of root().list()) {
+    if (f instanceof File && (f.name === 'outbox.json' || f.name === 'today.json' || /^test-\d+\.json$/.test(f.name))) f.delete();
+  }
+}
+
 /** Removes everything offline (sign-out on this phone). */
 export async function wipe(): Promise<void> {
   const d = new Directory(Paths.document, 'mva-offline');

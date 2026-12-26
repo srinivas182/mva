@@ -250,5 +250,5 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Weekly points leaderboards (Unacademy) | The bottom is shamed every week | Opt-in effort shout-outs (top 3–5 only), batch challenges, badges | Built (23C) |
 | Coaching ERPs: fee, attendance and rank reports | Principals get no learning report | Principal/HOD dashboard and printable monthly report | Built (23D) |
 | Paid 1:1 mentors (Iconic tier) | Costly; city toppers | Alumni mentors from the same district, checked by HQ, moderated | Built (23E) |
-| One login per device | Shared family phones and lab tablets | Shared-tablet mode with PINs and lab mode | Planned (23F) |
+| One login per device | Shared family phones and lab tablets | Shared-tablet mode with PINs and lab mode | Built (23F) |
 | Static textbook diagrams | Not exact in 3D | Engine visuals set 3 | Planned (23G) |

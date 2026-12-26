@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { ApiError, colors, radius } from '@mva/shared';
@@ -14,6 +14,7 @@ import { fonts } from '@/lib/theme';
 /** Welcome and sign-in, as in the approved mock-up: all ink, the big logo, +91 field, one gold button. */
 export default function SignIn() {
   const { api } = useSession();
+  const shared = useLocalSearchParams<{ shared?: string }>().shared === '1'; // Sprint 23F: adding a student to a shared tablet
   const [phone, setPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -27,7 +28,13 @@ export default function SignIn() {
       const c = await api.requestOtp(digits, await deviceInfo());
       router.push({
         pathname: '/verify',
-        params: { id: String(c.challenge_id), phone: c.phone, channel: c.channel, other: c.other_channel ?? '' },
+        params: {
+          id: String(c.challenge_id),
+          phone: c.phone,
+          channel: c.channel,
+          other: c.other_channel ?? '',
+          ...(shared ? { shared: '1' } : {}),
+        },
       });
     } catch (e) {
       setError(e instanceof ApiError ? (e.field('phone') ?? e.message) : t.common.offline);
@@ -68,6 +75,16 @@ export default function SignIn() {
           {error ? <ErrorText>{error}</ErrorText> : null}
           <Button title={t.signIn.send} onPress={send} busy={busy} disabled={!digits} />
           <Text style={styles.privacy}>{t.signIn.privacyShort}</Text>
+          {shared ? null : (
+            <View style={styles.links}>
+              <Text accessibilityRole="link" style={styles.link} onPress={() => router.push('/shared')}>
+                {t.shared.tabletLink}
+              </Text>
+              <Text accessibilityRole="link" style={styles.link} onPress={() => router.push('/college-lab')}>
+                {t.shared.lab}
+              </Text>
+            </View>
+          )}
         </View>
       }
     >
@@ -104,5 +121,7 @@ const styles = StyleSheet.create({
   prefix: { color: '#8FB3B6', fontFamily: fonts.strong, fontSize: 17 },
   divider: { width: 1, height: 24, backgroundColor: '#23495A' },
   input: { flex: 1, minWidth: 0, color: '#fff', fontFamily: fonts.strong, fontSize: 19, letterSpacing: 1, borderRadius: radius.sm },
+  links: { flexDirection: 'row', justifyContent: 'center', gap: 24 },
+  link: { color: colors.gold, fontFamily: fonts.strong, fontSize: 14, paddingVertical: 6 },
   privacy: { textAlign: 'center', color: '#7F9EA1', fontFamily: fonts.body, fontSize: 13, lineHeight: 20 },
 });

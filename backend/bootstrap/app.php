@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureAccess;
 use App\Http\Middleware\EnsurePartner;
 use App\Http\Middleware\EnsureStudent;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\NotOnLabComputer;
 use App\Http\Middleware\RequireFeature;
 use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Middleware\SecurityHeaders;
@@ -26,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->api(append: [ApiHeaders::class, ThrottleApiWrites::class]);
-        $middleware->alias(['student' => EnsureStudent::class, 'feature' => RequireFeature::class, 'access' => EnsureAccess::class, 'two-factor' => RequireTwoFactor::class, 'audit' => AuditStaffChanges::class, 'partner' => EnsurePartner::class]);
+        $middleware->alias(['student' => EnsureStudent::class, 'feature' => RequireFeature::class, 'access' => EnsureAccess::class, 'two-factor' => RequireTwoFactor::class, 'audit' => AuditStaffChanges::class, 'partner' => EnsurePartner::class, 'own-device' => NotOnLabComputer::class]);
         $middleware->web(append: [
             SecurityHeaders::class,
             HandleInertiaRequests::class,

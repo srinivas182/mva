@@ -153,6 +153,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefi
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'partner'])->prefix('partner/report')->name('partner.report')->controller(PrincipalController::class)->group(function () {
     Route::get('/', 'index');
     Route::get('pdf', 'pdf')->middleware('throttle:20,1')->name('.pdf');
+    Route::post('lab-code', 'labCode')->middleware('throttle:10,1')->name('.lab_code');
 });
 
 // Sprint 10C: the college gives mentors their caseloads; the mentor dashboard.
