@@ -327,6 +327,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('mentors', [MentorController::class, 'store'])->name('mentors.store');
     Route::post('mentors/requests/{mentorRequest}', [MentorController::class, 'assign'])->name('mentors.assign');
     Route::delete('mentors/{user}', [MentorController::class, 'destroy'])->name('mentors.destroy');
+    Route::post('mentors/{user}/alumni', [MentorController::class, 'verifyAlumni'])->name('mentors.alumni'); // Sprint 23E
     // Sprint 10D: study groups moderation.
     Route::get('groups', [GroupController::class, 'index'])->name('groups.index');
     Route::post('groups', [GroupController::class, 'store'])->name('groups.store');

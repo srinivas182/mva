@@ -307,4 +307,8 @@ Route::middleware(['auth:sanctum', 'student:consented'])->prefix('community')->n
     // 23C: your batch this week (challenge, shout-outs, badges).
     Route::get('batch', 'batch')->name('batch');
     Route::put('shoutouts', 'shoutouts')->middleware('throttle:20,1')->name('shoutouts');
+    // 23E: alumni mentors from the same districts.
+    Route::get('alumni', 'alumni')->name('alumni');
+    Route::put('district', 'district')->middleware('throttle:20,1')->name('district');
+    Route::post('alumni/{mentor}', 'askAlumni')->middleware('throttle:10,1')->name('alumni.ask');
 });
