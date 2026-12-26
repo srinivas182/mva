@@ -23,7 +23,7 @@ class LessonVideo extends Model
 
     protected $fillable = [
         'content_item_id', 'kind', 'trap_index', 'title', 'status', 'version', 'sample', 'settings', 'plan', 'output',
-        'costs', 'progress', 'error', 'built_at', 'updated_by',
+        'costs', 'progress', 'error', 'built_at', 'updated_by', 'language',
     ];
 
     protected function casts(): array

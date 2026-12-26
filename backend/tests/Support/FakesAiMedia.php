@@ -174,6 +174,7 @@ trait FakesAiMedia
                     $lines[] = ['text' => $text, 'path' => $path, 'duration' => 2.0, 'characters' => $d['voice']['provider'] === 'offline' ? 0 : mb_strlen($text)];
                 }
                 $this->renderCalls['narrate'] = ($this->renderCalls['narrate'] ?? 0) + 1;
+                $this->renderCalls['voices'][] = $d['voice']['language'] ?? 'en-IN'; // Sprint 24E
 
                 return Http::response(['lines' => $lines, 'offline' => $d['voice']['provider'] === 'offline', 'characters' => array_sum(array_column($lines, 'characters'))]);
             },

@@ -5,7 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { postJson } from '@/lib/post-json';
-import { useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { CheckCircle2, Play, XCircle } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
@@ -28,6 +28,7 @@ type Props = {
     avatar: Connected;
     defaultPresenter: string;
     testLine: string;
+    kannada: Kannada;
 };
 
 const select = 'border-input h-9 w-full rounded-md border bg-transparent px-2 text-sm';
@@ -302,7 +303,38 @@ function AvatarCard({ avatar, defaultPresenter }: { avatar: Connected; defaultPr
     );
 }
 
-export default function MediaSettings({ providers, voiceOptions, voices, avatar, defaultPresenter, testLine }: Props) {
+type Kannada = { on: boolean; voice: string | null; per_minute: number; list_price: boolean; minutes: number; total: number };
+
+/** Sprint 24E: Kannada narration for lesson videos, off until HQ switches it on (it costs money per minute). */
+function KannadaCard({ k }: { k: Kannada }) {
+    const [voice, setVoice] = useState(k.voice ?? '');
+    return (
+        <section className="mt-6 grid gap-3 rounded-xl border p-4 text-sm">
+            <h2 className="text-base font-semibold">Kannada voice for lesson videos</h2>
+            <p>
+                About ₹{k.per_minute} per minute of narration{k.list_price ? ' (list price; enter your invoice rate in HQ → Costs)' : ''}. Lessons
+                with Kannada narration today: about {k.minutes} minutes, so about ₹{k.total} to voice them all once. Rebuilds reuse unchanged scenes.
+            </p>
+            <label className="grid max-w-sm gap-1">
+                <span>Kannada voice</span>
+                <Input value={voice} placeholder="kn-IN-SapnaNeural" onChange={(e) => setVoice(e.target.value)} />
+            </label>
+            <div>
+                <Button
+                    onClick={() => router.post('/hq/media/kannada', { on: !k.on, voice: voice || null }, { preserveScroll: true })}
+                    variant={k.on ? 'outline' : 'default'}
+                >
+                    {k.on ? 'Switch Kannada videos off' : 'Switch Kannada videos on'}
+                </Button>
+            </div>
+            <p className="text-muted-foreground">
+                {k.on ? 'On: "Build Kannada video" works on each lesson.' : 'Off: no Kannada voice is bought until you switch this on.'}
+            </p>
+        </section>
+    );
+}
+
+export default function MediaSettings({ providers, voiceOptions, voices, avatar, defaultPresenter, testLine, kannada }: Props) {
     return (
         <Page
             title="Voice and presenter"
@@ -315,6 +347,7 @@ export default function MediaSettings({ providers, voiceOptions, voices, avatar,
                 ))}
             </div>
             <AvatarCard avatar={avatar} defaultPresenter={defaultPresenter} />
+            <KannadaCard k={kannada} />
         </Page>
     );
 }

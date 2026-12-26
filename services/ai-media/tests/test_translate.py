@@ -15,3 +15,14 @@ def test_placeholders_numbers_and_formulas_must_survive():
 def test_offline_returns_nothing_translated():
     r = translate(Offline(), TranslateRequest(language="te", texts={"a": "Today"}))
     assert r.offline and r.texts == {}
+
+
+def test_kannada_sentences_split_and_voice_language():
+    from app.media import split_sentences
+    from app.media_providers import VoiceRequest
+
+    assert split_sentences("ಬೆಳಕು ಬಾಗುತ್ತದೆ. ಇದನ್ನು ವಕ್ರೀಭವನ ಎನ್ನುತ್ತಾರೆ.") == ["ಬೆಳಕು ಬಾಗುತ್ತದೆ.", "ಇದನ್ನು ವಕ್ರೀಭವನ ಎನ್ನುತ್ತಾರೆ."]
+    assert (
+        VoiceRequest(provider="azure", api_key="k", voice="kn-IN-SapnaNeural", text="ನಮಸ್ತೆ", language="kn-IN").language
+        == "kn-IN"
+    )

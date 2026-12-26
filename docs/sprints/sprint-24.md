@@ -113,3 +113,14 @@ From the sprint plan (S24, Scale), with the agreements of 25 Dec 2026:
 - **The app** lists published languages next to Kannada and English. Choosing one downloads its words, kept on the device for use without signal. HQ's words are laid over the app's own Kannada, so Kannada gaps can be filled without an app release. A word built by code (with numbers or names inserted) keeps its English until a developer writes it.
 - **Publishing rules are unchanged:** drafts carry the same AI note as all content, "Report a problem" works on them, and the CBT keeps NTA's rule that English is final.
 - Tests: `Content/LanguagesTest`; AI service `test_translate.py`; app round-trip and freshness test for the exported words.
+
+### 24E — Kannada AI voice and video lessons for low-end phones (done)
+- **Kannada voice:** the narration service speaks `kn-IN` (Azure Sapna or Gagan neural, or Google `kn-IN` Standard), and sentences split correctly in Kannada, so captions keep exact timings. HQ can pick the Kannada voice in HQ → Media.
+- **A video per language:** "Build Kannada video" on each lesson makes a separate Kannada video from the scenes' Kannada narration. The English opening and closing lines are left out, since videos have no avatars. Unchanged scenes are reused on rebuilds, as before.
+  - A scene without Kannada narration stops the build and says to draft it in HQ → Languages.
+- **Cost gate:** Kannada videos are **off** until HQ switches them on in HQ → Media. The card shows:
+  - the price per minute (about ₹1.17 at the list price, or HQ's invoice rate once entered in HQ → Costs)
+  - the minutes of Kannada narration waiting, and the total cost to voice them once
+  - Every build's characters go into HQ → Costs.
+- **Watching on low-end phones:** a lesson with a live video shows "Watch as a video (uses less data on a weak signal)". It opens the host's player (Bunny or VdoCipher), which steps down to 240p or 360p on a weak signal; the 240–720p ladder is already built with every video. Students in Kannada get the Kannada video when one is live, otherwise the English one.
+- Tests: `Media/LessonVideoTest` (gate, Kannada narration and voice, separate video); AI service Kannada sentence and voice test; app video-page test.
