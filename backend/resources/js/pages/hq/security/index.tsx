@@ -23,6 +23,12 @@ const FIELDS: { key: string; label: string; help: string; kind: 'number' | 'swit
         help: 'Switch on once the Play build with the app check is live, or older app versions cannot sign in.',
         kind: 'switch',
     },
+    {
+        key: 'passkeys_required_hq',
+        label: 'HQ admins must use their passkey',
+        help: 'A passkey cannot be phished. HQ admins who have one can then no longer sign in with password and code.',
+        kind: 'switch',
+    },
     { key: 'ios_unattested', label: 'Allow iPhones without App Attest', help: 'Keep on until the iPhone app ships with App Attest.', kind: 'switch' },
     {
         key: 'ai_daily_inr',

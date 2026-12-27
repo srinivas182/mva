@@ -1,0 +1,1 @@
+# Domains already checked by HQ (one per line). The look-alike workflow ignores these.

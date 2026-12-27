@@ -24,6 +24,12 @@ services in an Indian region. Lessons, videos and 3D models are served by the CD
     `npx eas-cli@latest build --platform android --profile production` and
     `npx eas-cli@latest submit --platform android` (internal track first).
 11. **Web app:** `npx expo export --platform web` and serve `dist/` behind the same security headers as the portals. Its Content-Security-Policy must allow `https://challenges.cloudflare.com` in `script-src` and `frame-src` for the human check (Sprint 26A).
+13. **HQ behind Cloudflare Access (free for up to 50 people):**
+    - Zero Trust → Access → Applications → Self-hosted.
+    - Paths `/hq*`, `/review*`, `/contribute*`, `/partner*`, `/faculty*`, `/mentor*`, `/counsellor*` and `/login`.
+    - Policy: allow only the team's email addresses, signing in with a one-time PIN or Google.
+    - This keeps the staff sign-in page itself hidden from the internet. Leave the student API (`/api/*`), the website, `/pay*` and the signed parent links outside it.
+14. **Anti-phishing:** register the code templates with the wording in `docs/security/anti-phishing.md`. Set SPF, DKIM, DMARC and CAA. Set the `MVA_DOMAIN` variable for the look-alike domain watch.
 12. **Security (Sprint 26):** connect Cloudflare Turnstile and Google Play Integrity in HQ → Integrations (both free). Once the Play build with the app check is live, switch "Require the genuine Android app" on in HQ → Security.
 
 ## 2. Every release

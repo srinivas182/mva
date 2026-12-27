@@ -42,7 +42,7 @@ class Messenger
     {
         $i = $this->integration($channel);
         if (! $i) {
-            $this->devLog($phone, "MVA sign-in code {$code}", $channel, $code);
+            $this->devLog($phone, "{$code} is your MVA sign-in code. MVA never asks for this code: do not share it with anyone. Valid 5 minutes.", $channel, $code); // Sprint 26B: the same words as the registered templates
 
             return;
         }
