@@ -5,6 +5,7 @@ namespace App\Services\Ops;
 use App\Models\Backup;
 use App\Models\Issue;
 use App\Models\SecurityEvent;
+use App\Services\Security\MalwareScanner;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -22,8 +23,21 @@ class Health
     public function checks(): array
     {
         return [
-            $this->scheduler(), $this->queue(), $this->aiService(), $this->disk(), $this->backup(), $this->issues(), $this->security(),
+            $this->scheduler(), $this->queue(), $this->aiService(), $this->disk(), $this->backup(), $this->issues(), $this->security(), $this->scanner(),
         ];
+    }
+
+    /** Sprint 26C: the upload malware scanner. */
+    private function scanner(): array
+    {
+        $s = app(MalwareScanner::class);
+        if (! $s->enabled()) {
+            return $this->row('scanner', 'Upload scanner', 'warn', 'Not switched on (CLAMAV_ENABLED). Uploads are checked for type and size only.');
+        }
+
+        return $s->ping()
+            ? $this->row('scanner', 'Upload scanner', 'ok', 'ClamAV is answering; every upload is scanned.')
+            : $this->row('scanner', 'Upload scanner', 'down', 'ClamAV is not answering, so uploads are paused. Check the clamav container.');
     }
 
     /** Sprint 26A: security alerts in the last day. */

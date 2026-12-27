@@ -35,6 +35,7 @@ Status: ✅ done · 🟡 partly, with what is left · ⏳ planned (sprint)
 | Output escaped; no raw HTML from users | ✅ Blade escapes; page builder text is plain; links limited to https, paths, mailto and tel | `Site/Blocks` |
 | SVG illustrations cleaned | ✅ only drawing elements; no scripts, handlers, links, external references or entities | `Site/Svg` |
 | Uploads: type, size and random names; private where personal | ✅ question photos private; website pictures public with random names | `AskMayura`, `SiteBuilderController` |
+| Uploads scanned for malware (Sprint 26C) | ✅ ClamAV scan of every upload before any controller; infected refused, scanner down means wait (fail closed) | `ScanUploads`, `MalwareScanner` |
 | Database queries parameterised | ✅ Eloquent and the query builder only | — |
 
 ## Payments and money (ASVS V11)
@@ -46,6 +47,7 @@ Status: ✅ done · 🟡 partly, with what is left · ⏳ planned (sprint)
 | Partner payout details encrypted | ✅ PAN, bank account and UPI ID encrypted; shown masked to the partner; cheque images on the private disk, HQ only | `Partner` model, `Kyc` |
 | Partner sign-ins | ✅ same two-step sign-in as staff; owner and staff roles (staff never see money); partner terms accepted per version | `EnsurePartner`, gates `partner`, `partner-money` |
 | Partner payouts | ✅ bank check (penny drop) or HQ document check before any payout; two HQ approvals above ₹1 lakh; RazorpayX webhooks HMAC-checked; idempotent payout references | `Payouts`, `RazorpayX` |
+| Payout details changed (Sprint 26C) | ✅ 48-hour wait, WhatsApp and email to the partner, HQ alert; checked again when paying | `Kyc`, `Payouts::holdReason` |
 | Misuse | ✅ nightly checks; automatic earnings holds only for clear cases; never cuts off students; every action in the audit log | `Misuse` |
 | Website payment links | ✅ signed, 7 days, for one student only; first name only on the page | `PayPlansController` |
 

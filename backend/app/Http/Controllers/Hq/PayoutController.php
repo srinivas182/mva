@@ -150,7 +150,7 @@ class PayoutController extends Controller
             'second_approver_above_inr' => ['required', 'integer', 'between:0,100000000'], 'no_pan_tds_pct' => ['required', 'numeric', 'between:0,40'],
             'gst_pct' => ['required', 'integer', 'between:0,28'],
         ]);
-        AppSetting::put('payouts.settings', $d);
+        AppSetting::put('payouts.settings', $d + (array) AppSetting::get('payouts.settings', [])); // Sprint 26C: keeps the safety wait set in HQ → Security
 
         return back()->with('success', 'Payout settings saved. TDS rate and threshold are under Referrals and partners.');
     }

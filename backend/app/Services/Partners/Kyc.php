@@ -6,7 +6,10 @@ use App\Models\AuditLog;
 use App\Models\Partner;
 use App\Models\User;
 use App\Services\Billing\RazorpayX;
+use App\Services\Messaging\Messenger;
+use App\Services\Security\SecurityEvents;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
@@ -34,6 +37,9 @@ class Kyc
             'ifsc' => $d['type'] === 'bank' ? strtoupper((string) $d['ifsc']) : null,
             'upi' => $d['type'] === 'upi' ? strtolower(trim((string) $d['upi'])) : null,
         ];
+        // Sprint 26C: a change to where the money goes (not the first details) starts a safety wait.
+        $before = (array) $partner->payout;
+        $changed = $before !== [] && array_intersect_key($before, array_flip(['pan', 'bank_account', 'ifsc', 'upi'])) != array_intersect_key($payout, array_flip(['pan', 'bank_account', 'ifsc', 'upi']));
         $doc = $partner->kyc_document;
         if ($document) {
             if ($doc) {
@@ -44,13 +50,44 @@ class Kyc
         $partner->update([
             'payout' => $payout, 'kyc_status' => 'submitted', 'kyc_submitted_at' => now(), 'kyc_verified_at' => null, 'kyc_verified_by' => null,
             'kyc_method' => null, 'kyc_note' => null, 'kyc_name_match' => null, 'kyc_validation_id' => null, 'kyc_fund_account_id' => null, 'kyc_document' => $doc,
-        ]);
+        ] + ($changed ? ['payout_changed_at' => now()] : []));
+        if ($changed) {
+            $this->tellPartner($partner, $payout, $by);
+        }
         AuditLog::record('partner.kyc_submitted', $partner, ['type' => $payout['type'], 'gst_registered' => (bool) $payout['gstin']], 'user', $by->id);
         if ($this->x->connected()) {
             $this->startCheck($partner);
         }
 
         return $partner->fresh();
+    }
+
+    /**
+     * Sprint 26C: payout details changed. The partner's owners hear about it by WhatsApp and email
+     * (so a thief who changed them is noticed), HQ is alerted, and payouts wait for the hold window.
+     */
+    private function tellPartner(Partner $partner, array $payout, User $by): void
+    {
+        $hours = (int) Payouts::settings()['payout_hold_hours'];
+        $where = $payout['type'] === 'upi' ? 'UPI ID ending '.mb_substr((string) $payout['upi'], -6) : 'bank account ending '.mb_substr((string) $payout['bank_account'], -4);
+        app(SecurityEvents::class)->record('payout.bank_changed', 'alert', request()?->ip(), $partner->name, ['partner_id' => $partner->id, 'by' => $by->email, 'to' => $where]);
+        $text = "The payout details for {$partner->name} on Mayura Virtual Academy were changed to the {$where} by {$by->name}. "
+            ."For your safety, payouts wait {$hours} hours after any change. If you did not make this change, reply to this message or write to HQ straight away.";
+        if ($partner->phone) {
+            try {
+                app(Messenger::class)->whatsappTemplate($partner->phone, 'template_payout_changed', 'mva_payout_details_changed', [$partner->name, $where, (string) $hours], 'payout_changed', 'partner');
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
+        $emails = $partner->users()->whereNotNull('email')->pluck('email')->push($partner->email)->filter()->unique();
+        foreach ($emails as $email) {
+            try {
+                Mail::raw("Hello,\n\n{$text}\n\nMayura Virtual Academy", fn ($m) => $m->to($email)->subject('Your MVA payout details were changed'));
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
     }
 
     /** Starts the bank check (RazorpayX). The result arrives by webhook or when HQ presses "Check again". */

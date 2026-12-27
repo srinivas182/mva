@@ -20,6 +20,9 @@ People pretend to be MVA to steal accounts (by asking for the sign-in code) and 
 
 Register the template ID in HQ → Integrations → SMS.
 
+**WhatsApp (Meta), utility template `mva_payout_details_changed` (Sprint 26C):**
+> The payout details for {{1}} on Mayura Virtual Academy were changed to the {{2}}. For your safety, payouts wait {{3}} hours after any change. If you did not make this change, reply to this message or write to HQ straight away.
+
 **WhatsApp business profile:**
 - apply for the verified business badge (Meta Verified for Business) once the number is live
 - set the display name to "Mayura Virtual Academy", with a description that links to `/stay-safe`

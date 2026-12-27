@@ -9,6 +9,7 @@ use App\Models\Partner;
 use App\Models\PartnerLedger;
 use App\Models\PayoutItem;
 use App\Models\PayoutRun;
+use App\Models\SecurityEvent;
 use App\Models\User;
 use App\Services\Billing\Referrals;
 use App\Services\Partners\Kyc;
@@ -218,5 +219,42 @@ class PayoutsTest extends TestCase
         $payouts->holdPartner($this->partner->fresh(), 'Same bank account as another partner', $hq);
         $this->assertSame('held', $run2->items()->sole()->status);
         $this->assertStringContainsString('Same bank account', $payouts->holdReason($this->partner->fresh()));
+    }
+
+    /** Sprint 26C: changing where the money goes starts a 48-hour wait, tells the partner and HQ, and is checked again at paying time. */
+    public function test_changed_bank_details_wait_48_hours_and_an_approved_run_does_not_pay_the_new_account(): void
+    {
+        $this->connectX();
+        $kyc = app(Kyc::class);
+        $kyc->submit($this->partner, $this->kyc(), null, $this->owner); // first details: no wait
+        $this->assertNull($this->partner->fresh()->payout_changed_at);
+        $this->partner->update(['kyc_status' => 'verified', 'kyc_fund_account_id' => 'fa_9']);
+        $this->earn($this->partner, 5000);
+        $this->travel(2)->days();
+        $payouts = app(Payouts::class);
+        $run = $payouts->createRun();
+        $hq = User::factory()->hqAdmin()->create(['email' => 'hq@mva.test']);
+        $payouts->approve($run, $hq);
+
+        // After HQ approved the run, someone changes the account (the bank check even passes at once).
+        $this->bankName = 'SRI VIDYA EDUCATIONAL TRUST';
+        $kyc->submit($this->partner->fresh(), $this->kyc(['bank_account' => '99990000111122', 'ifsc' => 'ICIC0004321']), null, $this->owner);
+        $partner = $this->partner->fresh();
+        $this->assertNotNull($partner->payout_changed_at);
+        $this->assertTrue(SecurityEvent::where('type', 'payout.bank_changed')->where('severity', 'alert')->exists());
+        $mails = collect(app('mailer')->getSymfonyTransport()->messages())->map(fn ($m) => $m->getOriginalMessage()->getSubject());
+        $this->assertContains('Your MVA payout details were changed', $mails->all());
+
+        $this->assertSame(0, $payouts->payThroughRazorpayX($run->fresh()));
+        $item = PayoutItem::query()->sole();
+        $this->assertSame('held', $item->status);
+        $this->assertStringContainsString('safety wait', (string) $item->hold_reason);
+        $this->assertEmpty(array_filter($this->x, fn ($x) => isset($x['mode'])), 'nothing was paid');
+
+        $partner->update(['kyc_status' => 'verified']);
+        $this->travel(47)->hours();
+        $this->assertStringContainsString('safety wait', (string) $payouts->holdReason($partner->fresh()));
+        $this->travel(2)->hours();
+        $this->assertNull($payouts->holdReason($partner->fresh()));
     }
 }
