@@ -8,7 +8,7 @@ use App\Models\TestAttempt;
 use App\Models\UsageEvent;
 use App\Services\Costs\Rates;
 use App\Services\Identity\Phone;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 /**
  * Sprint 26D: guardrails around the AI teachers (Ask Mayura and the lesson teachers), on MVA's side,
@@ -49,21 +49,27 @@ class AiGuard
     public function beforeAsk(Student $student, string $question): string
     {
         if ($this->inScoredTest($student)) {
-            throw ValidationException::withMessages(['question' => 'Ask Mayura is paused while your test is running, as in the real exam. It is back as soon as you submit.']);
+            throw self::note('Ask Mayura is paused while your test is running, as in the real exam. It is back as soon as you submit.');
         }
         $cap = self::dailyCapInr();
         if ($cap > 0 && $this->spentToday($student) >= $cap) {
             $this->events->record('ai.spend_cap', 'info', null, Phone::mask((string) $student->phone), ['cap_inr' => $cap]);
-            throw ValidationException::withMessages(['question' => "You have used today's Ask Mayura time. It is back tomorrow morning. Until then, the topic notes and Solve with me cover this."]);
+            throw self::note("You have used today's Ask Mayura time. It is back tomorrow morning. Until then, the topic notes and Solve with me cover this.");
         }
         foreach (self::INJECTION as $re) {
             if (preg_match($re, $question)) {
                 $this->events->record('ai.blocked', 'warn', request()?->ip(), Phone::mask((string) $student->phone), ['rule' => 'instructions', 'sample' => mb_substr($question, 0, 80)]);
-                throw ValidationException::withMessages(['question' => 'Mayura answers questions about your subjects and how to study. Ask about a topic, or a problem you are stuck on.']);
+                throw self::note('Mayura answers questions about your subjects and how to study. Ask about a topic, or a problem you are stuck on.');
             }
         }
 
         return self::redact($question);
+    }
+
+    /** A guardrail reply: shown to the student as a calm note, not an error (code "ai_guardrail"). */
+    private static function note(string $message): HttpResponseException
+    {
+        return new HttpResponseException(response()->json(['message' => $message, 'code' => 'ai_guardrail', 'errors' => ['question' => [$message]]], 422));
     }
 
     /** Personal details never go to the AI provider. */

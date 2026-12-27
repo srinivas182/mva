@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
-/** Sprint 26B: "Sign in with a passkey" on the staff sign-in page. */
+/** Sprint 26B: "Log in with a passkey" on the staff sign-in page. */
 class PasskeyLoginController extends Controller
 {
     public function options(Request $request, Passkeys $passkeys): JsonResponse

@@ -34,6 +34,9 @@ class SecurityEvents
         'ai.spend_cap' => 'Student reached the daily AI limit',
     ];
 
+    /** Events that mean a request was refused (for "Requests blocked" on HQ → Security). */
+    public const BLOCKS = ['otp.ip_limit', 'otp.national_hard', 'otp.bot_failed', 'otp.integrity_failed', 'staff.locked', 'form.bot_failed', 'upload.infected', 'ai.blocked'];
+
     public function record(string $type, string $severity = 'info', ?string $ip = null, ?string $subject = null, array $detail = []): SecurityEvent
     {
         $event = SecurityEvent::create(['type' => $type, 'severity' => $severity, 'ip' => $ip, 'subject' => $subject, 'detail' => $detail ?: null]);

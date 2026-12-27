@@ -27,6 +27,7 @@ export default function AskMayura() {
   const [photo, setPhoto] = useState<QuestionPhoto | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null); // Sprint 26D: a guardrail reply is a calm note, not an error
   const voice = useVoice((text) => {
     setQuestion(text);
     setSpoken(true);
@@ -79,7 +80,8 @@ export default function AskMayura() {
       setPhoto(null);
       setSpoken(false);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : T.offline);
+      if (e instanceof ApiError && e.code === 'ai_guardrail') setNote(e.message);
+      else setError(e instanceof ApiError ? e.message : T.offline);
     } finally {
       setBusy(false);
     }
@@ -160,6 +162,7 @@ export default function AskMayura() {
         </View>
         {voiceMessage ? <Lead muted>{voiceMessage}</Lead> : null}
         {error ? <ErrorText>{error}</ErrorText> : null}
+        {note ? <Lead muted>{note}</Lead> : null}
         <Button title={busy ? T.thinking : T.send} onPress={send} busy={busy} disabled={!canSend} />
       </Card>
 

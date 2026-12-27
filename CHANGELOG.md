@@ -2,6 +2,12 @@
 
 All notable changes to Mayura Virtual Academy. Each sprint's full review is in `docs/sprints/`.
 
+## Unreleased — Sprint 26, security hardening (27 December 2026)
+- OTP pumping limits, Cloudflare Turnstile and Google Play Integrity; staff lockout and new-browser alerts; HQ → Security.
+- Passkeys for staff; anti-phishing (code wording, Stay safe card, screen, page and tip, email-domain guide, look-alike domain watch).
+- ClamAV scan of every upload; 48-hour payout safety wait, re-checked at paying time.
+- Non-root read-only production image with `pg_dump` 17; encrypted off-site immutable backups; gitleaks and Semgrep in CI; AI guardrails.
+
 ## 1.0.0 — 27 December 2026
 
 First complete release: student app (Android, iOS, web), HQ, college, partner, mentor, counsellor and parent portals, the AI media service and the scene engine, built over 26 sprints. Content in the app is clearly marked demo content until experts review the whole journey (see `docs/release/runbook.md`).

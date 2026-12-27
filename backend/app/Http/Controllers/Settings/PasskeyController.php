@@ -41,7 +41,7 @@ class PasskeyController extends Controller
         $key = $passkeys->register($request, $request->user(), $d, (string) ($d['name'] ?? ''));
         AuditLog::record('user.passkey_added', $request->user(), ['name' => $key->name], 'user', $request->user()->id);
 
-        return back()->with('success', "Passkey \"{$key->name}\" added. Next time, choose \"Sign in with a passkey\".");
+        return back()->with('success', "Passkey \"{$key->name}\" added. Next time, choose \"Log in with a passkey\".");
     }
 
     public function destroy(Request $request, StaffPasskey $passkey): RedirectResponse

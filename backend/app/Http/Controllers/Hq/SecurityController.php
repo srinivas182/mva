@@ -34,7 +34,7 @@ class SecurityController extends Controller
             'counts' => [
                 'codes_24h' => (int) OtpChallenge::query()->where('created_at', '>=', now()->subDay())->sum('sends'),
                 'alerts_24h' => SecurityEvent::query()->where('severity', 'alert')->where('created_at', '>=', now()->subDay())->count(),
-                'blocked_24h' => SecurityEvent::query()->whereIn('severity', ['warn', 'alert'])->where('created_at', '>=', now()->subDay())->count(),
+                'blocked_24h' => SecurityEvent::query()->whereIn('type', SecurityEvents::BLOCKS)->where('created_at', '>=', now()->subDay())->count(),
             ],
             'events' => $events,
             'types' => SecurityEvents::TITLES,
