@@ -23,7 +23,8 @@ services in an Indian region. Lessons, videos and 3D models are served by the CD
 10. **Student app:** set `apiBaseUrl` for production, then
     `npx eas-cli@latest build --platform android --profile production` and
     `npx eas-cli@latest submit --platform android` (internal track first).
-11. **Web app:** `npx expo export --platform web` and serve `dist/` behind the same security headers as the portals.
+11. **Web app:** `npx expo export --platform web` and serve `dist/` behind the same security headers as the portals. Its Content-Security-Policy must allow `https://challenges.cloudflare.com` in `script-src` and `frame-src` for the human check (Sprint 26A).
+12. **Security (Sprint 26):** connect Cloudflare Turnstile and Google Play Integrity in HQ → Integrations (both free). Once the Play build with the app check is live, switch "Require the genuine Android app" on in HQ → Security.
 
 ## 2. Every release
 1. All sub-sprints merged with CI green.

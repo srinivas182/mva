@@ -46,6 +46,7 @@ Route::get('languages/{code}', [LanguageController::class, 'strings'])->middlewa
 
 // Sign-in by mobile OTP (WhatsApp first, SMS backup). Limits per IP on top of per-number limits.
 Route::prefix('auth')->name('api.auth.')->middleware('throttle:auth')->group(function () {
+    Route::get('security-config', [AuthController::class, 'securityConfig'])->name('security_config'); // Sprint 26A
     Route::post('otp', [AuthController::class, 'requestOtp'])->name('otp');
     Route::post('otp/{challenge}/resend', [AuthController::class, 'resend'])->name('resend');
     Route::post('verify', [AuthController::class, 'verify'])->name('verify');

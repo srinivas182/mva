@@ -4,6 +4,7 @@ namespace App\Services\Ops;
 
 use App\Models\Backup;
 use App\Models\Issue;
+use App\Models\SecurityEvent;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -21,8 +22,21 @@ class Health
     public function checks(): array
     {
         return [
-            $this->scheduler(), $this->queue(), $this->aiService(), $this->disk(), $this->backup(), $this->issues(),
+            $this->scheduler(), $this->queue(), $this->aiService(), $this->disk(), $this->backup(), $this->issues(), $this->security(),
         ];
+    }
+
+    /** Sprint 26A: security alerts in the last day. */
+    private function security(): array
+    {
+        if (! Schema::hasTable('security_events')) {
+            return $this->row('security', 'Security', 'ok', 'No alerts.');
+        }
+        $n = SecurityEvent::query()->where('severity', 'alert')->where('created_at', '>=', now()->subDay())->count();
+
+        return $n === 0
+            ? $this->row('security', 'Security', 'ok', 'No alerts in the last 24 hours.')
+            : $this->row('security', 'Security', 'warn', "{$n} security alert".($n === 1 ? '' : 's').' in the last 24 hours. See HQ → Security.');
     }
 
     private function row(string $key, string $title, string $state, string $message): array

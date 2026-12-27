@@ -1,14 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { ApiError, colors, radius } from '@mva/shared';
+import { ApiError, colors, radius, type SecurityConfig } from '@mva/shared';
 import { LogoMark } from '@/components/brand';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { TurnstileBox } from '@/components/TurnstileBox';
 import { WelcomeCarousel } from '@/components/WelcomeCarousel';
 import { Button, ErrorText, Page } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { deviceInfo } from '@/lib/device';
 import { normalisePhone } from '@/lib/rules';
+import { signInProof } from '@/lib/signInProof';
 import { useSession } from '@/lib/session';
 import { fonts } from '@/lib/theme';
 
@@ -20,13 +22,25 @@ export default function SignIn() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const digits = normalisePhone(phone);
+  // Sprint 26A: the human check (web) and the genuine-app check (Android) before a code is sent.
+  const [security, setSecurity] = useState<SecurityConfig | null>(null);
+  const [botToken, setBotToken] = useState('');
+  const [check, setCheck] = useState(0);
+  useEffect(() => {
+    api
+      .securityConfig()
+      .then(setSecurity)
+      .catch(() => setSecurity(null));
+  }, [api]);
 
   async function send() {
     if (!digits) return setError(t.signIn.phoneInvalid);
     setBusy(true);
     setError(null);
     try {
-      const c = await api.requestOtp(digits, await deviceInfo());
+      const device = await deviceInfo();
+      const proof = { ...(await signInProof(security, digits, device.uid)), ...(botToken ? { botToken } : {}) };
+      const c = await api.requestOtp(digits, device, undefined, proof);
       router.push({
         pathname: '/verify',
         params: {
@@ -41,6 +55,8 @@ export default function SignIn() {
       setError(e instanceof ApiError ? (e.field('phone') ?? e.message) : t.common.offline);
     } finally {
       setBusy(false);
+      setBotToken(''); // a check token works once
+      setCheck((n) => n + 1);
     }
   }
 
@@ -74,6 +90,7 @@ export default function SignIn() {
             />
           </View>
           {error ? <ErrorText>{error}</ErrorText> : null}
+          <TurnstileBox key={check} siteKey={security?.turnstile_site_key ?? null} onToken={setBotToken} />
           <Button title={t.signIn.send} onPress={send} busy={busy} disabled={!digits} />
           <Text style={styles.privacy}>{t.signIn.privacyShort}</Text>
           {shared ? null : (

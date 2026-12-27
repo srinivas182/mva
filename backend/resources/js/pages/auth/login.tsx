@@ -1,6 +1,7 @@
+import { Turnstile } from '@/components/turnstile';
 import { Head, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { FormEventHandler, useState } from 'react';
 
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
@@ -14,6 +15,7 @@ type LoginForm = {
     email: string;
     password: string;
     remember: boolean;
+    'cf-turnstile-response': string;
 };
 
 interface LoginProps {
@@ -26,12 +28,17 @@ export default function Login({ status, canResetPassword }: LoginProps) {
         email: '',
         password: '',
         remember: false,
+        'cf-turnstile-response': '',
     });
+    const [check, setCheck] = useState(0); // Sprint 26A: a Turnstile token works once, so the check restarts after each try
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
         post(route('login'), {
-            onFinish: () => reset('password'),
+            onFinish: () => {
+                reset('password', 'cf-turnstile-response');
+                setCheck((n) => n + 1);
+            },
         });
     };
 
@@ -83,6 +90,8 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                         <Checkbox id="remember" name="remember" tabIndex={3} />
                         <Label htmlFor="remember">Remember me</Label>
                     </div>
+
+                    <Turnstile key={check} onToken={(t) => setData('cf-turnstile-response', t)} />
 
                     <Button type="submit" className="mt-4 w-full" tabIndex={4} disabled={processing}>
                         {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}

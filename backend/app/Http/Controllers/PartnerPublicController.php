@@ -10,6 +10,7 @@ use App\Models\Seat;
 use App\Services\Billing\Referrals;
 use App\Services\College\Batches;
 use App\Services\Partners\Partners;
+use App\Services\Security\BotCheck;
 use App\Services\Site\Pages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,7 @@ class PartnerPublicController extends Controller
         if ($request->filled('website')) {
             return back()->with('applied', true); // a bot filled the hidden field
         }
+        app(BotCheck::class)->form($request, 'organisation'); // Sprint 26A
         $d = $request->validate([
             'organisation' => ['required', 'string', 'max:160'], 'kind' => ['required', Rule::in(array_keys(Partner::KINDS))],
             'contact_name' => ['required', 'string', 'max:120'], 'phone' => ['required', 'regex:/^(\+91)?[6-9][0-9]{9}$/'],

@@ -30,6 +30,7 @@ use App\Http\Controllers\Hq\PlannerController;
 use App\Http\Controllers\Hq\PromiseController;
 use App\Http\Controllers\Hq\ReferralController as HqReferralController;
 use App\Http\Controllers\Hq\ReportController;
+use App\Http\Controllers\Hq\SecurityController;
 use App\Http\Controllers\Hq\SiteBuilderController;
 use App\Http\Controllers\Hq\SponsorController;
 use App\Http\Controllers\Hq\StudentController;
@@ -235,6 +236,8 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::put('glossary/{term}', [GlossaryController::class, 'update'])->name('glossary.update');
     Route::delete('glossary/{term}', [GlossaryController::class, 'destroy'])->name('glossary.destroy');
     // Sprint 24D: languages HQ adds, AI drafts, word editing and publishing.
+    Route::get('security', [SecurityController::class, 'index'])->name('security.index'); // Sprint 26
+    Route::post('security', [SecurityController::class, 'save'])->name('security.save');
     Route::get('languages', [LanguageController::class, 'index'])->name('languages.index');
     Route::post('languages', [LanguageController::class, 'store'])->name('languages.store');
     Route::post('languages/{code}/publish', [LanguageController::class, 'publish'])->name('languages.publish');

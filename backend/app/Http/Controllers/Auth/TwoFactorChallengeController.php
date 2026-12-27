@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Services\Security\StaffSignIns;
 use App\Services\Security\TwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,6 +40,7 @@ class TwoFactorChallengeController extends Controller
         $request->session()->regenerate();
         $request->session()->put('two_factor.passed', true);
         AuditLog::record('user.signed_in', $user, ['two_factor' => true], 'user', $user->id);
+        app(StaffSignIns::class)->succeeded($user, $request); // Sprint 26A: new-device alert
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
