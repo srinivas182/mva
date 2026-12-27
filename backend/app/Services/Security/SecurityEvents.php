@@ -30,6 +30,7 @@ class SecurityEvents
         'upload.scanner_down' => 'Upload scanner not answering',
         'payout.bank_changed' => 'Partner payout details changed: payouts held 48 hours',
         'ai.blocked' => 'Ask Mayura message blocked',
+        'backup.offsite_failed' => 'Off-site backup copy failed',
         'ai.spend_cap' => 'Student reached the daily AI limit',
     ];
 

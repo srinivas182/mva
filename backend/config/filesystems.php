@@ -17,6 +17,10 @@ return [
 
     // Sprint 15A: where MVA's own database backups go (in production an S3 disk in an Indian region).
     'backup_disk' => env('BACKUP_DISK', 'local'),
+    // Sprint 26D: backups are encrypted with their own key, and copied to an off-site disk that
+    // cannot delete or change them (an S3 bucket with Object Lock in a separate account).
+    'backup_key' => env('BACKUP_KEY'),
+    'backup_offsite_disk' => env('BACKUP_OFFSITE_DISK'),
 
     /*
     |--------------------------------------------------------------------------
@@ -66,6 +70,19 @@ return [
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
+        ],
+
+        // Sprint 26D: off-site backup copies. A bucket in a SEPARATE account with Object Lock
+        // (compliance mode, e.g. 35 days) and a key that can only write: this server cannot delete them.
+        'offsite' => [
+            'driver' => 's3',
+            'key' => env('OFFSITE_ACCESS_KEY_ID'),
+            'secret' => env('OFFSITE_SECRET_ACCESS_KEY'),
+            'region' => env('OFFSITE_REGION', 'ap-south-1'),
+            'bucket' => env('OFFSITE_BUCKET'),
+            'endpoint' => env('OFFSITE_ENDPOINT'),
+            'use_path_style_endpoint' => env('OFFSITE_PATH_STYLE', false),
+            'throw' => true,
         ],
 
     ],

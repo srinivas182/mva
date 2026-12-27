@@ -57,7 +57,10 @@ Status: ✅ done · 🟡 partly, with what is left · ⏳ planned (sprint)
 | Outside-service keys entered in HQ, encrypted, never shown again, never in chat or Git | ✅ | `Integration` model |
 | HTTPS everywhere; HSTS once served over HTTPS | ✅ (deployment: TLS at the load balancer) | `SecurityHeaders`, `ApiHeaders` |
 | Personal API responses never cached | ✅ `no-store` for signed-in API calls | `ApiHeaders` |
-| Backups encrypted, with a restore test | ⏳ at deployment | — |
+| Backups encrypted, with a restore test | ✅ Sprint 26D: own key (XChaCha20-Poly1305), off-site copy with Object Lock, the weekly drill decrypts | `Backups`, `BackupCrypto` |
+| Server hardening | ✅ Sprint 26D: non-root, read-only file system, no capabilities, no-new-privileges, no composer in the image; checked in CI | `Dockerfile.prod`, `docker-compose.prod.yml` |
+| Secrets and insecure code in CI | ✅ Sprint 26D: gitleaks (whole history) and Semgrep (`.semgrep/mva.yml`) | CI `code-scan` |
+| AI guardrails (OWASP LLM Top 10) | ✅ Sprint 26D: instruction-override refused, personal data removed, links filtered, no help in scored tests, daily spend cap | `AiGuard` |
 
 ## Browser protections (ASVS V14)
 | Requirement | Status | Where |

@@ -13,7 +13,13 @@ x-backend: &backend
     APP_VERSION: ${MVA_VERSION:-1.0.0}
     CLAMAV_ENABLED: "true" # Sprint 26C: every upload is scanned before it is stored
     CLAMAV_HOST: clamav
-  volumes: [media:/srv/media]
+  # Sprint 26D: private uploads and logs persist in app-storage (before, they lived in the container
+  # and would have been lost on redeploy). The rest of the file system is read-only.
+  volumes: [media:/srv/media, app-storage:/app/storage]
+  read_only: true
+  tmpfs: ["/tmp:size=300m", "/app/bootstrap/cache:uid=33,gid=33", "/data/caddy:uid=33,gid=33", "/config/caddy:uid=33,gid=33"]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
   restart: unless-stopped
 
 services:
@@ -58,4 +64,5 @@ services:
 
 volumes:
   media:
+  app-storage:
   clamav-db:

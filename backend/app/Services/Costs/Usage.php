@@ -3,7 +3,6 @@
 namespace App\Services\Costs;
 
 use App\Models\UsageEvent;
-use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
@@ -20,7 +19,7 @@ class Usage
         try {
             $source = $studentId ? ($source ?? 'student').':s'.$studentId : $source;
             $key = ['category' => $category, 'provider' => $provider, 'unit' => $unit, 'day' => now()->toDateString(), 'source' => $source];
-            $updated = UsageEvent::query()->where($key)->update(['quantity' => DB::raw('quantity + '.(float) $quantity)]);
+            $updated = UsageEvent::query()->where($key)->increment('quantity', $quantity); // Sprint 26D: bound, not concatenated
             if (! $updated) {
                 UsageEvent::create($key + ['purpose' => $purpose, 'quantity' => $quantity, 'student_id' => $studentId]);
             }

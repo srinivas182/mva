@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Sprint 25E: production image for the API, portals, workers and scheduler (one image, several commands).
+# Sprint 25E: production image (hardened in Sprint 26D) for the API, portals, workers and scheduler (one image, several commands).
 # Build from the repository root (the portals use the shared scene engine in packages/):
 #   docker build -f backend/Dockerfile.prod -t mva-backend:1.0.0 .
 # Web:        (default)  FrankenPHP serves public/ on :8000 with OPcache
@@ -28,6 +28,13 @@ RUN cd backend && npm run build
 
 FROM dunglas/frankenphp:1-php8.3-bookworm
 RUN install-php-extensions pdo_pgsql redis zip pcntl opcache intl gd bcmath
+# Sprint 26D: pg_dump/pg_restore matching the PostgreSQL 17 server, for MVA's own backups and restore drill.
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates gnupg \
+    && install -d /usr/share/postgresql-common/pgdg \
+    && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+    && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update && apt-get install -y --no-install-recommends postgresql-client-17 \
+    && apt-get purge -y gnupg && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 COPY backend ./
@@ -36,10 +43,19 @@ COPY --from=assets /repo/backend/public/build ./public/build
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app/public bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
+    && ln -sfn /app/storage/app/public /app/public/storage \
+    && rm /usr/bin/composer \
     && printf "opcache.enable=1\nopcache.validate_timestamps=0\nopcache.memory_consumption=192\nopcache.max_accelerated_files=20000\nupload_max_filesize=100M\npost_max_size=110M\nmemory_limit=512M\nexpose_php=0\n" > /usr/local/etc/php/conf.d/mva.ini
 
-ENV SERVER_NAME=":8000" APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr
+# Sprint 26D: runs as www-data, not root. The code is read-only to it; only storage/, bootstrap/cache
+# and Caddy's data are writable (volumes or tmpfs in docker-compose.prod.yml, which also makes the
+# container's file system read-only, drops all Linux capabilities and blocks privilege escalation).
+RUN setcap -r /usr/local/bin/frankenphp 2>/dev/null || true \
+    && mkdir -p /data/caddy /config/caddy /srv/media && chown -R www-data:www-data /data/caddy /config/caddy /srv/media
+USER www-data
+
+ENV SERVER_NAME=":8000" APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr XDG_DATA_HOME=/data XDG_CONFIG_HOME=/config
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD curl -fsS http://127.0.0.1:8000/api/v1/health || exit 1
 # Config and routes are cached at start, when the real environment is present.
-CMD ["sh", "-c", "php artisan storage:link --force >/dev/null 2>&1; php artisan config:cache && php artisan route:cache && php artisan view:cache && exec frankenphp run --config /etc/caddy/Caddyfile"]
+CMD ["sh", "-c", "php artisan config:cache && php artisan route:cache && php artisan view:cache && exec frankenphp run --config /etc/caddy/Caddyfile"]

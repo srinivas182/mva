@@ -97,6 +97,7 @@ export default function StudentsIndex({ q, students, counts }: Props) {
                                     href={l.url}
                                     className={`rounded px-3 py-1 text-sm ${l.active ? 'bg-[var(--primary)] text-white' : 'border'}`}
                                 >
+                                    {/* nosemgrep: react-dangerous-html -- Laravel's own pagination labels (&laquo; Previous), never user text */}
                                     <span dangerouslySetInnerHTML={{ __html: l.label }} />
                                 </Link>
                             ) : null,

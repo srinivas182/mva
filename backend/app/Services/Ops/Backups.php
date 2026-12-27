@@ -3,6 +3,7 @@
 namespace App\Services\Ops;
 
 use App\Models\Backup;
+use App\Services\Security\SecurityEvents;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PDO;
@@ -18,6 +19,8 @@ use Throwable;
  * every table is in it. SQLite (local and tests): VACUUM INTO; the drill opens the copy, runs an
  * integrity check and compares row counts with those taken at backup time.
  * Uploads live in the storage bucket with versioning; see docs/setup/backup-and-restore.md.
+ * Sprint 26D: encrypted with BACKUP_KEY and copied off-site (BACKUP_OFFSITE_DISK); pruning only ever
+ * deletes the on-site copies, the off-site store expires its own copies after its lock period.
  */
 class Backups
 {
@@ -49,13 +52,22 @@ class Backups
                 'sqlite' => DB::statement('VACUUM INTO ?', [$tmp]),
                 default => throw new RuntimeException("Backups are not set up for {$driver}."),
             };
+            // Sprint 26D: encrypted with BACKUP_KEY before it leaves the server.
+            $key = BackupCrypto::key();
+            if ($key) {
+                BackupCrypto::encryptFile($tmp, $tmp.'.enc', $key);
+                rename($tmp.'.enc', $tmp);
+                $name .= '.enc';
+            }
             $size = filesize($tmp);
             $sha = hash_file('sha256', $tmp);
             $stream = fopen($tmp, 'rb');
             Storage::disk($this->disk())->put($name, $stream);
             is_resource($stream) && fclose($stream);
+            $offsite = $this->offsite($tmp, $name);
 
-            return Backup::query()->create(['driver' => $driver, 'disk' => $this->disk(), 'path' => $name, 'size' => $size, 'sha256' => $sha, 'tables' => $counts, 'status' => 'ok']);
+            return Backup::query()->create(['driver' => $driver, 'disk' => $this->disk(), 'path' => $name, 'size' => $size, 'sha256' => $sha, 'tables' => $counts, 'status' => 'ok',
+                'encrypted' => (bool) $key, 'offsite_disk' => $offsite ? config('filesystems.backup_offsite_disk') : null, 'offsite_path' => $offsite]);
         } catch (Throwable $e) {
             return Backup::query()->create(['driver' => $driver, 'disk' => $this->disk(), 'path' => $name, 'status' => 'failed', 'note' => mb_substr($e->getMessage(), 0, 500)]);
         } finally {
@@ -82,6 +94,11 @@ class Backups
             if (hash_file('sha256', $tmp) !== $b->sha256) {
                 throw new RuntimeException('The file has changed since it was made (checksum does not match).');
             }
+            if ($b->encrypted) { // Sprint 26D: the drill also proves the key opens it
+                $key = BackupCrypto::key() ?? throw new RuntimeException('BACKUP_KEY is not set, so this encrypted backup cannot be opened.');
+                BackupCrypto::decryptFile($tmp, $tmp.'.plain', $key);
+                rename($tmp.'.plain', $tmp);
+            }
             $note = $b->driver === 'pgsql' ? $this->verifyPg($tmp, array_keys($b->tables ?? [])) : $this->verifySqlite($tmp, $b->tables ?? []);
             $b->update(['verified_at' => now(), 'verify_ok' => true, 'verify_note' => $note]);
         } catch (Throwable $e) {
@@ -91,6 +108,30 @@ class Backups
         }
 
         return $b->fresh();
+    }
+
+    /**
+     * Sprint 26D: a second copy in a separate account whose bucket keeps every object for a fixed time
+     * (S3 Object Lock, compliance mode). Ransomware, or anyone with this server's keys, cannot delete it.
+     */
+    private function offsite(string $file, string $name): ?string
+    {
+        $disk = (string) config('filesystems.backup_offsite_disk');
+        if ($disk === '') {
+            return null;
+        }
+        try {
+            $stream = fopen($file, 'rb');
+            Storage::disk($disk)->put($name, $stream);
+            is_resource($stream) && fclose($stream);
+
+            return $name;
+        } catch (Throwable $e) {
+            report($e);
+            app(SecurityEvents::class)->record('backup.offsite_failed', 'alert', null, null, ['error' => mb_substr($e->getMessage(), 0, 200)]);
+
+            return null;
+        }
     }
 
     /** Keeps the newest 14 backups and the newest one of each of the last 8 weeks. */

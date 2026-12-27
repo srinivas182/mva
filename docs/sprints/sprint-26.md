@@ -105,3 +105,30 @@ The 25B audit's controls stay in place: parameterised queries, rate limits, two-
 - **Gap closed:** payouts are now checked again at the moment of paying. Before, details changed after HQ approved a run could have sent that run's money to the new, unchecked account; the test shows it is now held.
 - **Also fixed:** saving payout settings in HQ → Payouts no longer erases the safety-wait setting.
 - **Tests:** `Security/MalwareScannerTest` (a stand-in clamd and the EICAR test file) and a new payout test in `Partners/PayoutsTest`.
+
+### 26D — Hardened image, undeletable encrypted backups, CI scanning, AI guardrails (done)
+- **Hardened production image:**
+  - runs as `www-data`, not root
+  - composer is removed from the final image
+  - `pg_dump`/`pg_restore` 17 are installed. Before this, MVA's own nightly backup could not have run in production: the image had no `pg_dump`.
+  - `docker-compose.prod.yml` makes the file system read-only, uses tmpfs for temporary files, drops all Linux capabilities and blocks privilege escalation
+  - private uploads and logs now live in an `app-storage` volume; before, they would have been lost on every redeploy
+  - CI checks the user, the absence of composer and the `pg_dump` version, and boots the image read-only with no capabilities
+- **Backups:**
+  - encrypted with their own key (`BACKUP_KEY`, XChaCha20-Poly1305 secretstream), so a cut-short or altered file never opens
+  - copied to an off-site bucket in a separate account with Object Lock, which this server cannot delete
+  - the weekly restore drill also decrypts, proving the key works
+  - a failed off-site copy alerts HQ
+  - new commands: `mva:backup-key`, `mva:backup-decrypt`
+- **CI `code-scan` job:**
+  - gitleaks over the whole git history: 300 commits, no leaks
+  - Semgrep with MVA's own rules in `.semgrep/mva.yml`, 15 rules: raw SQL from variables, code execution, unserialize, weak hashes or random for secrets, mass assignment, CSRF off, TLS checks off, unescaped Blade, `dangerouslySetInnerHTML`, eval, tokens in localStorage, and Python `shell=True`, unsafe YAML and pickle
+  - the first run found 8 findings: 5 were content hashes or reviewed safe HTML (marked with reasons), and one concatenated SQL update was rewritten with a binding
+- **AI guardrails** (`AiGuard`, in Ask Mayura and the lesson teachers):
+  - no AI help while a scored test or mock is running. This was only a prompt rule before; now the server enforces it.
+  - a daily AI spend cap per student (₹10, HQ → Security; 0 turns it off)
+  - attempts to override the teacher's instructions are refused before reaching the AI
+  - phone numbers, emails, Aadhaar, PAN and UPI IDs are removed before a question leaves MVA, and they are not stored
+  - answers lose links to sites other than MVA's or official exam bodies, and any contact details
+  - an answer that talks about its own instructions is replaced and sent to an expert
+- **Tests:** `Ops/BackupEncryptionTest` and `Security/AiGuardTest`.

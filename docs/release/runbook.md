@@ -12,6 +12,7 @@ services in an Indian region. Lessons, videos and 3D models are served by the CD
    - `APP_URL`, `DB_*`, `REDIS_*`, `BACKUP_DISK`
    - `MVA_GRIEVANCE_CONTACT`, `REQUIRE_TWO_FACTOR=true`
    - `SESSION_SECURE_COOKIE=true`, `APP_ENV=production`, `APP_DEBUG=false`
+   - `BACKUP_KEY` (`php artisan mva:backup-key`, kept in the password manager), plus `BACKUP_OFFSITE_DISK=offsite` and the `OFFSITE_*` bucket settings (Sprint 26D; see `docs/setup/backup-and-restore.md`)
 4. **Build:**
    `docker build -f backend/Dockerfile.prod -t mva-backend:1.0.0 .`
    `docker build -f services/ai-media/Dockerfile -t mva-ai-media:1.0.0 .`

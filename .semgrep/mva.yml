@@ -1,0 +1,150 @@
+# Sprint 26D: MVA's own code-security rules, run in CI (job "code-scan"). Each rule is a mistake that
+# would open a hole; a finding fails the build. Add "// nosemgrep: <rule-id>" with a reason only when a
+# line is reviewed and safe.
+rules:
+  - id: php-raw-sql-with-variable
+    languages: [php]
+    severity: ERROR
+    message: Raw SQL built from a variable can be injected. Use bindings (?) or the query builder.
+    patterns:
+      - pattern-either:
+          - pattern: DB::$M("..." . $X, ...)
+          - pattern: DB::$M("...$X...", ...)
+          - pattern: $Q->whereRaw("..." . $X, ...)
+          - pattern: $Q->whereRaw("...$X...", ...)
+          - pattern: $Q->selectRaw("..." . $X, ...)
+          - pattern: $Q->orderByRaw("..." . $X, ...)
+          - pattern: $Q->havingRaw("..." . $X, ...)
+          - pattern: DB::raw("..." . $X)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(select|statement|unprepared|insert|update|delete|raw)$
+      - pattern-not: DB::raw("..." . (float) $X)
+      - pattern-not: DB::raw("..." . (int) $X)
+
+  - id: php-code-execution
+    languages: [php]
+    severity: ERROR
+    message: eval, assert on strings, and shell execution run attacker-controlled code if any input reaches them.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: assert($X)
+      - pattern: shell_exec(...)
+      - pattern: exec(...)
+      - pattern: system(...)
+      - pattern: passthru(...)
+      - pattern: popen(...)
+      - pattern: proc_open($CMD, ...)
+    paths:
+      exclude: [backend/tests/**]
+
+  - id: php-unserialize
+    languages: [php]
+    severity: ERROR
+    message: unserialize() on stored or user data can create objects that run code. Use JSON.
+    pattern: unserialize(...)
+
+  - id: php-weak-hash-for-secrets
+    languages: [php]
+    severity: ERROR
+    message: md5/sha1 are too weak for passwords, codes or tokens. Use Hash::make, hash_hmac('sha256', …) or random_bytes.
+    patterns:
+      - pattern-either:
+          - pattern: md5($X)
+          - pattern: sha1($X)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i)^\$\w*(password|passwd|otp|token|secret|pin)\w*$
+
+  - id: php-insecure-random-for-secrets
+    languages: [php]
+    severity: ERROR
+    message: rand/mt_rand are predictable. Use random_int or Str::random for codes and tokens.
+    patterns:
+      - pattern-either:
+          - pattern: $V = rand(...)
+          - pattern: $V = mt_rand(...)
+      - metavariable-regex:
+          metavariable: $V
+          regex: (?i).*(code|otp|token|secret|pin|password).*
+
+  - id: php-mass-assignment-off
+    languages: [php]
+    severity: ERROR
+    message: Model::unguard() or an empty $guarded lets a request set any column (role, status). List $fillable instead.
+    pattern-either:
+      - pattern: Model::unguard()
+      - pattern: protected $guarded = [];
+
+  - id: php-csrf-disabled
+    languages: [php]
+    severity: ERROR
+    message: Do not switch off CSRF protection for portal routes. Webhooks verify a signature instead.
+    pattern: $M->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class)
+
+  - id: php-tls-verify-off
+    languages: [php]
+    severity: ERROR
+    message: Turning off TLS verification lets anyone in the middle read keys and data.
+    pattern-either:
+      - pattern: Http::withoutVerifying()
+      - pattern: $X->withoutVerifying()
+      - pattern: curl_setopt($C, CURLOPT_SSL_VERIFYPEER, false)
+
+  - id: php-blade-unescaped-request
+    languages: [generic]
+    severity: ERROR
+    message: "{!! !!} prints raw HTML. Never use it for request or user data; use {{ }}."
+    pattern-regex: '\{!!\s*(request\(|\$request|old\(|\$_GET|\$_POST)'
+    paths:
+      include: ['*.blade.php']
+
+  - id: react-dangerous-html
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: dangerouslySetInnerHTML can run injected scripts. Render text, or sanitise with a reviewed helper.
+    pattern: <$E dangerouslySetInnerHTML={...} />
+    paths:
+      exclude: [backend/resources/js/components/scene/**]
+
+  - id: js-eval
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: eval and new Function run strings as code.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+
+  - id: js-token-in-localstorage
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Sign-in tokens go in secure storage (lib/storage.ts), never plain localStorage.
+    patterns:
+      - pattern: localStorage.setItem($K, ...)
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i).*(token|auth|session).*
+
+  - id: py-shell-true
+    languages: [python]
+    severity: ERROR
+    message: subprocess with shell=True runs a string through the shell; pass a list of arguments.
+    pattern-either:
+      - pattern: subprocess.$F(..., shell=True, ...)
+      - pattern: os.system(...)
+
+  - id: py-yaml-unsafe-load
+    languages: [python]
+    severity: ERROR
+    message: yaml.load without SafeLoader can build arbitrary objects. Use yaml.safe_load.
+    patterns:
+      - pattern: yaml.load(...)
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader)
+
+  - id: py-pickle-load
+    languages: [python]
+    severity: ERROR
+    message: pickle.load on outside data runs code. Use JSON.
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
