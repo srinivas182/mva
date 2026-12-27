@@ -128,7 +128,7 @@ class PasskeyTest extends TestCase
 
         // No authenticator app on this account: the passkey is its second step, so a password alone never works.
         $this->post('/login', ['email' => 'asha@mva.test', 'password' => 'password'])
-            ->assertSessionHasErrors(['email' => 'This account signs in with its passkey. Choose "Sign in with a passkey".']);
+            ->assertSessionHasErrors(['email' => 'This account logs in with its passkey. Choose "Log in with a passkey".']);
         $this->assertGuest();
 
         // With an authenticator app the password route stays, until HQ requires passkeys for HQ admins.

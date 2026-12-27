@@ -195,6 +195,7 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | 23 | 2.7 | 8.3 | 9.0 (8.1 before fixes) |
 | 24 | 3.0 | 8.3 | 9.0 (8.1 before fixes) |
 | 25 | 2.7 | 8.3 | 9.0 (8.1 before fixes; whole journey) |
+| 26 | 3.3 | 8.9 | 9.0 (8.0 before fixes) |
 | **Sprints 16–25** | **3.7** | **8.0** | **9.0 after fixes in every sprint (7.0–8.3 before)** |
 
 ## Sprint 18

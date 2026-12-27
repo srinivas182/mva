@@ -40,6 +40,7 @@ All 26 sprints (S0–S25) are built and merged, with CI green on every merge (13
 | 23 | Question of the day, college sessions, shout-outs, alumni, WhatsApp practice, shared tablets | Built; WhatsApp practice switched off until Srini says yes |
 | 24 | Kannada throughout, bilingual CBT, HQ languages, Kannada voice, iOS, accessibility | Built; Kannada voice switched off (about ₹1.17 a minute); iOS store waits for the Apple account |
 | 25 | Load testing, security audit, DPDP review, running costs, release v1.0, final walkthrough | Built |
+| 26 | Security hardening: OTP pumping, passkeys, anti-phishing, malware scanning, payout safety wait, hardened servers, encrypted off-site backups, code scanning, AI guardrails | Built; set up the free services after deployment (runbook items 12–15) |
 
 ## Still open (none of these is code)
 **Decisions and spending (Srini):**

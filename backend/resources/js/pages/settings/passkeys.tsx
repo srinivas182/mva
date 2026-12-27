@@ -12,8 +12,8 @@ import { useState } from 'react';
 
 type Passkey = { id: number; name: string; added: string; used: string | null };
 
-const day = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not yet';
+const day = (iso: string | null): string | null =>
+    iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
 
 /** Sprint 26B: Settings → Passkeys. */
 export default function Passkeys({ passkeys, required }: { passkeys: Passkey[]; required: boolean }) {
@@ -51,12 +51,12 @@ export default function Passkeys({ passkeys, required }: { passkeys: Passkey[]; 
                 <div className="space-y-6">
                     <HeadingSmall
                         title="Passkeys"
-                        description="Sign in with your fingerprint, face, phone screen lock or a security key instead of a password and code. A passkey only works on MVA's own site, so a fake sign-in page cannot steal it."
+                        description="Log in with your fingerprint, face, phone screen lock or a security key instead of a password and code. A passkey only works on MVA's own site, so a fake login page cannot steal it."
                     />
                     {flash?.success ? <p className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-900">{flash.success}</p> : null}
                     {required ? (
                         <p className="rounded-md bg-teal-50 p-3 text-sm">
-                            Your account signs in with a passkey. Keep at least two, for example your laptop and your phone.
+                            Your account logs in with a passkey. Keep at least two, for example your laptop and your phone.
                         </p>
                     ) : null}
 
@@ -67,7 +67,7 @@ export default function Passkeys({ passkeys, required }: { passkeys: Passkey[]; 
                                     <div className="min-w-0 flex-1">
                                         <div className="font-medium">{p.name}</div>
                                         <div className="text-muted-foreground text-xs">
-                                            Added {day(p.added)} · last used {day(p.used)}
+                                            Added {day(p.added)} · {p.used ? `last used ${day(p.used)}` : 'not used yet'}
                                         </div>
                                     </div>
                                     <Button

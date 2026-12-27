@@ -68,7 +68,7 @@ class LoginRequest extends FormRequest
         $user = Auth::user();
         if ($user && Passkeys::requiredFor($user)) {
             Auth::guard('web')->logout();
-            throw ValidationException::withMessages(['email' => 'This account signs in with its passkey. Choose "Sign in with a passkey".']);
+            throw ValidationException::withMessages(['email' => 'This account logs in with its passkey. Choose "Log in with a passkey".']);
         }
     }
 

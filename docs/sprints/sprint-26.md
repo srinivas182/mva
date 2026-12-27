@@ -1,6 +1,6 @@
 # Sprint 26 — Security hardening: OTP pumping, phishing-proof staff sign-in, malware scanning, payout fraud, hardened servers, AI guardrails
 
-Status: **in progress**. Asked for by Srini on 27 Dec 2026 ("security cannot be compromised…"), and he approved items 1–10 the same day ("Yes proceed and complete it"). Everything here is free to run apart from small backup-storage costs. The outside penetration test still needs his yes because it costs money.
+Status: **done** (end review posted 27 Dec 2026 after the last merge). Asked for by Srini on 27 Dec 2026 ("security cannot be compromised…"), and he approved items 1–10 the same day ("Yes proceed and complete it"). Everything here is free to run apart from small backup-storage costs. The outside penetration test still needs his yes because it costs money.
 
 ## Start-of-sprint review
 
@@ -47,6 +47,66 @@ The 25B audit's controls stay in place: parameterised queries, rate limits, two-
 - **26C** Malware scanning of uploads, and the payout bank-change hold
 - **26D** Hardened image, immutable backups, CI secret and code scanning, AI guardrails
 - **26E** End review, walkthrough of the changed screens, checklist update
+
+## End-of-sprint review (27 Dec 2026)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| 1. Stop OTP pumping | Built: 26A (#141). Per-network and nationwide limits, Turnstile on the web, Play Integrity on Android, alerts |
+| 2. Phishing-proof staff sign-in | Built: 26B (#142). Passkeys (WebAuthn), tested end to end in Chrome with a virtual authenticator. HQ can require them; Cloudflare Access steps are in the runbook |
+| 3. Anti-phishing for students and parents | Built: 26B. Code wording, the Stay safe card, screen, page and monthly tip, the email-domain guide and the look-alike domain watch |
+| 4. Password guessing from many networks | Built: 26A. Account lock and new-browser alerts |
+| 5. Malware in uploads | Built: 26C (#143). ClamAV scan of every upload, fail closed |
+| 6. Payout fraud | Built: 26C. 48-hour safety wait and alerts. **Gap closed:** an approved run could have paid to details changed after approval |
+| 7. Server runs as root | Built: 26D (#144). Non-root, read-only file system, no capabilities, checked in CI. **Gaps closed:** the image had no `pg_dump` (backups would have failed), and uploads would have been lost on redeploy |
+| 8. Ransomware or a deleted database | Built: 26D. Encrypted backups, an Object Lock off-site copy, a drill that decrypts |
+| 9. AI misuse | Built: 26D. `AiGuard`: no AI during scored tests (now server-enforced), a spend cap, override attempts refused, personal data removed, links filtered |
+| 10. Code-level holes | Built: 26D. gitleaks (whole history clean) and Semgrep with 15 MVA rules in CI. One SQL statement was rewritten |
+| Outside penetration test, web firewall | **Waiting** for Srini's yes (costs money). Cloudflare's free plan covers the DDoS layer |
+| After deployment | Connect Turnstile and Play Integrity; set `BACKUP_KEY` and the off-site bucket; run ClamAV; register the template wording; set SPF, DKIM and DMARC; set `MVA_DOMAIN`; put staff pages behind Cloudflare Access; HQ admins add passkeys |
+
+### Where MVA stands against the leaders
+- **Leaders** have had breaches of millions of student records, publish little about their controls, and sign staff in with phishable codes.
+- **MVA** now has published controls on HQ → Security, phishing-proof staff sign-in, OTP pumping limits, malware scanning, payout safety waits, a hardened server, undeletable encrypted backups, code scanning on every change and server-side AI guardrails.
+- **No system is 100% safe.** These layers make attacks hard, catch them early and limit the damage. The outside penetration test remains the independent check before scale.
+
+### Learning lens
+- Security never takes learning away. The human check is quiet, a passkey is one tap, a guardrail reply is a calm note (not a red error) that points back to the topic, and an outage at Cloudflare or Google never locks a student out.
+- Coach first is now enforced by the server during scored tests, and a student's own phone number or Aadhaar never reaches the AI provider.
+
+### Learner promises
+- Adaptive toughness, cheering, and morning and night tips are unchanged. The monthly safety line joins the night tip on the first Sunday; it is advice, never a pressure message.
+
+### Gap scorecard
+0–10: how well a rural student (and MVA) is protected.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| OTP pumping and code floods | 3 | 9 | Network and national limits, human and app checks, alerts |
+| Phishable staff sign-in | 3 | 9 | Passkeys, Cloudflare Access steps |
+| Students and parents phished | 3 | 8 | Code wording, Stay safe everywhere, DMARC, look-alike watch (verified badge after launch) |
+| Malware in uploads | 3 | 9 | ClamAV before storing, fail closed |
+| Payout theft by changed details | 4 | 9 | 48-hour wait, alerts, re-check at paying time |
+| Servers, backups, ransomware | 4 | 9 | Non-root read-only image, encrypted off-site immutable backups, decrypting drill |
+| AI misuse | 3 | 9 | `AiGuard` on MVA's side |
+| **Average** | **3.3** | **8.9** | |
+
+### Learner walkthrough
+Walked on 27 Dec 2026: the student app's web build (390 × 844) as Ravi, and the staff portal (1280 × 900) as an HQ admin in Chrome, with a virtual passkey authenticator. Screenshots are in `docs/sprints/walkthroughs/sprint-26/`.
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| Today: Stay safe card | Ravi | 9 | – | – | 9 |
+| Stay safe screen | Ravi | 9 | – | – | 9 |
+| Ask Mayura refuses an override attempt | Ravi | 7 | The refusal showed as a red error, which feels like a telling-off | Guardrail replies carry code `ai_guardrail` and show as a calm note (Ask Mayura and the lesson teacher) | 9 |
+| Staff login | HQ admin | 7 | The passkey button sat below "Sign up", and "Sign in" was mixed with "Log in" | Passkey button right under Log in; "Log in with a passkey" everywhere | 9 |
+| Settings → Passkeys (added in real Chrome, then used to log in) | HQ admin | 8 | "last used Not yet"; "Sign in" wording | "not used yet"; "Log in" wording | 9 |
+| HQ → Security | HQ admin | 8 | "Requests blocked" counted a new-device alert as a block | Only refusals count (`SecurityEvents::BLOCKS`) | 9 |
+| **Average** | | **8.0** | | | **9.0** |
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 26 rows marked Built, and the running totals row.
 
 ## Sources
 - OWASP ASVS 4.0.3 and MASVS 2; OWASP Top 10 for LLM applications (prompt injection).
@@ -132,3 +192,11 @@ The 25B audit's controls stay in place: parameterised queries, rate limits, two-
   - answers lose links to sites other than MVA's or official exam bodies, and any contact details
   - an answer that talks about its own instructions is replaced and sent to an expert
 - **Tests:** `Ops/BackupEncryptionTest` and `Security/AiGuardTest`.
+
+### 26E — End review and walkthrough (done)
+- Walked the changed screens and fixed every step below 9:
+  - guardrail replies show as calm notes
+  - passkey button placement and "Log in" wording
+  - "not used yet"
+  - "Requests blocked" counts only refusals
+

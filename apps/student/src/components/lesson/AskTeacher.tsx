@@ -31,6 +31,7 @@ export function AskTeacher({
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const [doubts, setDoubts] = useState<Doubt[]>([]);
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export function AskTeacher({
     if (question.trim().length < 3) return;
     setBusy(true);
     setError(null);
+    setNote(null);
     try {
       const { doubt } = await api.ask(lessonId, sceneIndex, question.trim());
       setDoubts((d) => [doubt, ...d]);
@@ -51,7 +53,9 @@ export function AskTeacher({
       if (doubt.show) onShow(doubt.show);
     } catch (e) {
       const status = (e as { status?: number }).status;
-      setError(status === undefined ? t.lesson.askOffline : ((e as Error).message ?? t.common.somethingWrong));
+      // Sprint 26D: a guardrail reply (code "ai_guardrail") reads as a note, not an error.
+      if ((e as { code?: string }).code === 'ai_guardrail') setNote((e as Error).message);
+      else setError(status === undefined ? t.lesson.askOffline : ((e as Error).message ?? t.common.somethingWrong));
     } finally {
       setBusy(false);
     }
@@ -94,6 +98,7 @@ export function AskTeacher({
         maxLength={1000}
       />
       {error ? <ErrorText>{error}</ErrorText> : null}
+      {note ? <Lead muted>{note}</Lead> : null}
       <Button title={busy ? t.lesson.asking(teacher) : t.lesson.send} onPress={send} busy={busy} disabled={question.trim().length < 3} />
       {doubts.length > 0 ? <Text style={styles.earlier}>{t.lesson.earlier}</Text> : null}
       {doubts.map((d) => (
