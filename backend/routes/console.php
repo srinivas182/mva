@@ -22,6 +22,7 @@ use App\Services\Identity\Retention;
 use App\Services\Learning\Tips;
 use App\Services\Messaging\ParentBot;
 use App\Services\Messaging\StudentWhatsapp;
+use App\Services\Ops\BackupCrypto;
 use App\Services\Ops\Backups;
 use App\Services\Ops\Health;
 use App\Services\Outcomes\EarlyWarning;
@@ -163,6 +164,18 @@ Artisan::command('mva:backup-verify', function (Backups $backups) {
     return $b->verify_ok ? 0 : 1;
 })->purpose('Restore drill: read back the latest backup');
 Schedule::command('mva:backup-verify')->weeklyOn(0, '04:20')->timezone('Asia/Kolkata')->withoutOverlapping();
+
+// Sprint 26D: the backup key, and opening an encrypted backup for a restore.
+Artisan::command('mva:backup-key', function () {
+    $this->line(BackupCrypto::newKey());
+    $this->info('Put this in BACKUP_KEY and in the password manager. Without it, encrypted backups cannot be opened.');
+})->purpose('Make a new backup encryption key');
+
+Artisan::command('mva:backup-decrypt {encrypted} {output}', function (string $encrypted, string $output) {
+    $key = BackupCrypto::key() ?? throw new RuntimeException('Set BACKUP_KEY first.');
+    BackupCrypto::decryptFile($encrypted, $output, $key);
+    $this->info("Decrypted to {$output}. Restore it as in docs/setup/backup-and-restore.md.");
+})->purpose('Decrypt an MVA backup file for a restore');
 
 // Sprint 15B: early warning for mentors and lecturers (before the evening study hours), with one short email each.
 Artisan::command('mva:early-warning', function (EarlyWarning $warnings) {

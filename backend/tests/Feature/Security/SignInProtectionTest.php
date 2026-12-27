@@ -166,7 +166,7 @@ class SignInProtectionTest extends TestCase
     {
         $hq = User::factory()->create(['role' => PortalRole::HqAdmin]);
         $this->actingAs($hq)->get('/hq/security')->assertOk()
-            ->assertInertia(fn ($p) => $p->component('hq/security/index')->where('settings.ip_hour', 60)->has('protections', 7));
+            ->assertInertia(fn ($p) => $p->component('hq/security/index')->where('settings.ip_hour', 60)->has('protections', 9));
         $this->actingAs($hq)->post('/hq/security', ['ip_hour' => 80, 'ip_day' => 400, 'national_day' => 30000, 'ios_unattested' => true, 'integrity_enforced' => false])
             ->assertSessionHas('success');
         $this->assertSame(80, AppSetting::get('security.sign_in')['ip_hour']);

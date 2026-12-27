@@ -186,6 +186,7 @@ function Illustration({ id, label, value, onChange }: { id: string; label: strin
     return (
         <div className="grid gap-1">
             <Label htmlFor={id}>{label}</Label>
+            {/* nosemgrep: react-dangerous-html -- the SVG is cleaned on the server (Site\Svg::clean) when drafted and when saved */}
             {value ? <div className="max-w-xs rounded-md border bg-white p-2" dangerouslySetInnerHTML={{ __html: value }} /> : null}
             <div className="flex gap-2">
                 <Input

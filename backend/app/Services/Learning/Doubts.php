@@ -8,6 +8,7 @@ use App\Models\Doubt;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\AiMediaClient;
+use App\Services\Security\AiGuard;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -32,6 +33,8 @@ class Doubts
         if ($today >= $limit) {
             throw ValidationException::withMessages(['question' => "You have asked {$limit} questions today. Great curiosity! Ask more tomorrow, or note it down for revision."]);
         }
+        $guard = app(AiGuard::class); // Sprint 26D
+        $question = $guard->beforeAsk($student, $question);
         $payload = $this->catalog->payload($lesson); // approved lessons only
         $scene = $payload['scenes'][$sceneIndex] ?? $payload['scenes'][0] ?? ['narration' => '', 'doc' => null];
         $lens = collect($scene['doc']['objects'] ?? [])->first(fn ($o) => ($o['kind'] ?? null) === 'rays' && str_ends_with((string) ($o['optic'] ?? ''), '_lens'));
@@ -50,8 +53,11 @@ class Doubts
 
         $kind = in_array($out['kind'] ?? 'study', ['study', 'off_topic', 'upset'], true) ? $out['kind'] : 'study';
         $confidence = max(0.0, min(1.0, (float) ($out['confidence'] ?? 0)));
+        $checked = $guard->afterAnswer($student, (string) ($out['answer'] ?? ''));
+        $out['answer'] = $checked['answer'];
         [$status, $reason] = match (true) {
             $kind === 'upset' => ['private', null],
+            $checked['flag'] !== null => ['flagged', $checked['flag']],
             $kind === 'study' && $confidence < self::MIN_CONFIDENCE => ['flagged', 'low_confidence'],
             default => ['answered', null],
         };

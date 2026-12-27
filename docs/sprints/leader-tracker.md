@@ -285,5 +285,5 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Warnings after fake fee or scholarship messages | Parents and students phished | "MVA never asks for this code" in every code; Stay safe card; SPF, DKIM, DMARC; look-alike domain watch | Built (26B) |
 | Uploads stored as they come | Malware in files staff open | ClamAV scan before storing; fail closed | Built (26C) |
 | Payouts to whatever bank details are on file | Payout theft by changing details | 48-hour hold after a bank, UPI or PAN change, with alerts; re-checked at paying time | Built (26C) |
-| Servers run as root; backups beside the data | Ransomware, wiped data | Non-root read-only image; encrypted immutable off-site backups; monthly restore drill; gitleaks and Semgrep in CI | Planned (26D) |
-| AI tutors without published guardrails | Prompt injection, unsafe answers, runaway cost | Input and output checks on Ask Mayura; daily AI spend cap per student | Planned (26D) |
+| Servers run as root; backups beside the data | Ransomware, wiped data | Non-root read-only image; encrypted immutable off-site backups; weekly restore drill that decrypts; gitleaks and Semgrep in CI | Built (26D) |
+| AI tutors without published guardrails | Prompt injection, unsafe answers, runaway cost | Input and output checks on Ask Mayura; daily AI spend cap per student; no AI during scored tests (server-enforced) | Built (26D) |

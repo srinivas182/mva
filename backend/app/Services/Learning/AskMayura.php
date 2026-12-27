@@ -6,6 +6,7 @@ use App\Models\AppSetting;
 use App\Models\Doubt;
 use App\Models\Student;
 use App\Services\AiMediaClient;
+use App\Services\Security\AiGuard;
 use App\Services\Wellbeing\Crisis;
 use App\Services\Wellbeing\Safety;
 use Illuminate\Http\UploadedFile;
@@ -45,6 +46,8 @@ class AskMayura
         if ($today >= $limit) {
             throw ValidationException::withMessages(['question' => "You have asked {$limit} questions today. Great curiosity! Ask more tomorrow, or note it down for revision."]);
         }
+        $guard = app(AiGuard::class); // Sprint 26D
+        $question = $guard->beforeAsk($student, $question);
         $teachers = $this->teachers($student);
         $recent = Doubt::query()->where('student_id', $student->id)->where('source', 'mayura')->where('kind', 'study')
             ->where('created_at', '>=', now()->subMinutes(30))->latest('id')->limit(4)->get()->reverse()
@@ -74,10 +77,13 @@ class AskMayura
 
         $kind = in_array($out['kind'] ?? 'study', ['study', 'off_topic', 'upset'], true) ? $out['kind'] : 'study';
         $confidence = max(0.0, min(1.0, (float) ($out['confidence'] ?? 0)));
+        $checked = $guard->afterAnswer($student, (string) ($out['answer'] ?? ''));
+        $out['answer'] = $checked['answer'];
         $teacher = collect($teachers)->firstWhere('subject', $out['subject'] ?? null);
         $coach = Teachers::all()['coach']['name'];
         [$status, $reason] = match (true) {
             $kind === 'upset' => ['private', null],
+            $checked['flag'] !== null => ['flagged', $checked['flag']],
             $kind === 'study' && $confidence < Doubts::MIN_CONFIDENCE => ['flagged', 'low_confidence'],
             default => ['answered', null],
         };
