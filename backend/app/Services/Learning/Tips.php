@@ -193,6 +193,10 @@ class Tips
         if ($finalLine = app(ExamChecklist::class)->tipLine($student, $day, 'night')) {
             $lines[] = $finalLine;
         }
+        // Sprint 26B: once a month (the first Sunday), a short reminder about fake messages.
+        if ($day->isSunday() && $day->day <= 7) {
+            $lines[] = __('tips.stay_safe');
+        }
         // Sprint 12A: a wind-down line every third night, and every night before a test (just before "tomorrow").
         if ($test || $day->dayOfYear % 3 === 0) {
             $tomorrowLine = ($test || $mistake || $next) ? array_pop($lines) : null;

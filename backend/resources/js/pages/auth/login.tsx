@@ -1,3 +1,4 @@
+import { PasskeySignIn } from '@/components/passkey-sign-in';
 import { Turnstile } from '@/components/turnstile';
 import { Head, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
@@ -106,6 +107,8 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                     </TextLink>
                 </div>
             </form>
+
+            <PasskeySignIn />
 
             {status && <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>}
         </AuthLayout>

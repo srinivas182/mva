@@ -186,6 +186,11 @@ export default function Me() {
         </Card>
       ) : null}
       <Card>
+        <Label>{t.staySafe.title}</Label>
+        <Lead muted>{t.staySafe.meLead}</Lead>
+        <Button title={t.staySafe.more} kind="secondary" onPress={() => router.push('/stay-safe')} />
+      </Card>
+      <Card>
         <Label>{t.language.title}</Label>
         <Lead muted>{t.language.lead}</Lead>
         <LanguageSwitch />

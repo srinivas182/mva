@@ -281,8 +281,8 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
 | OTP sign-in with no visible bot check | SMS pumping and targeted code floods | Turnstile, genuine-app check, per-IP and nationwide code caps with alerts; staff lockout across IPs and new-device alerts | Built (26A) |
-| Staff use passwords plus SMS or app codes | Phishable second factor | Passkeys (WebAuthn) for staff; HQ behind Cloudflare Access | Planned (26B) |
-| Warnings after fake fee or scholarship messages | Parents and students phished | "MVA never asks for this code" in every code; Stay safe card; SPF, DKIM, DMARC; look-alike domain watch | Planned (26B) |
+| Staff use passwords plus SMS or app codes | Phishable second factor | Passkeys (WebAuthn) for staff; HQ behind Cloudflare Access | Built (26B) |
+| Warnings after fake fee or scholarship messages | Parents and students phished | "MVA never asks for this code" in every code; Stay safe card; SPF, DKIM, DMARC; look-alike domain watch | Built (26B) |
 | Uploads stored as they come | Malware in files staff open | ClamAV scan before storing; fail closed | Planned (26C) |
 | Payouts to whatever bank details are on file | Payout theft by changing details | 48-hour hold after a bank, UPI or PAN change, with alerts | Planned (26C) |
 | Servers run as root; backups beside the data | Ransomware, wiped data | Non-root read-only image; encrypted immutable off-site backups; monthly restore drill; gitleaks and Semgrep in CI | Planned (26D) |

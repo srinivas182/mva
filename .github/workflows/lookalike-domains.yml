@@ -1,0 +1,37 @@
+# Sprint 26B: weekly watch for registered domains that look like MVA's (used in phishing).
+# Set the repository variable MVA_DOMAIN to switch it on. A failed run emails the repository owner.
+name: lookalike-domains
+
+on:
+  schedule:
+    - cron: '17 3 * * 1' # Mondays 08:47 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    if: vars.MVA_DOMAIN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install dnstwist==20240812
+      - name: Find registered look-alikes
+        env:
+          DOMAIN: ${{ vars.MVA_DOMAIN }}
+        run: |
+          dnstwist --registered --format csv "$DOMAIN" > found.csv || true
+          tail -n +2 found.csv | cut -d, -f2 | grep -v "^$DOMAIN$" | sort -u > found.txt || true
+          grep -v '^#' docs/security/known-domains.txt | sed '/^$/d' | sort -u > known.txt
+          comm -23 found.txt known.txt > new.txt
+          if [ -s new.txt ]; then
+            echo "New look-alike domains (see docs/security/anti-phishing.md):"
+            cat new.txt
+            exit 1
+          fi
+          echo "No new look-alike domains."

@@ -1,0 +1,35 @@
+{
+    "slug": "stay-safe",
+    "title": "Stay safe from fake messages · Mayura Virtual Academy",
+    "description": "How to tell real Mayura Virtual Academy messages from fake ones, and what to do if someone asks for your code or money.",
+    "blocks": [
+        {
+            "type": "text_section",
+            "data": {
+                "title": "We never ask for your code",
+                "body": "The 6-digit sign-in code is only for you to type into the MVA app. Nobody from MVA will ever call, message or email you to ask for it, not even a teacher, counsellor or partner. If anyone asks, they are trying to get into your account. Do not share it."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Where real MVA messages come from",
+                "body": "On WhatsApp: only from our verified business account named Mayura Virtual Academy, with the green tick or the business label. By SMS: only from the sender name MAYURA. Our website is mayuravirtualacademy.in, and the app is on Google Play from Mayura Consultancy Services. Anything else using our name is not us."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "Fees and scholarships",
+                "body": "Pay only inside the MVA app or on mayuravirtualacademy.in, through Razorpay. We never ask you to pay to a personal UPI ID, a phone number or a link someone forwards to you. Scholarships and free seats from your college never need a payment, a deposit or your bank PIN. Nobody can promise you a rank or a seat for money."
+            }
+        },
+        {
+            "type": "text_section",
+            "data": {
+                "title": "If something looks wrong",
+                "body": "Do not click the link, do not pay and do not share any code. In the app, go to Me → Help and tell us what you received; a screenshot helps. If you already shared a code, open the app: signing in again on your own phone ends the other session. If you lost money, call the national cyber helpline 1930 straight away or report at cybercrime.gov.in."
+            }
+        }
+    ]
+}

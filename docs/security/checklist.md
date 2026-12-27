@@ -11,6 +11,9 @@ Status: ✅ done · 🟡 partly, with what is left · ⏳ planned (sprint)
 | Staff accounts only from HQ; no public sign-up | ✅ HQ → Team gives a one-time set-password link (60 minutes); public registration is off outside local development | `Hq/TeamController`, `mva.open_registration` |
 | Removing a person signs them out everywhere | ✅ | `TeamController::destroy` |
 | Password rules | ✅ 10+ characters with letters and numbers, never a leaked password (checked in production) | `AppServiceProvider` |
+| Phishing-proof staff sign-in (Sprint 26B) | ✅ Passkeys (WebAuthn) in Settings → Passkeys; HQ can require them for HQ admins | `Services/Security/Passkeys` |
+| Guessing spread over many networks (Sprint 26A) | ✅ 10 wrong passwords in 15 minutes lock the account for 15 minutes, with emails to the owner and HQ; a new-browser sign-in emails the person | `StaffSignIns` |
+| OTP pumping (Sprint 26A) | ✅ per-network and nationwide code limits, Turnstile on the web, Play Integrity on Android; alerts in HQ → Security | `SignInGuard`, `BotCheck` |
 | Sign-in attempts limited | ✅ password 5 a minute per email and IP; two-step 5 a minute; student codes by number and IP | `LoginRequest`, routes |
 | Students sign in with a WhatsApp or SMS code, never a password | ✅ codes expire, attempts are counted, devices are bound | `OtpService`, `DeviceService` |
 | Session cookies are HTTP-only, SameSite=Lax, HTTPS-only in production | ✅ | `config/session.php` |

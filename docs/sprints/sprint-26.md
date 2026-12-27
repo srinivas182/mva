@@ -77,3 +77,18 @@ The 25B audit's controls stay in place: parameterised queries, rate limits, two-
 - **HQ → Integrations:** new entries for "Human check (Cloudflare Turnstile)" and "Genuine app check (Google Play Integrity)", both free.
 - **App:** the sign-in screen shows the Turnstile tick on the web and asks Play Integrity on Android (`@expo/app-integrity`). The website and portals allow `challenges.cloudflare.com` in their security rules.
 - **Tests:** `Security/SignInProtectionTest` (10 tests) and a shared client test.
+
+### 26B — Passkeys for staff, and anti-phishing for students and parents (done)
+- **Passkeys:** Settings → Passkeys lets staff add a fingerprint, face, phone screen lock or security key, after confirming their password. The sign-in page gets "Sign in with a passkey" (WebAuthn, library `lbuchs/webauthn`). A passkey is bound to MVA's domain, so a look-alike page cannot ask for it or relay it. The tests show a fake site's answer, a cloned key (counter going back) and a replayed answer are all refused.
+  - A passkey is both steps of sign-in, and it meets the two-step requirement.
+  - An account with a passkey but no authenticator app cannot sign in with its password alone.
+  - HQ → Security can require HQ admins to use their passkey; the protections list shows how many have one.
+- **Anti-phishing:**
+  - Every code message says "MVA never asks for this code: do not share it with anyone". The template wording to register is in `docs/security/anti-phishing.md`.
+  - **Stay safe:** a one-time card on Today, a Me → Stay safe screen (English and Kannada), a `/stay-safe` website page linked from every footer, and a line in the night tip on the first Sunday of every month.
+  - The advice: never share the code; real messages come only from the verified WhatsApp account and the MAYURA SMS sender; pay only in the app or on the website; and 1930 or cybercrime.gov.in if money was lost.
+- **Domains and email:**
+  - a guide to SPF, DKIM, DMARC (quarantine, then reject) and CAA
+  - a weekly look-alike domain watch (dnstwist), switched on by the `MVA_DOMAIN` variable
+  - the runbook steps for putting staff pages behind Cloudflare Access
+- **Tests:** `Security/PasskeyTest` (a full WebAuthn registration and sign-in with a P-256 key) and `Security/AntiPhishingTest`.

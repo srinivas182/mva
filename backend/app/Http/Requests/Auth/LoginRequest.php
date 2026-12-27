@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Services\Security\BotCheck;
+use App\Services\Security\Passkeys;
 use App\Services\Security\StaffSignIns;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -62,6 +63,13 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        // Sprint 26B: an account that must use its passkey cannot get in with the password alone.
+        $user = Auth::user();
+        if ($user && Passkeys::requiredFor($user)) {
+            Auth::guard('web')->logout();
+            throw ValidationException::withMessages(['email' => 'This account signs in with its passkey. Choose "Sign in with a passkey".']);
+        }
     }
 
     /**

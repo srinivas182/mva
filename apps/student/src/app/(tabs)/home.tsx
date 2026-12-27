@@ -24,6 +24,7 @@ import { ExamDayCard } from '@/components/ExamDayCard';
 import { ErrorText, Page } from '@/components/ui';
 import { SkillsCard } from '@/components/SkillsCard';
 import { HabitCard } from '@/components/HabitCard';
+import { StaySafeCard } from '@/components/StaySafeCard';
 import { t } from '@/i18n/en';
 import { cachePlan, cachedPlan, downloadAhead, flush, listDownloads } from '@/lib/offline';
 import { friendlyTime } from '@/lib/rules';
@@ -383,6 +384,7 @@ export default function Home() {
             </Pressable>
           ) : null}
           <HabitCard />
+          <StaySafeCard />
           <SkillsCard />
           <View style={styles.tiles}>
             <View style={styles.tile}>

@@ -1318,6 +1318,33 @@ export const en = {
     soon: "NCERT line practice opens once this chapter's NCERT lines are tagged.",
     start: 'Practise NCERT lines',
   },
+  // Sprint 26B: how to spot fake messages (anti-phishing).
+  staySafe: {
+    title: 'Stay safe from fake messages',
+    cardLead: 'MVA never asks for your sign-in code, and never asks you to pay through a link someone sends you.',
+    more: 'How to spot fakes',
+    gotIt: 'Got it',
+    lead: 'People sometimes pretend to be MVA to steal accounts or money. These four points keep you safe.',
+    points: [
+      {
+        title: 'Never share your code',
+        body: 'The 6-digit code is only for you to type into the app. Nobody from MVA will ever ask for it, not a teacher, counsellor or partner.',
+      },
+      {
+        title: 'Real messages only',
+        body: 'WhatsApp: only our verified account named Mayura Virtual Academy. SMS: only from MAYURA. Anything else using our name is not us.',
+      },
+      {
+        title: 'Pay only in the app or on our website',
+        body: 'Never to a personal UPI ID, a phone number or a forwarded link. Scholarships and free seats never need a payment or your bank PIN. Nobody can sell you a rank.',
+      },
+      {
+        title: 'If something looks wrong',
+        body: 'Do not click, pay or share a code. Tell us in Me → Help. If you lost money, call 1930 (cyber helpline) straight away or report at cybercrime.gov.in.',
+      },
+    ],
+    meLead: 'How to spot fake messages and payment requests.',
+  },
   myData: {
     title: 'My data',
     lead: 'Everything Mayura holds about you, by kind. Nothing here is shared with anyone you did not choose.',
