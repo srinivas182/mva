@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\AuditLog;
+use App\Services\Security\StaffSignIns;
 use App\Services\Security\TwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,6 +46,9 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
         AuditLog::record('user.signed_in', $user, [], 'user', $user?->id);
+        if ($user) {
+            app(StaffSignIns::class)->succeeded($user, $request); // Sprint 26A: new-device alert
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

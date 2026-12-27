@@ -1,7 +1,8 @@
 // Components
+import { Turnstile } from '@/components/turnstile';
 import { Head, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
-import { FormEventHandler } from 'react';
+import { FormEventHandler, useState } from 'react';
 
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
@@ -13,12 +14,14 @@ import AuthLayout from '@/layouts/auth-layout';
 export default function ForgotPassword({ status }: { status?: string }) {
     const { data, setData, post, processing, errors } = useForm({
         email: '',
+        'cf-turnstile-response': '',
     });
+    const [check, setCheck] = useState(0); // Sprint 26A
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
 
-        post(route('password.email'));
+        post(route('password.email'), { onFinish: () => setCheck((n) => n + 1) });
     };
 
     return (
@@ -43,6 +46,10 @@ export default function ForgotPassword({ status }: { status?: string }) {
                         />
 
                         <InputError message={errors.email} />
+                    </div>
+
+                    <div className="mt-4">
+                        <Turnstile key={check} onToken={(t) => setData('cf-turnstile-response', t)} />
                     </div>
 
                     <div className="my-6 flex items-center justify-start">

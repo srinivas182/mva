@@ -13,6 +13,7 @@ use App\Services\Identity\Phone;
 use App\Services\Integrations\Catalogue;
 use App\Services\Messaging\Messenger;
 use App\Services\Ops\Sentry;
+use App\Services\Security\BotCheck;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,7 +62,7 @@ class IntegrationController extends Controller
         $form = Catalogue::FORMS[$key];
         $rules = [];
         foreach ($form['fields'] as $f) {
-            $rules[$f['name']] = ['nullable', 'string', 'max:500'];
+            $rules[$f['name']] = ['nullable', 'string', 'max:'.($f['max'] ?? 500)]; // Sprint 26A: a service-account JSON is longer
             if (isset($f['pattern'])) {
                 $rules[$f['name']][] = 'regex:/'.$f['pattern'].'/';
             }
@@ -142,6 +143,8 @@ class IntegrationController extends Controller
                 Integration::KIND_PAYMENTS => app(Razorpay::class)->test($i),
                 Integration::KIND_PAYOUTS => app(RazorpayX::class)->test($i),
                 Integration::KIND_MONITORING => app(Sentry::class)->test($i),
+                BotCheck::KIND_TURNSTILE => app(BotCheck::class)->testTurnstile($i), // Sprint 26A
+                BotCheck::KIND_INTEGRITY => app(BotCheck::class)->testIntegrity($i),
                 default => ['ok' => null, 'message' => 'Test it on its own page.'],
             };
         } catch (Throwable $e) {

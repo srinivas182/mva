@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Services\Security\BotCheck;
+use App\Services\Security\StaffSignIns;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,8 +44,17 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        app(BotCheck::class)->form($this); // Sprint 26A: human check when set up
+
+        // Sprint 26A: an account under attack from many networks is locked, whatever the password.
+        $guard = app(StaffSignIns::class);
+        if ($guard->locked((string) $this->string('email'))) {
+            throw ValidationException::withMessages(['email' => 'Too many wrong passwords for this account. Please try again in 15 minutes.']);
+        }
+
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+            $guard->failed((string) $this->string('email'), $this->ip());
 
             throw ValidationException::withMessages([
                 'email' => __('auth.failed'),

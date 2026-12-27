@@ -27,6 +27,12 @@
    <label class="hp" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
    <label class="check full"><input type="checkbox" name="adult" value="1" @checked(old('adult'))>I am 18 or older, or I apply for an organisation.</label>
    @if ($errors->any())<p class="err full" role="alert">{{ $errors->first() }}</p>@endif
+   @php($turnstile = app(\App\Services\Security\BotCheck::class)->publicConfig()['turnstile_site_key'])
+   @if ($turnstile)
+    {{-- Sprint 26A: Cloudflare's quiet human check --}}
+    <div class="full cf-turnstile" data-sitekey="{{ $turnstile }}" data-theme="light"></div>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}"></script>
+   @endif
    <div class="full"><button class="btn gold" type="submit">{{ $b['button'] !== '' ? $b['button'] : 'Apply to partner' }}</button></div>
   </form>
  @endif

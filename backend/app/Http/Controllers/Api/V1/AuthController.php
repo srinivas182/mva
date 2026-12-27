@@ -13,6 +13,8 @@ use App\Services\Identity\Phone;
 use App\Services\Identity\SharedDevices;
 use App\Services\Languages\Languages;
 use App\Services\Messaging\Messenger;
+use App\Services\Security\BotCheck;
+use App\Services\Security\SignInGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,20 +54,28 @@ class AuthController extends Controller
         ]);
     }
 
-    public function requestOtp(Request $request, OtpService $otp, Messenger $messenger): JsonResponse
+    /** Sprint 26A: the public keys the sign-in screen needs for the human or app check. */
+    public function securityConfig(BotCheck $bots): JsonResponse
+    {
+        return response()->json($bots->publicConfig());
+    }
+
+    public function requestOtp(Request $request, OtpService $otp, Messenger $messenger, SignInGuard $guard): JsonResponse
     {
         $phone = $this->phone($request);
-        $request->validate(['channel' => ['nullable', Rule::in(['whatsapp', 'sms'])]]);
+        $request->validate(['channel' => ['nullable', Rule::in(['whatsapp', 'sms'])], 'bot_token' => ['nullable', 'string', 'max:2048']]);
         $device = $this->device($request);
+        $guard->beforeCode($request, $phone, $device); // Sprint 26A: OTP pumping
 
         return $this->challengeJson($otp->request($phone, $request->input('channel'), $device['uid'], $request->ip()), $messenger);
     }
 
-    public function resend(Request $request, OtpChallenge $challenge, OtpService $otp, Messenger $messenger): JsonResponse
+    public function resend(Request $request, OtpChallenge $challenge, OtpService $otp, Messenger $messenger, SignInGuard $guard): JsonResponse
     {
         $request->validate(['channel' => ['nullable', Rule::in(['whatsapp', 'sms'])]]);
         $device = $this->device($request);
         abort_unless($challenge->device_uid === $device['uid'], 404);
+        $guard->beforeResend($request, $challenge->phone);
 
         return $this->challengeJson($otp->resend($challenge, $request->input('channel')), $messenger);
     }

@@ -83,6 +83,24 @@ class Catalogue
                 ['name' => 'environment', 'label' => 'Environment name', 'placeholder' => 'production'],
             ],
         ],
+        // Sprint 26A: stops bots from asking for sign-in codes (OTP pumping) and spamming website forms.
+        'bot_check:turnstile' => [
+            'kind' => 'bot_check', 'provider' => 'turnstile', 'title' => 'Human check (Cloudflare Turnstile)',
+            'about' => 'Free. Before a sign-in code is sent on the web, and before website and partner forms are accepted, Cloudflare checks quietly that a person is there (most people never see a puzzle). In Cloudflare: Turnstile → Add widget → your domains → Managed. Copy the site key and the secret key.',
+            'fields' => [
+                ['name' => 'site_key', 'label' => 'Site key', 'pattern' => '^[0-9A-Za-z_-]{10,80}$'],
+                ['name' => 'api_key', 'label' => 'Secret key', 'secret' => true],
+            ],
+        ],
+        'app_integrity:google' => [
+            'kind' => 'app_integrity', 'provider' => 'google', 'title' => 'Genuine app check (Google Play Integrity)',
+            'about' => 'Free up to 10,000 checks a day. Before a sign-in code is sent to the Android app, Google confirms the request comes from the MVA app installed from Google Play, not a script. Rooted and older phones still work. In Google Cloud: enable the Play Integrity API, create a service account and a JSON key; in Play Console: App integrity → link the Cloud project. Switch the check on in HQ → Security once the Play build with it is live.',
+            'fields' => [
+                ['name' => 'package_name', 'label' => 'Android package', 'pattern' => '^[a-z][a-z0-9_.]{2,100}$', 'placeholder' => 'com.mayura.virtualacademy'],
+                ['name' => 'cloud_project_number', 'label' => 'Google Cloud project number', 'pattern' => '^[0-9]{6,20}$'],
+                ['name' => 'api_key', 'label' => 'Service account key (JSON)', 'secret' => true, 'max' => 6000],
+            ],
+        ],
         'video_account:bunny' => [
             'kind' => Integration::KIND_VIDEO_ACCOUNT, 'provider' => 'bunny', 'title' => 'Bunny account (billing)',
             'about' => 'Account API key, used only to read this month\'s charges, balance and data delivered for the cost card.',

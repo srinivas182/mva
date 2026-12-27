@@ -20,6 +20,17 @@ export interface DeviceInfo {
   app_version?: string | null;
 }
 
+/** Sprint 26A */
+export interface SecurityConfig {
+  turnstile_site_key: string | null;
+  integrity: { cloud_project_number: string } | null;
+}
+
+export interface SignInProof {
+  botToken?: string;
+  integrityToken?: string;
+}
+
 export interface OtpChallenge {
   challenge_id: number;
   phone: string;
@@ -1475,7 +1486,12 @@ export function createApiClient(
 ) {
   const root = `${baseUrl.replace(/\/+$/, '')}/api/v1`;
 
-  async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
+  async function call<T>(
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    path: string,
+    body?: unknown,
+    extraHeaders: Record<string, string> = {},
+  ): Promise<T> {
     const token = getToken();
     const form = typeof FormData !== 'undefined' && body instanceof FormData;
     const res = await fetchImpl(`${root}${path}`, {
@@ -1485,6 +1501,7 @@ export function createApiClient(
         ...(body !== undefined && !form ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         'Accept-Language': getLanguage(),
+        ...extraHeaders,
       },
       body: body === undefined ? undefined : form ? (body as FormData) : JSON.stringify(body),
     });
@@ -1499,8 +1516,16 @@ export function createApiClient(
 
   return {
     health: () => call<HealthResponse>('GET', '/health'),
-    requestOtp: (phone: string, device: DeviceInfo, channel?: Channel) =>
-      call<OtpChallenge>('POST', '/auth/otp', { phone, device, channel }),
+    /** Sprint 26A: public keys for the human check (web) and the genuine-app check (Android). */
+    securityConfig: () => call<SecurityConfig>('GET', '/auth/security-config'),
+    /** proof: a Turnstile token on the web, a Play Integrity token on Android (Sprint 26A). */
+    requestOtp: (phone: string, device: DeviceInfo, channel?: Channel, proof: SignInProof = {}) =>
+      call<OtpChallenge>(
+        'POST',
+        '/auth/otp',
+        { phone, device, channel, ...(proof.botToken ? { bot_token: proof.botToken } : {}) },
+        proof.integrityToken ? { 'X-Integrity-Token': proof.integrityToken } : {},
+      ),
     resendOtp: (challengeId: number, device: DeviceInfo, channel?: Channel) =>
       call<OtpChallenge>('POST', `/auth/otp/${challengeId}/resend`, {
         device,

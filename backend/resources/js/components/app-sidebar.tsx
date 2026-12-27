@@ -37,6 +37,7 @@ import {
     ScrollText,
     Settings2,
     ShieldAlert,
+    ShieldCheck,
     Signal,
     Sparkles,
     Target,
@@ -85,6 +86,7 @@ export function AppSidebar() {
     if (can?.manage) items.push({ title: 'Improvement promise', url: '/hq/promise', icon: HeartHandshake });
     if (can?.manage) items.push({ title: 'Glossary', url: '/hq/glossary', icon: Languages });
     if (can?.manage) items.push({ title: 'Languages', url: '/hq/languages', icon: Languages }); // Sprint 24D
+    if (can?.manage) items.push({ title: 'Security', url: '/hq/security', icon: ShieldCheck }); // Sprint 26
     if (can?.manage) items.push({ title: 'Pilots', url: '/hq/pilots', icon: FlaskConical });
     if (can?.manage) items.push({ title: 'System health', url: '/hq/system', icon: Activity });
     if (can?.review) items.push({ title: 'Review queue', url: '/review', icon: ClipboardCheck });

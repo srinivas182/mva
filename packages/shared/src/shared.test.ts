@@ -75,3 +75,18 @@ test('api client sends the token and turns errors into ApiError with field messa
   await assert.rejects(api.verifyOtp(5, '123456', device), (e: unknown) => e instanceof ApiError && e.status === 409 && e.code === 'device_switch_needed');
   await assert.rejects(api.requestOtp('123', device), (e: unknown) => e instanceof ApiError && e.field('phone') === 'Enter a 10-digit Indian mobile number.');
 });
+
+test('sign-in proof: Turnstile token in the body, Play Integrity token in a header (Sprint 26A)', async () => {
+  const { createApiClient } = await import('./api.ts');
+  const calls: { url: string; init: RequestInit }[] = [];
+  const fake = (async (url: string, init: RequestInit) => {
+    calls.push({ url, init });
+    return new Response(JSON.stringify({ challenge_id: 1 }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const api = createApiClient('https://mva.test', fake);
+  await api.requestOtp('9876543210', { uid: 'install-1234', platform: 'web' }, undefined, { botToken: 'ts-1' });
+  assert.equal(JSON.parse(String(calls[0].init.body)).bot_token, 'ts-1');
+  await api.requestOtp('9876543210', { uid: 'install-1234', platform: 'android' }, undefined, { integrityToken: 'pi-1' });
+  assert.equal((calls[1].init.headers as Record<string, string>)['X-Integrity-Token'], 'pi-1');
+  assert.equal(JSON.parse(String(calls[1].init.body)).bot_token, undefined);
+});

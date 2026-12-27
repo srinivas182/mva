@@ -276,3 +276,14 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Parental consent as a checkbox | Not verifiable; children tracked | DPDP Rules 2025 review: notice, verifiable consent, no tracking, download/erase, breach runbook | Built (25C) |
 | Colleges asked to adopt without costs | Unknown cost per student | Per-student cost estimate per year; clean import templates | Built (25D) |
 | Releases without runbooks | Outages and lost data | v1.0 release with deployment, backup, restore drill and monitoring runbooks | Built (25E) |
+
+## Sprint 26
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| OTP sign-in with no visible bot check | SMS pumping and targeted code floods | Turnstile, genuine-app check, per-IP and nationwide code caps with alerts; staff lockout across IPs and new-device alerts | Built (26A) |
+| Staff use passwords plus SMS or app codes | Phishable second factor | Passkeys (WebAuthn) for staff; HQ behind Cloudflare Access | Planned (26B) |
+| Warnings after fake fee or scholarship messages | Parents and students phished | "MVA never asks for this code" in every code; Stay safe card; SPF, DKIM, DMARC; look-alike domain watch | Planned (26B) |
+| Uploads stored as they come | Malware in files staff open | ClamAV scan before storing; fail closed | Planned (26C) |
+| Payouts to whatever bank details are on file | Payout theft by changing details | 48-hour hold after a bank, UPI or PAN change, with alerts | Planned (26C) |
+| Servers run as root; backups beside the data | Ransomware, wiped data | Non-root read-only image; encrypted immutable off-site backups; monthly restore drill; gitleaks and Semgrep in CI | Planned (26D) |
+| AI tutors without published guardrails | Prompt injection, unsafe answers, runaway cost | Input and output checks on Ask Mayura; daily AI spend cap per student | Planned (26D) |

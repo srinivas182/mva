@@ -1,0 +1,79 @@
+# Sprint 26 — Security hardening: OTP pumping, phishing-proof staff sign-in, malware scanning, payout fraud, hardened servers, AI guardrails
+
+Status: **in progress**. Asked for by Srini on 27 Dec 2026 ("security cannot be compromised…"), and he approved items 1–10 the same day ("Yes proceed and complete it"). Everything here is free to run apart from small backup-storage costs. The outside penetration test still needs his yes because it costs money.
+
+## Start-of-sprint review
+
+### Requirement
+Make MVA as hard to attack as we can before launch, and limit the damage if an attack succeeds. That covers phishing, brute-force sign-in, SQL injection and every other common attack, plus misuse by people.
+
+The 25B audit's controls stay in place: parameterised queries, rate limits, two-step staff sign-in, device binding, strict browser security rules, signed payments, an audit log, and dependency audits in CI. This sprint closes the ten gaps found on 27 Dec 2026.
+
+### What the leaders do (checked 27 Dec 2026)
+- **Indian edtech breaches** have exposed student records at scale. Unacademy (2020) is reported at about 22 million accounts, and Vedantu (2021) at hundreds of thousands. Leaders publish little about their controls after a breach.
+- **OTP sign-in everywhere:** most apps sign students in with a code. Few say how they stop bots from requesting codes to premium numbers (SMS pumping). Large platforms have reported heavy losses from it.
+- **Staff sign-in:** password plus SMS or authenticator code. Both can be phished through a fake sign-in page that relays the code.
+- **Parents and students** get fake "fee due" and "scholarship" messages using coaching brands. Leaders mostly put out a warning after the fact.
+
+### Their gaps
+- No bot check before sending a code, so attackers can drive up SMS costs and pick numbers to target.
+- Staff second factors can be phished.
+- Uploads are stored without a malware scan.
+- No hold after a change to payout bank details, which is the common way payouts get stolen.
+- Servers run as root, backups can be deleted along with the database, and code is not scanned for secrets.
+- AI tutors can be tricked into off-topic or unsafe answers and into running up costs.
+
+### Our recommendations
+| For whom | What we build |
+| --- | --- |
+| Everyone (MVA's SMS bill, students' numbers) | **26A Stop OTP pumping and password guessing.** Cloudflare Turnstile on web sign-in, website forms and partner applications. A check that app requests come from the genuine MVA app (Play Integrity, App Attest), switchable in HQ. Code limits per IP and nationwide per day, with an HQ alert when crossed. Staff accounts lock after repeated failures from any IP, with an alert on sign-in from a new device or place |
+| HQ, experts, partners | **26B Phishing-proof sign-in.** Passkeys (WebAuthn: a fingerprint, face or security key) for staff, which a fake site cannot relay. A guide to putting `/hq` behind Cloudflare Access |
+| Students and parents | **26B Anti-phishing.** Every code message says MVA never asks for it. A "Stay safe" card in the app and on the website (MVA's only domain and WhatsApp number; never pay through a link someone sends you). An email-domain setup guide (SPF, DKIM, DMARC) and look-alike domain watch |
+| HQ | **26C Malware scanning.** Every upload (question photos, contributor files, KYC cheques, past papers, site images) is scanned with ClamAV before it is stored. Infected files are refused, and an unavailable scanner holds files rather than letting them through |
+| Partners and MVA's money | **26C Payout bank-change hold.** Payouts stop for 48 hours after bank, UPI or PAN details change, with a WhatsApp and email alert to the partner and a line in the audit log |
+| Everyone | **26D Hardened servers and recovery.** The container runs as a normal user with a read-only file system. Backups are encrypted and copied to a separate account where they can't be changed or deleted, with a monthly restore drill. CI scans for leaked secrets (gitleaks) and for insecure code (Semgrep) |
+| Students | **26D AI guardrails.** Ask Mayura checks what goes in (attempts to override its instructions, personal data, abuse) and what comes out (off-topic, unsafe, or a full answer during a scored test). A daily AI spend cap per student, set in HQ |
+
+### Learning lens
+- **Safety never gets in the way of learning.** The bot check runs in the background, a passkey is one tap, and a held upload just says "checking". A student never loses practice to a security step.
+- **Coach first stays intact:** the AI guardrails also enforce "what did you try?" and no help during a scored test.
+
+### Learner promises
+- **Adaptive toughness, cheering, morning and night tips:** unchanged. The "Stay safe" card shows once and is never a pressure message, and safety tips can join the night tip rotation once a month.
+
+### Proposed sub-sprints
+- **26A** Stop OTP pumping and password guessing
+- **26B** Passkeys for staff, and anti-phishing for students and parents
+- **26C** Malware scanning of uploads, and the payout bank-change hold
+- **26D** Hardened image, immutable backups, CI secret and code scanning, AI guardrails
+- **26E** End review, walkthrough of the changed screens, checklist update
+
+## Sources
+- OWASP ASVS 4.0.3 and MASVS 2; OWASP Top 10 for LLM applications (prompt injection).
+- Cloudflare Turnstile, Google Play Integrity and Apple App Attest documentation; W3C WebAuthn Level 2.
+- Public reports of the Unacademy (2020) and Vedantu (2021) breaches.
+
+## Progress
+
+### 26A — Stop OTP pumping and password guessing (done)
+- **Before a sign-in code is sent** (`Services/Security/SignInGuard`):
+  - **Per-network limits:** 60 an hour and 300 a day (a college lab shares one address).
+  - **Nationwide daily ceiling:** 20,000, editable. HQ is emailed at 80%. Above the ceiling, only numbers already registered get codes, and new numbers see "New sign-ups are paused for a short while".
+  - **Web:** a human check (Cloudflare Turnstile).
+  - **Android:** a genuine-app check (Google Play Integrity, standard request). The request hash binds the token to this number and install. The check only asks "MVA from Play?": rooted and older phones still work. It is enforced only once HQ switches it on, so older app builds keep signing in until the new one is live.
+  - **iPhone:** App Attest arrives with the iOS release; HQ can refuse unattested iPhones.
+  - **If Cloudflare or Google can't be reached,** codes still go out and the limits still apply, so students are never locked out.
+  - **Per number (unchanged):** 5 codes an hour and 10 a day, Indian mobile numbers only.
+- **Staff sign-in:**
+  - 10 wrong passwords for one account in 15 minutes, from any networks, lock it for 15 minutes; the owner and HQ are emailed.
+  - A sign-in from a new browser emails the person, and HQ for HQ admins.
+  - The human check is on staff sign-in, password reset and partner applications.
+- **HQ → Security** (new):
+  - every protection with its state and what to set up
+  - the last 24 hours (codes sent, blocked, alerts)
+  - limits and switches
+  - 30 days of events
+- **Alerts:** emailed to every HQ admin, at most one an hour per kind, and shown in HQ → System health.
+- **HQ → Integrations:** new entries for "Human check (Cloudflare Turnstile)" and "Genuine app check (Google Play Integrity)", both free.
+- **App:** the sign-in screen shows the Turnstile tick on the web and asks Play Integrity on Android (`@expo/app-integrity`). The website and portals allow `challenges.cloudflare.com` in their security rules.
+- **Tests:** `Security/SignInProtectionTest` (10 tests) and a shared client test.
