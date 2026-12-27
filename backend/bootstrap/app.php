@@ -9,6 +9,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\NotOnLabComputer;
 use App\Http\Middleware\RequireFeature;
 use App\Http\Middleware\RequireTwoFactor;
+use App\Http\Middleware\ScanUploads;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\ThrottleApiWrites;
 use App\Services\Ops\Issues;
@@ -26,9 +27,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->api(append: [ApiHeaders::class, ThrottleApiWrites::class]);
+        $middleware->api(append: [ApiHeaders::class, ThrottleApiWrites::class, ScanUploads::class]); // Sprint 26C: malware scan
         $middleware->alias(['student' => EnsureStudent::class, 'feature' => RequireFeature::class, 'access' => EnsureAccess::class, 'two-factor' => RequireTwoFactor::class, 'audit' => AuditStaffChanges::class, 'partner' => EnsurePartner::class, 'own-device' => NotOnLabComputer::class]);
         $middleware->web(append: [
+            ScanUploads::class, // Sprint 26C: malware scan before any controller
             SecurityHeaders::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

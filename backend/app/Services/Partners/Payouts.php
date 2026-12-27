@@ -30,7 +30,7 @@ use Illuminate\Validation\ValidationException;
  */
 class Payouts
 {
-    public const DEFAULTS = ['day' => 5, 'min_inr' => 500, 'second_approver_above_inr' => 100000, 'no_pan_tds_pct' => 20.0, 'gst_pct' => 18];
+    public const DEFAULTS = ['day' => 5, 'min_inr' => 500, 'second_approver_above_inr' => 100000, 'no_pan_tds_pct' => 20.0, 'gst_pct' => 18, 'payout_hold_hours' => 48];
 
     public function __construct(private readonly Referrals $referrals, private readonly RazorpayX $x) {}
 
@@ -78,6 +78,9 @@ class Payouts
         return match (true) {
             ! $partner->active => 'The partner is switched off.',
             $partner->payouts_held_at !== null => 'On hold: '.($partner->payouts_hold_reason ?: 'being checked.'),
+            // Sprint 26C: a safety wait after bank, UPI or PAN details change.
+            $partner->payout_changed_at !== null && now()->lt($partner->payout_changed_at->copy()->addHours((int) self::settings()['payout_hold_hours'])) => 'Payout details changed on '.$partner->payout_changed_at->timezone('Asia/Kolkata')->format('d M, H:i').': a safety wait until '
+                    .$partner->payout_changed_at->copy()->addHours((int) self::settings()['payout_hold_hours'])->timezone('Asia/Kolkata')->format('d M, H:i').'.',
             $partner->kyc_status !== 'verified' => match ($partner->kyc_status) {
                 'submitted' => 'KYC is being checked.', 'rejected' => 'KYC needs correcting.', default => 'KYC not given yet.',
             },
@@ -225,6 +228,12 @@ class Payouts
         abort_unless($run->status === 'approved' && $this->x->connected(), 409);
         $sent = 0;
         foreach ($run->items()->with('partner')->where('status', 'pending')->whereNull('razorpayx_payout_id')->get() as $item) {
+            // Sprint 26C: checked again at the moment of paying: details may have changed since HQ approved the run.
+            if ($reason = $this->holdReason($item->partner)) {
+                $item->update(['status' => 'held', 'hold_reason' => $reason]);
+
+                continue;
+            }
             if (! $item->partner->kyc_fund_account_id) {
                 $item->update(['hold_reason' => 'No RazorpayX fund account (KYC checked by document): pay by bank transfer and type the UTR.']);
 

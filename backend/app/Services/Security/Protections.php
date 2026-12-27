@@ -7,6 +7,7 @@ use App\Models\AppSetting;
 use App\Models\Integration;
 use App\Models\StaffPasskey;
 use App\Models\User;
+use App\Services\Partners\Payouts;
 
 /**
  * Sprint 26: the list on HQ → Security of every protection, whether it is on, and what to do if not.
@@ -29,6 +30,8 @@ class Protections
                 : $this->row('integrity', 'Genuine app check (Android)', Integration::active(BotCheck::KIND_INTEGRITY) ? 'off' : 'setup',
                     Integration::active(BotCheck::KIND_INTEGRITY) ? 'Connected. Switch it on below once the Play build with it is live.' : 'Connect Google Play Integrity (free) in HQ → Integrations.'),
             $this->passkeys(),
+            $this->uploads(),
+            $this->row('payout_hold', 'Payout safety wait', 'on', 'Payouts wait '.Payouts::settings()['payout_hold_hours'].' hours after a partner changes bank, UPI or PAN details; the partner is told by WhatsApp and email and HQ is alerted. Payouts are checked again at the moment of paying.'),
             $this->row('staff_lock', 'Staff sign-in protection', 'on', 'Two-step sign-in, a lock after 10 wrong passwords in 15 minutes from any network, and an email on sign-in from a new browser.'),
         ];
 
@@ -37,12 +40,15 @@ class Protections
 
     public function settings(): array
     {
-        return ['passkeys_required_hq' => (bool) AppSetting::get('security.passkeys_required_hq', false)];
+        return [
+            'passkeys_required_hq' => (bool) AppSetting::get('security.passkeys_required_hq', false),
+            'payout_hold_hours' => (int) Payouts::settings()['payout_hold_hours'],
+        ];
     }
 
     public function rules(): array
     {
-        return ['passkeys_required_hq' => ['sometimes', 'boolean']];
+        return ['passkeys_required_hq' => ['sometimes', 'boolean'], 'payout_hold_hours' => ['sometimes', 'integer', 'min:24', 'max:720']];
     }
 
     public function save(array $data): void
@@ -50,6 +56,22 @@ class Protections
         if (array_key_exists('passkeys_required_hq', $data)) {
             AppSetting::put('security.passkeys_required_hq', (bool) $data['passkeys_required_hq']);
         }
+        if (array_key_exists('payout_hold_hours', $data)) {
+            AppSetting::put('payouts.settings', ['payout_hold_hours' => (int) $data['payout_hold_hours']] + (array) AppSetting::get('payouts.settings', []));
+        }
+    }
+
+    /** Sprint 26C: malware scanning of uploads. */
+    private function uploads(): array
+    {
+        $scanner = app(MalwareScanner::class);
+        if (! $scanner->enabled()) {
+            return $this->row('uploads', 'Malware scan of uploads', 'setup', 'Set CLAMAV_ENABLED=true and run the clamav service (docker-compose.prod.yml). Until then uploads are only checked for type and size.');
+        }
+
+        return $scanner->ping()
+            ? $this->row('uploads', 'Malware scan of uploads', 'on', 'Every uploaded file is scanned by ClamAV before it is stored; infected files are refused and HQ is alerted.')
+            : $this->row('uploads', 'Malware scan of uploads', 'down', 'The scanner is not answering, so uploads are paused. Check the clamav container.');
     }
 
     /** Sprint 26B: how many HQ admins sign in with a phishing-proof passkey. */

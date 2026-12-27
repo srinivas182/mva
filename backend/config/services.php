@@ -55,4 +55,12 @@ return [
         'access_token' => env('EXPO_ACCESS_TOKEN'),
     ],
 
+    // Sprint 26C: ClamAV scans every upload before it is stored (on in production).
+    'clamav' => [
+        'enabled' => (bool) env('CLAMAV_ENABLED', false),
+        'host' => env('CLAMAV_HOST', 'clamav'),
+        'port' => (int) env('CLAMAV_PORT', 3310),
+        'timeout' => (float) env('CLAMAV_TIMEOUT', 5),
+    ],
+
 ];

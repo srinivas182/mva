@@ -31,7 +31,7 @@ class IssuesTest extends TestCase
         $this->assertStringContainsString('[phone]', $issue->title);
 
         $hq = User::factory()->hqAdmin()->create();
-        $this->actingAs($hq)->get('/hq/system')->assertOk()->assertInertia(fn ($p) => $p->component('hq/system')->has('issues', 1)->has('checks', 7));
+        $this->actingAs($hq)->get('/hq/system')->assertOk()->assertInertia(fn ($p) => $p->component('hq/system')->has('issues', 1)->has('checks', 8));
         $this->post("/hq/system/issues/{$issue->id}/resolve")->assertRedirect();
         $this->assertNotNull($issue->fresh()->resolved_at);
         $this->get('/boom/14');

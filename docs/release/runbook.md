@@ -29,6 +29,7 @@ services in an Indian region. Lessons, videos and 3D models are served by the CD
     - Paths `/hq*`, `/review*`, `/contribute*`, `/partner*`, `/faculty*`, `/mentor*`, `/counsellor*` and `/login`.
     - Policy: allow only the team's email addresses, signing in with a one-time PIN or Google.
     - This keeps the staff sign-in page itself hidden from the internet. Leave the student API (`/api/*`), the website, `/pay*` and the signed parent links outside it.
+15. **Upload scanner:** the `clamav` service starts with the others and downloads its signatures on first start (allow 10 minutes). Uploads wait until it answers, so check HQ → System health → Upload scanner is green before opening to students. Give the server about 1.5 GB more memory for it.
 14. **Anti-phishing:** register the code templates with the wording in `docs/security/anti-phishing.md`. Set SPF, DKIM, DMARC and CAA. Set the `MVA_DOMAIN` variable for the look-alike domain watch.
 12. **Security (Sprint 26):** connect Cloudflare Turnstile and Google Play Integrity in HQ → Integrations (both free). Once the Play build with the app check is live, switch "Require the genuine Android app" on in HQ → Security.
 

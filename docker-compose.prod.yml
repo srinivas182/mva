@@ -11,6 +11,8 @@ x-backend: &backend
     AI_MEDIA_URL: http://ai-media:8001
     MEDIA_ROOT: /srv/media
     APP_VERSION: ${MVA_VERSION:-1.0.0}
+    CLAMAV_ENABLED: "true" # Sprint 26C: every upload is scanned before it is stored
+    CLAMAV_HOST: clamav
   volumes: [media:/srv/media]
   restart: unless-stopped
 
@@ -38,6 +40,15 @@ services:
     command: ["php", "artisan", "schedule:work"]
     healthcheck: { disable: true }
 
+  # Sprint 26C: malware scanning of uploads (free). Needs about 1.5 GB of memory for its signatures,
+  # which it updates itself (freshclam) several times a day.
+  clamav:
+    image: clamav/clamav:stable
+    volumes:
+      - clamav-db:/var/lib/clamav
+      - ./docker/clamav/clamd.conf:/etc/clamav/clamd.conf:ro
+    restart: unless-stopped
+
   ai-media:
     image: mva-ai-media:${MVA_VERSION:-1.0.0}
     environment:
@@ -47,3 +58,4 @@ services:
 
 volumes:
   media:
+  clamav-db:

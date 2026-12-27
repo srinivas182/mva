@@ -92,3 +92,16 @@ The 25B audit's controls stay in place: parameterised queries, rate limits, two-
   - a weekly look-alike domain watch (dnstwist), switched on by the `MVA_DOMAIN` variable
   - the runbook steps for putting staff pages behind Cloudflare Access
 - **Tests:** `Security/PasskeyTest` (a full WebAuthn registration and sign-in with a P-256 key) and `Security/AntiPhishingTest`.
+
+### 26C — Malware scanning of uploads, and the payout safety wait (done)
+- **Every upload is scanned with ClamAV before any controller sees it** (`ScanUploads` on the web and API groups, `MalwareScanner` speaking clamd's INSTREAM protocol). That covers question photos, OMR sheets, contributor files and figures, KYC documents, past papers, syllabus files, site pictures and 3D models.
+  - **Infected file:** refused ("contains harmful software") and deleted from the temporary folder. HQ gets an alert with the signature name, never the file.
+  - **Scanner down:** uploads wait ("paused for a few minutes"), so an unscanned file is never stored. Requests without files are untouched.
+- **Setup:** `docker-compose.prod.yml` gains a `clamav` service (free, updates its signatures itself, about 1.5 GB of memory) and `docker/clamav/clamd.conf` (120 MB streams; scans inside PDFs, Office files and archives). HQ → System health and HQ → Security show whether the scanner answers.
+- **Payout safety wait:** when a partner changes bank, UPI or PAN details (not on first entry):
+  - payouts wait 48 hours (HQ → Security, 24–720)
+  - the partner's owners are told by WhatsApp (template `mva_payout_details_changed`) and email
+  - HQ is alerted
+- **Gap closed:** payouts are now checked again at the moment of paying. Before, details changed after HQ approved a run could have sent that run's money to the new, unchecked account; the test shows it is now held.
+- **Also fixed:** saving payout settings in HQ → Payouts no longer erases the safety-wait setting.
+- **Tests:** `Security/MalwareScannerTest` (a stand-in clamd and the EICAR test file) and a new payout test in `Partners/PayoutsTest`.
