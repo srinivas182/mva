@@ -96,10 +96,23 @@ function ChapterPackCards({ pack }: { pack: ChapterPackView }) {
                   {s.asked ? <Text style={styles.body}>{K.asked(s.asked)}</Text> : null}
                   {s.trap ? <Text style={styles.body}>{K.trap(s.trap)}</Text> : null}
                   {s.tip ? <Text style={styles.body}>{K.tip(s.tip)}</Text> : null}
+                  {s.saver ? <Text style={styles.body}>{K.saver(s.saver)}</Text> : null}
+                  {s.past ? <Text style={styles.small}>{K.pastTimes(s.past)}</Text> : null}
                 </View>
               ))
             : null}
           <Button title={K.sheetPdf} kind="link" onPress={() => Linking.openURL(pack.cheat_sheet.pdf_url)} />
+        </View>
+      ) : null}
+
+      {pack.booklet_urls ? (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{K.booklet}</Text>
+          <Text style={styles.small}>{K.bookletLead}</Text>
+          <View style={styles.bookletRow}>
+            <Button title={t.packs.studyEn} kind="secondary" onPress={() => Linking.openURL(pack.booklet_urls!.en)} />
+            <Button title={t.packs.studyKn} kind="secondary" onPress={() => Linking.openURL(pack.booklet_urls!.kn)} />
+          </View>
         </View>
       ) : null}
 
@@ -255,6 +268,7 @@ const styles = StyleSheet.create({
   flex: { gap: 4 },
   title: { color: colors.text, fontFamily: fonts.heading, fontSize: 16 },
   small: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 13 },
+  bookletRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   bar: { height: 6, borderRadius: radius.pill, backgroundColor: '#E1EAEA', marginTop: 4, overflow: 'hidden' },
   fill: { height: 6, backgroundColor: colors.primary },
 });

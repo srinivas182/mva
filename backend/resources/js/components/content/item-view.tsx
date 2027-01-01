@@ -4,7 +4,11 @@ import { Markdown } from './markdown';
 export type Flashcard = { front: string; back: string };
 export type Trap = { trap: string; why_students_fall: string; how_to_avoid: string };
 export type Scene = { order: number; narration: string; visual: string; models_needed: string[]; checkpoint_question: string | null };
+export type MindMapNode = { label: string; note?: string | null; points?: string[] };
+export type MindMapBranch = { key?: string; label: string; children: MindMapNode[]; link?: Record<string, string | number> };
 export type ItemBody = {
+    center?: string;
+    branches?: MindMapBranch[];
     markdown?: string;
     items?: (string | Trap)[];
     cards?: Flashcard[];
@@ -58,6 +62,8 @@ export function ItemView({ type, body }: { type: string; body: ItemBody }) {
                     ))}
                 </div>
             );
+        case 'mind_map':
+            return <MindMapView center={body.center ?? ''} branches={body.branches ?? []} />;
         case 'lesson_script':
             return (
                 <ol className="space-y-3 text-sm">
@@ -75,4 +81,71 @@ export function ItemView({ type, body }: { type: string; body: ItemBody }) {
         default:
             return <ul className="list-disc space-y-1 pl-5 text-sm">{(body.items as string[] | undefined)?.map((x, i) => <li key={i}>{x}</li>)}</ul>;
     }
+}
+
+const BRANCH_COLOURS = ['#0E6B73', '#3B4CCA', '#C98A0B', '#D9541E', '#1A8F91', '#7A3FB0'];
+
+/** Sprint 28D: a mind map as coloured branch cards around the centre idea. */
+export function MindMapView({ center, branches }: { center: string; branches: MindMapBranch[] }) {
+    return (
+        <div className="space-y-4">
+            <div className="mx-auto w-fit max-w-full rounded-full border-2 border-[#0e6b73] px-5 py-2 text-center font-bold text-[var(--brand-ink)]">
+                {center}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {branches.map((b, i) => (
+                    <div
+                        key={i}
+                        className="rounded-xl border border-t-4 p-3 text-sm"
+                        style={{ borderTopColor: BRANCH_COLOURS[i % BRANCH_COLOURS.length] }}
+                    >
+                        <div className="mb-1 font-bold" style={{ color: BRANCH_COLOURS[i % BRANCH_COLOURS.length] }}>
+                            {b.label}
+                        </div>
+                        <ul className="list-disc space-y-1 pl-5">
+                            {b.children.map((c, j) => (
+                                <li key={j}>
+                                    {c.label}
+                                    {c.note && <span className="text-muted-foreground"> ({c.note})</span>}
+                                    {c.points && c.points.length > 0 && (
+                                        <ul className="text-muted-foreground list-[circle] pl-4 text-xs">
+                                            {c.points.map((p, k) => (
+                                                <li key={k}>{p}</li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+/** Sprint 28D: mind map as plain text for editing — a branch per block ("Label:" then "- child" lines). */
+export function mindMapToText(branches: MindMapBranch[]): string {
+    return branches.map((b) => [`${b.label}:`, ...b.children.map((c) => `- ${c.label}`)].join('\n')).join('\n\n');
+}
+
+export function textToMindMap(text: string, old: MindMapBranch[]): MindMapBranch[] {
+    return text
+        .split(/\n\s*\n/)
+        .map((block) =>
+            block
+                .split('\n')
+                .map((l) => l.trim())
+                .filter(Boolean),
+        )
+        .filter((lines) => lines.length > 0)
+        .map((lines) => {
+            const label = lines[0].replace(/:$/, '');
+            const before = old.find((b) => b.label === label);
+            const children = lines
+                .slice(1)
+                .map((l) => l.replace(/^[-*]\s*/, ''))
+                .map((l) => before?.children.find((c) => c.label === l) ?? { label: l });
+            return { ...(before ?? {}), label, children };
+        });
 }

@@ -8,6 +8,8 @@ use App\Models\Topic;
 use App\Models\Unit;
 use App\Services\Studio\Production;
 use App\Services\Studio\Studio;
+use App\Services\Studio\StudyMaterial;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -97,6 +99,59 @@ class StudioController extends Controller
         $done = $production->publish($request->user(), $unit, $topics);
 
         return back()->with('success', 'Chapter published: '.count($done['items']).' topic items and '.count($done['questions']).' questions approved.'.($done['blocked'] ? " {$done['blocked']} still need a person to fix them." : ''));
+    }
+
+    /** Sprint 28D: build (or rebuild) the topic's mind map from its pack. */
+    public function makeMindMap(Request $request, Topic $topic, StudyMaterial $study): RedirectResponse
+    {
+        $this->allowTopic($request, $topic);
+        $study->makeMindMap($request->user(), $topic);
+
+        return redirect("/studio/topics/{$topic->id}?asset=mind_map")->with('success', 'Mind map made from the topic pack. Check it, then approve.');
+    }
+
+    /** Sprint 28D: draft the Kannada copy of the topic's study material, or confirm it after checking. */
+    public function kannada(Request $request, Topic $topic, StudyMaterial $study): RedirectResponse
+    {
+        $this->allowTopic($request, $topic);
+        if ($request->boolean('checked')) {
+            $n = $study->checkKannada($request->user(), $topic);
+
+            return back()->with('success', "Kannada copy marked as checked for {$n} item(s).");
+        }
+        $n = $study->makeKannada($request->user(), $topic);
+
+        return back()->with('success', "Kannada copy drafted for {$n} item(s). An expert checks it before it loses the \"not checked\" note.");
+    }
+
+    /** Sprint 28D: HQ and experts preview the print views students get. */
+    public function printTopic(Request $request, Topic $topic, StudyMaterial $study): View
+    {
+        $this->allowTopic($request, $topic);
+        $lang = $request->query('lang') === 'kn' ? 'kn' : 'en';
+        $data = $study->topicNotes($topic, $lang);
+        abort_if($data === null, 404, 'This topic has no notes yet.');
+
+        return view('study.print', ['mode' => 'topic', 'topic' => $data, 'lang' => $lang, 'watermark' => 'Staff preview',
+            'crumb' => $topic->unit->subject->name.', '.$topic->unit->title, 'urls' => ['en' => "/studio/topics/{$topic->id}/print", 'kn' => "/studio/topics/{$topic->id}/print?lang=kn"]]);
+    }
+
+    public function printChapter(Request $request, Unit $unit, string $kind, StudyMaterial $study): View
+    {
+        $unit->loadMissing('subject');
+        abort_unless($request->user()->canReviewSubject($unit->subject->name), 403);
+        $lang = $request->query('lang') === 'kn' ? 'kn' : 'en';
+        $base = "/studio/chapters/{$unit->id}/{$kind}";
+
+        return view('study.print', ['mode' => $kind === 'cheat-sheet' ? 'cheat' : 'booklet', 'lang' => $lang, 'watermark' => 'Staff preview',
+            'cheat' => $kind === 'cheat-sheet' ? $study->cheatSheet($unit, $lang) : null, 'booklet' => $kind === 'booklet' ? $study->booklet($unit, $lang) : null,
+            'crumb' => $unit->subject->name.', '.$unit->title, 'urls' => ['en' => $base, 'kn' => "{$base}?lang=kn"]]);
+    }
+
+    private function allowTopic(Request $request, Topic $topic): void
+    {
+        $topic->loadMissing('unit.subject.exam');
+        abort_unless($request->user()->canReviewSubject($topic->unit->subject->name), 403);
     }
 
     /** HQ sets the class when the NCERT tags cannot tell it (or tell it wrongly). */

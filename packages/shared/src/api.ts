@@ -290,13 +290,30 @@ export interface RevisionPackView {
 export type MapState = 'new' | 'building' | 'good' | 'strong';
 export interface ChapterPackView {
   chapter: { id: number; title: string; subject: string | null };
-  cheat_sheet: { ready: boolean; pdf_url: string; sections: { topic: string; formulas?: string[]; asked?: string; tip?: string; trap?: string }[] };
+  cheat_sheet: {
+    ready: boolean;
+    pdf_url: string;
+    sections: { topic: string; formulas?: string[]; asked?: string; tip?: string; trap?: string; saver?: string; past?: number }[];
+  };
   map: { nodes: { id: number; label: string; state: MapState; answered: number }[]; links: { source: number; target: number; label: string }[]; weakest: number | null };
   past_papers: { total: number; years: { year: number; questions: number }[]; types: { name: string; asked: number; years: number[]; you: 'not_met' | 'practising' | 'strong' }[] };
   recaps: LessonSummary[];
   ncert: { lines_asked: number; ready: boolean };
   glossary: number;
   test: { last: { id: number; status: string; score: number | null; max: number | null } | null };
+  /** Sprint 28D: the chapter booklet to read or print, in English and Kannada. */
+  booklet_urls?: { en: string; kn: string };
+}
+
+/** Sprint 28D: a topic mind map; each branch can open a lesson part or a practice level. */
+export interface MindMapView {
+  center: string;
+  branches: {
+    key?: string;
+    label: string;
+    children: { label: string; note?: string | null; points?: string[] }[];
+    link?: { kind: 'lesson' | 'practice' | 'topic'; chunk?: string; level?: number; topic_id?: number };
+  }[];
 }
 
 /** Sprint 19D: an English–Kannada science word. */
@@ -330,6 +347,9 @@ export interface TopicPackView {
   test: { ready: boolean; last: { id: number; status: string; score: number | null; max: number | null } | null };
   progress: PackProgress;
   ladder: LevelLadderView;
+  /** Sprint 28D */
+  mind_map?: MindMapView | null;
+  study_urls?: { en: string; kn: string } | null;
 }
 
 /** Sprint 19F: the depth ladder of a topic, with a score out of 10. */

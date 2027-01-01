@@ -6,6 +6,7 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AiNote } from '@/components/AiNote';
 import { LevelLadder } from '@/components/LevelLadder';
 import { Markdown } from '@/components/Markdown';
+import { MindMap } from '@/components/MindMap';
 import { Button, ErrorText, Lead, Loading, Page, Title } from '@/components/ui';
 import { t } from '@/i18n/en';
 import { useSession } from '@/lib/session';
@@ -68,6 +69,19 @@ export default function TopicPackScreen() {
         </Section>
       ) : null}
 
+      {pack.mind_map ? (
+        <Section
+          title={P.mindMap}
+          done={false}
+          open={open === 'map'}
+          onToggle={() => setOpen(open === 'map' ? null : 'map')}
+          action={open === 'map' ? '−' : '+'}
+        >
+          <Text style={styles.muted}>{P.mindMapLead}</Text>
+          <MindMap map={pack.mind_map} unitId={pack.topic.unit_id} lessons={pack.videos} />
+        </Section>
+      ) : null}
+
       {pack.notes
         ? section(
             'notes',
@@ -76,6 +90,16 @@ export default function TopicPackScreen() {
             <>
               <Markdown source={pack.notes.markdown} />
               <Button title={P.pdf} kind="link" onPress={() => Linking.openURL(pack.notes!.pdf_url)} />
+              {pack.study_urls ? (
+                <View style={styles.study}>
+                  <Text style={styles.strong}>{P.study}</Text>
+                  <Text style={styles.muted}>{P.studyLead}</Text>
+                  <View style={styles.row}>
+                    <Button title={P.studyEn} kind="secondary" onPress={() => Linking.openURL(pack.study_urls!.en)} />
+                    <Button title={P.studyKn} kind="secondary" onPress={() => Linking.openURL(pack.study_urls!.kn)} />
+                  </View>
+                </View>
+              ) : null}
             </>,
           )
         : null}
@@ -250,6 +274,8 @@ const styles = StyleSheet.create({
   levelText: { color: colors.text, fontFamily: fonts.strong, fontSize: 14 },
   levelSmall: { color: colors.textMuted, fontFamily: fonts.body, fontSize: 11 },
   levelTextOn: { color: '#fff' },
+  study: { gap: 6, borderTopWidth: 1, borderTopColor: '#E1EAEA', paddingTop: 10 },
+  row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
 });
 
 /** Sprint 20E: one clear next step at the top of the topic pack, so the student never has to choose. */

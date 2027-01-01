@@ -46,21 +46,25 @@ class ChapterPack
             'ncert' => app(Ncert::class)->summary($unit),
             'glossary' => GlossaryTerm::query()->where('unit_id', $unit->id)->where('status', 'approved')->count(),
             'test' => ['last' => $test ? ['id' => $test->id, 'status' => $test->status, 'score' => $test->score, 'max' => $test->max_score] : null],
+            // Sprint 28D: the chapter booklet (contents, chapter mind map, cheat sheet, every topic's notes) to read or print.
+            'booklet_urls' => collect(['en', 'kn'])->mapWithKeys(fn ($l) => [$l => URL::temporarySignedRoute('units.booklet', now()->addDay(), ['unit' => $unit->id, 'student' => $student->id, 'lang' => $l])])->all(),
         ];
     }
 
     /** @param Collection<int, Topic> $topics */
     public function cheatSheet(Unit $unit, Collection $topics): array
     {
-        $sections = $topics->map(function (Topic $t) {
+        $past = PastQuestion::query()->whereIn('topic_id', $topics->pluck('id'))->selectRaw('topic_id, count(*) as n')->groupBy('topic_id')->pluck('n', 'topic_id');
+        $sections = $topics->map(function (Topic $t) use ($past) {
             $items = $this->topics->items($t);
             $formulas = array_slice(array_values($items->get('formulas')?->body['items'] ?? []), 0, 4);
             $trap = $items->get('traps')?->body['items'][0] ?? null;
             $asked = $items->get('examiner')?->body['what_gets_asked'][0] ?? null;
             $tip = $items->get('tips')?->body['items'][0] ?? null;
+            $saver = $items->get('examiner')?->body['time_savers'][0] ?? null; // Sprint 28D
 
             return array_filter([
-                'topic' => $t->title, 'formulas' => $formulas, 'asked' => $asked, 'tip' => $tip,
+                'topic' => $t->title, 'formulas' => $formulas, 'asked' => $asked, 'tip' => $tip, 'saver' => $saver, 'past' => (int) ($past[$t->id] ?? 0) ?: null,
                 'trap' => $trap ? trim(($trap['trap'] ?? '').(! empty($trap['how_to_avoid']) ? ': '.$trap['how_to_avoid'] : '')) : null,
             ], fn ($v) => $v !== null && $v !== []);
         })->filter(fn ($s) => count($s) > 1)->values();

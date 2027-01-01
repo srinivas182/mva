@@ -213,6 +213,18 @@ export default function StudioChapter({ unit, siblings, topics, progress, feedba
                                     null,
                                 ],
                                 ['Revision pack and unit test', 'Students open these from the chapter in the app.', 'Automatic', null],
+                                [
+                                    'Chapter booklet',
+                                    "Contents, chapter mind map, cheat sheet and every topic's notes, to print or read on a phone.",
+                                    'Print view',
+                                    `/studio/chapters/${unit.id}/booklet`,
+                                ],
+                                [
+                                    'Cheat sheet (print view)',
+                                    'One page: formulas, what gets asked, top traps and time savers.',
+                                    'Print view',
+                                    `/studio/chapters/${unit.id}/cheat-sheet`,
+                                ],
                             ] as [string, string, string, string | null][]
                         ).map(([name, desc, state, link]) => (
                             <li key={name} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -222,10 +234,31 @@ export default function StudioChapter({ unit, siblings, topics, progress, feedba
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <span className="text-muted-foreground text-xs">{state}</span>
-                                    {link && (
-                                        <Link href={link} className="inline-flex items-center gap-1 text-[#0e6b73] hover:underline">
-                                            Open <ExternalLink className="size-3.5" />
-                                        </Link>
+                                    {link && link.includes('/chapters/') ? (
+                                        <>
+                                            <a
+                                                href={link}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="inline-flex items-center gap-1 text-[#0e6b73] hover:underline"
+                                            >
+                                                English <ExternalLink className="size-3.5" />
+                                            </a>
+                                            <a
+                                                href={`${link}?lang=kn`}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="inline-flex items-center gap-1 text-[#0e6b73] hover:underline"
+                                            >
+                                                ಕನ್ನಡ <ExternalLink className="size-3.5" />
+                                            </a>
+                                        </>
+                                    ) : (
+                                        link && (
+                                            <Link href={link} className="inline-flex items-center gap-1 text-[#0e6b73] hover:underline">
+                                                Open <ExternalLink className="size-3.5" />
+                                            </Link>
+                                        )
                                     )}
                                 </div>
                             </li>

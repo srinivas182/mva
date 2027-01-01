@@ -40,7 +40,7 @@ class ReviewTest extends TestCase
             ->component('review/index')
             ->has('questions', 2)
             ->where('questions.0.subject', 'Physics')
-            ->has('items', 7));
+            ->has('items', 8)); // the topic pack and its mind map (Sprint 28D)
 
         $this->get("/review/questions/{$this->physics->id}")->assertOk()
             ->assertInertia(fn ($page) => $page->component('review/question')->where('question.subject', 'Physics'));

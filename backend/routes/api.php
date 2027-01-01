@@ -144,6 +144,8 @@ Route::middleware(['auth:sanctum', 'student:consented', 'access'])->name('api.pa
 Route::get('units/{unit}/revision/{student}.pdf', [PackController::class, 'revisionPdf'])->middleware(['signed', 'throttle:20,1'])->name('units.revision.pdf');
 Route::get('units/{unit}/cheatsheet/{student}.pdf', [PackController::class, 'cheatSheetPdf'])->middleware(['signed', 'throttle:20,1'])->name('units.cheatsheet.pdf');
 Route::get('rehearsals/checklist/{student}.pdf', [RehearsalController::class, 'checklist'])->middleware(['signed', 'throttle:20,1'])->name('rehearsals.checklist');
+Route::get('topics/{topic}/study/{student}', [PackController::class, 'study'])->middleware(['signed', 'throttle:30,1'])->name('topics.study'); // Sprint 28D
+Route::get('units/{unit}/booklet/{student}', [PackController::class, 'booklet'])->middleware(['signed', 'throttle:20,1'])->name('units.booklet');
 Route::get('topics/{topic}/notes/{student}.pdf', [PackController::class, 'notesPdf'])->middleware(['signed', 'throttle:20,1'])->name('topics.notes.pdf');
 
 // Sprint 18D: the improvement promise works even when access has run out (that is when it matters).

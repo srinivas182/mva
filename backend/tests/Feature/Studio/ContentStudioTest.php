@@ -118,7 +118,7 @@ class ContentStudioTest extends TestCase
         $unit = $this->neetLens->unit;
         $this->actingAs($admin)->get("/studio/chapters/{$unit->id}")->assertOk()
             ->assertInertia(fn ($p) => $p->component('studio/chapter')->has('topics', 1)->has('siblings', 1)->where('siblings.0.code', 'jee-main')
-                ->where('unit.class', 12)->where('unit.class_set', false)->has('assets', 12));
+                ->where('unit.class', 12)->where('unit.class_set', false)->has('assets', 13));
 
         $this->put("/studio/chapters/{$unit->id}/class", ['class_level' => 11])->assertSessionHasNoErrors();
         $this->assertSame(11, $unit->fresh()->class_level);

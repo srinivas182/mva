@@ -41,13 +41,14 @@
             <tr>
                 @foreach ($row as $s)
                     <td>
-                        <h2>{{ $s['topic'] }}</h2>
+                        <h2>{{ $s['topic'] }}@isset($s['past']) <span style="font-size:8pt; color:#52707A">({{ $s['past'] }}× in past papers)</span>@endisset</h2>
                         @foreach ($s['formulas'] ?? [] as $f)
                             <div class="f">{{ is_array($f) ? json_encode($f) : $f }}</div>
                         @endforeach
                         @isset($s['asked'])<p><span class="l">Asked:</span> {{ $s['asked'] }}</p>@endisset
                         @isset($s['trap'])<p class="trap"><span class="l">Trap:</span> {{ $s['trap'] }}</p>@endisset
                         @isset($s['tip'])<p><span class="l">Tip:</span> {{ $s['tip'] }}</p>@endisset
+                        @isset($s['saver'])<p><span class="l">Faster:</span> {{ $s['saver'] }}</p>@endisset
                     </td>
                 @endforeach
                 @if (count($row) === 1)<td style="border:none"></td>@endif

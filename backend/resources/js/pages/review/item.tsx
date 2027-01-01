@@ -1,4 +1,4 @@
-import { type ItemBody, type Scene, type Trap, ItemView as View } from '@/components/content/item-view';
+import { type ItemBody, mindMapToText, type Scene, textToMindMap, type Trap, ItemView as View } from '@/components/content/item-view';
 import { type History, HistoryList, ReviewActions } from '@/components/content/review-actions';
 import { type Check, CheckList, Page, Section, StatusBadge, Textarea } from '@/components/content/ui';
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,21 @@ const split = (v: string) =>
         .filter(Boolean);
 
 function Editor({ type, body, onChange }: { type: string; body: Body; onChange: (b: Body) => void }) {
+    if (type === 'mind_map')
+        return (
+            <div className="space-y-2">
+                <Input value={body.center ?? ''} onChange={(e) => onChange({ center: e.target.value })} aria-label="Centre idea" />
+                <Textarea
+                    rows={16}
+                    defaultValue={mindMapToText(body.branches ?? [])}
+                    onChange={(e) => onChange({ branches: textToMindMap(e.target.value, body.branches ?? []) })}
+                    aria-label="Branches: a label line ending with a colon, then one line per idea starting with a dash; a blank line between branches"
+                />
+                <p className="text-muted-foreground text-xs">
+                    A branch per block: its name ending with a colon, then one idea per line starting with a dash.
+                </p>
+            </div>
+        );
     if (type === 'notes')
         return <Textarea rows={18} value={body.markdown ?? ''} onChange={(e) => onChange({ markdown: e.target.value })} aria-label="Notes" />;
     if (type === 'flashcards')

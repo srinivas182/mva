@@ -12,6 +12,7 @@ enum ContentType: string
     case Traps = 'traps';
     case ExaminerCard = 'examiner_card';
     case LessonScript = 'lesson_script';
+    case MindMap = 'mind_map'; // Sprint 28D
 
     public function label(): string
     {
@@ -23,6 +24,7 @@ enum ContentType: string
             self::Traps => 'Traps',
             self::ExaminerCard => 'Examiner card',
             self::LessonScript => 'Lesson script and scene plan',
+            self::MindMap => 'Mind map',
         };
     }
 }

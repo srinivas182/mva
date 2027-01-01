@@ -197,7 +197,7 @@ class Production
      */
     public function publishable(Collection $topics): array
     {
-        $items = collect($this->studio->itemsFor($topics))->flatMap(fn ($i) => array_merge($i['scripts'] ?? [], array_values(array_intersect_key($i, array_flip(['notes', 'key_formulas', 'flashcards', 'examiner_card', 'tips', 'traps'])))))
+        $items = collect($this->studio->itemsFor($topics))->flatMap(fn ($i) => array_merge($i['scripts'] ?? [], array_values(array_intersect_key($i, array_flip(['notes', 'key_formulas', 'flashcards', 'examiner_card', 'tips', 'traps', 'mind_map'])))))
             ->unique('id')->values();
         $ready = $items->filter(fn (ContentItem $i) => $i->status === ReviewStatus::InReview && ! $i->paused && $this->checksPassed($i->checks));
         $blockedItems = $items->filter(fn (ContentItem $i) => $i->status === ReviewStatus::ChangesRequested || ($i->status === ReviewStatus::InReview && ($i->paused || ! $this->checksPassed($i->checks))));

@@ -299,5 +299,5 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 ## Sprint 28
 | Leaders do | Their gap | Our recommendation | Status |
 | --- | --- | --- | --- |
-| Printed modules, mind maps and formula sheets | Same for everyone, no Kannada, not linked to videos or practice | Topic and chapter mind maps that open the lesson part or practice; notes and cheat sheets in English and Kannada, print and phone | Planned (28D) |
+| Printed modules, mind maps and formula sheets | Same for everyone, no Kannada, not linked to videos or practice | Topic and chapter mind maps that open the lesson part or practice; notes and cheat sheets in English and Kannada, print and phone | Built (28D) |
 | Large content teams fix errors by the next edition | A mistake stays in print for months | Content Studio: pinned feedback, AI redraft, needs-update ripple, publish per chapter | Built (28A–28C) |

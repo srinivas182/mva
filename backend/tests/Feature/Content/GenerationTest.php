@@ -67,7 +67,7 @@ class GenerationTest extends TestCase
         $generator->start($this->topicTitled($neet, 'Thin lens'), null, ['levels' => [1], 'per_level' => 1]);
         $generator->start($this->topicTitled($jee, 'Thin lens'), null, ['levels' => [1], 'per_level' => 1]);
 
-        $this->assertSame(7, ContentItem::count(), 'pack made once for the group');
+        $this->assertSame(8, ContentItem::count(), 'pack (with its mind map, Sprint 28D) made once for the group');
         $this->assertSame(4, Question::count(), 'each exam gets its own questions');
     }
 

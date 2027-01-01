@@ -6,7 +6,7 @@ import { type Asset, chapterName, Count, Progress, StateChip, StateDot, type Sum
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Link, router, usePage } from '@inertiajs/react';
-import { ExternalLink, MessageSquarePlus, RefreshCw, Sparkles, Wand2 } from 'lucide-react';
+import { Check, ExternalLink, Languages, MessageSquarePlus, Network, RefreshCw, Sparkles, Wand2 } from 'lucide-react';
 import { useState } from 'react';
 
 type Item = { id: number; type: string; body: ItemBody; status: string; version: number; updated_at: string | null } | null;
@@ -28,12 +28,13 @@ type Props = {
     history: Version[];
     redrafts: { id: number; asset: string; summary: string | null; at: string | null }[];
     staff: { id: number; name: string }[];
+    kannada: 'none' | 'unchecked' | 'checked';
     assets: Record<string, string>;
     canManage: boolean;
 };
 
 /** Parts a text redraft can change (scenes and videos are fixed in their own editors). */
-const REDRAFTABLE = ['script', 'notes', 'key_formulas', 'flashcards', 'examiner_card', 'tips', 'traps', 'questions'];
+const REDRAFTABLE = ['script', 'notes', 'key_formulas', 'flashcards', 'examiner_card', 'tips', 'traps', 'mind_map', 'questions'];
 
 const LEVEL_NAMES: Record<number, string> = {
     1: 'Recall',
@@ -46,7 +47,7 @@ const LEVEL_NAMES: Record<number, string> = {
 };
 
 /** Sprint 28A: everything for one topic on one screen — pick an asset on the left, see it on the right. */
-export default function StudioTopic({ topic, summary, detail, feedback, history, redrafts, staff, assets }: Props) {
+export default function StudioTopic({ topic, summary, detail, feedback, history, redrafts, staff, kannada, assets }: Props) {
     const keys = Object.keys(assets);
     const fromUrl = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('asset') : null;
     const [asset, setAssetState] = useState<string>(fromUrl && keys.includes(fromUrl) ? fromUrl : 'script');
@@ -97,6 +98,56 @@ export default function StudioTopic({ topic, summary, detail, feedback, history,
                             </div>
                         )}
                     </div>
+                    <div className="bg-card space-y-2 rounded-xl border p-4 text-sm">
+                        <div className="text-muted-foreground text-xs font-semibold">Study material</div>
+                        <div className="flex flex-wrap gap-2">
+                            <a
+                                className="font-medium text-[#0e6b73] hover:underline"
+                                href={`/studio/topics/${topic.id}/print`}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                Notes to print (English)
+                            </a>
+                            <a
+                                className="font-medium text-[#0e6b73] hover:underline"
+                                href={`/studio/topics/${topic.id}/print?lang=kn`}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                ಕನ್ನಡ
+                            </a>
+                        </div>
+                        <div className="text-muted-foreground text-xs">
+                            Kannada copy:{' '}
+                            {kannada === 'none' ? 'not made yet' : kannada === 'unchecked' ? 'drafted with AI, not checked' : 'checked by an expert'}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            {kannada !== 'checked' && (
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => router.post(`/studio/topics/${topic.id}/kannada`, {}, { preserveScroll: true })}
+                                >
+                                    <Languages className="mr-1 size-3.5" /> {kannada === 'none' ? 'Make Kannada copy' : 'Redo Kannada copy'}
+                                </Button>
+                            )}
+                            {kannada === 'unchecked' && (
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => router.post(`/studio/topics/${topic.id}/kannada`, { checked: true }, { preserveScroll: true })}
+                                >
+                                    <Check className="mr-1 size-3.5" /> Kannada checked
+                                </Button>
+                            )}
+                        </div>
+                        {(errors?.kannada || errors?.mind_map) && (
+                            <p role="alert" className="text-xs text-rose-700">
+                                {errors.kannada ?? errors.mind_map}
+                            </p>
+                        )}
+                    </div>
                     <nav aria-label="Assets" className="bg-card rounded-xl border p-2">
                         <ul>
                             {keys.map((k) => {
@@ -132,6 +183,14 @@ export default function StudioTopic({ topic, summary, detail, feedback, history,
                                 <Button variant="outline" onClick={() => setAdding(true)}>
                                     <MessageSquarePlus className="mr-1 size-4" /> Add feedback
                                 </Button>
+                                {asset === 'mind_map' && (
+                                    <Button
+                                        variant={current?.state === 'missing' ? 'default' : 'outline'}
+                                        onClick={() => router.post(`/studio/topics/${topic.id}/mind-map`, {}, { preserveScroll: true })}
+                                    >
+                                        <Network className="mr-1 size-4" /> {current?.state === 'missing' ? 'Make mind map' : 'Remake from pack'}
+                                    </Button>
+                                )}
                                 {current?.link && (
                                     <Button asChild>
                                         <Link href={current.link}>

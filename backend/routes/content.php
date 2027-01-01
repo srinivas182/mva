@@ -454,6 +454,11 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-conten
     Route::post('chapters/{unit}/run', 'run')->middleware(['feature:content_ai', 'throttle:10,1'])->name('chapter.run'); // Sprint 28C
     Route::post('chapters/{unit}/publish', 'publish')->middleware('throttle:10,1')->name('chapter.publish');
     Route::get('topics/{topic}', 'topic')->name('topic');
+    // Sprint 28D: mind maps, Kannada copies and the print views.
+    Route::post('topics/{topic}/mind-map', 'makeMindMap')->middleware('throttle:30,1')->name('mind-map');
+    Route::post('topics/{topic}/kannada', 'kannada')->middleware(['feature:content_ai', 'throttle:10,1'])->name('kannada');
+    Route::get('topics/{topic}/print', 'printTopic')->name('print');
+    Route::get('chapters/{unit}/{kind}', 'printChapter')->whereIn('kind', ['booklet', 'cheat-sheet'])->name('chapter.print');
     // Sprint 28B: feedback, redrafts, history and "My work".
     Route::controller(StudioWorkController::class)->group(function () {
         Route::get('my-work', 'myWork')->name('my-work');

@@ -5,6 +5,7 @@ All notable changes to Mayura Virtual Academy. Each sprint's full review is in `
 ## Unreleased — Sprint 28, Content Studio (1 January 2027)
 - 28A: Content Studio (`/studio`): subject → class → chapter → topic, a status for every asset, topic workspace, grouped sidebar.
 - 28B: feedback pinned to an asset, AI redraft with side-by-side compare, "needs update" ripple, version history with bring-back, My work.
+- 28D: mind map per topic (from the pack, links into lessons and practice) and per chapter; study notes, chapter booklet and cheat sheet to print or read on a phone in English and Kannada; Kannada copies drafted with AI and checked by experts.
 - 28C: cost estimate per chapter, run with a budget cap (exact spend per run), publish chapter; L1–L7 on generation screens.
 
 ## Unreleased — Sprint 27, Sarvam voices (1 January 2027)
