@@ -451,6 +451,8 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-conten
     Route::get('/', 'index')->name('index');
     Route::get('chapters/{unit}', 'chapter')->name('chapter');
     Route::put('chapters/{unit}/class', 'setClass')->name('chapter.class');
+    Route::post('chapters/{unit}/run', 'run')->middleware(['feature:content_ai', 'throttle:10,1'])->name('chapter.run'); // Sprint 28C
+    Route::post('chapters/{unit}/publish', 'publish')->middleware('throttle:10,1')->name('chapter.publish');
     Route::get('topics/{topic}', 'topic')->name('topic');
     // Sprint 28B: feedback, redrafts, history and "My work".
     Route::controller(StudioWorkController::class)->group(function () {

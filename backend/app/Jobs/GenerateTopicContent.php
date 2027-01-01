@@ -3,8 +3,11 @@
 namespace App\Jobs;
 
 use App\Models\GenerationRun;
+use App\Models\StudioRun;
 use App\Services\Content\ContentGenerator;
 use App\Services\Content\VideoSet;
+use App\Services\Costs\Usage;
+use App\Services\Studio\Production;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -22,6 +25,17 @@ class GenerateTopicContent implements ShouldQueue
 
     public function handle(ContentGenerator $generator): void
     {
+        $studio = isset($this->run->options['studio_run_id']) ? StudioRun::find($this->run->options['studio_run_id']) : null;
+        if ($studio && ! app(Production::class)->withinBudget($studio)) {
+            $this->run->update(['status' => 'completed', 'error' => 'Stopped: the run reached its budget.', 'finished_at' => now()]);
+
+            return;
+        }
+        Usage::tagged($studio?->source(), fn () => $this->work($generator));
+    }
+
+    private function work(ContentGenerator $generator): void
+    {
         $run = $this->run;
         $topic = $run->topic;
         $run->update(['status' => 'running']);
@@ -34,7 +48,7 @@ class GenerateTopicContent implements ShouldQueue
             app(VideoSet::class)->generate($topic->fresh(), $run); // Sprint 18B: the six-chunk video set
         }
 
-        $patterns = $topic->patterns()->where('is_active', true)->get();
+        $patterns = ($run->options['questions'] ?? true) ? $topic->patterns()->where('is_active', true)->get() : collect();
         $levels = $run->options['levels'] ?? ContentGenerator::DEFAULT_LEVELS;
         $run->update(['jobs_total' => $patterns->count() * count($levels)]);
         if ($run->jobs_total === 0) {

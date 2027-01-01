@@ -39,6 +39,8 @@ class ContentGenerator
             'include_pack' => (bool) ($options['include_pack'] ?? true),
             'refresh_patterns' => (bool) ($options['refresh_patterns'] ?? false),
             'video_set' => (bool) ($options['video_set'] ?? false), // Sprint 18B
+            'studio_run_id' => isset($options['studio_run_id']) ? (int) $options['studio_run_id'] : null, // Sprint 28C
+            'questions' => (bool) ($options['questions'] ?? true), // Sprint 28C: a run can skip questions a topic already has
         ];
         $run = GenerationRun::create([
             'topic_id' => $topic->id, 'status' => 'queued', 'options' => $options, 'requested_by' => $user?->id,

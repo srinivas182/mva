@@ -57,3 +57,10 @@ HQ and subject staff must be able to click a subject (for example Physics) and f
 - **History**: every version per topic and per chapter; "Bring back" saves an earlier version as a new one.
 - **My work**: feedback for me (HQ also sees unassigned), redrafts to decide, parts that need an update, and what waits for review.
 - Tests: `Studio/StudioFeedbackTest`; ai-media `test_redraft.py`.
+
+### 28C — Estimate, run with a budget cap, publish chapter; L1–L7 (done)
+- **Make what is missing** (chapter overview, HQ): per topic, whether the topic pack, video-set parts and questions (per level up to L5 for NEET, L7 for JEE) are still needed, with the text cost now and the video cost later (voice minutes at the active voice's price, rendering once HQ enters a rate). Tick topics; totals update.
+- **Run with a budget**: refused if the budget is below the estimate; usage made by the run's jobs is tagged with the run (`studio:<id>`), so "spent" is exact; question jobs stop once the budget is reached. Runs list shows spent against budget and estimate.
+- **Publish chapter**: approves every topic item and question that passed its automatic checks (reading level is advice only); failed checks, flagged, paused or "changes requested" wait for a person. Records when and by whom.
+- Generation screens now offer all seven levels (L6 JEE Main, L7 JEE Advanced).
+- Tests: `Studio/StudioProductionTest`.

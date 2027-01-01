@@ -8,7 +8,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Unit extends Model
 {
-    protected $fillable = ['subject_id', 'label', 'title', 'section', 'class_level', 'syllabus_text', 'position'];
+    protected $fillable = ['subject_id', 'label', 'title', 'section', 'class_level', 'published_at', 'published_by', 'syllabus_text', 'position'];
+
+    protected function casts(): array
+    {
+        return ['published_at' => 'datetime'];
+    }
 
     public function subject(): BelongsTo
     {

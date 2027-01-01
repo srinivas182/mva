@@ -54,7 +54,16 @@ export function StatusBadge({ status }: { status: string }) {
     );
 }
 
-export const LEVELS: Record<number, string> = { 1: 'L1 Recall', 2: 'L2 Apply', 3: 'L3 Exam', 4: 'L4 Tough', 5: 'L5 Beyond' };
+// Sprint 28C: all seven levels of the depth ladder (L6–L7 are JEE).
+export const LEVELS: Record<number, string> = {
+    1: 'L1 Recall',
+    2: 'L2 Apply',
+    3: 'L3 Exam',
+    4: 'L4 Tough',
+    5: 'L5 Toughest NEET',
+    6: 'L6 JEE Main',
+    7: 'L7 JEE Advanced',
+};
 
 export function Page({
     title,
