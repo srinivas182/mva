@@ -52,7 +52,8 @@ class MediaSettingsController extends Controller
         $rates = app(Rates::class)->all();
         $active = Integration::active(Integration::KIND_VOICE);
         // Until HQ enters its invoice rate: Sarvam's published price, or about $16 per million characters for Azure/Google.
-        $perMillion = $rates['voice_per_million_chars'] ?? Rates::voiceListPrice($active?->provider, $active?->settings['model'] ?? null, (float) $rates['usd_inr']);
+        // With no voice connected yet, show the recommended service (Sarvam Bulbul v3), not Azure's price (Sprint 27B walkthrough).
+        $perMillion = $rates['voice_per_million_chars'] ?? Rates::voiceListPrice($active?->provider ?? 'sarvam', $active?->settings['model'] ?? null, (float) $rates['usd_inr']);
         $chars = ContentItem::query()->where('type', ContentType::LessonScript)->get(['body'])
             ->sum(fn ($i) => collect($i->body['scenes'] ?? [])->sum(fn ($sc) => mb_strlen((string) ($sc['narration_kn'] ?? ''))));
 

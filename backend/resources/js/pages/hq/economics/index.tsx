@@ -274,7 +274,7 @@ export default function Economics({ assumptions, result: r, rates, plan }: Props
             </Section>
 
             <PlanSection plan={plan} />
-            <Section title="Measured usage" description="Counted automatically: AI tokens, messages, video data, voice, presenter and rendering.">
+            <Section title="Measured usage" description="Counted automatically: AI tokens, messages, video data, voice and rendering.">
                 {r.measured.breakdown.length === 0 ? (
                     <p className="text-muted-foreground text-sm">Nothing measured yet. Usage appears here as soon as services are used.</p>
                 ) : (
@@ -380,7 +380,7 @@ export default function Economics({ assumptions, result: r, rates, plan }: Props
                                     id={k}
                                     type="number"
                                     step="any"
-                                    placeholder="From your invoice"
+                                    placeholder={k === 'voice_per_million_chars' ? 'Blank: Sarvam list price' : 'From your invoice'}
                                     value={rateForm.data[k] ?? ''}
                                     onChange={(e) => rateForm.setData(k, e.target.value === '' ? null : Number(e.target.value))}
                                 />
