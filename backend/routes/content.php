@@ -54,6 +54,7 @@ use App\Http\Controllers\Review\DoubtQueueController;
 use App\Http\Controllers\Review\NcertController;
 use App\Http\Controllers\Review\ReviewController;
 use App\Http\Controllers\Review\TemplateController;
+use App\Http\Controllers\Studio\StudioController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -442,4 +443,13 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::put('{pilot}', 'update')->name('update');
     Route::post('{pilot}/start', 'start')->name('start');
     Route::post('{pilot}/end', 'end')->name('end');
+});
+
+// Sprint 28A: Content Studio — one organised place per subject (HQ and subject experts).
+Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-content'])->prefix('studio')->name('studio.')->controller(StudioController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('chapters/{unit}', 'chapter')->name('chapter');
+    Route::put('chapters/{unit}/class', 'setClass')->name('chapter.class');
+    Route::get('topics/{topic}', 'topic')->name('topic');
+    Route::get('{subject}', 'subject')->where('subject', '[a-z0-9-]+')->name('subject');
 });

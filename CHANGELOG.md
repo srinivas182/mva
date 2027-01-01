@@ -2,6 +2,9 @@
 
 All notable changes to Mayura Virtual Academy. Each sprint's full review is in `docs/sprints/`.
 
+## Unreleased — Sprint 28, Content Studio (1 January 2027)
+- 28A: Content Studio (`/studio`): subject → class → chapter → topic, a status for every asset, topic workspace, grouped sidebar.
+
 ## Unreleased — Sprint 27, Sarvam voices (1 January 2027)
 - Sarvam (Bulbul v3 or v4 Flash) is the first-choice voice for English and Kannada; Azure and Google stay as alternatives. HQ → Voice picks the model, an English and a Kannada voice, and plays both.
 - Each AI teacher can have its own English and Kannada voice (HQ → Teachers).
