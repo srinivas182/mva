@@ -19,7 +19,7 @@ services in an Indian region. Lessons, videos and 3D models are served by the CD
 5. **Database:** `docker compose -f docker-compose.prod.yml run --rm web php artisan migrate --force`, then `php artisan db:seed --force` (exams, admission events, scholarships; never the demo seeders in production).
 6. **Start:** `docker compose -f docker-compose.prod.yml up -d`. Check `GET /api/v1/health` returns `"status":"ok","version":"1.0.0"`.
 7. **First HQ account:** `php artisan mva:portal-user <email> hq_admin --name="…"` prints a one-time password; sign in, change it and set up two-step sign-in.
-8. **HQ → Integrations:** enter every key there, never in chat or `.env`. Keys are stored encrypted and never shown again: AI, voice, WhatsApp, SMS, Razorpay, RazorpayX, Firebase, Sentry DSN, video host.
+8. **HQ → Integrations:** enter every key there, never in chat or `.env`. Keys are stored encrypted and never shown again: AI, voice (Sarvam first, in HQ → Voice), WhatsApp, SMS, Razorpay, RazorpayX, Firebase, Sentry DSN, video host.
 9. **WhatsApp templates:** register them with Meta, including `mva_account_retention` and `mva_breach_notice` (25C).
 10. **Student app:** set `apiBaseUrl` for production, then
     `npx eas-cli@latest build --platform android --profile production` and

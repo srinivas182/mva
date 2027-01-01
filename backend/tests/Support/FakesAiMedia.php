@@ -132,13 +132,10 @@ trait FakesAiMedia
             "{$base}/v1/check/syllabus" => Http::response(['in_syllabus' => true, 'reason' => 'Lens formula is in Optics']),
             "{$base}/v1/check/readability" => fn () => Http::response(['words' => 20, 'sentences' => 2, 'avg_sentence_words' => 10,
                 'flesch_reading_ease' => $this->readable ? 70 : 20, 'ok' => $this->readable, 'issues' => $this->readable ? [] : ['Hard to read']]),
-            "{$base}/v1/voice/voices" => Http::response(['azure' => ['en-IN-NeerjaNeural'], 'google' => ['en-IN-Neural2-A']]),
+            "{$base}/v1/voice/voices" => Http::response(['sarvam' => ['shubh', 'shreya'], 'azure' => ['en-IN-NeerjaNeural', 'kn-IN-SapnaNeural'], 'google' => ['en-IN-Neural2-A']]),
             "{$base}/v1/voice/test" => fn (Request $r) => $r->data()['api_key'] === 'bad'
                 ? Http::response(['detail' => 'Azure Speech error 401: check key and region'], 502)
                 : Http::response(['provider' => $r->data()['provider'], 'voice' => $r->data()['voice'], 'mime' => 'audio/mpeg', 'audio_base64' => base64_encode('mp3'), 'bytes' => 3]),
-            "{$base}/v1/avatar/test" => Http::response(['connected' => true, 'total' => 2, 'selected_found' => true, 'avatars' => [
-                ['avatar_id' => 'av1', 'name' => 'Teacher', 'gender' => 'female', 'preview_image_url' => null],
-            ]]),
             "{$base}/v1/generate/model-prompts" => fn (Request $r) => Http::response(['prompts' => array_map(fn ($m) => [
                 'name' => $m['name'], 'prompt' => "Accurate 3D {$m['name']}", 'parts' => ['body'],
                 'high_risk' => str_contains($m['name'], 'heart'),
@@ -185,14 +182,6 @@ trait FakesAiMedia
                 $end = collect($d['audio'])->map(fn ($a) => $a['start'] + 2.0)->max() ?? 0;
 
                 return Http::response(['path' => $d['out_path'], 'duration' => max($d['doc']['duration'], $end + 0.6), 'frames' => 10, 'render_seconds' => 12.5]);
-            },
-            "{$base}/v1/media/avatar/start" => Http::response(['video_id' => 'hg-1']),
-            "{$base}/v1/media/avatar/status" => Http::response(['status' => 'completed', 'url' => 'https://heygen.test/hg-1.mp4', 'duration' => 5.0]),
-            "{$base}/v1/media/fetch-clip" => function (Request $r) {
-                Storage::disk('media')->put($r->data()['out_path'], 'mp4');
-                $this->renderCalls['avatar'] = ($this->renderCalls['avatar'] ?? 0) + 1;
-
-                return Http::response(['path' => $r->data()['out_path'], 'duration' => 5.0, 'frames' => 0, 'render_seconds' => 3]);
             },
             "{$base}/v1/media/assemble" => function (Request $r) {
                 $d = $r->data();

@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Media;
 
+use App\Models\AppSetting;
 use App\Models\Integration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\Support\FakesAiMedia;
 use Tests\TestCase;
 
@@ -21,7 +23,7 @@ class MediaSettingsTest extends TestCase
     public function test_hq_connects_azure_then_switches_to_google(): void
     {
         $admin = User::factory()->hqAdmin()->create();
-        $this->actingAs($admin)->get('/hq/media')->assertOk()->assertInertia(fn ($p) => $p->component('hq/media/settings')->where('defaultPresenter', "Kavya Ma'am"));
+        $this->actingAs($admin)->get('/hq/media')->assertOk()->assertInertia(fn ($p) => $p->component('hq/media/settings')->where('providers', fn ($p) => array_key_first($p->all()) === 'sarvam')->missing('avatar')); // Sprint 27: Sarvam first, no presenter
 
         $this->post('/hq/media/voice', ['provider' => 'azure', 'api_key' => 'azure-secret-1234', 'region' => 'centralindia', 'voice' => 'en-IN-NeerjaNeural', 'rate' => 0.95, 'activate' => true])
             ->assertRedirect();
@@ -60,13 +62,30 @@ class MediaSettingsTest extends TestCase
         $this->post('/hq/media/voice', ['provider' => 'polly', 'api_key' => 'k', 'voice' => 'v'])->assertSessionHasErrors('provider');
     }
 
-    public function test_presenter_defaults_to_kavya_and_lists_heygen_avatars(): void
+    /** Sprint 27: Sarvam with a model and an English and a Kannada voice; both can be played. */
+    public function test_hq_connects_sarvam_with_model_and_kannada_voice(): void
     {
         $this->actingAs(User::factory()->hqAdmin()->create())
-            ->post('/hq/media/avatar', ['api_key' => 'h', 'presenter_name' => '', 'avatar_id' => 'av1', 'use_for' => ['opening', 'summary']])->assertRedirect();
-        $heygen = Integration::firstWhere('provider', 'heygen');
-        $this->assertSame("Kavya Ma'am", $heygen->settings['presenter_name']);
-        $this->postJson("/hq/media/integrations/{$heygen->id}/test-avatar")->assertJson(['ok' => true, 'avatars' => [['avatar_id' => 'av1']]]);
+            ->post('/hq/media/voice', ['provider' => 'sarvam', 'api_key' => 'kkkk9876', 'model' => 'bulbul:v4-flash', 'voice' => 'shubh', 'voice_kn' => 'shreya', 'activate' => true])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $sarvam = Integration::active(Integration::KIND_VOICE);
+        $this->assertSame(['sarvam', 'bulbul:v4-flash', 'shubh', 'shreya'], [$sarvam->provider, $sarvam->settings['model'], $sarvam->settings['voice'], $sarvam->settings['voice_kn']]);
+
+        $this->postJson("/hq/media/integrations/{$sarvam->id}/test-voice", ['lang' => 'kn'])->assertJson(['ok' => true]);
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/v1/voice/test')
+            && $r['provider'] === 'sarvam' && $r['language'] === 'kn-IN' && $r['voice'] === 'shreya' && $r['model'] === 'bulbul:v4-flash' && str_contains($r['text'], 'ಕಣಾದ'));
+        $this->post('/hq/media/voice', ['provider' => 'sarvam', 'api_key' => '', 'model' => 'bulbul:v9', 'voice' => 'shubh'])->assertSessionHasErrors('model');
+        $this->get('/hq/media')->assertInertia(fn ($p) => $p->where('kannada.per_minute', 1.7)->where('kannadaDefaults.sarvam', 'shreya'));
+    }
+
+    public function test_the_stored_heygen_key_is_deleted_by_the_migration(): void
+    {
+        \DB::table('integrations')->insert(['kind' => 'avatar', 'provider' => 'heygen', 'credentials' => encrypt(json_encode(['api_key' => 'h'])), 'settings' => '{}', 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        AppSetting::put('teachers.media', ['physics' => ['voice' => 'shubh', 'avatar_id' => 'av1', 'heygen_voice_id' => 'x']]);
+        (require database_path('migrations/2027_01_03_100001_remove_heygen_presenter.php'))->up();
+        $this->assertSame(0, \DB::table('integrations')->where('kind', 'avatar')->count());
+        AppSetting::forgetMemo();
+        $this->assertSame(['physics' => ['voice' => 'shubh']], AppSetting::get('teachers.media'));
     }
 
     public function test_only_hq_can_change_settings(): void

@@ -1,8 +1,10 @@
-"""Voice (text-to-speech) and avatar providers chosen by HQ.
+"""Voice (text-to-speech) providers chosen by HQ.
 
-HQ picks Azure AI Speech or Google Cloud Text-to-Speech for narration and HeyGen for the
-presenter. Credentials are sent by the backend with each request (they live encrypted in the
-backend's settings), so switching provider needs no change here.
+Sprint 27: Sarvam (Bulbul) is the first choice for native Indian English and Kannada voices;
+Azure AI Speech and Google Cloud Text-to-Speech stay as alternatives for a blind listening test.
+There are no avatar presenters (decided 25 Dec 2026; HeyGen removed in Sprint 27).
+Credentials are sent by the backend with each request (they live encrypted in the backend's
+settings), so switching provider needs no change here.
 """
 
 from __future__ import annotations
@@ -14,9 +16,14 @@ from xml.sax.saxutils import escape
 import httpx
 from pydantic import BaseModel, Field
 
-VoiceProvider = Literal["azure", "google"]
+VoiceProvider = Literal["sarvam", "azure", "google"]
+
+SARVAM_TTS = "https://api.sarvam.ai/text-to-speech"
+SARVAM_MODELS = ("bulbul:v3", "bulbul:v4-flash")
 
 DEFAULT_VOICES: dict[str, list[str]] = {
+    # Bulbul voices that speak both Indian English and Kannada (HQ can type any other Sarvam voice).
+    "sarvam": ["shubh", "shreya", "manan", "ishita"],
     "azure": ["en-IN-NeerjaNeural", "en-IN-PrabhatNeural", "kn-IN-SapnaNeural", "kn-IN-GaganNeural"],
     "google": [
         "en-IN-Neural2-A",
@@ -44,6 +51,7 @@ class VoiceRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
     rate: float = Field(1.0, ge=0.5, le=1.5, description="Speaking speed; 0.9 suits rural learners")
     language: Language = "en-IN"
+    model: str | None = Field(None, description="Sarvam model: bulbul:v3 (default) or bulbul:v4-flash")
 
 
 class VoiceResult(BaseModel):
@@ -56,6 +64,26 @@ class VoiceResult(BaseModel):
 
 def synthesise(req: VoiceRequest, client: httpx.Client | None = None) -> VoiceResult:
     client = client or httpx.Client(timeout=60)
+    if req.provider == "sarvam":
+        model = req.model if req.model in SARVAM_MODELS else "bulbul:v3"
+        r = client.post(
+            SARVAM_TTS,
+            headers={"api-subscription-key": req.api_key, "Content-Type": "application/json"},
+            json={
+                "text": req.text,
+                "language_code": req.language,
+                "model": model,
+                "speaker": req.voice or "shubh",
+                "pace": req.rate,
+                "speech_sample_rate": 24000,
+                "output_audio_codec": "mp3",
+            },
+        )
+        if r.status_code >= 400:
+            raise ProviderError(f"Sarvam error {r.status_code}: {r.text[:200] or 'check the API key'}")
+        audios = r.json().get("audios") or []
+        audio = base64.b64decode(audios[0]) if audios else b""
+        return _result(req, audio, "audio/mpeg")
     if req.provider == "azure":
         if not req.region:
             raise ProviderError("Azure needs a region, for example centralindia")
@@ -90,49 +118,16 @@ def synthesise(req: VoiceRequest, client: httpx.Client | None = None) -> VoiceRe
         if r.status_code >= 400:
             raise ProviderError(f"Google Text-to-Speech error {r.status_code}: {r.text[:200]}")
         audio = base64.b64decode(r.json().get("audioContent", ""))
+    return _result(req, audio, "audio/mpeg")
+
+
+def _result(req: VoiceRequest, audio: bytes, mime: str) -> VoiceResult:
     if not audio:
         raise ProviderError("The voice service returned no audio")
     return VoiceResult(
-        provider=req.provider, voice=req.voice, audio_base64=base64.b64encode(audio).decode(), bytes=len(audio)
+        provider=req.provider,
+        voice=req.voice,
+        mime=mime,
+        audio_base64=base64.b64encode(audio).decode(),
+        bytes=len(audio),
     )
-
-
-class AvatarRequest(BaseModel):
-    api_key: str = Field(min_length=1)
-    avatar_id: str | None = None
-
-
-class AvatarOption(BaseModel):
-    avatar_id: str
-    name: str
-    gender: str | None = None
-    preview_image_url: str | None = None
-
-
-class AvatarResult(BaseModel):
-    connected: bool
-    total: int
-    selected_found: bool | None = None
-    avatars: list[AvatarOption]
-
-
-def heygen_avatars(req: AvatarRequest, client: httpx.Client | None = None) -> AvatarResult:
-    client = client or httpx.Client(timeout=30)
-    r = client.get(
-        "https://api.heygen.com/v2/avatars", headers={"X-Api-Key": req.api_key, "Accept": "application/json"}
-    )
-    if r.status_code >= 400:
-        raise ProviderError(f"HeyGen error {r.status_code}: check the API key")
-    raw = (r.json().get("data") or {}).get("avatars") or []
-    avatars = [
-        AvatarOption(
-            avatar_id=a.get("avatar_id", ""),
-            name=a.get("avatar_name") or a.get("avatar_id", ""),
-            gender=a.get("gender"),
-            preview_image_url=a.get("preview_image_url"),
-        )
-        for a in raw
-        if a.get("avatar_id")
-    ]
-    found = None if not req.avatar_id else any(a.avatar_id == req.avatar_id for a in avatars)
-    return AvatarResult(connected=True, total=len(avatars), selected_found=found, avatars=avatars[:200])

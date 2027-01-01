@@ -6,14 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A connected outside service chosen by HQ (voice, avatar …). Credentials are encrypted at
+ * A connected outside service chosen by HQ (AI, voice, messaging …). Credentials are encrypted at
  * rest and never sent to the browser.
  */
 class Integration extends Model
 {
     public const KIND_VOICE = 'voice';
-
-    public const KIND_AVATAR = 'avatar';
 
     public const KIND_VIDEO_HOST = 'video_host';
 

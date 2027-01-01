@@ -288,3 +288,9 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | Payouts to whatever bank details are on file | Payout theft by changing details | 48-hour hold after a bank, UPI or PAN change, with alerts; re-checked at paying time | Built (26C) |
 | Servers run as root; backups beside the data | Ransomware, wiped data | Non-root read-only image; encrypted immutable off-site backups; weekly restore drill that decrypts; gitleaks and Semgrep in CI | Built (26D) |
 | AI tutors without published guardrails | Prompt injection, unsafe answers, runaway cost | Input and output checks on Ask Mayura; daily AI spend cap per student; no AI during scored tests (server-enforced) | Built (26D) |
+
+## Sprint 27
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Human teachers filmed in Hindi and English | Almost no Kannada-first lessons; dubbing is costly | Sarvam native Indian voices for English and Kannada, a voice per AI teacher | Built (27A) |
+| Avatar presenters at $1–7 a minute | Cost grows with every minute and language | No avatars; HeyGen removed; name badge cards | Built (27A) |

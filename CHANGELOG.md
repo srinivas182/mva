@@ -2,6 +2,12 @@
 
 All notable changes to Mayura Virtual Academy. Each sprint's full review is in `docs/sprints/`.
 
+## Unreleased — Sprint 27, Sarvam voices (1 January 2027)
+- Sarvam (Bulbul v3 or v4 Flash) is the first-choice voice for English and Kannada; Azure and Google stay as alternatives. HQ → Voice picks the model, an English and a Kannada voice, and plays both.
+- Each AI teacher can have its own English and Kannada voice (HQ → Teachers).
+- HeyGen removed completely: presenter settings, routes, worker endpoints, costs and the stored key (migration). Opening and closing cards show the AI teacher's name badge.
+- Costs use Sarvam's list price per model unless HQ sets a rate.
+
 ## Unreleased — Sprint 26, security hardening (27 December 2026)
 - OTP pumping limits, Cloudflare Turnstile and Google Play Integrity; staff lockout and new-browser alerts; HQ → Security.
 - Passkeys for staff; anti-phishing (code wording, Stay safe card, screen, page and tip, email-domain guide, look-alike domain watch).

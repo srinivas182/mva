@@ -10,8 +10,8 @@
 | AWS (S3 Mumbai) | Personal uploads, backups | S3 | Indian region |
 | Cloud hosting (Indian region) | API, workers, database | S2 (staging) | Managed PostgreSQL + Redis |
 | AI model API | Content generation, assistants | S1 | |
-| Text-to-speech provider (English, Indian accent) | Narration | S2 | |
-| HeyGen | Avatar teacher clips | S2 | |
+| Sarvam AI (Bulbul voices) | Narration in English and Kannada (first choice) | S27 | Key goes in HQ → Voice after deployment; ₹1,000 free credits to try |
+| Azure Speech or Google Cloud TTS | Narration (alternative voice) | S2 | Optional |
 | CGTrader subscription | 3D models (AI generator) | S1 | Confirm in-app distribution licence |
 | WhatsApp Business (Cloud API) | Parent bot | S7 | Business verification takes time — start early |
 | SMS gateway (DLT registration) | OTP | S3 | DLT template approval takes time — start early |

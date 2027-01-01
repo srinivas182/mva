@@ -7,6 +7,7 @@ use App\Enums\ReviewStatus;
 use App\Models\AppSetting;
 use App\Models\ContentItem;
 use App\Models\Doubt;
+use App\Models\Integration;
 use App\Models\LessonScene;
 use App\Models\Student;
 use App\Models\TopicGroup;
@@ -144,17 +145,23 @@ class DoubtsTest extends TestCase
         $this->ask()->assertStatus(429); // ten questions a minute is the limit for asking
     }
 
-    public function test_hq_sets_each_teachers_voice_and_avatar_and_videos_use_them(): void
+    public function test_hq_sets_each_teachers_english_and_kannada_voice_and_videos_use_them(): void
     {
         $admin = User::factory()->hqAdmin()->create();
         $this->actingAs($admin)->get('/hq/teachers')->assertOk()->assertInertia(fn ($p) => $p->component('hq/teachers/index')
             ->has('teachers', 5)->where('teachers.0.name', 'Kanad')->where('teachers.4.name', 'Gargi')->where('dailyLimit', 30));
         $this->actingAs($admin)->post('/hq/teachers', ['daily_limit' => 0])->assertSessionHasErrors('daily_limit');
-        $this->actingAs($admin)->post('/hq/teachers', ['daily_limit' => 20, 'media' => ['physics' => ['voice' => 'en-IN-PrabhatNeural', 'avatar_id' => 'av-kanad']]])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/hq/teachers', ['daily_limit' => 20, 'media' => ['physics' => ['voice' => 'shubh', 'voice_kn' => 'manan', 'avatar_id' => 'av-kanad']]])->assertSessionHasNoErrors();
+        $this->assertSame(['voice' => 'shubh', 'voice_kn' => 'manan'], AppSetting::get('teachers.media')['physics'], 'no avatar fields are kept (Sprint 27)');
+        Integration::create(['kind' => 'voice', 'provider' => 'sarvam', 'credentials' => ['api_key' => 's'], 'settings' => ['voice' => 'ishita', 'voice_kn' => 'shreya', 'model' => 'bulbul:v3'], 'is_active' => true]);
+        $this->assertSame('shubh', VideoBuilder::voice('Physics')['voice']);
+        $this->assertSame('manan', VideoBuilder::voice('Physics', 'kn')['voice']);
+        $this->assertSame('shreya', VideoBuilder::voice('Chemistry', 'kn')['voice'], 'other teachers use the main Kannada voice');
+        $this->assertSame('bulbul:v3', VideoBuilder::voice('Physics')['model']);
 
         $this->assertSame('Kanad', VideoBuilder::presenter('Physics')['name']);
         $this->assertSame('Sushruta', VideoBuilder::presenter('Botany')['name']);
-        $this->assertSame("Kavya Ma'am", VideoBuilder::presenter()['name']); // no subject: the main presenter
+        $this->assertSame('Gargi, AI coach', VideoBuilder::presenter()['name']); // no subject: the coach's name badge
         $this->actingAs(User::factory()->expert(['Physics'])->create())->get('/hq/teachers')->assertForbidden();
     }
 }

@@ -1,21 +1,15 @@
 """Lesson video pipeline: narration, scene rendering, presenter clips and assembly."""
 
-import json
 import shutil
 from pathlib import Path
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
 from app.media import (
-    AvatarClipRequest,
-    AvatarStatusRequest,
     Cue,
     MediaError,
-    avatar_start,
-    avatar_status,
     resolve,
     split_sentences,
     vtt_time,
@@ -56,25 +50,6 @@ def test_captions_are_webvtt(media_root: Path) -> None:
     assert (
         (media_root / "c.vtt").read_text().startswith("WEBVTT\n\n1\n00:00:00.300 --> 00:00:01.900\nA lens bends light.")
     )
-
-
-def test_heygen_clip_start_and_status() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        assert request.headers["X-Api-Key"] == "h"
-        if request.url.path == "/v2/video/generate":
-            body = json.loads(request.content)
-            assert body["video_inputs"][0]["character"]["avatar_id"] == "kavya"
-            assert body["video_inputs"][0]["voice"]["input_text"] == "Namaste!"
-            return httpx.Response(200, json={"data": {"video_id": "v1"}})
-        return httpx.Response(
-            200, json={"data": {"status": "completed", "video_url": "https://x/v1.mp4", "duration": 4.2}}
-        )
-
-    c = httpx.Client(transport=httpx.MockTransport(handler))
-    assert avatar_start(AvatarClipRequest(api_key="h", avatar_id="kavya", voice_id="v", text="Namaste!"), c) == {
-        "video_id": "v1"
-    }
-    assert avatar_status(AvatarStatusRequest(api_key="h", video_id="v1"), c)["status"] == "completed"
 
 
 @needs_ffmpeg

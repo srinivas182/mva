@@ -379,7 +379,6 @@ function Rates({ rates }: { rates: Props['rates'] }) {
     const form = useForm<Record<string, string>>(Object.fromEntries(Object.entries(rates).map(([k, v]) => [k, v == null ? '' : String(v)])));
     const labels: Record<string, string> = {
         voice_per_million_chars: 'Voice: ₹ per 1 million characters',
-        presenter_per_minute: 'Presenter (HeyGen): ₹ per minute',
         render_per_hour: 'Rendering server: ₹ per hour',
     };
     return (

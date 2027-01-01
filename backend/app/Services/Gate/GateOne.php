@@ -30,7 +30,7 @@ class GateOne
     public const PACK = [ContentType::Notes, ContentType::KeyFormulas, ContentType::Flashcards, ContentType::Tips, ContentType::Traps, ContentType::ExaminerCard, ContentType::LessonScript];
 
     /** Rates HQ enters to turn build usage into rupees (blank until known). */
-    public const RATE_KEYS = ['voice_per_million_chars', 'presenter_per_minute', 'render_per_hour'];
+    public const RATE_KEYS = ['voice_per_million_chars', 'render_per_hour']; // Sprint 27: no presenter
 
     /** @return list<int> */
     public function unitIds(): array
@@ -104,7 +104,7 @@ class GateOne
             ];
         });
 
-        $totals = ['tts_characters' => 0, 'avatar_seconds' => 0, 'render_seconds' => 0];
+        $totals = ['tts_characters' => 0, 'render_seconds' => 0];
         foreach ($rows as $row) {
             foreach ($row['costs'] as $c) {
                 foreach ($totals as $k => $v) {
@@ -117,7 +117,6 @@ class GateOne
         $rupees = null;
         if (! in_array(null, $rates, true)) {
             $rupees = (int) round($totals['tts_characters'] / 1e6 * $rates['voice_per_million_chars']
-                + $totals['avatar_seconds'] / 60 * $rates['presenter_per_minute']
                 + $totals['render_seconds'] / 3600 * $rates['render_per_hour']);
         }
 

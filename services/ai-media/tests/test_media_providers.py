@@ -1,4 +1,4 @@
-"""Voice and avatar providers with mocked HTTP."""
+"""Voice providers with mocked HTTP (Sprint 27: Sarvam first; no avatar providers)."""
 
 import base64
 import json
@@ -6,7 +6,7 @@ import json
 import httpx
 import pytest
 
-from app.media_providers import AvatarRequest, ProviderError, VoiceRequest, heygen_avatars, synthesise
+from app.media_providers import DEFAULT_VOICES, ProviderError, VoiceRequest, synthesise
 
 
 def client(handler) -> httpx.Client:
@@ -69,25 +69,56 @@ def test_voice_errors_are_clear() -> None:
         )
 
 
-def test_heygen_lists_avatars_and_checks_selection() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        assert request.headers["X-Api-Key"] == "h"
-        return httpx.Response(
-            200,
-            json={
-                "data": {
-                    "avatars": [
-                        {
-                            "avatar_id": "a1",
-                            "avatar_name": "Teacher A",
-                            "gender": "female",
-                            "preview_image_url": "https://x/a1.png",
-                        },
-                        {"avatar_id": "a2", "avatar_name": "Teacher B"},
-                    ]
-                }
-            },
-        )
+def test_sarvam_speaks_kannada_with_the_chosen_model_and_voice() -> None:
+    mp3 = b"ID3-sarvam-audio"
 
-    r = heygen_avatars(AvatarRequest(api_key="h", avatar_id="a2"), client(handler))
-    assert r.total == 2 and r.selected_found is True and r.avatars[0].gender == "female"
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == "https://api.sarvam.ai/text-to-speech"
+        assert request.headers["api-subscription-key"] == "sk"
+        body = json.loads(request.content)
+        assert body == {
+            "text": "ಬೆಳಕು ಮಸೂರದ ಮೂಲಕ ಬಾಗುತ್ತದೆ.",
+            "language_code": "kn-IN",
+            "model": "bulbul:v4-flash",
+            "speaker": "shreya",
+            "pace": 0.95,
+            "speech_sample_rate": 24000,
+            "output_audio_codec": "mp3",
+        }
+        return httpx.Response(200, json={"request_id": "r1", "audios": [base64.b64encode(mp3).decode()]})
+
+    r = synthesise(
+        VoiceRequest(
+            provider="sarvam",
+            api_key="sk",
+            voice="shreya",
+            text="ಬೆಳಕು ಮಸೂರದ ಮೂಲಕ ಬಾಗುತ್ತದೆ.",
+            rate=0.95,
+            language="kn-IN",
+            model="bulbul:v4-flash",
+        ),
+        client(handler),
+    )
+    assert base64.b64decode(r.audio_base64) == mp3 and r.provider == "sarvam"
+
+
+def test_sarvam_defaults_to_bulbul_v3_and_reports_errors() -> None:
+    seen = {}
+
+    def ok(request: httpx.Request) -> httpx.Response:
+        seen.update(json.loads(request.content))
+        return httpx.Response(200, json={"audios": [base64.b64encode(b"x").decode()]})
+
+    synthesise(VoiceRequest(provider="sarvam", api_key="sk", voice="", text="Hello", model="unknown"), client(ok))
+    assert seen["model"] == "bulbul:v3" and seen["speaker"] == "shubh" and seen["language_code"] == "en-IN"
+    with pytest.raises(ProviderError, match="Sarvam error 403"):
+        synthesise(
+            VoiceRequest(provider="sarvam", api_key="bad", voice="shubh", text="Hello"),
+            client(lambda r: httpx.Response(403, text="invalid key")),
+        )
+    with pytest.raises(ProviderError, match="no audio"):
+        synthesise(
+            VoiceRequest(provider="sarvam", api_key="sk", voice="shubh", text="Hello"),
+            client(lambda r: httpx.Response(200, json={"audios": []})),
+        )
+    assert list(DEFAULT_VOICES)[0] == "sarvam"
