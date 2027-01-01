@@ -295,3 +295,9 @@ Learning lens (end of Sprint 16): fresh numbers for every numerical question typ
 | --- | --- | --- | --- |
 | Human teachers filmed in Hindi and English | Almost no Kannada-first lessons; dubbing is costly | Sarvam native Indian voices for English and Kannada, a voice per AI teacher | Built (27A) |
 | Avatar presenters at $1–7 a minute | Cost grows with every minute and language | No avatars; HeyGen removed; name badge cards | Built (27A) |
+
+## Sprint 28
+| Leaders do | Their gap | Our recommendation | Status |
+| --- | --- | --- | --- |
+| Printed modules, mind maps and formula sheets | Same for everyone, no Kannada, not linked to videos or practice | Topic and chapter mind maps that open the lesson part or practice; notes and cheat sheets in English and Kannada, print and phone | Planned (28D) |
+| Large content teams fix errors by the next edition | A mistake stays in print for months | Content Studio: pinned feedback, AI redraft, needs-update ripple, publish per chapter | Built (28A); planned (28B–28C) |
