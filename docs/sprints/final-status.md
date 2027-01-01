@@ -42,6 +42,7 @@ All 26 sprints (S0–S25) are built and merged, with CI green on every merge (13
 | 25 | Load testing, security audit, DPDP review, running costs, release v1.0, final walkthrough | Built |
 | 26 | Security hardening: OTP pumping, passkeys, anti-phishing, malware scanning, payout safety wait, hardened servers, encrypted off-site backups, code scanning, AI guardrails | Built; set up the free services after deployment (runbook items 12–15) |
 | 27 | Sarvam (Bulbul) first-choice voice for English and Kannada, per-teacher voices, HeyGen removed | Built; add the Sarvam key in HQ → Voice after deployment |
+| 28 | Content Studio: subject → class → chapter → topic, feedback → AI redraft → needs update, history, My work, cost estimate and budget-capped runs, publish chapter, mind maps, study notes, booklets and cheat sheets (print and phone, English and Kannada) | Built; experts check Kannada copies after deployment |
 
 ## Still open (none of these is code)
 **Decisions and spending (Srini):**

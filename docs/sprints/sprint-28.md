@@ -37,6 +37,67 @@ HQ and subject staff must be able to click a subject (for example Physics) and f
 - **28D** Mind maps, notes, cheat sheets, chapter booklets
 - **28E** Walkthrough and end review
 
+## End-of-sprint review (1 Jan 2027)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| 1. Click a subject and find everything organised | Built: 28A (#148). Subject → Class 11/12 → chapter cards → chapter tabs → topic workspace; the same chapter in NEET and JEE shows once |
+| 2. Every asset of a topic on one screen | Built: 28A/28D. 13 assets (script, video set, scenes, videos EN/KN, notes, formulas, flashcards, examiner card, tips, traps, mind map, questions L1–L7), each with status, version, preview and its editor |
+| 3. Feedback leads to a redraft; dependent parts update | Built: 28B (#149). Pinned feedback, AI redraft compared side by side, accept or discard; "needs update" for everything built from a changed part; rebuilds reuse unchanged scenes |
+| 4. Version history | Built: 28B. Every version per topic and chapter; "Bring back" saves an earlier one as a new version |
+| 5. Each person's work | Built: 28B. My work: feedback for me, redrafts to decide, parts to update, items waiting for review |
+| 6. Cost before running, run within a budget, publish | Built: 28C (#150). Estimate per topic (text now, videos later), budget-capped runs with exact spend, Publish chapter |
+| 7. Questions L1–L7 | Built: 28C. Generation screens and the Studio use all seven levels (NEET to L5, JEE to L7) |
+| 8. Professional notes, mind maps and cheat sheets to print or read on a phone | Built: 28D (#151). Topic mind maps, study notes with worked examples, chapter booklet and one-page cheat sheet; print-friendly and phone-friendly; English and Kannada |
+| 9. Sidebar that is easy to use | Built: 28A. Seven named groups instead of about 50 links |
+| After deployment | Experts draft Kannada copies and tick "Kannada checked"; set each chapter's class where NCERT tags are missing; enter the render server's rate in Unit economics so video estimates include rendering |
+
+### Where MVA stands against the leaders
+- **Leaders** have large content teams and well-loved printed modules, mind maps and formula sheets, but they are the same for everyone, mostly English or Hindi, and a mistake stays in print until the next edition.
+- **MVA** now runs its whole syllabus from one Content Studio: every chapter's progress and cost are visible, feedback becomes a redraft in minutes, everything built from a change is flagged, and students get mind maps, notes and cheat sheets in English and Kannada that link straight back into lessons and practice.
+
+### Learning lens
+- Students see the big picture first (mind map), then the details (notes and video), then the exam view (cheat sheet and worked examples), in the format they like: phone, desktop or paper. Every branch of a mind map leads to the lesson part or practice at the right level, so every question type stays one tap away.
+- A mistake one student reports is fixed for everyone the same day, and the parts built from it are flagged so nothing stays out of date.
+
+### Learner promises
+- Adaptive toughness, cheering, and morning and night tips are unchanged. Notes and cheat sheets name the same traps the tips warn about.
+
+### Gap scorecard
+0–10: how well students (and the team serving them) are served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| Organised back office per subject and chapter | 6 | 9 | Content Studio: subject, class, chapter, topic, 13 assets |
+| Fixing a reported mistake fast | 3 | 9 | Pinned feedback, AI redraft, compare, accept; reports closed |
+| Keeping dependent material up to date | 3 | 9 | "Needs update" ripple; partial video rebuilds |
+| Cost known before producing | 2 | 9 | Estimate per topic, budget cap, exact spend per run |
+| Mind maps linked to lessons and practice | 4 | 9 | Topic and chapter mind maps; branches open lesson parts or practice |
+| Notes and cheat sheets in Kannada, print and phone | 2 | 8 | Kannada copies drafted with AI, expert check (needs experts after deployment) |
+| **Average** | **3.3** | **8.8** | |
+
+### Learner walkthrough
+Walked on 1 Jan 2027: the staff portal (1366 × 900) as an HQ admin and as a Physics expert, the study notes on a phone (390 × 844), and the student app's web build (390 × 844). Screenshots are in `docs/sprints/walkthroughs/sprint-28/`.
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| Studio home | HQ admin | 8 | "1 chapters", "1 topics need attention" | Singular and plural wording | 9 |
+| Physics chapters | HQ admin | 8 | "Class not set" with no explanation | A line saying where the class comes from and how to set it | 9 |
+| Chapter topics | HQ admin | 8 | Only one exam's topics showed | All exams' topics in one list, each tagged with its exams | 9 |
+| Topic workspace | HQ admin | 7 | Notes showed raw "##" and "**"; partly made questions said "Waiting for expert" | Safe Markdown view; "In progress" state | 9 |
+| Feedback, redraft, compare | HQ admin | 9 | – | – | 9 |
+| My work | HQ admin | 8 | Due date showed as "1 due …" | Plain "Due …" and "Overdue since …" chips | 9 |
+| Estimate, run, publish | HQ admin | 9 | – | – | 9 |
+| Study notes (desktop and phone) | HQ admin / student | 8 | Title shown twice; "asked:" in lower case | One title; "Asked" label | 9 |
+| Chapter booklet | Student | 9 | – | – | 9 |
+| Studio as a Physics expert | Expert | 9 | – | – | 9 |
+| Mind map in the app | Ravi | 8 | "Open Formulas" wording | "Practise this", "Watch this part", "Open this topic" | 9 |
+| **Average** | | **8.3** | | | **9.0** |
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 28 rows marked Built, and the running totals row.
+
 ## Sources
 - Leader study material as described on allen.in, aakash.ac.in, pw.live and unacademy.com (modules, mind maps, formula sheets), checked 1 Jan 2027.
 
@@ -73,3 +134,6 @@ HQ and subject staff must be able to click a subject (for example Physics) and f
 - **Kannada**: "Make Kannada copy" drafts a Kannada copy of the study items with AI (kept inside each item, English untouched, nothing marked for update); it shows "not checked by an expert yet" until an expert presses "Kannada checked".
 - HQ and experts preview every print view from the Studio (topic and chapter material).
 - Tests: `Studio/StudyMaterialTest`.
+
+### 28E — Walkthrough and end review (done)
+- Walked the Studio as an HQ admin and a Physics expert, the study notes on desktop and phone, and the mind map in the app; fixed every step below 9 (wording, class hint, all exams in the chapter list, Markdown view, "In progress" state, due chips, single titles, mind map link labels).
