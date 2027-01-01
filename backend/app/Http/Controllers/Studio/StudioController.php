@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Exam;
 use App\Models\Topic;
 use App\Models\Unit;
+use App\Services\Studio\Production;
 use App\Services\Studio\Studio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,10 +48,22 @@ class StudioController extends Controller
         $unit->loadMissing('subject.exam');
         abort_unless($request->user()->canReviewSubject($unit->subject->name), 403);
 
-        return Inertia::render('studio/chapter', $this->studio->chapter($unit) + [
-            'assets' => Studio::ASSETS,
-            'canManage' => $request->user()->can('manage-content'),
-        ]);
+        $data = $this->studio->chapter($unit);
+        $canManage = $request->user()->can('manage-content');
+        if ($canManage) {
+            // Sprint 28C: estimate, runs and publish for HQ.
+            $topics = Topic::query()->with('unit.subject.exam')->whereIn('id', array_column($data['topics'], 'id'))->get()
+                ->sortBy(fn (Topic $t) => array_search($t->id, array_column($data['topics'], 'id'), true))->values();
+            $production = app(Production::class);
+            $publishable = $production->publishable($topics);
+            $data['production'] = [
+                'estimate' => $production->estimate($topics), 'runs' => $production->runs($unit),
+                'publishable' => ['items' => count($publishable['items']), 'questions' => count($publishable['questions']), 'blocked' => $publishable['blocked']],
+                'published_at' => $unit->published_at?->toDateTimeString(),
+            ];
+        }
+
+        return Inertia::render('studio/chapter', $data + ['assets' => Studio::ASSETS, 'canManage' => $canManage]);
     }
 
     public function topic(Request $request, Topic $topic): Response
@@ -62,6 +75,28 @@ class StudioController extends Controller
             'assets' => Studio::ASSETS,
             'canManage' => $request->user()->can('manage-content'),
         ]);
+    }
+
+    /** Sprint 28C: start the chapter's missing text content within a budget. */
+    public function run(Request $request, Unit $unit, Production $production): RedirectResponse
+    {
+        abort_unless($request->user()->can('manage-content'), 403);
+        $data = $request->validate(['topic_ids' => ['required', 'array', 'min:1', 'max:60'], 'topic_ids.*' => ['integer', 'exists:topics,id'], 'budget' => ['required', 'numeric', 'min:1', 'max:1000000']]);
+        $topics = Topic::query()->with('unit.subject.exam')->whereIn('id', $data['topic_ids'])->get();
+        $run = $production->start($request->user(), $unit, $topics, (float) $data['budget']);
+
+        return back()->with('success', 'Run started for '.count($run->topic_ids).' topic(s). It stops by itself if it reaches ₹'.number_format($run->budget, 0).'.');
+    }
+
+    /** Sprint 28C: approve everything in the chapter that passed its automatic checks. */
+    public function publish(Request $request, Unit $unit, Production $production): RedirectResponse
+    {
+        abort_unless($request->user()->can('manage-content'), 403);
+        $data = $this->studio->chapter($unit);
+        $topics = Topic::query()->with('unit.subject.exam')->whereIn('id', array_column($data['topics'], 'id'))->get();
+        $done = $production->publish($request->user(), $unit, $topics);
+
+        return back()->with('success', 'Chapter published: '.count($done['items']).' topic items and '.count($done['questions']).' questions approved.'.($done['blocked'] ? " {$done['blocked']} still need a person to fix them." : ''));
     }
 
     /** HQ sets the class when the NCERT tags cannot tell it (or tell it wrongly). */

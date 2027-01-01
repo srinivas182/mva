@@ -4,7 +4,10 @@ namespace App\Jobs;
 
 use App\Models\GenerationRun;
 use App\Models\Pattern;
+use App\Models\StudioRun;
 use App\Services\Content\ContentGenerator;
+use App\Services\Costs\Usage;
+use App\Services\Studio\Production;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -23,7 +26,14 @@ class GenerateQuestions implements ShouldQueue
     {
         $run = GenerationRun::findOrFail($this->runId);
         $pattern = Pattern::with('topic')->findOrFail($this->patternId);
-        $created = $generator->generateQuestions($pattern, $this->level, $this->count, $run);
+        // Sprint 28C: a Content Studio run stops making questions once it reaches its budget.
+        $studio = isset($run->options['studio_run_id']) ? StudioRun::find($run->options['studio_run_id']) : null;
+        if ($studio && ! app(Production::class)->withinBudget($studio)) {
+            $run->jobFinished();
+
+            return;
+        }
+        $created = Usage::tagged($studio?->source(), fn () => $generator->generateQuestions($pattern, $this->level, $this->count, $run));
         $run->jobFinished($created);
     }
 

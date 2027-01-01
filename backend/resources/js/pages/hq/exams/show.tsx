@@ -25,7 +25,7 @@ export default function ExamShow({ exam, ai, imports, subjects }: Props) {
     const upload = useForm<{ file: File | null }>({ file: null });
     const [open, setOpen] = useState<Record<number, boolean>>({});
     const [selected, setSelected] = useState<number[]>([]);
-    const [levels, setLevels] = useState<number[]>([1, 2, 3, 4, 5]);
+    const [levels, setLevels] = useState<number[]>([1, 2, 3, 4, 5, 6, 7]);
     const [perLevel, setPerLevel] = useState(2);
     const [videoSet, setVideoSet] = useState(true);
     const [busy, setBusy] = useState(false);
@@ -110,7 +110,7 @@ export default function ExamShow({ exam, ai, imports, subjects }: Props) {
                     selected.length > 0 && (
                         <div className="flex flex-wrap items-center gap-3 text-sm">
                             <div className="flex flex-wrap gap-2">
-                                {[1, 2, 3, 4, 5].map((l) => (
+                                {[1, 2, 3, 4, 5, 6, 7].map((l) => (
                                     <label key={l} className="flex items-center gap-1">
                                         <Checkbox
                                             checked={levels.includes(l)}

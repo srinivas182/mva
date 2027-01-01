@@ -1,6 +1,7 @@
 import { Empty, Page, Section } from '@/components/content/ui';
 import { type Feedback, FeedbackList } from '@/components/studio/feedback';
 import { type Version, VersionList } from '@/components/studio/history';
+import { Production, type ProductionData } from '@/components/studio/production';
 import { Tabs, useTab } from '@/components/studio/tabs';
 import { chapterName, Count, Legend, Progress, SHORT, StateDot, type Summary } from '@/components/studio/ui';
 import { Link, router } from '@inertiajs/react';
@@ -27,13 +28,14 @@ type Props = {
     material: { concept_map: string; cheat_sheet_topics: number; recap_topics: number; first_topic: number | null };
     assets: Record<string, string>;
     canManage: boolean;
+    production?: ProductionData;
 };
 
 const TABS = ['overview', 'topics', 'chapter', 'feedback', 'history'] as const;
 type Tab = (typeof TABS)[number];
 
 /** Sprint 28A: one chapter — overview, topic matrix, chapter-level material and open feedback. */
-export default function StudioChapter({ unit, siblings, topics, progress, feedback, history, material, assets, canManage }: Props) {
+export default function StudioChapter({ unit, siblings, topics, progress, feedback, history, material, assets, canManage, production }: Props) {
     const [tab, setTab] = useTab<Tab>(TABS, 'topics');
     const keys = Object.keys(assets);
 
@@ -95,31 +97,34 @@ export default function StudioChapter({ unit, siblings, topics, progress, feedba
             />
 
             {tab === 'overview' && (
-                <div className="grid gap-5 lg:grid-cols-3">
-                    <Section title="Chapter progress" className="lg:col-span-1">
-                        <Progress value={progress} />
-                        <p className="text-muted-foreground mt-3 text-sm">
-                            Share of all topic assets approved. A topic is complete when every asset is approved and every question level has enough
-                            approved questions.
-                        </p>
-                    </Section>
-                    <Section title="By asset" className="lg:col-span-2">
-                        <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-                            {keys.map((k) => {
-                                const done = topics.filter((t) => t.assets[k]?.state === 'approved').length;
-                                return (
-                                    <li key={k} className="flex items-center gap-3 text-sm">
-                                        <span className="w-32 shrink-0">{assets[k]}</span>
-                                        <Progress value={topics.length ? Math.round((done / topics.length) * 100) : 0} className="flex-1" />
-                                        <span className="text-muted-foreground w-12 text-right text-xs tabular-nums">
-                                            {done}/{topics.length}
-                                        </span>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </Section>
-                </div>
+                <>
+                    <div className="grid gap-5 lg:grid-cols-3">
+                        <Section title="Chapter progress" className="lg:col-span-1">
+                            <Progress value={progress} />
+                            <p className="text-muted-foreground mt-3 text-sm">
+                                Share of all topic assets approved. A topic is complete when every asset is approved and every question level has
+                                enough approved questions.
+                            </p>
+                        </Section>
+                        <Section title="By asset" className="lg:col-span-2">
+                            <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+                                {keys.map((k) => {
+                                    const done = topics.filter((t) => t.assets[k]?.state === 'approved').length;
+                                    return (
+                                        <li key={k} className="flex items-center gap-3 text-sm">
+                                            <span className="w-32 shrink-0">{assets[k]}</span>
+                                            <Progress value={topics.length ? Math.round((done / topics.length) * 100) : 0} className="flex-1" />
+                                            <span className="text-muted-foreground w-12 text-right text-xs tabular-nums">
+                                                {done}/{topics.length}
+                                            </span>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </Section>
+                    </div>
+                    {production && <Production unitId={unit.id} data={production} />}
+                </>
             )}
 
             {tab === 'topics' && (
