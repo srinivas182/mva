@@ -38,13 +38,14 @@ All 26 sprints (S0–S25) are built and merged, with CI green on every merge (13
 | 21 | JEE Advanced formats and mocks, interactive Solve with me, premium look | Built; JEE Advanced 2025 Paper 2 and 2026 keys still missing |
 | 22 | Certificates, counselling, predictor, scholarships, talent search | Built; real closing ranks and dates after HQ import |
 | 23 | Question of the day, college sessions, shout-outs, alumni, WhatsApp practice, shared tablets | Built; WhatsApp practice switched off until Srini says yes |
-| 24 | Kannada throughout, bilingual CBT, HQ languages, Kannada voice, iOS, accessibility | Built; Kannada voice switched off (about ₹1.17 a minute); iOS store waits for the Apple account |
+| 24 | Kannada throughout, bilingual CBT, HQ languages, Kannada voice, iOS, accessibility | Built; Kannada voice switched off (about ₹2.55 a minute with Sarvam Bulbul v3, ₹1.70 with v4 Flash); iOS store waits for the Apple account |
 | 25 | Load testing, security audit, DPDP review, running costs, release v1.0, final walkthrough | Built |
 | 26 | Security hardening: OTP pumping, passkeys, anti-phishing, malware scanning, payout safety wait, hardened servers, encrypted off-site backups, code scanning, AI guardrails | Built; set up the free services after deployment (runbook items 12–15) |
+| 27 | Sarvam (Bulbul) first-choice voice for English and Kannada, per-teacher voices, HeyGen removed | Built; add the Sarvam key in HQ → Voice after deployment |
 
 ## Still open (none of these is code)
 **Decisions and spending (Srini):**
-1. Kannada AI voice: about ₹1.17 per minute (HQ → Media).
+1. Sarvam voice key and the Kannada switch: about ₹2.55 per minute with Bulbul v3 or ₹1.70 with v4 Flash (HQ → Voice). Whole syllabus ≈ 17,000–19,000 minutes per language.
 2. WhatsApp daily practice switch.
 3. Apple Developer account (yearly fee).
 4. Outside penetration test by a CERT-In empanelled auditor, and a web firewall.

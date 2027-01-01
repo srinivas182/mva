@@ -38,6 +38,56 @@ Lesson videos are narrated in native Indian voices for English and Kannada, at t
 - **27A** Sarvam voice first; HeyGen removed
 - **27B** End review, with a walkthrough of HQ → Media
 
+## End-of-sprint review (1 Jan 2027)
+
+### Requirements status
+| Requirement and agreed addition | Status |
+| --- | --- |
+| 1. Sarvam as the first-choice voice for English and Kannada | Built: 27A (#146). Bulbul v3 (default) or v4 Flash, a voice for each language, both playable in HQ → Voice |
+| 2. Azure and Google kept as alternatives | Built: 27A. Still available for the blind listening test |
+| 3. HeyGen removed | Built: 27A. Presenter settings, routes, worker endpoints, teacher avatar fields and cost lines are gone; a migration deletes the stored key |
+| 4. A voice per AI teacher, per language | Built: 27A, with suggestions while typing added in 27B |
+| 5. Voice cost known from day one | Built: 27A/27B. Sarvam's list price is used until HQ enters an invoice rate; with nothing connected, HQ → Voice shows the Sarvam v3 price |
+| Whole-syllabus minutes and cost | Estimated: about 106 NCERT chapters, about 550 topics, about 17,000–19,000 narration minutes per language. Sarvam v3 about ₹46k per language (v4 Flash about ₹31k) |
+| After deployment | Add the Sarvam key in HQ → Voice (₹1,000 free credits to try), run the blind listening test with a Kannada teacher, then switch Kannada videos on |
+
+### Where MVA stands against the leaders
+- **Leaders** film human teachers, mostly in Hindi and English. Kannada lessons are rare and cost a second production.
+- **MVA** narrates every lesson in native Indian English and Kannada from one script, for roughly ₹1 lakh for the whole syllabus in both languages. An avatar service would have cost about ₹61 lakh per language.
+
+### Learning lens
+- A Karnataka-sounding Kannada voice and an Indian English accent make lessons easier for rural students to follow. Each AI teacher keeps one recognisable voice across all its lessons.
+- Nothing a student sees changes in this sprint apart from the voice. Captions, scenes, solve-with-me and recaps are untouched.
+
+### Learner promises
+- Adaptive toughness, cheering, and morning and night tips are unchanged. Gargi's spoken tips use the same voice settings.
+
+### Gap scorecard
+0–10: how well a rural student is served.
+
+| Gap | Leaders | MVA now | What MVA added |
+| --- | --- | --- | --- |
+| Kannada-first lessons | 2 | 9 | Sarvam Kannada narration from the same script, per-teacher voice |
+| Natural Indian English voice | 7 | 9 | Sarvam Indian voices; Azure/Google for a blind test |
+| Cost per extra minute and language | 3 | 9 | About ₹2.55 a minute (v3), no avatar fees |
+| Cost visible before spending | 3 | 9 | List price used automatically; HQ → Voice shows the rate per minute |
+| **Average** | **3.8** | **9.0** | |
+
+### Learner walkthrough
+Walked on 1 Jan 2027: the staff portal (1280 × 900) as an HQ admin in Chrome. This sprint changes only HQ screens, so there are no student steps. Screenshots are in `docs/sprints/walkthroughs/sprint-27/`.
+
+| Step | Learner | Before | What was wrong | Fix | After |
+| --- | --- | --- | --- | --- | --- |
+| HQ → Voice: Sarvam card | HQ admin | 7 | Voices showed as raw ids ("shubh"); the speed label was cut off | Names with voice type ("Shubh (male)"); speed gets a full row | 9 |
+| HQ → Voice: Kannada cost | HQ admin | 7 | With nothing connected, it showed Azure's ₹1.17 a minute, not the recommended Sarvam price | Shows the Sarvam v3 price (₹2.55) until a voice is connected | 9 |
+| HQ → AI teachers | HQ admin | 8 | Free-text voice fields invite typos | Suggestions while typing (Sarvam first, then Azure and Google) | 9 |
+| Gate 1: cost rates | HQ admin | 8 | Said "presenter minutes" | Removed | 9 |
+| HQ → Unit economics | HQ admin | 8 | "presenter" in measured usage; voice rate hint didn't say what blank means | Removed; "Blank: Sarvam list price" | 9 |
+| **Average** | | **7.6** | | | **9.0** |
+
+### Tracker
+`docs/sprints/leader-tracker.md`: Sprint 27 rows marked Built, and the running totals row.
+
 ## Sources
 - Sarvam API pricing (docs.sarvam.ai, pricing page) and the text-to-speech REST API guide, checked 1 Jan 2027.
 - HeyGen API pricing (help.heygen.com), checked 1 Jan 2027.
@@ -48,3 +98,7 @@ Lesson videos are narrated in native Indian voices for English and Kannada, at t
 - ai-media: Sarvam Bulbul TTS (model, speaker, pace; Kannada and English); avatar code and endpoints removed.
 - Backend: HQ → Voice with Sarvam first (model, English and Kannada voice, play both); teacher voices per language; Sarvam list-price costs; presenter costs removed from Gate 1 and Economics; migration deletes the HeyGen key and fields.
 - Tests: 488 backend, 87 ai-media; Semgrep 0 findings.
+
+### 27B — End review and walkthrough (done)
+- Walked HQ → Voice, AI teachers, Gate 1 and Unit economics; fixed every step below 9 (voice names, speed label, Kannada cost default, teacher voice suggestions, leftover "presenter" wording).
+- `final-status.md` updated with the Sarvam price and the whole-syllabus minutes.

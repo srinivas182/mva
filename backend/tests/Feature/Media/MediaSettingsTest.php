@@ -65,8 +65,9 @@ class MediaSettingsTest extends TestCase
     /** Sprint 27: Sarvam with a model and an English and a Kannada voice; both can be played. */
     public function test_hq_connects_sarvam_with_model_and_kannada_voice(): void
     {
-        $this->actingAs(User::factory()->hqAdmin()->create())
-            ->post('/hq/media/voice', ['provider' => 'sarvam', 'api_key' => 'kkkk9876', 'model' => 'bulbul:v4-flash', 'voice' => 'shubh', 'voice_kn' => 'shreya', 'activate' => true])
+        $this->actingAs(User::factory()->hqAdmin()->create())->get('/hq/media')
+            ->assertInertia(fn ($p) => $p->where('kannada.per_minute', 2.55)); // nothing connected: the recommended Sarvam v3 price
+        $this->post('/hq/media/voice', ['provider' => 'sarvam', 'api_key' => 'kkkk9876', 'model' => 'bulbul:v4-flash', 'voice' => 'shubh', 'voice_kn' => 'shreya', 'activate' => true])
             ->assertRedirect()->assertSessionHasNoErrors();
         $sarvam = Integration::active(Integration::KIND_VOICE);
         $this->assertSame(['sarvam', 'bulbul:v4-flash', 'shubh', 'shreya'], [$sarvam->provider, $sarvam->settings['model'], $sarvam->settings['voice'], $sarvam->settings['voice_kn']]);

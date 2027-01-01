@@ -12,6 +12,11 @@ type Teacher = {
     voice: string | null;
     voice_kn: string | null;
 };
+// Suggestions while typing (Sprint 27B walkthrough): Sarvam voices first, then Azure and Google ones for Indian English and Kannada.
+const SARVAM = ['shubh', 'shreya', 'manan', 'ishita'];
+const VOICES_EN = [...SARVAM, 'en-IN-NeerjaNeural', 'en-IN-PrabhatNeural', 'en-IN-Neural2-A', 'en-IN-Neural2-B'];
+const VOICES_KN = [...SARVAM, 'kn-IN-SapnaNeural', 'kn-IN-GaganNeural', 'kn-IN-Standard-A', 'kn-IN-Standard-B'];
+
 type Media = Record<string, { voice: string; voice_kn: string }>;
 
 export default function Teachers({ teachers, dailyLimit }: { teachers: Teacher[]; dailyLimit: number }) {
@@ -44,6 +49,7 @@ export default function Teachers({ teachers, dailyLimit }: { teachers: Teacher[]
                                         <Label htmlFor={`${t.key}-voice`}>English voice</Label>
                                         <Input
                                             id={`${t.key}-voice`}
+                                            list="voices-en"
                                             placeholder="for example shubh"
                                             value={form.data.media[t.key].voice}
                                             onChange={(e) => set(t.key, 'voice', e.target.value)}
@@ -53,6 +59,7 @@ export default function Teachers({ teachers, dailyLimit }: { teachers: Teacher[]
                                         <Label htmlFor={`${t.key}-voice-kn`}>Kannada voice</Label>
                                         <Input
                                             id={`${t.key}-voice-kn`}
+                                            list="voices-kn"
                                             placeholder="for example shreya"
                                             value={form.data.media[t.key].voice_kn}
                                             onChange={(e) => set(t.key, 'voice_kn', e.target.value)}
@@ -78,6 +85,16 @@ export default function Teachers({ teachers, dailyLimit }: { teachers: Teacher[]
                         </div>
                     </Section>
                 </div>
+                <datalist id="voices-en">
+                    {VOICES_EN.map((v) => (
+                        <option key={v} value={v} />
+                    ))}
+                </datalist>
+                <datalist id="voices-kn">
+                    {VOICES_KN.map((v) => (
+                        <option key={v} value={v} />
+                    ))}
+                </datalist>
                 <div>
                     <Button type="submit" disabled={form.processing}>
                         Save teachers

@@ -450,7 +450,7 @@ export default function GateIndex({ chapters, criteria, target, rates, choices, 
             {manage && (
                 <Section
                     title="Production cost rates"
-                    description="Turns each build’s voice characters, presenter minutes and render time into rupees, for the cost-per-lesson figure."
+                    description="Turns each build’s voice characters and render time into rupees, for the cost-per-lesson figure."
                 >
                     <Rates rates={rates} />
                 </Section>

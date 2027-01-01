@@ -161,7 +161,7 @@ function VoiceCard({
                         >
                             {englishOptions.map((v) => (
                                 <option key={v} value={v}>
-                                    {v}
+                                    {voiceLabel(v)}
                                 </option>
                             ))}
                         </select>
@@ -176,12 +176,12 @@ function VoiceCard({
                         >
                             {kannadaOptions.map((v) => (
                                 <option key={v} value={v}>
-                                    {v}
+                                    {voiceLabel(v)}
                                 </option>
                             ))}
                         </select>
                     </div>
-                    <div className="grid gap-2">
+                    <div className="col-span-2 grid gap-2">
                         <Label htmlFor={`${provider}-rate`}>Speed</Label>
                         <select
                             id={`${provider}-rate`}
@@ -190,7 +190,7 @@ function VoiceCard({
                             onChange={(e) => form.setData('rate', e.target.value)}
                         >
                             <option value="0.85">Slower (0.85)</option>
-                            <option value="0.95">Clear (0.95) — recommended</option>
+                            <option value="0.95">Clear (0.95), recommended for lessons</option>
                             <option value="1">Normal (1.0)</option>
                         </select>
                     </div>
@@ -221,6 +221,13 @@ function VoiceCard({
             )}
         </Section>
     );
+}
+
+// Sarvam speaker names are lowercase ids; show them as names with the voice type (Sprint 27B walkthrough).
+const SARVAM_VOICES: Record<string, string> = { shubh: 'Shubh (male)', shreya: 'Shreya (female)', manan: 'Manan (male)', ishita: 'Ishita (female)' };
+
+function voiceLabel(v: string): string {
+    return SARVAM_VOICES[v] ?? v;
 }
 
 type Kannada = { on: boolean; voice: string | null; per_minute: number; list_price: boolean; minutes: number; total: number };
