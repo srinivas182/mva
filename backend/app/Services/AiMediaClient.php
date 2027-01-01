@@ -167,6 +167,12 @@ class AiMediaClient
         return $this->post('/v1/chapters/concept-map', $payload, 60);
     }
 
+    /** Sprint 28B: a redraft of one piece of content from feedback, for a person to compare and accept. */
+    public function redraft(array $payload): array
+    {
+        return $this->post('/v1/generate/redraft', $payload, 180);
+    }
+
     /** Sprint 20C: MVA's own worked solution for a past-paper question, checked against NTA's key. */
     public function pastSolve(array $payload): array
     {

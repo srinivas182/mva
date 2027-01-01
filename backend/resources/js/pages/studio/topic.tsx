@@ -1,11 +1,12 @@
 import { type ItemBody, ItemView } from '@/components/content/item-view';
 import { Empty, Page, Section, StatusBadge } from '@/components/content/ui';
-import { type Feedback, FeedbackList } from '@/components/studio/feedback';
+import { type Feedback, FeedbackForm, FeedbackList } from '@/components/studio/feedback';
+import { type Version, VersionList } from '@/components/studio/history';
 import { type Asset, chapterName, Count, Progress, StateChip, StateDot, type Summary } from '@/components/studio/ui';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Link } from '@inertiajs/react';
-import { ExternalLink } from 'lucide-react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { ExternalLink, MessageSquarePlus, RefreshCw, Sparkles, Wand2 } from 'lucide-react';
 import { useState } from 'react';
 
 type Item = { id: number; type: string; body: ItemBody; status: string; version: number; updated_at: string | null } | null;
@@ -24,9 +25,15 @@ type Props = {
     summary: Summary;
     detail: Record<string, Item> & { video_set: Chunk[]; questions: QuestionRow[] };
     feedback: Feedback[];
+    history: Version[];
+    redrafts: { id: number; asset: string; summary: string | null; at: string | null }[];
+    staff: { id: number; name: string }[];
     assets: Record<string, string>;
     canManage: boolean;
 };
+
+/** Parts a text redraft can change (scenes and videos are fixed in their own editors). */
+const REDRAFTABLE = ['script', 'notes', 'key_formulas', 'flashcards', 'examiner_card', 'tips', 'traps', 'questions'];
 
 const LEVEL_NAMES: Record<number, string> = {
     1: 'Recall',
@@ -39,7 +46,7 @@ const LEVEL_NAMES: Record<number, string> = {
 };
 
 /** Sprint 28A: everything for one topic on one screen — pick an asset on the left, see it on the right. */
-export default function StudioTopic({ topic, summary, detail, feedback, assets }: Props) {
+export default function StudioTopic({ topic, summary, detail, feedback, history, redrafts, staff, assets }: Props) {
     const keys = Object.keys(assets);
     const fromUrl = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('asset') : null;
     const [asset, setAssetState] = useState<string>(fromUrl && keys.includes(fromUrl) ? fromUrl : 'script');
@@ -49,8 +56,19 @@ export default function StudioTopic({ topic, summary, detail, feedback, assets }
         url.searchParams.set('asset', k);
         window.history.replaceState(window.history.state, '', url);
     };
-    const current: Asset = summary.assets[asset];
-    const mine = feedback.filter((f) => f.asset === asset || (asset === 'scenes' && f.asset === 'scenes'));
+    const current: Asset & { because?: string } = summary.assets[asset];
+    const mine = feedback.filter((f) => f.asset === asset);
+    const [adding, setAdding] = useState(false);
+    const [questionId, setQuestionId] = useState<string>('');
+    const errors = usePage().props.errors as Record<string, string>;
+    const pending = redrafts.filter((r) => r.asset === asset);
+    const canRedraft = REDRAFTABLE.includes(asset) && current?.state !== 'missing' && mine.some((f) => f.kind === 'staff' || f.kind === 'report');
+    const redraft = () =>
+        router.post(
+            `/studio/topics/${topic.id}/redraft`,
+            { asset, question_id: asset === 'questions' ? questionId || null : null },
+            { preserveScroll: true },
+        );
 
     return (
         <Page
@@ -110,18 +128,92 @@ export default function StudioTopic({ topic, summary, detail, feedback, assets }
                         title={assets[asset]}
                         description={<StateChip state={current?.state ?? 'missing'} />}
                         actions={
-                            current?.link && (
-                                <Button asChild>
-                                    <Link href={current.link}>
-                                        {current.state === 'missing' ? 'Make it' : 'Open editor'} <ExternalLink className="ml-1 size-4" />
-                                    </Link>
+                            <div className="flex flex-wrap gap-2">
+                                <Button variant="outline" onClick={() => setAdding(true)}>
+                                    <MessageSquarePlus className="mr-1 size-4" /> Add feedback
                                 </Button>
-                            )
+                                {current?.link && (
+                                    <Button asChild>
+                                        <Link href={current.link}>
+                                            {current.state === 'missing' ? 'Make it' : 'Open editor'} <ExternalLink className="ml-1 size-4" />
+                                        </Link>
+                                    </Button>
+                                )}
+                            </div>
                         }
                     >
+                        {current?.state === 'needs_update' && (
+                            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
+                                <span className="flex items-center gap-2">
+                                    <RefreshCw className="size-4 shrink-0" />
+                                    Built from {current.because ?? 'something'} that changed. Update it
+                                    {asset.startsWith('video') ? ' (a rebuild reuses every scene that did not change)' : ''}, or confirm it is still
+                                    right.
+                                </span>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => router.post(`/studio/topics/${topic.id}/up-to-date`, { asset }, { preserveScroll: true })}
+                                >
+                                    Still right
+                                </Button>
+                            </div>
+                        )}
+                        {pending.map((r) => (
+                            <Link
+                                key={r.id}
+                                href={`/studio/redrafts/${r.id}`}
+                                className="mb-4 flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900 hover:underline"
+                            >
+                                <Sparkles className="size-4 shrink-0" /> A redraft is waiting for your decision: {r.summary ?? 'open it to compare'}
+                            </Link>
+                        ))}
+                        {adding && (
+                            <div className="mb-4">
+                                <FeedbackForm
+                                    topicId={topic.id}
+                                    asset={asset}
+                                    staff={staff}
+                                    questions={asset === 'questions' ? detail.questions : undefined}
+                                    onDone={() => setAdding(false)}
+                                />
+                            </div>
+                        )}
                         <AssetPreview asset={asset} current={current} detail={detail} topLevel={topic.top_level} />
                     </Section>
-                    <FeedbackList items={mine} />
+                    <FeedbackList
+                        items={mine}
+                        actions={
+                            REDRAFTABLE.includes(asset) && (
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {asset === 'questions' && (
+                                        <select
+                                            aria-label="Question to redraft"
+                                            className="border-input bg-background h-9 max-w-56 rounded-md border px-2 text-sm"
+                                            value={questionId}
+                                            onChange={(e) => setQuestionId(e.target.value)}
+                                        >
+                                            <option value="">Choose a question</option>
+                                            {detail.questions.map((q) => (
+                                                <option key={q.id} value={q.id}>
+                                                    L{q.level}: {q.stem.slice(0, 50)}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    )}
+                                    <Button onClick={redraft} disabled={!canRedraft || (asset === 'questions' && !questionId)}>
+                                        <Wand2 className="mr-1 size-4" /> Redraft with AI
+                                    </Button>
+                                </div>
+                            )
+                        }
+                    />
+                    {(errors?.feedback || errors?.asset || errors?.question_id) && (
+                        <p role="alert" className="text-sm text-rose-700">
+                            {errors.feedback ?? errors.asset ?? errors.question_id}
+                        </p>
+                    )}
+                    <VersionList items={history.filter((v) => v.asset === asset)} />
                 </div>
             </div>
         </Page>

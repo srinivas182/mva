@@ -34,6 +34,9 @@ trait FakesAiMedia
     /** Calls the media fakes received, for assertions. */
     protected array $renderCalls = [];
 
+    /** Sprint 28B: payloads sent to the redraft endpoint. */
+    protected array $redraftCalls = [];
+
     protected function inspection(int $triangles, int $texture, int $bytes): array
     {
         $violations = [];
@@ -81,6 +84,18 @@ trait FakesAiMedia
             "{$base}/v1/glossary/draft" => Http::response(['terms' => [
                 ['term_en' => 'Focal length', 'term_kn' => 'ನಾಭಿ ದೂರ', 'meaning_en' => 'Distance from the lens to its focus.', 'meaning_kn' => 'ಮಸೂರದಿಂದ ನಾಭಿಯವರೆಗಿನ ದೂರ.', 'example' => 'f = 10 cm'],
             ]]),
+            "{$base}/v1/generate/redraft" => function (Request $request) {
+                $d = $request->data();
+                $this->redraftCalls[] = $d;
+                $body = $d['current'];
+                array_walk_recursive($body, function (&$v, $k) {
+                    if (is_string($v) && in_array($k, ['back', 'markdown', 'how_to_avoid', 'stem', 'narration'], true)) {
+                        $v .= ' (fixed)';
+                    }
+                });
+
+                return Http::response(['body' => $body, 'summary' => 'Fixed what the feedback asked.', 'changed' => true]);
+            },
             "{$base}/v1/chapters/concept-map" => function (Request $request) {
                 $ids = array_column($request->data()['topics'], 'id');
 

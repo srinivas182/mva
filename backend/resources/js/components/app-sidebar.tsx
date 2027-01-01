@@ -29,6 +29,7 @@ import {
     LibraryBig,
     LifeBuoy,
     ListChecks,
+    ListTodo,
     MessageCircleQuestion,
     MessagesSquare,
     Mic,
@@ -78,6 +79,7 @@ export function AppSidebar() {
     if (can?.partner) items.push({ title: can?.sponsor ? 'Sponsor terms' : 'Partner terms', url: '/partner/terms', icon: ScrollText });
     // Sprint 28A: HQ and subject staff see a few named groups instead of about 50 links in one list.
     if (can?.review) items.push({ title: 'Content Studio', url: '/studio', icon: LibraryBig });
+    if (can?.review) items.push({ title: 'My work', url: '/studio/my-work', icon: ListTodo }); // Sprint 28B
     const m = !!can?.manage;
     const r = !!can?.review;
     const pick = (list: [boolean, NavItem][]) => list.filter(([ok]) => ok).map(([, item]) => item);

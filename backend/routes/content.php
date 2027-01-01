@@ -55,6 +55,7 @@ use App\Http\Controllers\Review\NcertController;
 use App\Http\Controllers\Review\ReviewController;
 use App\Http\Controllers\Review\TemplateController;
 use App\Http\Controllers\Studio\StudioController;
+use App\Http\Controllers\Studio\StudioWorkController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -451,5 +452,16 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-conten
     Route::get('chapters/{unit}', 'chapter')->name('chapter');
     Route::put('chapters/{unit}/class', 'setClass')->name('chapter.class');
     Route::get('topics/{topic}', 'topic')->name('topic');
+    // Sprint 28B: feedback, redrafts, history and "My work".
+    Route::controller(StudioWorkController::class)->group(function () {
+        Route::get('my-work', 'myWork')->name('my-work');
+        Route::post('topics/{topic}/feedback', 'storeFeedback')->middleware('throttle:60,1')->name('feedback.store');
+        Route::put('feedback/{feedback}', 'closeFeedback')->name('feedback.close');
+        Route::post('topics/{topic}/redraft', 'redraft')->middleware(['feature:content_ai', 'throttle:10,1'])->name('redraft');
+        Route::post('topics/{topic}/up-to-date', 'upToDate')->name('up-to-date');
+        Route::get('redrafts/{redraft}', 'showRedraft')->name('redrafts.show');
+        Route::post('redrafts/{redraft}', 'decideRedraft')->name('redrafts.decide');
+        Route::post('versions/{version}/revert', 'revert')->name('versions.revert');
+    });
     Route::get('{subject}', 'subject')->where('subject', '[a-z0-9-]+')->name('subject');
 });
