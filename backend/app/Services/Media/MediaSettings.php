@@ -10,16 +10,27 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * HQ choice of narration voice (Azure AI Speech or Google Cloud Text-to-Speech) and of the
- * HeyGen presenter. Only one voice provider is active at a time.
+ * HQ choice of narration voice. Sprint 27: Sarvam (Bulbul, native Indian English and Kannada
+ * voices) is the first choice; Azure AI Speech and Google Cloud Text-to-Speech stay as
+ * alternatives. Only one voice provider is active at a time. There is no avatar presenter:
+ * opening and closing cards show the AI teacher's name badge (HeyGen removed in Sprint 27).
  */
 class MediaSettings
 {
-    public const VOICE_PROVIDERS = ['azure' => 'Azure AI Speech', 'google' => 'Google Cloud Text-to-Speech'];
+    public const VOICE_PROVIDERS = ['sarvam' => 'Sarvam (Bulbul)', 'azure' => 'Azure AI Speech', 'google' => 'Google Cloud Text-to-Speech'];
 
-    public const DEFAULT_PRESENTER = "Kavya Ma'am";
+    /** Sprint 27: Sarvam models; v3 sounds most natural, v4 Flash costs a third less. */
+    public const SARVAM_MODELS = ['bulbul:v3' => 'Bulbul v3 (₹30 per 10,000 characters)', 'bulbul:v4-flash' => 'Bulbul v4 Flash (₹20 per 10,000 characters)'];
 
-    public const TEST_LINE = 'Hello! I am Kavya. Today we will see how a convex lens bends light to form an image.';
+    /** Sarvam's published price in rupees per million characters, used until HQ enters its invoice rate. */
+    public const SARVAM_INR_PER_MILLION = ['bulbul:v3' => 3000, 'bulbul:v4-flash' => 2000];
+
+    /** The name on opening and closing cards when a video has no subject teacher. */
+    public const DEFAULT_PRESENTER = 'Gargi, AI coach';
+
+    public const TEST_LINE = 'Hello! I am Kanad, your AI Physics teacher. Today we will see how a convex lens bends light to form an image.';
+
+    public const TEST_LINE_KN = 'ನಮಸ್ಕಾರ! ನಾನು ಕಣಾದ, ನಿಮ್ಮ AI ಭೌತಶಾಸ್ತ್ರ ಶಿಕ್ಷಕ. ಇಂದು ಪೀನ ಮಸೂರವು ಬೆಳಕನ್ನು ಹೇಗೆ ಬಾಗಿಸುತ್ತದೆ ಎಂದು ನೋಡೋಣ.';
 
     public function __construct(private readonly AiMediaClient $ai) {}
 
@@ -41,9 +52,18 @@ class MediaSettings
                     throw ValidationException::withMessages(['region' => 'Enter the Azure region, for example centralindia.']);
                 }
             }
+            $settings = ['voice' => $data['voice'], 'rate' => (float) ($data['rate'] ?? 0.95)];
+            if ($data['provider'] === 'sarvam') { // Sprint 27
+                $settings['model'] = array_key_exists($data['model'] ?? '', self::SARVAM_MODELS) ? $data['model'] : 'bulbul:v3';
+            }
+            if (! empty($data['voice_kn'])) {
+                $settings['voice_kn'] = $data['voice_kn'];
+            } elseif (! empty($integration->settings['voice_kn'])) {
+                $settings['voice_kn'] = $integration->settings['voice_kn'];
+            }
             $integration->fill([
                 'credentials' => $credentials,
-                'settings' => ['voice' => $data['voice'], 'rate' => (float) ($data['rate'] ?? 0.95)],
+                'settings' => $settings,
                 'is_active' => (bool) ($data['activate'] ?? true),
                 'updated_by' => $user->id,
             ])->save();
@@ -56,16 +76,19 @@ class MediaSettings
     }
 
     /** Speaks a test line with the provider; stores the result. Returns base64 MP3 on success. */
-    public function testVoice(Integration $integration, ?string $text = null): array
+    public function testVoice(Integration $integration, ?string $text = null, string $lang = 'en'): array
     {
+        $kn = $lang === 'kn'; // Sprint 27: hear the Kannada voice too
         try {
             $result = $this->ai->testVoice([
                 'provider' => $integration->provider,
                 'api_key' => $integration->credentials['api_key'] ?? '',
                 'region' => $integration->credentials['region'] ?? null,
-                'voice' => $integration->settings['voice'] ?? '',
+                'model' => $integration->settings['model'] ?? null,
+                'voice' => $kn ? ($integration->settings['voice_kn'] ?? VideoBuilder::KANNADA_VOICES[$integration->provider] ?? '') : ($integration->settings['voice'] ?? ''),
                 'rate' => $integration->settings['rate'] ?? 0.95,
-                'text' => $text ?: self::TEST_LINE,
+                'language' => $kn ? 'kn-IN' : 'en-IN',
+                'text' => $text ?: ($kn ? self::TEST_LINE_KN : self::TEST_LINE),
             ]);
             $this->recordCheck($integration, true, 'Voice works.');
 
@@ -74,52 +97,6 @@ class MediaSettings
             $this->recordCheck($integration, false, $e->getMessage());
 
             return ['ok' => false, 'message' => $integration->last_check_message];
-        }
-    }
-
-    public function saveAvatar(array $data, User $user): Integration
-    {
-        $integration = Integration::firstOrNew(['kind' => Integration::KIND_AVATAR, 'provider' => 'heygen']);
-        $credentials = $integration->credentials ?? [];
-        if (! empty($data['api_key'])) {
-            $credentials['api_key'] = $data['api_key'];
-        }
-        if (empty($credentials['api_key'])) {
-            throw ValidationException::withMessages(['api_key' => 'Enter the HeyGen API key.']);
-        }
-        $integration->fill([
-            'credentials' => $credentials,
-            'settings' => [
-                'presenter_name' => ($data['presenter_name'] ?? null) ?: self::DEFAULT_PRESENTER,
-                'avatar_id' => $data['avatar_id'] ?? null,
-                'voice_id' => $data['voice_id'] ?? null,
-                'use_for' => array_values($data['use_for'] ?? ['opening', 'summary', 'encouragement']),
-            ],
-            'is_active' => (bool) ($data['activate'] ?? true),
-            'updated_by' => $user->id,
-        ])->save();
-
-        return $integration;
-    }
-
-    /** Connects to HeyGen, lists avatars and checks the chosen one exists. */
-    public function testAvatar(Integration $integration): array
-    {
-        try {
-            $result = $this->ai->testAvatar([
-                'api_key' => $integration->credentials['api_key'] ?? '',
-                'avatar_id' => $integration->settings['avatar_id'] ?? null,
-            ]);
-            $ok = $result['selected_found'] !== false;
-            $this->recordCheck($integration, $ok, $ok
-                ? "Connected — {$result['total']} avatars available."
-                : 'Connected, but the chosen avatar was not found. Pick one from the list.');
-
-            return ['ok' => $ok, 'avatars' => $result['avatars']];
-        } catch (Throwable $e) {
-            $this->recordCheck($integration, false, $e->getMessage());
-
-            return ['ok' => false, 'avatars' => []];
         }
     }
 

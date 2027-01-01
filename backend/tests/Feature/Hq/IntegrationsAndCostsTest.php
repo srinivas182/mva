@@ -177,7 +177,7 @@ class IntegrationsAndCostsTest extends TestCase
         $this->actingAs($this->admin)->post('/hq/economics/assumptions', array_merge(UnitEconomics::DEFAULTS, ['gst_pct' => 180]))->assertSessionHasErrors('gst_pct');
         $this->actingAs($this->admin)->post('/hq/economics/rates', [
             'usd_inr' => 85, 'ai' => ['claude-sonnet-5-5' => ['in' => 2, 'out' => 10]], 'message' => ['whatsapp_auth' => 0.13, 'whatsapp_utility' => 0.16, 'sms' => 0.18],
-            'voice_per_million_chars' => 1300, 'presenter_per_minute' => null, 'render_per_hour' => 20,
+            'voice_per_million_chars' => 1300, 'render_per_hour' => 20,
         ])->assertSessionHasNoErrors();
         Usage::add('voice', 'production', 'azure', 'characters', 500000, 'video:1');
         $this->assertEqualsWithDelta(650.0, app(UnitEconomics::class)->measured()['production_year'], 0.01);

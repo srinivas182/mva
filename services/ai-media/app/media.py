@@ -83,9 +83,10 @@ def split_sentences(text: str) -> list[str]:
 
 
 class VoiceSettings(BaseModel):
-    provider: Literal["azure", "google", "offline"]
+    provider: Literal["sarvam", "azure", "google", "offline"]  # Sprint 27: Sarvam first
     api_key: str = ""
     region: str | None = None
+    model: str | None = None  # Sarvam: bulbul:v3 or bulbul:v4-flash
     voice: str = ""
     rate: float = 0.95
     language: Literal["en-IN", "kn-IN"] = "en-IN"  # Sprint 24E
@@ -152,6 +153,7 @@ def narrate(req: NarrationRequest, client: httpx.Client | None = None) -> Narrat
                         text=text,
                         rate=req.voice.rate,
                         language=req.voice.language,
+                        model=req.voice.model,
                     ),
                     client,
                 )
@@ -303,128 +305,6 @@ def render_scene(req: RenderSceneRequest) -> RenderResult:
         raise MediaError(f"ffmpeg failed: {proc.stderr.read().decode(errors='replace')[-600:] if proc.stderr else ''}")
     return RenderResult(
         path=req.out_path, duration=duration_of(out), frames=total, render_seconds=round(time.monotonic() - started, 1)
-    )
-
-
-# ------------------------------------------------------------------ presenter (HeyGen)
-
-
-class AvatarClipRequest(BaseModel):
-    api_key: str
-    avatar_id: str
-    voice_id: str
-    text: str = Field(min_length=1, max_length=1500)
-    width: int = 1280
-    height: int = 720
-
-
-class AvatarStatusRequest(BaseModel):
-    api_key: str
-    video_id: str
-
-
-def avatar_start(req: AvatarClipRequest, client: httpx.Client | None = None) -> dict[str, str]:
-    client = client or httpx.Client(timeout=60)
-    r = client.post(
-        "https://api.heygen.com/v2/video/generate",
-        headers={"X-Api-Key": req.api_key, "Content-Type": "application/json"},
-        json={
-            "video_inputs": [
-                {
-                    "character": {"type": "avatar", "avatar_id": req.avatar_id, "avatar_style": "normal"},
-                    "voice": {"type": "text", "input_text": req.text, "voice_id": req.voice_id},
-                    "background": {"type": "color", "value": "#0B2F3A"},
-                }
-            ],
-            "dimension": {"width": req.width, "height": req.height},
-        },
-    )
-    if r.status_code >= 400:
-        raise MediaError(f"HeyGen could not start the clip ({r.status_code}): {r.text[:200]}")
-    video_id = (r.json().get("data") or {}).get("video_id")
-    if not video_id:
-        raise MediaError("HeyGen did not return a video id")
-    return {"video_id": video_id}
-
-
-def avatar_status(req: AvatarStatusRequest, client: httpx.Client | None = None) -> dict[str, str | float | None]:
-    client = client or httpx.Client(timeout=30)
-    r = client.get(
-        "https://api.heygen.com/v1/video_status.get",
-        params={"video_id": req.video_id},
-        headers={"X-Api-Key": req.api_key},
-    )
-    if r.status_code >= 400:
-        raise MediaError(f"HeyGen status error {r.status_code}")
-    data = r.json().get("data") or {}
-    status = data.get("status", "processing")
-    return {
-        "status": status,
-        "url": data.get("video_url"),
-        "duration": data.get("duration"),
-        "error": (data.get("error") or {}).get("message") if isinstance(data.get("error"), dict) else data.get("error"),
-    }
-
-
-class FetchClipRequest(BaseModel):
-    url: str = Field(pattern=r"^https://")
-    out_path: str
-    width: int = 1280
-    height: int = 720
-    fps: int = 30
-
-
-def fetch_clip(req: FetchClipRequest, client: httpx.Client | None = None) -> RenderResult:
-    """Downloads a finished presenter clip and converts it to the lesson format."""
-    started = time.monotonic()
-    out = resolve(req.out_path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    raw = out.with_suffix(".download.mp4")
-    client = client or httpx.Client(timeout=300, follow_redirects=True)
-    with client.stream("GET", req.url) as r:
-        if r.status_code >= 400:
-            raise MediaError(f"Could not download the clip ({r.status_code})")
-        with raw.open("wb") as f:
-            for chunk in r.iter_bytes():
-                f.write(chunk)
-    normalise(raw, out, req.width, req.height, req.fps)
-    raw.unlink(missing_ok=True)
-    return RenderResult(
-        path=req.out_path, duration=duration_of(out), frames=0, render_seconds=round(time.monotonic() - started, 1)
-    )
-
-
-def normalise(src: Path, dst: Path, width: int, height: int, fps: int) -> None:
-    _run(
-        [
-            FFMPEG,
-            "-y",
-            "-i",
-            str(src),
-            "-vf",
-            f"scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=0x0B2F3A,fps={fps}",
-            "-c:v",
-            "libx264",
-            "-preset",
-            "veryfast",
-            "-crf",
-            "20",
-            "-pix_fmt",
-            "yuv420p",
-            "-g",
-            str(fps * 2),
-            "-c:a",
-            "aac",
-            "-b:a",
-            "128k",
-            "-ar",
-            "48000",
-            "-ac",
-            "1",
-            "-movflags",
-            "+faststart",
-            str(dst),
-        ]
     )
 
 

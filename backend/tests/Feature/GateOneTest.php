@@ -64,7 +64,7 @@ class GateOneTest extends TestCase
         }
         LessonVideo::create([
             'content_item_id' => $script->id, 'kind' => 'lesson', 'title' => $title, 'status' => $complete ? 'approved' : 'ready', 'version' => 1,
-            'output' => ['duration' => 300], 'costs' => ['totals' => ['tts_characters' => 500000, 'avatar_seconds' => 60, 'render_seconds' => 1800]],
+            'output' => ['duration' => 300], 'costs' => ['totals' => ['tts_characters' => 500000, 'render_seconds' => 1800]],
         ]);
         if ($complete) {
             LessonVideo::create(['content_item_id' => $script->id, 'kind' => 'trap', 'trap_index' => 0, 'title' => 'Trap', 'status' => 'ready', 'version' => 1]);
@@ -100,11 +100,11 @@ class GateOneTest extends TestCase
         $this->assertSame(10.0, $chapter['summary']['minutes']);
         $this->assertNull($chapter['summary']['cost_per_lesson'], 'no rates yet');
 
-        $this->actingAs($this->admin)->post('/gate/rates', ['voice_per_million_chars' => 1300, 'presenter_per_minute' => 100, 'render_per_hour' => 20])->assertSessionHasNoErrors();
+        $this->actingAs($this->admin)->post('/gate/rates', ['voice_per_million_chars' => 1300, 'render_per_hour' => 20])->assertSessionHasNoErrors();
         $summary = app(GateOne::class)->chapter($this->unit)['summary'];
-        // Per topic: 0.5M chars × 1300 + 1 min × 100 + 0.5 h × 20 = 760; two topics.
-        $this->assertSame(1520, $summary['cost_rupees']);
-        $this->assertSame(760, $summary['cost_per_lesson']);
+        // Per topic: 0.5M chars × 1300 + 0.5 h × 20 = 660; two topics (no presenter since Sprint 27).
+        $this->assertSame(1320, $summary['cost_rupees']);
+        $this->assertSame(660, $summary['cost_per_lesson']);
 
         $this->actingAs($this->admin)->get('/gate')->assertOk()->assertInertia(fn ($p) => $p->component('gate/index')->has('chapters', 1)->where('manage', true));
     }

@@ -19,13 +19,12 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** HQ: narration voice (Azure or Google) and HeyGen presenter. */
+/** HQ: narration voice. Sprint 27: Sarvam first, Azure and Google as alternatives; no presenter. */
 class MediaSettingsController extends Controller
 {
     public function show(AiMediaClient $ai): Response
     {
         $voices = Integration::query()->where('kind', Integration::KIND_VOICE)->get()->keyBy('provider');
-        $avatar = Integration::query()->where('kind', Integration::KIND_AVATAR)->where('provider', 'heygen')->first();
         $describe = fn (?Integration $i) => $i ? [
             'id' => $i->id, 'provider' => $i->provider, 'is_active' => $i->is_active, 'key' => $i->maskedKey(),
             'region' => $i->credentials['region'] ?? null, 'settings' => $i->settings,
@@ -35,10 +34,10 @@ class MediaSettingsController extends Controller
 
         return Inertia::render('hq/media/settings', [
             'providers' => MediaSettings::VOICE_PROVIDERS,
-            'voiceOptions' => $ai->voices() ?: ['azure' => ['en-IN-NeerjaNeural'], 'google' => ['en-IN-Neural2-A']],
+            'voiceOptions' => $ai->voices() ?: ['sarvam' => ['shubh', 'shreya', 'manan', 'ishita'], 'azure' => ['en-IN-NeerjaNeural', 'kn-IN-SapnaNeural'], 'google' => ['en-IN-Neural2-A', 'kn-IN-Standard-A']],
             'voices' => collect(array_keys(MediaSettings::VOICE_PROVIDERS))->mapWithKeys(fn ($p) => [$p => $describe($voices->get($p))]),
-            'avatar' => $describe($avatar),
-            'defaultPresenter' => MediaSettings::DEFAULT_PRESENTER,
+            'sarvamModels' => MediaSettings::SARVAM_MODELS,
+            'kannadaDefaults' => VideoBuilder::KANNADA_VOICES,
             'testLine' => MediaSettings::TEST_LINE,
             'kannada' => self::kannada(),
         ]);
@@ -51,11 +50,11 @@ class MediaSettingsController extends Controller
     public static function kannada(): array
     {
         $rates = app(Rates::class)->all();
-        // Azure/Google neural list price is about $16 per million characters until HQ enters its invoice rate.
-        $perMillion = $rates['voice_per_million_chars'] ?? 16 * $rates['usd_inr'];
+        $active = Integration::active(Integration::KIND_VOICE);
+        // Until HQ enters its invoice rate: Sarvam's published price, or about $16 per million characters for Azure/Google.
+        $perMillion = $rates['voice_per_million_chars'] ?? Rates::voiceListPrice($active?->provider, $active?->settings['model'] ?? null, (float) $rates['usd_inr']);
         $chars = ContentItem::query()->where('type', ContentType::LessonScript)->get(['body'])
             ->sum(fn ($i) => collect($i->body['scenes'] ?? [])->sum(fn ($sc) => mb_strlen((string) ($sc['narration_kn'] ?? ''))));
-        $active = Integration::active(Integration::KIND_VOICE);
 
         return [
             'on' => VideoBuilder::kannadaOn(),
@@ -69,7 +68,7 @@ class MediaSettingsController extends Controller
 
     public function saveKannada(Request $request): RedirectResponse
     {
-        $data = $request->validate(['on' => ['boolean'], 'voice' => ['nullable', 'string', 'max:80', 'regex:/^kn-IN-[A-Za-z0-9-]+$/']]);
+        $data = $request->validate(['on' => ['boolean'], 'voice' => ['nullable', 'string', 'max:80', 'regex:/^(kn-IN-[A-Za-z0-9-]+|[a-z][a-z0-9_]{1,40})$/']]); // Sprint 27: Sarvam voice names too
         AppSetting::put('video.kannada_on', (bool) ($data['on'] ?? false));
         if (! empty($data['voice']) && ($active = Integration::active(Integration::KIND_VOICE))) {
             $active->update(['settings' => array_merge($active->settings ?? [], ['voice_kn' => $data['voice']])]);
@@ -85,7 +84,9 @@ class MediaSettingsController extends Controller
             'provider' => ['required', Rule::in(array_keys(MediaSettings::VOICE_PROVIDERS))],
             'api_key' => ['nullable', 'string', 'max:500'],
             'region' => ['nullable', 'string', 'max:40', 'regex:/^[a-z0-9]+$/'],
-            'voice' => ['required', 'string', 'max:80', 'regex:/^[A-Za-z0-9-]+$/'],
+            'voice' => ['required', 'string', 'max:80', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'voice_kn' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'model' => ['nullable', Rule::in(array_keys(MediaSettings::SARVAM_MODELS))],
             'rate' => ['nullable', 'numeric', 'between:0.5,1.5'],
             'activate' => ['boolean'],
         ]);
@@ -97,31 +98,8 @@ class MediaSettingsController extends Controller
     public function testVoice(Request $request, Integration $integration, MediaSettings $settings): JsonResponse
     {
         abort_unless($integration->kind === Integration::KIND_VOICE, 404);
-        $text = $request->validate(['text' => ['nullable', 'string', 'max:400']])['text'] ?? null;
+        $d = $request->validate(['text' => ['nullable', 'string', 'max:400'], 'lang' => ['nullable', Rule::in(['en', 'kn'])]]);
 
-        return response()->json($settings->testVoice($integration, $text));
-    }
-
-    public function saveAvatar(Request $request, MediaSettings $settings): RedirectResponse
-    {
-        $data = $request->validate([
-            'api_key' => ['nullable', 'string', 'max:500'],
-            'presenter_name' => ['nullable', 'string', 'max:60'],
-            'avatar_id' => ['nullable', 'string', 'max:120'],
-            'voice_id' => ['nullable', 'string', 'max:120'],
-            'use_for' => ['nullable', 'array'],
-            'use_for.*' => [Rule::in(['opening', 'summary', 'encouragement'])],
-            'activate' => ['boolean'],
-        ]);
-        $settings->saveAvatar($data, $request->user());
-
-        return back()->with('success', 'Presenter saved.');
-    }
-
-    public function testAvatar(Integration $integration, MediaSettings $settings): JsonResponse
-    {
-        abort_unless($integration->kind === Integration::KIND_AVATAR, 404);
-
-        return response()->json($settings->testAvatar($integration) + ['message' => $integration->fresh()->last_check_message]);
+        return response()->json($settings->testVoice($integration, $d['text'] ?? null, $d['lang'] ?? 'en'));
     }
 }

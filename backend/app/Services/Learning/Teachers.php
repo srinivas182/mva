@@ -7,8 +7,8 @@ use App\Models\AppSetting;
 /**
  * The AI teachers (approved 13 Dec 2026): one per subject, named after India's first
  * scientists, plus Gargi the coach. Always presented as AI teachers named after the scholar.
- * HQ sets each teacher's narration voice and HeyGen avatar on HQ → Teachers; blank fields use
- * the main voice and presenter from HQ → Voice and presenter.
+ * HQ sets each teacher's narration voice for English and Kannada on HQ → Teachers; blank fields
+ * use the main voices from HQ → Voice. Sprint 27: no avatars (HeyGen removed).
  */
 class Teachers
 {
@@ -21,7 +21,7 @@ class Teachers
         return self::SUBJECT_KEY[mb_strtolower(trim((string) $subject))] ?? 'coach';
     }
 
-    /** @return array<string, array{key:string, name:string, subject:string, tribute:string, voice:?string, avatar_id:?string, heygen_voice_id:?string}> */
+    /** @return array<string, array{key:string, name:string, subject:string, tribute:string, voice:?string, voice_kn:?string}> */
     public static function all(): array
     {
         $media = (array) AppSetting::get('teachers.media', []);
@@ -37,8 +37,7 @@ class Teachers
             $m = (array) ($media[$key] ?? []);
             $out[$key] = [
                 'key' => $key, 'name' => $t['name'], 'subject' => $t['subject'], 'tribute' => $t['tribute'],
-                'voice' => ($m['voice'] ?? null) ?: null, 'avatar_id' => ($m['avatar_id'] ?? null) ?: null,
-                'heygen_voice_id' => ($m['heygen_voice_id'] ?? null) ?: null,
+                'voice' => ($m['voice'] ?? null) ?: null, 'voice_kn' => ($m['voice_kn'] ?? null) ?: null,
             ];
         }
 
@@ -54,7 +53,7 @@ class Teachers
     {
         $clean = [];
         foreach (self::KEYS as $key) {
-            $clean[$key] = array_map(fn ($v) => $v === null ? null : trim((string) $v), array_intersect_key((array) ($media[$key] ?? []), array_flip(['voice', 'avatar_id', 'heygen_voice_id'])));
+            $clean[$key] = array_map(fn ($v) => $v === null ? null : trim((string) $v), array_intersect_key((array) ($media[$key] ?? []), array_flip(['voice', 'voice_kn'])));
         }
         AppSetting::put('teachers.media', $clean);
     }

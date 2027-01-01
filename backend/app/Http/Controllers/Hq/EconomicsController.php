@@ -45,7 +45,6 @@ class EconomicsController extends Controller
             'message' => ['required', 'array'], 'message.whatsapp_auth' => ['required', 'numeric', 'min:0', 'max:100'],
             'message.whatsapp_utility' => ['required', 'numeric', 'min:0', 'max:100'], 'message.sms' => ['required', 'numeric', 'min:0', 'max:100'],
             'voice_per_million_chars' => ['nullable', 'numeric', 'min:0', 'max:10000000'],
-            'presenter_per_minute' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
             'render_per_hour' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
         ]);
         $rates->save($data);

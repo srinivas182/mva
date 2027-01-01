@@ -266,11 +266,6 @@ class AiMediaClient
         return $this->post('/v1/voice/test', $payload, 60);
     }
 
-    public function testAvatar(array $payload): array
-    {
-        return $this->post('/v1/avatar/test', $payload, 60);
-    }
-
     private function upload(string $endpoint, string $path, int $timeout): array
     {
         $response = $this->http($timeout)->attach('file', Storage::disk('local')->get($path), basename($path))->post($endpoint);
@@ -320,21 +315,6 @@ class AiMediaClient
     public function renderScene(array $payload): array
     {
         return $this->post('/v1/media/render-scene', $payload, 3600);
-    }
-
-    public function avatarStart(array $payload): array
-    {
-        return $this->post('/v1/media/avatar/start', $payload, 60);
-    }
-
-    public function avatarStatus(array $payload): array
-    {
-        return $this->post('/v1/media/avatar/status', $payload, 60);
-    }
-
-    public function fetchClip(array $payload): array
-    {
-        return $this->post('/v1/media/fetch-clip', $payload, 900);
     }
 
     public function assemble(array $payload): array

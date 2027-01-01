@@ -37,7 +37,6 @@ type Rates = {
     ai: Record<string, { in: number; out: number }>;
     message: { whatsapp_auth: number; whatsapp_utility: number; sms: number };
     voice_per_million_chars: number | null;
-    presenter_per_minute: number | null;
     render_per_hour: number | null;
 };
 type Props = { assumptions: Record<string, number>; result: Result; rates: Rates };
@@ -370,7 +369,6 @@ export default function Economics({ assumptions, result: r, rates, plan }: Props
                         {(
                             [
                                 ['voice_per_million_chars', 'Voice: ₹ per million characters'],
-                                ['presenter_per_minute', 'Presenter: ₹ per minute'],
                                 ['render_per_hour', 'Rendering server: ₹ per hour'],
                             ] as const
                         ).map(([k, l]) => (

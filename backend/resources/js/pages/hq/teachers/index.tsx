@@ -10,26 +10,23 @@ type Teacher = {
     subject: string;
     tribute: string;
     voice: string | null;
-    avatar_id: string | null;
-    heygen_voice_id: string | null;
+    voice_kn: string | null;
 };
-type Media = Record<string, { voice: string; avatar_id: string; heygen_voice_id: string }>;
+type Media = Record<string, { voice: string; voice_kn: string }>;
 
 export default function Teachers({ teachers, dailyLimit }: { teachers: Teacher[]; dailyLimit: number }) {
     const form = useForm<{ media: Media; daily_limit: number }>({
-        media: Object.fromEntries(
-            teachers.map((t) => [t.key, { voice: t.voice ?? '', avatar_id: t.avatar_id ?? '', heygen_voice_id: t.heygen_voice_id ?? '' }]),
-        ),
+        media: Object.fromEntries(teachers.map((t) => [t.key, { voice: t.voice ?? '', voice_kn: t.voice_kn ?? '' }])),
         daily_limit: dailyLimit,
     });
-    const set = (key: string, field: 'voice' | 'avatar_id' | 'heygen_voice_id', value: string) =>
+    const set = (key: string, field: 'voice' | 'voice_kn', value: string) =>
         form.setData('media', { ...form.data.media, [key]: { ...form.data.media[key], [field]: value } });
 
     return (
         <Page
             title="AI teachers"
             breadcrumbs={[{ title: 'AI teachers', href: '/hq/teachers' }]}
-            description="One AI teacher per subject, named after India's first scientists, and Gargi as every student's coach. Students always see them as AI teachers. Leave a field blank to use the main voice and presenter from Voice and presenter."
+            description="One AI teacher per subject, named after India's first scientists, and Gargi as every student's coach. Students always see them as AI teachers. Each teacher can have its own English and Kannada voice (with Sarvam, for example shubh or shreya). Leave a field blank to use the main voices from HQ → Voice. There are no avatars: videos show the teacher's name badge."
         >
             <form
                 className="grid gap-6"
@@ -42,30 +39,23 @@ export default function Teachers({ teachers, dailyLimit }: { teachers: Teacher[]
                     {teachers.map((t) => (
                         <Section key={t.key} title={`${t.name} · ${t.subject}`} description={t.tribute}>
                             <div className="grid gap-3">
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor={`${t.key}-voice`}>Narration voice</Label>
-                                    <Input
-                                        id={`${t.key}-voice`}
-                                        placeholder="for example en-IN-PrabhatNeural"
-                                        value={form.data.media[t.key].voice}
-                                        onChange={(e) => set(t.key, 'voice', e.target.value)}
-                                    />
-                                </div>
                                 <div className="grid gap-2 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor={`${t.key}-avatar`}>HeyGen avatar ID</Label>
+                                        <Label htmlFor={`${t.key}-voice`}>English voice</Label>
                                         <Input
-                                            id={`${t.key}-avatar`}
-                                            value={form.data.media[t.key].avatar_id}
-                                            onChange={(e) => set(t.key, 'avatar_id', e.target.value)}
+                                            id={`${t.key}-voice`}
+                                            placeholder="for example shubh"
+                                            value={form.data.media[t.key].voice}
+                                            onChange={(e) => set(t.key, 'voice', e.target.value)}
                                         />
                                     </div>
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor={`${t.key}-hv`}>HeyGen voice ID</Label>
+                                        <Label htmlFor={`${t.key}-voice-kn`}>Kannada voice</Label>
                                         <Input
-                                            id={`${t.key}-hv`}
-                                            value={form.data.media[t.key].heygen_voice_id}
-                                            onChange={(e) => set(t.key, 'heygen_voice_id', e.target.value)}
+                                            id={`${t.key}-voice-kn`}
+                                            placeholder="for example shreya"
+                                            value={form.data.media[t.key].voice_kn}
+                                            onChange={(e) => set(t.key, 'voice_kn', e.target.value)}
                                         />
                                     </div>
                                 </div>

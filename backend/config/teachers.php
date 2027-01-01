@@ -3,7 +3,7 @@
 /*
 | AI teachers, one per subject, named after India's first scientists (approved 13 Dec 2026).
 | Always presented as an AI teacher named after the scholar, never as the scholar.
-| HQ picks each teacher's voice and avatar in Sprint 4C.
+| HQ picks each teacher's English and Kannada voice (HQ → Teachers). No avatars (Sprint 27).
 */
 return [
     'subjects' => [

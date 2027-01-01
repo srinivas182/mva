@@ -10,7 +10,9 @@ use App\Models\LessonScene;
 use App\Models\LessonVideo;
 use App\Models\ModelAsset;
 use App\Models\TopicGroup;
+use App\Models\UsageEvent;
 use App\Models\User;
+use App\Services\Costs\Rates;
 use App\Services\Media\VideoBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -30,7 +32,6 @@ class LessonVideoTest extends TestCase
         parent::setUp();
         Storage::fake('local');
         Storage::fake('media');
-        config(['services.ai_media.avatar_poll_seconds' => 0]);
         $this->fakeAiMedia();
         $this->admin = User::factory()->hqAdmin()->create();
         $group = TopicGroup::create(['subject' => 'Physics', 'title' => 'Thin lens formula']);
@@ -56,7 +57,6 @@ class LessonVideoTest extends TestCase
     private function connectVoiceAndPresenter(): void
     {
         Integration::create(['kind' => 'voice', 'provider' => 'azure', 'credentials' => ['api_key' => 'k', 'region' => 'centralindia'], 'settings' => ['voice' => 'en-IN-NeerjaNeural', 'rate' => 0.95], 'is_active' => true]);
-        Integration::create(['kind' => 'avatar', 'provider' => 'heygen', 'credentials' => ['api_key' => 'h'], 'settings' => ['presenter_name' => "Kavya Ma'am", 'avatar_id' => 'kavya', 'voice_id' => 'in-1', 'use_for' => ['opening', 'summary', 'encouragement']], 'is_active' => true]);
     }
 
     public function test_sample_build_uses_title_cards_timed_captions_and_a_full_ladder(): void
@@ -94,10 +94,9 @@ class LessonVideoTest extends TestCase
         $this->connectVoiceAndPresenter();
         $this->actingAs($this->admin)->post("/lessons/{$this->script->id}/video");
         $video = LessonVideo::firstWhere('kind', 'lesson');
-        $this->assertSame(['presenter', 'scene', 'scene', 'presenter'], array_column($video->plan, 'type'));
+        $this->assertSame(['title', 'scene', 'scene', 'title'], array_column($video->plan, 'type'), 'no avatars: name badge cards (Sprint 27)');
         $this->assertFalse($video->sample);
-        $this->assertSame(2, $this->renderCalls['avatar']);
-        $this->assertEquals(10, $video->costs['last_build']['avatar_seconds']);
+        $this->assertArrayNotHasKey('avatar_seconds', $video->costs['last_build']);
         $this->assertGreaterThan(0, $video->costs['last_build']['tts_characters']);
         $first = $video->output['master'];
 
@@ -108,7 +107,6 @@ class LessonVideoTest extends TestCase
         $video->refresh();
 
         $this->assertCount(1, $this->renderCalls['render'], 'only scene 2 is rendered again');
-        $this->assertArrayNotHasKey('avatar', $this->renderCalls, 'presenter clips are reused');
         $this->assertSame(['reused', 'reused', 'new', 'reused'], array_column($video->plan, 'state'));
         $this->assertSame([1, 3], [$video->costs['last_build']['segments_made'], $video->costs['last_build']['segments_reused']]);
         $this->assertSame(2, $video->version);
@@ -194,9 +192,14 @@ class LessonVideoTest extends TestCase
         $this->actingAs(User::factory()->expert(['Biology'])->create())->get("/videos/{$video->id}")->assertForbidden();
     }
 
-    public function test_presenter_settings_keep_the_heygen_voice(): void
+    /** Sprint 27: HeyGen is gone; a Sarvam build is costed at Sarvam's published price per model. */
+    public function test_heygen_routes_are_gone_and_sarvam_builds_are_costed_per_model(): void
     {
-        $this->actingAs($this->admin)->post('/hq/media/avatar', ['api_key' => 'h', 'avatar_id' => 'kavya', 'voice_id' => 'in-voice-1'])->assertRedirect();
-        $this->assertSame('in-voice-1', Integration::firstWhere('provider', 'heygen')->settings['voice_id']);
+        $this->assertContains($this->actingAs($this->admin)->post('/hq/media/avatar', ['api_key' => 'h'])->status(), [404, 405]);
+        Integration::create(['kind' => 'voice', 'provider' => 'sarvam', 'credentials' => ['api_key' => 's'], 'settings' => ['voice' => 'shubh', 'model' => 'bulbul:v4-flash', 'rate' => 0.95], 'is_active' => true]);
+        $this->post("/lessons/{$this->script->id}/video");
+        $usage = UsageEvent::query()->where('category', 'voice')->sole();
+        $this->assertSame('sarvam:bulbul:v4-flash', $usage->provider);
+        $this->assertEqualsWithDelta($usage->quantity / 1e6 * 2000, app(Rates::class)->rupees('voice', $usage->provider, 'characters', $usage->quantity), 0.001);
     }
 }

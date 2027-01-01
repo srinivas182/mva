@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** HQ → AI teachers: each teacher's narration voice and HeyGen avatar, and the daily question limit. */
+/** HQ → AI teachers: each teacher's narration voice in English and Kannada, and the daily question limit. */
 class TeacherController extends Controller
 {
     public function index(): Response
@@ -26,14 +26,13 @@ class TeacherController extends Controller
     {
         $rules = ['daily_limit' => ['required', 'integer', 'between:1,200']];
         foreach (Teachers::KEYS as $key) {
-            $rules["media.{$key}.voice"] = ['nullable', 'string', 'max:80'];
-            $rules["media.{$key}.avatar_id"] = ['nullable', 'string', 'max:120'];
-            $rules["media.{$key}.heygen_voice_id"] = ['nullable', 'string', 'max:120'];
+            $rules["media.{$key}.voice"] = ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9_-]+$/'];
+            $rules["media.{$key}.voice_kn"] = ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9_-]+$/'];
         }
         $data = $request->validate($rules);
         Teachers::save($data['media'] ?? []);
         AppSetting::put('doubts.daily_limit', (int) $data['daily_limit']);
 
-        return back()->with('success', 'Saved. New videos use these voices and avatars; rebuild a video to update it.');
+        return back()->with('success', 'Saved. New videos use these voices; rebuild a video to update it.');
     }
 }

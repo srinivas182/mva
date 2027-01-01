@@ -19,10 +19,11 @@ use RuntimeException;
 /**
  * Builds lesson videos and trap clips from approved material:
  *
- *   opening (presenter) → one segment per lesson scene → summary and encouragement (presenter)
+ *   opening card → one segment per lesson scene → summary and encouragement card
  *
- * Each segment has a hash of everything that shapes it (scene file, narration, voice,
- * presenter, models). On a rebuild, segments whose hash did not change are reused, so an
+ * There are no avatars (decided 25 Dec 2026; HeyGen removed in Sprint 27): the opening and closing
+ * cards show the AI teacher's name badge, narrated in the teacher's voice.
+ * Each segment has a hash of everything that shapes it (scene file, narration, voice, models). On a rebuild, segments whose hash did not change are reused, so an
  * expert's change to one scene re-renders only that scene. Narration is spoken sentence by
  * sentence, which gives exact caption timings with any voice provider.
  */
@@ -49,29 +50,28 @@ class VideoBuilder
         return array_values(array_filter(array_map('trim', $parts), fn ($s) => $s !== ''));
     }
 
-    /** Active narration voice, or the offline sample voice (timed silence) when none is connected. */
-    /** The narration voice; a subject's AI teacher may have its own voice (HQ → Teachers). */
+    /** The narration voice, or the offline sample voice (timed silence) when none is connected; a subject's AI teacher may have its own voice (HQ → Teachers). */
     public static function voice(?string $subject = null, string $lang = 'en'): array
     {
         $language = $lang === 'kn' ? 'kn-IN' : 'en-IN'; // Sprint 24E
         $voice = Integration::active(Integration::KIND_VOICE);
         if (! $voice) {
-            return ['provider' => 'offline', 'api_key' => '', 'region' => null, 'voice' => '', 'rate' => 0.95, 'language' => $language];
+            return ['provider' => 'offline', 'api_key' => '', 'region' => null, 'model' => null, 'voice' => '', 'rate' => 0.95, 'language' => $language];
         }
         $teacher = $subject !== null ? Teachers::forSubject($subject) : null;
         $name = $lang === 'kn'
-            ? ($voice->settings['voice_kn'] ?? null ?: self::KANNADA_VOICES[$voice->provider] ?? '')
+            ? ($teacher['voice_kn'] ?? null ?: ($voice->settings['voice_kn'] ?? null ?: self::KANNADA_VOICES[$voice->provider] ?? ''))
             : ($teacher['voice'] ?? null ?: ($voice->settings['voice'] ?? ''));
 
         return [
             'provider' => $voice->provider, 'api_key' => $voice->credentials['api_key'] ?? '',
-            'region' => $voice->credentials['region'] ?? null, 'voice' => $name,
+            'region' => $voice->credentials['region'] ?? null, 'model' => $voice->settings['model'] ?? null, 'voice' => $name,
             'rate' => (float) ($voice->settings['rate'] ?? 0.95), 'language' => $language,
         ];
     }
 
     /** Sprint 24E: Kannada neural voices when HQ has not picked one. */
-    public const KANNADA_VOICES = ['azure' => 'kn-IN-SapnaNeural', 'google' => 'kn-IN-Standard-A'];
+    public const KANNADA_VOICES = ['sarvam' => 'shreya', 'azure' => 'kn-IN-SapnaNeural', 'google' => 'kn-IN-Standard-A'];
 
     /** Sprint 24E: Kannada videos cost money per character, so they stay off until HQ switches them on. */
     public static function kannadaOn(): bool
@@ -82,26 +82,12 @@ class VideoBuilder
     /** About this many characters of narration are spoken per minute (for the cost shown in HQ). */
     public const CHARS_PER_MINUTE = 850;
 
-    /** HeyGen presenter when connected and chosen; otherwise a title card with the presenter's name. */
-    /**
-     * HeyGen presenter when connected and chosen; otherwise a title card with the presenter's
-     * name. For a subject, the presenter is that subject's AI teacher (Kanad for Physics …),
-     * with the teacher's own avatar and voice when HQ set them.
-     */
+    /** The name badge on opening and closing cards: the subject's AI teacher (Kanad for Physics …), or Gargi. */
     public static function presenter(?string $subject = null): array
     {
-        $avatar = Integration::active(Integration::KIND_AVATAR);
-        $settings = $avatar?->settings ?? [];
         $teacher = $subject !== null ? Teachers::forSubject($subject) : null;
-        $avatarId = $teacher['avatar_id'] ?? null ?: ($settings['avatar_id'] ?? null);
-        $voiceId = $teacher['heygen_voice_id'] ?? null ?: ($settings['voice_id'] ?? null);
-        $ready = $avatar && ! empty($avatar->credentials['api_key']) && ! empty($avatarId) && ! empty($voiceId);
 
-        return [
-            'name' => $teacher ? $teacher['name'] : ($settings['presenter_name'] ?? MediaSettings::DEFAULT_PRESENTER),
-            'use_for' => $settings['use_for'] ?? ['opening', 'summary', 'encouragement'],
-            'heygen' => $ready ? ['api_key' => $avatar->credentials['api_key'], 'avatar_id' => $avatarId, 'voice_id' => $voiceId] : null,
-        ];
+        return ['name' => $teacher ? $teacher['name'] : MediaSettings::DEFAULT_PRESENTER];
     }
 
     public static function defaultSettings(ContentItem $script): array
@@ -154,17 +140,16 @@ class VideoBuilder
         $voice = self::voice($script->group?->subject, $lang);
         $presenter = self::presenter($script->group?->subject);
         $settings = $video->settings ?? [];
-        $voiceKey = [$voice['provider'], $voice['voice'], $voice['rate'], $voice['language']];
+        $voiceKey = [$voice['provider'], $voice['model'] ?? null, $voice['voice'], $voice['rate'], $voice['language']];
         $segments = [];
 
-        $presenterSegment = function (string $key, string $label, string $text, string $use) use ($presenter, $voiceKey, $settings) {
-            $heygen = ($settings['presenter'] ?? true) && in_array($use, $presenter['use_for'], true) ? $presenter['heygen'] : null;
+        $presenterSegment = function (string $key, string $label, string $text) use ($presenter, $voiceKey) {
             $doc = $this->titleCardDoc($presenter['name'], $text);
 
             return [
-                'key' => $key, 'type' => $heygen ? 'presenter' : 'title', 'label' => $label, 'text' => $text, 'doc' => $doc,
-                'lines' => self::sentences($text), 'heygen' => $heygen,
-                'hash' => sha1(json_encode([$key, $text, $heygen ? [$heygen['avatar_id'], $heygen['voice_id']] : $voiceKey, $doc])),
+                'key' => $key, 'type' => 'title', 'label' => $label, 'text' => $text, 'doc' => $doc,
+                'lines' => self::sentences($text),
+                'hash' => sha1(json_encode([$key, $text, $voiceKey, $doc])),
             ];
         };
 
@@ -181,7 +166,7 @@ class VideoBuilder
 
         // Sprint 24E: the opening and closing lines are written in English, so a Kannada video leaves them out.
         if ($lang === 'en' && ! empty($settings['opening_line'])) {
-            $segments[] = $presenterSegment('opening', 'Opening', $settings['opening_line'], 'opening');
+            $segments[] = $presenterSegment('opening', 'Opening', $settings['opening_line']);
         }
         $built = LessonScene::query()->where('content_item_id', $script->id)->get()->keyBy('scene_index');
         foreach (LessonScenes::scriptScenes($script) as $i => $scene) {
@@ -205,9 +190,9 @@ class VideoBuilder
                     $models->map(fn ($m) => [$m->id, $m->deliveryPath(), $m->updated_at?->timestamp])->all()])),
             ];
         }
-        $closing = trim(($settings['closing_line'] ?? '').' '.(in_array('encouragement', $presenter['use_for'], true) ? ($settings['encouragement_line'] ?? '') : ''));
+        $closing = trim(($settings['closing_line'] ?? '').' '.($settings['encouragement_line'] ?? ''));
         if ($lang === 'en' && $closing !== '') {
-            $segments[] = $presenterSegment('closing', 'Summary and encouragement', $closing, 'summary');
+            $segments[] = $presenterSegment('closing', 'Summary and encouragement', $closing);
         }
 
         return $segments;
@@ -219,7 +204,7 @@ class VideoBuilder
         $plan = $this->plan($video);
         $previous = collect($video->plan ?? [])->keyBy('key');
         $voice = self::voice($video->script()->with('group')->first()?->group?->subject, $video->language ?: 'en');
-        $costs = ['tts_characters' => 0, 'avatar_seconds' => 0.0, 'render_seconds' => 0.0];
+        $costs = ['tts_characters' => 0, 'render_seconds' => 0.0];
         $video->update(['status' => 'building', 'error' => null, 'progress' => ['done' => 0, 'total' => count($plan) + 1, 'step' => 'Starting']]);
 
         $results = [];
@@ -242,7 +227,7 @@ class VideoBuilder
             foreach ($r['captions'] ?? [] as $c) {
                 $cues[] = ['start' => round($start + $c['start'], 3), 'end' => round($start + $c['end'], 3), 'text' => $c['text']];
             }
-            $final[] = array_merge(collect($r)->except(['doc', 'heygen', 'models', 'lines'])->all(), ['start' => round($start, 3)]);
+            $final[] = array_merge(collect($r)->except(['doc', 'models', 'lines'])->all(), ['start' => round($start, 3)]);
             $start += $r['duration'];
         }
         $output = $this->ai->assemble([
@@ -250,17 +235,17 @@ class VideoBuilder
             'ladder' => $video->kind === 'trap' ? [240, 360, 480] : [240, 360, 480, 720], 'audio_only' => true,
         ]);
 
-        // Content production cost (not per student): voice, presenter and rendering of this build.
+        // Content production cost (not per student): voice and rendering of this build.
         if ($voice['provider'] !== 'offline') {
-            Usage::add('voice', 'production', $voice['provider'], 'characters', (float) $costs['tts_characters'], "video:{$video->id}");
+            $provider = $voice['provider'] === 'sarvam' ? 'sarvam:'.($voice['model'] ?? 'bulbul:v3') : $voice['provider']; // Sprint 27: priced per model
+            Usage::add('voice', 'production', $provider, 'characters', (float) $costs['tts_characters'], "video:{$video->id}");
         }
-        Usage::add('presenter', 'production', 'heygen', 'seconds', (float) $costs['avatar_seconds'], "video:{$video->id}");
         Usage::add('render', 'production', 'mva', 'seconds', (float) $costs['render_seconds'], "video:{$video->id}");
 
         return DB::transaction(function () use ($video, $final, $output, $costs, $plan, $voice) {
             $changed = collect($final)->where('state', 'new')->pluck('key');
             $video->notes()->whereNull('resolved_at')->whereIn('segment_key', $changed)->update(['resolved_at' => now()]);
-            $totals = $video->costs['totals'] ?? ['tts_characters' => 0, 'avatar_seconds' => 0, 'render_seconds' => 0];
+            $totals = $video->costs['totals'] ?? ['tts_characters' => 0, 'render_seconds' => 0];
             foreach ($costs as $k => $v) {
                 $totals[$k] = round(($totals[$k] ?? 0) + $v, 1);
             }
@@ -282,14 +267,6 @@ class VideoBuilder
     private function makeSegment(LessonVideo $video, array $segment, array $voice, array &$costs): array
     {
         $dir = $video->workDir().'/segments/'.$segment['key'].'-'.substr($segment['hash'], 0, 12);
-        if ($segment['type'] === 'presenter') {
-            $clip = $this->presenterClip($segment, $dir);
-            $costs['avatar_seconds'] += $clip['duration'];
-
-            return $segment + ['path' => $clip['path'], 'duration' => $clip['duration'],
-                'captions' => [['start' => 0.2, 'end' => max(0.4, $clip['duration'] - 0.2), 'text' => $segment['text']]]];
-        }
-
         $audio = [];
         $captions = [];
         if ($segment['lines']) {
@@ -316,28 +293,6 @@ class VideoBuilder
         return $segment + ['path' => $render['path'], 'duration' => $render['duration'], 'captions' => $captions];
     }
 
-    /** HeyGen clip: start, wait until ready (polling), then download in the lesson format. */
-    private function presenterClip(array $segment, string $dir): array
-    {
-        $h = $segment['heygen'];
-        $started = $this->ai->avatarStart(['api_key' => $h['api_key'], 'avatar_id' => $h['avatar_id'], 'voice_id' => $h['voice_id'],
-            'text' => $segment['text'], 'width' => self::WIDTH, 'height' => self::HEIGHT]);
-        $wait = (int) config('services.ai_media.avatar_poll_seconds', 10);
-        for ($i = 0; $i < 120; $i++) {
-            $status = $this->ai->avatarStatus(['api_key' => $h['api_key'], 'video_id' => $started['video_id']]);
-            if ($status['status'] === 'completed' && ! empty($status['url'])) {
-                return $this->ai->fetchClip(['url' => $status['url'], 'out_path' => "{$dir}/segment.mp4", 'width' => self::WIDTH, 'height' => self::HEIGHT, 'fps' => self::FPS]);
-            }
-            if ($status['status'] === 'failed') {
-                throw new RuntimeException('HeyGen could not make the presenter clip: '.($status['error'] ?? 'unknown error'));
-            }
-            if ($wait > 0) {
-                sleep($wait);
-            }
-        }
-        throw new RuntimeException('HeyGen took too long to make the presenter clip.');
-    }
-
     /** Copies a library model into the shared media folder for the renderer. */
     private function modelInMedia(int $id, string $path): string
     {
@@ -351,7 +306,7 @@ class VideoBuilder
         return $target;
     }
 
-    /** A simple card used when no presenter clip is available: the presenter's name and the line. */
+    /** The opening and closing card: the AI teacher's name badge and the line. */
     public function titleCardDoc(string $presenter, string $text): array
     {
         $words = count(preg_split('/\s+/', trim($text)) ?: []);

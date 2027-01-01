@@ -57,30 +57,21 @@ from app.glossary import Glossary, GlossaryRequest, make_glossary
 from app.media import (
     AssembleRequest,
     AssembleResult,
-    AvatarClipRequest,
-    AvatarStatusRequest,
-    FetchClipRequest,
     MediaError,
     NarrationRequest,
     NarrationResult,
     RenderResult,
     RenderSceneRequest,
     assemble,
-    avatar_start,
-    avatar_status,
-    fetch_clip,
     media_tools_available,
     narrate,
     render_scene,
 )
 from app.media_providers import (
     DEFAULT_VOICES,
-    AvatarRequest,
-    AvatarResult,
     ProviderError,
     VoiceRequest,
     VoiceResult,
-    heygen_avatars,
     synthesise,
 )
 from app.models3d import Inspection, ModelError, inspect_glb, optimise, optimiser_available
@@ -444,7 +435,7 @@ def generate_model_prompts(req: ModelPromptsRequest, llm: LLMDep) -> ModelPrompt
     return _run(lambda: service.model_prompts(llm, req))
 
 
-# ------------------------------------------------------------------ voice and avatar
+# ------------------------------------------------------------------ voice
 
 
 @app.get("/v1/voice/voices")
@@ -456,14 +447,6 @@ def voice_voices() -> dict[str, list[str]]:
 def voice_test(req: VoiceRequest) -> VoiceResult:
     try:
         return synthesise(req)
-    except (ProviderError, httpx.HTTPError) as e:
-        raise HTTPException(status_code=502, detail=str(e)) from e
-
-
-@app.post("/v1/avatar/test")
-def avatar_test(req: AvatarRequest) -> AvatarResult:
-    try:
-        return heygen_avatars(req)
     except (ProviderError, httpx.HTTPError) as e:
         raise HTTPException(status_code=502, detail=str(e)) from e
 
@@ -527,21 +510,6 @@ async def media_render_scene(req: RenderSceneRequest) -> RenderResult:
     if not renderer_available():
         raise HTTPException(status_code=503, detail="3D renderer is not installed on the AI service")
     return await _media(render_scene, req)
-
-
-@app.post("/v1/media/avatar/start")
-async def media_avatar_start(req: AvatarClipRequest) -> dict[str, str]:
-    return await _media(avatar_start, req)
-
-
-@app.post("/v1/media/avatar/status")
-async def media_avatar_status(req: AvatarStatusRequest) -> dict:
-    return await _media(avatar_status, req)
-
-
-@app.post("/v1/media/fetch-clip")
-async def media_fetch_clip(req: FetchClipRequest) -> RenderResult:
-    return await _media(fetch_clip, req)
 
 
 @app.post("/v1/media/assemble")

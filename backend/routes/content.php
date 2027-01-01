@@ -115,7 +115,7 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:review-conten
 });
 
 /*
-| Sprint 2A: voice and presenter settings, 3D model library and CGTrader shopping list.
+| Sprint 2A: voice settings (Sprint 27: Sarvam first, no presenter), 3D model library and CGTrader shopping list.
 */
 
 Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-content'])->prefix('hq')->name('hq.')->group(function () {
@@ -123,8 +123,6 @@ Route::middleware(['auth', 'verified', 'two-factor', 'audit', 'can:manage-conten
     Route::post('media/voice', [MediaSettingsController::class, 'saveVoice'])->name('media.voice');
     Route::post('media/kannada', [MediaSettingsController::class, 'saveKannada'])->name('media.kannada'); // Sprint 24E
     Route::post('media/integrations/{integration}/test-voice', [MediaSettingsController::class, 'testVoice'])->name('media.voice.test');
-    Route::post('media/avatar', [MediaSettingsController::class, 'saveAvatar'])->name('media.avatar');
-    Route::post('media/integrations/{integration}/test-avatar', [MediaSettingsController::class, 'testAvatar'])->name('media.avatar.test');
 
     Route::get('model-shopping', [ModelLibraryController::class, 'shopping'])->name('models.shopping');
     Route::post('model-shopping/refresh', [ModelLibraryController::class, 'refresh'])->name('models.shopping.refresh');

@@ -109,7 +109,7 @@ export default function VideoShow({ video, canEdit, canReview, mediaReady }: Pro
             {video.sample && (
                 <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
                     <AlertTriangle className="mt-0.5 size-4 shrink-0" /> Sample build: no voice is connected, so the narration is silent and the
-                    captions show what will be said. Connect Azure or Google in Voice and presenter, then rebuild.
+                    captions show what will be said. Connect Sarvam (or Azure or Google) in HQ → Voice, then rebuild.
                 </div>
             )}
             {(!mediaReady.ffmpeg || !mediaReady.renderer) && (

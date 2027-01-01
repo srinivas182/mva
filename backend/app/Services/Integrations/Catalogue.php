@@ -7,7 +7,7 @@ use App\Models\Integration;
 
 /**
  * Every outside service MVA uses, how HQ connects it, and which features it unlocks (ADR 0005).
- * Services with their own detailed pages (voice, presenter, video hosts) are linked from here.
+ * Services with their own detailed pages (voice, video hosts) are linked from here.
  */
 class Catalogue
 {
@@ -110,8 +110,7 @@ class Catalogue
 
     /** Services with their own pages. */
     public const LINKED = [
-        ['kinds' => [Integration::KIND_VOICE], 'title' => 'Narration voice (Azure or Google)', 'href' => '/hq/media'],
-        ['kinds' => [Integration::KIND_AVATAR], 'title' => 'Presenter (HeyGen)', 'href' => '/hq/media'],
+        ['kinds' => [Integration::KIND_VOICE], 'title' => 'Narration voice (Sarvam, Azure or Google)', 'href' => '/hq/media'],
         ['kinds' => [Integration::KIND_VIDEO_HOST], 'title' => 'Video hosting (Bunny Stream, VdoCipher)', 'href' => '/hq/video-test'],
     ];
 
@@ -147,7 +146,6 @@ class Catalogue
             $row('student_sign_in', 'Student sign-in and parent consent', ['WhatsApp or SMS'], $messaging || app()->environment(['local', 'testing'])),
             $row('content_ai', 'AI content: topic packs, questions, scene drafts, paper tagging', ['AI'], self::connected(Integration::KIND_AI), 'Sample content, clearly marked'),
             $row('narration', 'Narrated lesson videos', ['Narration voice'], self::connected(Integration::KIND_VOICE), 'Silent sample videos with captions'),
-            $row('presenter', 'Presenter clips (Kavya Ma\'am)', ['Presenter'], self::connected(Integration::KIND_AVATAR), 'Title cards'),
             $row('video_hosting', 'Copy lessons to the video provider', ['Video hosting'], self::connected(Integration::KIND_VIDEO_HOST)),
             $row('video_costs', 'Video cost card', ['Bunny account key or VdoCipher'], self::connected(Integration::KIND_VIDEO_ACCOUNT) || self::connected(Integration::KIND_VIDEO_HOST)),
         ];

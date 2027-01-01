@@ -25,8 +25,8 @@ type Props = {
     providers: Record<string, string>;
     voiceOptions: Record<string, string[]>;
     voices: Record<string, Connected>;
-    avatar: Connected;
-    defaultPresenter: string;
+    sarvamModels: Record<string, string>;
+    kannadaDefaults: Record<string, string>;
     testLine: string;
     kannada: Kannada;
 };
@@ -49,20 +49,32 @@ function VoiceCard({
     current,
     options,
     testLine,
+    models,
+    kannadaDefault,
+    recommended,
 }: {
     provider: string;
     label: string;
     current: Connected;
     options: string[];
     testLine: string;
+    models: Record<string, string>;
+    kannadaDefault: string;
+    recommended: boolean;
 }) {
+    const sarvam = provider === 'sarvam';
+    const englishOptions = sarvam ? options : options.filter((v) => v.startsWith('en-IN'));
+    const kannadaOptions = sarvam ? options : options.filter((v) => v.startsWith('kn-IN'));
     const form = useForm({
         provider,
         api_key: '',
         region: current?.region ?? (provider === 'azure' ? 'centralindia' : ''),
-        voice: (current?.settings?.voice as string) ?? options[0] ?? '',
+        model: (current?.settings?.model as string) ?? 'bulbul:v3',
+        voice: (current?.settings?.voice as string) ?? englishOptions[0] ?? '',
+        voice_kn: (current?.settings?.voice_kn as string) ?? kannadaDefault,
         rate: String((current?.settings?.rate as number) ?? 0.95),
-        activate: current ? current.is_active : true,
+        // Sprint 27: Sarvam is the first choice, so a new Sarvam key is put to use straight away.
+        activate: current ? current.is_active : recommended,
     });
     const [line, setLine] = useState(testLine);
     const [testing, setTesting] = useState(false);
@@ -72,13 +84,14 @@ function VoiceCard({
         e.preventDefault();
         form.post('/hq/media/voice', { preserveScroll: true, onSuccess: () => form.setData('api_key', '') });
     };
-    const test = async () => {
+    const test = async (lang: 'en' | 'kn') => {
         if (!current) return;
         setTesting(true);
         setResult(null);
         try {
             const r = await postJson<{ ok: boolean; audio?: string; message?: string }>(`/hq/media/integrations/${current.id}/test-voice`, {
-                text: line,
+                text: lang === 'en' ? line : null,
+                lang,
             });
             if (r.ok && r.audio) {
                 await new Audio(`data:audio/mpeg;base64,${r.audio}`).play();
@@ -94,7 +107,10 @@ function VoiceCard({
     return (
         <Section
             title={label}
-            description={current?.is_active ? 'In use for narration.' : current ? 'Connected, not in use.' : 'Not connected.'}
+            description={
+                (current?.is_active ? 'In use for narration.' : current ? 'Connected, not in use.' : 'Not connected.') +
+                (recommended ? ' Recommended: native Indian English and Kannada voices, data processed in India.' : '')
+            }
             className={current?.is_active ? 'ring-primary/40 ring-2' : undefined}
         >
             <form onSubmit={save} className="grid gap-4">
@@ -122,16 +138,43 @@ function VoiceCard({
                         <InputError message={form.errors.region} />
                     </div>
                 )}
+                {sarvam && (
+                    <div className="grid gap-2">
+                        <Label htmlFor="sarvam-model">Model</Label>
+                        <select id="sarvam-model" className={select} value={form.data.model} onChange={(e) => form.setData('model', e.target.value)}>
+                            {Object.entries(models).map(([k, v]) => (
+                                <option key={k} value={k}>
+                                    {v}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                     <div className="grid gap-2">
-                        <Label htmlFor={`${provider}-voice`}>Voice (English, India)</Label>
+                        <Label htmlFor={`${provider}-voice`}>English voice (India)</Label>
                         <select
                             id={`${provider}-voice`}
                             className={select}
                             value={form.data.voice}
                             onChange={(e) => form.setData('voice', e.target.value)}
                         >
-                            {options.map((v) => (
+                            {englishOptions.map((v) => (
+                                <option key={v} value={v}>
+                                    {v}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor={`${provider}-voice-kn`}>Kannada voice</Label>
+                        <select
+                            id={`${provider}-voice-kn`}
+                            className={select}
+                            value={form.data.voice_kn}
+                            onChange={(e) => form.setData('voice_kn', e.target.value)}
+                        >
+                            {kannadaOptions.map((v) => (
                                 <option key={v} value={v}>
                                     {v}
                                 </option>
@@ -165,138 +208,15 @@ function VoiceCard({
                     <Label htmlFor={`${provider}-line`}>Test line</Label>
                     <div className="flex gap-2">
                         <Input id={`${provider}-line`} value={line} onChange={(e) => setLine(e.target.value)} />
-                        <Button type="button" variant="outline" onClick={test} disabled={testing}>
-                            <Play className="size-4" /> {testing ? 'Speaking…' : 'Play'}
+                        <Button type="button" variant="outline" onClick={() => test('en')} disabled={testing}>
+                            <Play className="size-4" /> {testing ? 'Speaking…' : 'Play English'}
+                        </Button>
+                        <Button type="button" variant="outline" onClick={() => test('kn')} disabled={testing}>
+                            <Play className="size-4" /> Play Kannada
                         </Button>
                     </div>
                     {result && <p className="text-muted-foreground text-sm">{result}</p>}
                     <Health c={current} />
-                </div>
-            )}
-        </Section>
-    );
-}
-
-type Avatar = { avatar_id: string; name: string; gender: string | null; preview_image_url: string | null };
-
-function AvatarCard({ avatar, defaultPresenter }: { avatar: Connected; defaultPresenter: string }) {
-    const settings = avatar?.settings ?? {};
-    const form = useForm({
-        api_key: '',
-        presenter_name: (settings.presenter_name as string) ?? defaultPresenter,
-        avatar_id: (settings.avatar_id as string) ?? '',
-        voice_id: (settings.voice_id as string) ?? '',
-        use_for: (settings.use_for as string[]) ?? ['opening', 'summary', 'encouragement'],
-        activate: avatar ? avatar.is_active : true,
-    });
-    const [list, setList] = useState<Avatar[]>([]);
-    const [message, setMessage] = useState<string | null>(null);
-    const [filter, setFilter] = useState('female');
-
-    const load = async () => {
-        if (!avatar) return;
-        const r = await postJson<{ ok: boolean; avatars: Avatar[]; message: string }>(`/hq/media/integrations/${avatar.id}/test-avatar`);
-        setList(r.avatars);
-        setMessage(r.message);
-    };
-    const uses: Record<string, string> = { opening: 'Lesson opening', summary: 'Summary', encouragement: 'Encouragement' };
-
-    return (
-        <Section
-            title="Presenter (HeyGen)"
-            description="A friendly teacher face for lesson openings, summaries and encouragement only — the concept itself is taught with 3D scenes."
-        >
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    form.post('/hq/media/avatar', { preserveScroll: true, onSuccess: () => form.setData('api_key', '') });
-                }}
-                className="grid gap-4 md:grid-cols-2"
-            >
-                <div className="grid gap-2">
-                    <Label htmlFor="heygen-key">HeyGen API key</Label>
-                    <Input
-                        id="heygen-key"
-                        type="password"
-                        autoComplete="off"
-                        placeholder={avatar?.key ? `Saved (${avatar.key}) — leave blank to keep` : 'Paste the key'}
-                        value={form.data.api_key}
-                        onChange={(e) => form.setData('api_key', e.target.value)}
-                    />
-                    <InputError message={form.errors.api_key} />
-                </div>
-                <div className="grid gap-2">
-                    <Label htmlFor="presenter">Presenter name shown to students</Label>
-                    <Input id="presenter" value={form.data.presenter_name} onChange={(e) => form.setData('presenter_name', e.target.value)} />
-                </div>
-                <div className="grid gap-2">
-                    <Label htmlFor="heygen-voice">HeyGen voice ID (English, India)</Label>
-                    <Input
-                        id="heygen-voice"
-                        value={form.data.voice_id}
-                        onChange={(e) => form.setData('voice_id', e.target.value)}
-                        placeholder="From HeyGen → Voices"
-                    />
-                </div>
-                <div className="grid gap-2 md:col-span-2">
-                    <Label>Use the presenter for</Label>
-                    <div className="flex flex-wrap gap-4">
-                        {Object.entries(uses).map(([k, v]) => (
-                            <label key={k} className="flex items-center gap-2 text-sm">
-                                <Checkbox
-                                    checked={form.data.use_for.includes(k)}
-                                    onCheckedChange={(on) =>
-                                        form.setData('use_for', on ? [...form.data.use_for, k] : form.data.use_for.filter((x) => x !== k))
-                                    }
-                                />
-                                {v}
-                            </label>
-                        ))}
-                    </div>
-                </div>
-                <div className="md:col-span-2">
-                    <Button disabled={form.processing}>Save presenter</Button>
-                </div>
-            </form>
-
-            {avatar && (
-                <div className="mt-5 space-y-3 border-t pt-4">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Button variant="outline" onClick={load}>
-                            Connect and choose a look
-                        </Button>
-                        {list.length > 0 && (
-                            <select className={`${select} w-40`} value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter">
-                                <option value="female">Women</option>
-                                <option value="male">Men</option>
-                                <option value="">Everyone</option>
-                            </select>
-                        )}
-                        <Health c={avatar} />
-                    </div>
-                    {message && <p className="text-muted-foreground text-sm">{message}</p>}
-                    {list.length > 0 && (
-                        <div className="grid max-h-[480px] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-4 lg:grid-cols-6">
-                            {list
-                                .filter((a) => !filter || a.gender === filter)
-                                .map((a) => (
-                                    <button
-                                        type="button"
-                                        key={a.avatar_id}
-                                        onClick={() => form.setData('avatar_id', a.avatar_id)}
-                                        className={`overflow-hidden rounded-lg border text-left text-xs transition ${form.data.avatar_id === a.avatar_id ? 'ring-primary ring-2' : 'hover:border-primary'}`}
-                                    >
-                                        {a.preview_image_url ? (
-                                            <img src={a.preview_image_url} alt={a.name} className="aspect-[3/4] w-full object-cover" loading="lazy" />
-                                        ) : (
-                                            <div className="bg-muted aspect-[3/4]" />
-                                        )}
-                                        <div className="truncate p-1.5">{a.name}</div>
-                                    </button>
-                                ))}
-                        </div>
-                    )}
-                    {form.data.avatar_id && <p className="text-sm">Chosen look: {form.data.avatar_id}. Save the presenter to keep it.</p>}
                 </div>
             )}
         </Section>
@@ -317,7 +237,7 @@ function KannadaCard({ k }: { k: Kannada }) {
             </p>
             <label className="grid max-w-sm gap-1">
                 <span>Kannada voice</span>
-                <Input value={voice} placeholder="kn-IN-SapnaNeural" onChange={(e) => setVoice(e.target.value)} />
+                <Input value={voice} placeholder="shreya (Sarvam) or kn-IN-SapnaNeural (Azure)" onChange={(e) => setVoice(e.target.value)} />
             </label>
             <div>
                 <Button
@@ -334,19 +254,29 @@ function KannadaCard({ k }: { k: Kannada }) {
     );
 }
 
-export default function MediaSettings({ providers, voiceOptions, voices, avatar, defaultPresenter, testLine, kannada }: Props) {
+/** HQ → Voice. Sprint 27: Sarvam first; Azure and Google as alternatives; no presenter avatars. */
+export default function MediaSettings({ providers, voiceOptions, voices, sarvamModels, kannadaDefaults, testLine, kannada }: Props) {
     return (
         <Page
-            title="Voice and presenter"
-            breadcrumbs={[{ title: 'Voice and presenter', href: '/hq/media' }]}
-            description="Choose the narration voice for every lesson and the presenter students meet at the start and end. Keys are stored encrypted and never shown again."
+            title="Voice"
+            breadcrumbs={[{ title: 'Voice', href: '/hq/media' }]}
+            description="Choose the narration voice for every lesson, in Indian English and Kannada. There are no avatars: each video shows the AI teacher's name badge. To pick the most natural voice, play the same lesson in each service and let a Kannada teacher choose by ear. Keys are stored encrypted and never shown again."
         >
             <div className="grid gap-6 lg:grid-cols-2">
-                {Object.entries(providers).map(([p, label]) => (
-                    <VoiceCard key={p} provider={p} label={label} current={voices[p]} options={voiceOptions[p] ?? []} testLine={testLine} />
+                {Object.entries(providers).map(([p, label], i) => (
+                    <VoiceCard
+                        key={p}
+                        provider={p}
+                        label={label}
+                        current={voices[p]}
+                        options={voiceOptions[p] ?? []}
+                        testLine={testLine}
+                        models={sarvamModels}
+                        kannadaDefault={kannadaDefaults[p] ?? ''}
+                        recommended={i === 0}
+                    />
                 ))}
             </div>
-            <AvatarCard avatar={avatar} defaultPresenter={defaultPresenter} />
             <KannadaCard k={kannada} />
         </Page>
     );
