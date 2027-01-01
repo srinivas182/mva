@@ -40,6 +40,7 @@ export const SHORT: Record<string, string> = {
     examiner_card: 'Examiner',
     tips: 'Tips',
     traps: 'Traps',
+    mind_map: 'Map',
     questions: 'Questions',
 };
 

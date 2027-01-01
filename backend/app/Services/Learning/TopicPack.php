@@ -13,6 +13,7 @@ use App\Models\Topic;
 use App\Models\Unit;
 use App\Services\Content\Publishing;
 use App\Services\Identity\Phone;
+use App\Services\Studio\StudyMaterial;
 use App\Support\Levels;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
@@ -75,7 +76,21 @@ class TopicPack
             'test' => ['ready' => $levels->sum() >= 10, 'last' => $test ? ['id' => $test->id, 'status' => $test->status, 'score' => $test->score, 'max' => $test->max_score] : null],
             'progress' => $this->progress($topic, $student, $items, $done, $videos, $test),
             'ladder' => app(LevelLadder::class)->forTopic($topic, $student), // Sprint 19F: depth ladder and score out of 10
+            'mind_map' => $this->mindMap($topic, $student), // Sprint 28D
+            'study_urls' => $body('notes') ? $this->studyUrls($topic, $student) : null,
         ];
+    }
+
+    /** Sprint 28D: the live mind map in the student's language (null until one is made and live). */
+    private function mindMap(Topic $topic, Student $student): ?array
+    {
+        $item = Publishing::items(ContentItem::query()->where('type', ContentType::MindMap))
+            ->where(fn ($q) => $q->where('topic_id', $topic->id)->orWhere(fn ($w) => $w->whereNull('topic_id')->where('topic_group_id', $topic->topic_group_id)))
+            ->latest('id')->first();
+        $student->loadMissing('profile');
+        $body = StudyMaterial::localised($item?->body, $student->profile?->language === 'kn' ? 'kn' : 'en');
+
+        return $body ? ['center' => (string) ($body['center'] ?? $topic->title), 'branches' => array_values($body['branches'] ?? [])] : null;
     }
 
     /** Sprint 19A: done / total pack items, for the topic list. */
@@ -114,6 +129,17 @@ class TopicPack
         PackProgress::query()->firstOrCreate(['student_id' => $student->id, 'topic_id' => $topic->id, 'item' => $item], ['done_at' => now()]);
     }
 
+    public static function watermark(Student $student): string
+    {
+        return Phone::mask($student->phone).' · MVA'.str_pad((string) $student->id, 6, '0', STR_PAD_LEFT);
+    }
+
+    /** Sprint 28D: the study notes to read on the phone or print, in English and Kannada (signed links, one day). */
+    public function studyUrls(Topic $topic, Student $student): array
+    {
+        return collect(['en', 'kn'])->mapWithKeys(fn ($l) => [$l => URL::temporarySignedRoute('topics.study', now()->addDay(), ['topic' => $topic->id, 'student' => $student->id, 'lang' => $l])])->all();
+    }
+
     public function pdfUrl(Topic $topic, Student $student): string
     {
         return URL::temporarySignedRoute('topics.notes.pdf', now()->addDay(), ['topic' => $topic->id, 'student' => $student->id]);
@@ -128,13 +154,16 @@ class TopicPack
             return null;
         }
 
+        $study = app(StudyMaterial::class)->topicNotes($topic, 'en'); // Sprint 28D: examples, examiner view, mind map
+
         return [
             'title' => $topic->title, 'chapter' => $topic->unit->title, 'subject' => $topic->unit->subject?->name,
             'html' => Str::markdown((string) ($notes->body['markdown'] ?? ''), ['html_input' => 'strip', 'allow_unsafe_links' => false]),
             'formulas' => array_values($items->get('formulas')?->body['items'] ?? []),
             'traps' => array_values($items->get('traps')?->body['items'] ?? []),
+            'examples' => $study['examples'] ?? [], 'examiner' => $study['examiner'] ?? [], 'mind_map' => $study['mind_map'] ?? null,
             'sample' => (bool) ($notes->body['sample'] ?? false),
-            'watermark' => Phone::mask($student->phone).' · MVA'.str_pad((string) $student->id, 6, '0', STR_PAD_LEFT),
+            'watermark' => self::watermark($student),
         ];
     }
 }

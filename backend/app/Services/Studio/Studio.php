@@ -54,6 +54,7 @@ class Studio
         'examiner_card' => 'Examiner card',
         'tips' => 'Tips',
         'traps' => 'Traps',
+        'mind_map' => 'Mind map',
         'questions' => 'Questions',
     ];
 
@@ -61,7 +62,7 @@ class Studio
     private const REASONS = ['wrong_answer' => 'Wrong answer', 'unclear' => 'Unclear', 'typo' => 'Typo', 'model_wrong' => '3D model looks wrong', 'other' => 'Other'];
 
     /** Pack items that map one-to-one to a content type. */
-    private const ITEM_ASSETS = ['notes', 'key_formulas', 'flashcards', 'examiner_card', 'tips', 'traps'];
+    private const ITEM_ASSETS = ['notes', 'key_formulas', 'flashcards', 'examiner_card', 'tips', 'traps', 'mind_map'];
 
     public static function slug(string $subject): string
     {
@@ -235,11 +236,24 @@ class Studio
             'detail' => $detail,
             'feedback' => $this->feedbackList(collect([$topic])),
             'history' => $this->history(collect([$topic])),
+            'kannada' => $this->kannadaState($items),
             'redrafts' => StudioRedraft::query()->where('topic_id', $topic->id)->where('status', 'pending')->latest('id')->get(['id', 'asset', 'summary', 'created_at'])
                 ->map(fn (StudioRedraft $r) => ['id' => $r->id, 'asset' => $r->asset, 'summary' => $r->summary, 'at' => $r->created_at?->toDateTimeString()])->all(),
             'staff' => User::query()->whereIn('role', [PortalRole::HqAdmin, PortalRole::SubjectExpert])->orderBy('name')->get(['id', 'name', 'role', 'expert_subjects'])->filter(fn (User $u) => $u->isHqAdmin() || $u->canReviewSubject($topic->unit->subject->name))
                 ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name])->values()->all(),
         ];
+    }
+
+    /** Sprint 28D: whether the topic's study material has a Kannada copy, and whether an expert checked it. */
+    private function kannadaState(array $items): string
+    {
+        $study = collect(['notes', 'key_formulas', 'traps', 'tips', 'examiner_card', 'mind_map'])->map(fn ($k) => $items[$k] ?? null)->filter();
+        $with = $study->filter(fn (ContentItem $i) => is_array($i->body['kn'] ?? null));
+        if ($with->isEmpty()) {
+            return 'none';
+        }
+
+        return $with->every(fn (ContentItem $i) => (bool) ($i->body['kn_checked'] ?? false)) && $with->count() === $study->count() ? 'checked' : 'unchecked';
     }
 
     /** Topics of a subject (optionally one exam), with unit, subject and exam loaded. */
@@ -336,7 +350,7 @@ class Studio
                     : ['state' => 'missing', 'note' => null, 'link' => $concept ? "/lessons/{$concept->id}" : null];
             }
             foreach (self::ITEM_ASSETS as $key) {
-                $a[$key] = isset($i[$key]) ? $this->itemState($i[$key], "/review/items/{$i[$key]->id}") : $this->missing("/hq/topics/{$t->id}");
+                $a[$key] = isset($i[$key]) ? $this->itemState($i[$key], "/review/items/{$i[$key]->id}") : $this->missing($key === 'mind_map' ? null : "/hq/topics/{$t->id}");
             }
             $a['questions'] = $this->questionState($questions[$t->id] ?? collect(), $this->topLevel($t), $per, $t->id);
 

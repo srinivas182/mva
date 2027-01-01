@@ -26,7 +26,7 @@ use RuntimeException;
 class Redrafts
 {
     /** Assets a redraft can change: topic-pack items, the lesson script and single questions. */
-    public const ASSETS = ['script', 'notes', 'key_formulas', 'flashcards', 'examiner_card', 'tips', 'traps', 'questions'];
+    public const ASSETS = ['script', 'notes', 'key_formulas', 'flashcards', 'examiner_card', 'tips', 'traps', 'mind_map', 'questions'];
 
     /** Question fields a redraft may change. */
     public const QUESTION_FIELDS = ['stem', 'options', 'numerical_answer', 'solution_steps', 'hints', 'concept'];

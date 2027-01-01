@@ -64,3 +64,12 @@ HQ and subject staff must be able to click a subject (for example Physics) and f
 - **Publish chapter**: approves every topic item and question that passed its automatic checks (reading level is advice only); failed checks, flagged, paused or "changes requested" wait for a person. Records when and by whom.
 - Generation screens now offer all seven levels (L6 JEE Main, L7 JEE Advanced).
 - Tests: `Studio/StudioProductionTest`.
+
+### 28D — Mind maps, notes, cheat sheets and chapter booklets (done)
+- **Mind map per topic** (new asset, `mind_map`): built from the topic's own pack (notes headings with their key points, formulas, what gets asked, traps with how to avoid them, tips and time savers), so it always matches the notes and costs nothing. Made automatically with every new topic pack; "Remake from pack" saves a new version; editable in the review page; can be redrafted with AI. Changes to notes, formulas, traps, tips or the examiner card mark it "needs update".
+- **In the app**: the topic pack shows the mind map as coloured branch cards; branches open the matching lesson part or practice. "Read or print the notes" opens the study notes in English or Kannada.
+- **Study notes to print or read on a phone** (HTML, light on ink, large type on phones; the browser prints Kannada correctly): mind map, notes, key formulas, two worked examples from approved questions, the examiner's view, common mistakes and tips. Signed one-day links per language; watermarked with the student's masked phone and ID.
+- **Chapter booklet**: contents, chapter mind map (topics and their key ideas), one-page cheat sheet, then every topic's notes. **Cheat sheet**: every formula, what gets asked, top traps with the fix, time savers and how often each topic came in past papers. Also in the branded PDFs.
+- **Kannada**: "Make Kannada copy" drafts a Kannada copy of the study items with AI (kept inside each item, English untouched, nothing marked for update); it shows "not checked by an expert yet" until an expert presses "Kannada checked".
+- HQ and experts preview every print view from the Studio (topic and chapter material).
+- Tests: `Studio/StudyMaterialTest`.

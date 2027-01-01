@@ -10,12 +10,15 @@ use App\Models\Unit;
 use App\Services\Learning\ChapterPack;
 use App\Services\Learning\Revision;
 use App\Services\Learning\TopicPack;
+use App\Services\Studio\StudyMaterial;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -101,6 +104,29 @@ class PackController extends Controller
     }
 
     /** Signed link (from the pack) so the phone's browser or downloader can fetch it without the app's token. */
+    /** Sprint 28D: study notes to read on the phone or print (HTML, so Kannada prints correctly). */
+    public function study(Request $request, Topic $topic, Student $student, StudyMaterial $study): View
+    {
+        $topic->loadMissing('unit.subject');
+        $lang = $request->query('lang') === 'kn' ? 'kn' : 'en';
+        $data = $study->topicNotes($topic, $lang);
+        abort_if($data === null, 404);
+
+        return view('study.print', ['mode' => 'topic', 'topic' => $data, 'lang' => $lang, 'watermark' => TopicPack::watermark($student),
+            'crumb' => $topic->unit->subject->name.', '.$topic->unit->title, 'urls' => $this->packs->studyUrls($topic, $student)]);
+    }
+
+    /** Sprint 28D: the chapter booklet to read or print. */
+    public function booklet(Request $request, Unit $unit, Student $student, StudyMaterial $study): View
+    {
+        $unit->loadMissing('subject');
+        $lang = $request->query('lang') === 'kn' ? 'kn' : 'en';
+        $urls = collect(['en', 'kn'])->mapWithKeys(fn ($l) => [$l => URL::temporarySignedRoute('units.booklet', now()->addDay(), ['unit' => $unit->id, 'student' => $student->id, 'lang' => $l])])->all();
+
+        return view('study.print', ['mode' => 'booklet', 'booklet' => $study->booklet($unit, $lang), 'lang' => $lang, 'watermark' => TopicPack::watermark($student),
+            'crumb' => $unit->subject->name.', '.$unit->title, 'urls' => $urls]);
+    }
+
     public function notesPdf(Topic $topic, Student $student): Response
     {
         $data = $this->packs->pdfData($topic, $student);

@@ -22,12 +22,14 @@ class Ripple
         'script' => ['scenes', 'video_en', 'video_kn'],
         'scenes' => ['video_en', 'video_kn'],
         'notes' => ['flashcards', 'mind_map'],
-        'key_formulas' => ['notes', 'flashcards'],
-        'traps' => ['tips'],
+        'key_formulas' => ['notes', 'flashcards', 'mind_map'],
+        'traps' => ['tips', 'mind_map'],
+        'examiner_card' => ['mind_map'],
+        'tips' => ['mind_map'],
     ];
 
     public const LABELS = [
-        'script' => 'the lesson script', 'scenes' => 'a 3D scene', 'notes' => 'the notes', 'key_formulas' => 'the key formulas', 'traps' => 'the traps',
+        'script' => 'the lesson script', 'scenes' => 'a 3D scene', 'notes' => 'the notes', 'key_formulas' => 'the key formulas', 'traps' => 'the traps', 'examiner_card' => 'the examiner card', 'tips' => 'the tips',
     ];
 
     /** Watches edits made anywhere (Studio, review pages, scene builder). */
@@ -54,7 +56,7 @@ class Ripple
             return VideoSet::kindOf($item) === 'concept' ? 'script' : 'video_set';
         }
 
-        return in_array($item->type->value, ['notes', 'key_formulas', 'flashcards', 'examiner_card', 'tips', 'traps'], true) ? $item->type->value : null;
+        return in_array($item->type->value, ['notes', 'key_formulas', 'flashcards', 'examiner_card', 'tips', 'traps', 'mind_map'], true) ? $item->type->value : null;
     }
 
     /** A topic's own item belongs to that topic; a shared item to every topic of its topic group. */

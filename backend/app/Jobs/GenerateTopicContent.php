@@ -8,6 +8,7 @@ use App\Services\Content\ContentGenerator;
 use App\Services\Content\VideoSet;
 use App\Services\Costs\Usage;
 use App\Services\Studio\Production;
+use App\Services\Studio\StudyMaterial;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -43,6 +44,7 @@ class GenerateTopicContent implements ShouldQueue
         $generator->ensurePatterns($topic, (bool) ($run->options['refresh_patterns'] ?? false));
         if ($run->options['include_pack'] ?? true) {
             $generator->generatePack($topic, $run);
+            app(StudyMaterial::class)->ensureMindMap($topic->fresh()); // Sprint 28D: the mind map comes with the pack
         }
         if ($run->options['video_set'] ?? false) {
             app(VideoSet::class)->generate($topic->fresh(), $run); // Sprint 18B: the six-chunk video set
