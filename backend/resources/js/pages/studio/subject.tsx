@@ -18,6 +18,7 @@ type Chapter = {
     progress: number;
     feedback: number;
     changes: number;
+    needs_update: number;
     missing_kannada: number;
     low_visual: number;
 };
@@ -26,7 +27,8 @@ type Props = { subject: { name: string; slug: string }; groups: Group[]; exams: 
 
 const FILTERS = {
     all: { label: 'All chapters', test: () => true },
-    attention: { label: 'Needs attention', test: (c: Chapter) => c.feedback > 0 || c.changes > 0 },
+    attention: { label: 'Needs attention', test: (c: Chapter) => c.feedback > 0 || c.changes > 0 || c.needs_update > 0 },
+    update: { label: 'Needs update', test: (c: Chapter) => c.needs_update > 0 },
     feedback: { label: 'Has feedback', test: (c: Chapter) => c.feedback > 0 },
     kannada: { label: 'Kannada video missing', test: (c: Chapter) => c.missing_kannada > 0 },
     visual: { label: 'Visual score below 9', test: (c: Chapter) => c.low_visual > 0 },
@@ -132,6 +134,7 @@ export default function StudioSubject({ subject, groups, exams, exam }: Props) {
                                     ))}
                                     <Count n={c.feedback} label="feedback" tone="orange" />
                                     <Count n={c.changes} label="to fix" tone="orange" />
+                                    <Count n={c.needs_update} label="need update" tone="indigo" />
                                 </div>
                             </Link>
                         ))}

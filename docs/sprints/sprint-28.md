@@ -49,3 +49,11 @@ HQ and subject staff must be able to click a subject (for example Physics) and f
 - **Topic workspace**: every asset on one screen, with status, version, a preview (notes now render headings, lists and bold), questions per level L1–L7 against the target, its feedback and a button to its editor.
 - **Sidebar**: seven named groups instead of about 50 links; the group holding the current page opens by itself.
 - Subject experts see only their subjects; only HQ changes the class. Tests: `Studio/ContentStudioTest`.
+
+### 28B — Feedback, redraft, needs update, history, My work (done)
+- **Feedback** on any asset of a topic (optionally one question), with "where" (scene, card, paragraph), who it is for and a due date. Student reports and expert video notes show in the same list.
+- **Redraft with AI**: uses the open feedback and student reports for that asset; the new worker endpoint `/v1/generate/redraft` returns the whole content in the same shape with a short summary. The compare page shows now and redraft side by side; **Accept and approve**, **Accept, send for review** or **Discard**. Accepting saves a new version through the review service, closes the feedback and marks the student reports fixed. Nothing changes before a person accepts.
+- **Needs update**: a change to the lesson script marks its 3D scenes and videos; a changed scene marks the videos; notes mark flashcards (and the mind map in 28D); formulas mark notes and flashcards; traps mark tips. Works for edits made anywhere (review pages, scene builder, Studio). The mark clears when the part is changed or rebuilt, or staff click "Still right". A video rebuild reuses every unchanged scene.
+- **History**: every version per topic and per chapter; "Bring back" saves an earlier version as a new one.
+- **My work**: feedback for me (HQ also sees unassigned), redrafts to decide, parts that need an update, and what waits for review.
+- Tests: `Studio/StudioFeedbackTest`; ai-media `test_redraft.py`.

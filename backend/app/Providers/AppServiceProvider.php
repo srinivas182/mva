@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Services\Contributions\Contributing;
+use App\Services\Studio\Ripple;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -23,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Sprint 8D: a query inside a loop (N+1) fails loudly outside production, so it is fixed before it slows phones down.
         Model::preventLazyLoading(! app()->isProduction());
+        // Sprint 28B: a change to a lesson script, scene, notes, formulas or traps marks what is built from it "needs update".
+        Ripple::register();
         // Sprint 8C: staff passwords: 10+ characters with letters and numbers, never a leaked one (checked in production).
         Password::defaults(fn () => app()->isProduction()
             ? Password::min(10)->letters()->numbers()->uncompromised()

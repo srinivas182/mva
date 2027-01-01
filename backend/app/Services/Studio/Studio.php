@@ -3,15 +3,20 @@
 namespace App\Services\Studio;
 
 use App\Enums\ContentType;
+use App\Enums\PortalRole;
 use App\Enums\ReviewStatus;
 use App\Models\AppSetting;
 use App\Models\ChapterMap;
 use App\Models\ContentItem;
 use App\Models\ContentReport;
+use App\Models\ContentVersion;
 use App\Models\LessonScene;
 use App\Models\LessonVideo;
 use App\Models\NcertRef;
 use App\Models\Question;
+use App\Models\StudioFeedback;
+use App\Models\StudioRedraft;
+use App\Models\StudioUpdate;
 use App\Models\Subject;
 use App\Models\Topic;
 use App\Models\TopicVisual;
@@ -20,6 +25,7 @@ use App\Models\User;
 use App\Models\VideoNote;
 use App\Services\Content\VideoSet;
 use App\Support\Levels;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -103,7 +109,7 @@ class Studio
                 'topics' => $topics->count(),
                 'progress' => $this->average($summary),
                 'feedback' => array_sum(array_column($summary, 'feedback')),
-                'attention' => count(array_filter($summary, fn ($s) => $s['feedback'] > 0 || $s['changes'] > 0)),
+                'attention' => count(array_filter($summary, fn ($s) => $s['feedback'] > 0 || $s['changes'] > 0 || $s['needs_update'] > 0)),
                 'exams' => $topics->map(fn (Topic $t) => $t->unit->subject->exam->name)->unique()->values()->all(),
             ];
         }
@@ -138,6 +144,7 @@ class Studio
                 'progress' => $rows->count() ? (int) round($rows->avg('progress')) : 0,
                 'feedback' => $rows->sum('feedback'),
                 'changes' => $rows->sum('changes'),
+                'needs_update' => $rows->sum('needs_update'),
                 'missing_kannada' => $rows->filter(fn ($r) => $r['assets']['video_kn']['state'] !== 'approved')->count(),
                 'low_visual' => $distinct->filter(fn (Topic $t) => isset($visual[$t->id]) && $visual[$t->id] < 9)->count(),
                 'position' => $primary->position,
@@ -186,6 +193,7 @@ class Studio
             'topics' => $rows->map(fn ($r) => ['id' => $r['topic']->id, 'title' => $r['topic']->title, 'exams' => $r['exams']] + $summary[$r['topic']->id])->values()->all(),
             'progress' => $this->average($summary),
             'feedback' => $this->feedbackList($all),
+            'history' => $this->history($all),
             'material' => [
                 'concept_map' => ChapterMap::query()->where('unit_id', $unit->id)->latest('id')->value('status') ?? 'missing',
                 'cheat_sheet_topics' => collect($summary)->filter(fn ($s) => in_array('approved', [$s['assets']['examiner_card']['state'], $s['assets']['traps']['state']], true))->count(),
@@ -226,6 +234,11 @@ class Studio
             'summary' => $summary,
             'detail' => $detail,
             'feedback' => $this->feedbackList(collect([$topic])),
+            'history' => $this->history(collect([$topic])),
+            'redrafts' => StudioRedraft::query()->where('topic_id', $topic->id)->where('status', 'pending')->latest('id')->get(['id', 'asset', 'summary', 'created_at'])
+                ->map(fn (StudioRedraft $r) => ['id' => $r->id, 'asset' => $r->asset, 'summary' => $r->summary, 'at' => $r->created_at?->toDateTimeString()])->all(),
+            'staff' => User::query()->whereIn('role', [PortalRole::HqAdmin, PortalRole::SubjectExpert])->orderBy('name')->get(['id', 'name', 'role', 'expert_subjects'])->filter(fn (User $u) => $u->isHqAdmin() || $u->canReviewSubject($topic->unit->subject->name))
+                ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name])->values()->all(),
         ];
     }
 
@@ -287,14 +300,16 @@ class Studio
         $conceptIds = collect($items)->map(fn ($i) => $i['concept']?->id)->filter()->values();
         $allScriptIds = collect($items)->flatMap(fn ($i) => collect($i['scripts'] ?? [])->pluck('id'))->values();
 
-        $scenes = LessonScene::query()->whereIn('content_item_id', $conceptIds)->get(['content_item_id', 'status'])->groupBy('content_item_id');
+        $scenes = LessonScene::query()->whereIn('content_item_id', $conceptIds)->get(['content_item_id', 'status', 'updated_at'])->groupBy('content_item_id');
         $videos = LessonVideo::query()->where('kind', 'lesson')->whereIn('content_item_id', $conceptIds)->orderBy('id')
-            ->get(['id', 'content_item_id', 'language', 'status', 'version'])
+            ->get(['id', 'content_item_id', 'language', 'status', 'version', 'built_at', 'updated_at'])
             ->groupBy(fn (LessonVideo $v) => $v->content_item_id.':'.($v->language ?: 'en'))->map->last();
         $questions = Question::query()->whereIn('topic_id', $ids)->where('status', '!=', ReviewStatus::Rejected)
             ->selectRaw('topic_id, level, status, count(*) as n')->groupBy('topic_id', 'level', 'status')->get()->groupBy('topic_id');
         $feedback = $this->feedbackCounts($topics, $items, $allScriptIds);
         $per = self::perLevel();
+        $marks = StudioUpdate::query()->whereIn('topic_id', $ids)->selectRaw('topic_id, asset, max(created_at) as at, max(because) as because')
+            ->groupBy('topic_id', 'asset')->get()->groupBy('topic_id');
 
         $out = [];
         foreach ($topics as $t) {
@@ -325,12 +340,32 @@ class Studio
             }
             $a['questions'] = $this->questionState($questions[$t->id] ?? collect(), $this->topLevel($t), $per, $t->id);
 
+            // Sprint 28B: an asset built from something that changed later needs updating, until it is changed or rebuilt itself.
+            $times = [
+                'script' => $concept?->updated_at,
+                'scenes' => $sc->max('updated_at'),
+                'video_en' => $concept ? ($videos["{$concept->id}:en"]->built_at ?? $videos["{$concept->id}:en"]->updated_at ?? null) : null,
+                'video_kn' => $concept ? ($videos["{$concept->id}:kn"]->built_at ?? $videos["{$concept->id}:kn"]->updated_at ?? null) : null,
+            ];
+            foreach (self::ITEM_ASSETS as $key) {
+                $times[$key] = isset($i[$key]) ? $i[$key]->updated_at : null;
+            }
+            foreach ($marks[$t->id] ?? [] as $mark) {
+                $key = $mark->asset;
+                if (isset($a[$key]) && $a[$key]['state'] !== 'missing' && ($times[$key] ?? null) !== null
+                    && Carbon::parse($times[$key])->lt(Carbon::parse($mark->at))) {
+                    $a[$key]['state'] = 'needs_update';
+                    $a[$key]['because'] = Ripple::LABELS[$mark->because] ?? $mark->because;
+                }
+            }
+
             $done = count(array_filter($a, fn ($x) => $x['state'] === 'approved'));
             $out[$t->id] = [
                 'assets' => $a,
                 'progress' => (int) round($done / count(self::ASSETS) * 100),
                 'feedback' => $feedback[$t->id] ?? 0,
                 'changes' => count(array_filter($a, fn ($x) => $x['state'] === 'changes')),
+                'needs_update' => count(array_filter($a, fn ($x) => $x['state'] === 'needs_update')),
             ];
         }
 
@@ -341,7 +376,7 @@ class Studio
      * Topic-pack items per topic: the newest non-rejected item of each type (a topic's own item wins over the
      * shared topic-group item), the concept lesson script, and every lesson script chunk.
      */
-    private function itemsFor(Collection $topics): array
+    public function itemsFor(Collection $topics): array
     {
         $groupIds = $topics->pluck('topic_group_id')->filter()->unique();
         $rows = ContentItem::query()->where('status', '!=', ReviewStatus::Rejected)
@@ -404,8 +439,51 @@ class Studio
                     $add($t);
                 }
             });
+        StudioFeedback::query()->where('status', 'open')->whereIn('topic_id', $topics->pluck('id'))
+            ->selectRaw('topic_id, count(*) as n')->groupBy('topic_id')->get()->each(fn ($r) => $add((int) $r->topic_id, (int) $r->n));
 
         return $counts;
+    }
+
+    /**
+     * Sprint 28B: every saved version of a topic's pack items, lesson scripts and questions, newest first.
+     * Earlier versions of items and questions can be brought back (as a new version).
+     */
+    public function history(Collection $topics, int $limit = 60): array
+    {
+        $items = $this->itemsFor($topics);
+        $itemTopic = [];
+        foreach ($items as $topicId => $i) {
+            foreach (array_merge($i['scripts'] ?? [], array_values(array_intersect_key($i, array_flip(self::ITEM_ASSETS)))) as $item) {
+                $itemTopic[$item->id] = [$topicId, $item];
+            }
+        }
+        $questions = Question::query()->whereIn('topic_id', $topics->pluck('id'))->get(['id', 'topic_id', 'level', 'version'])->keyBy('id');
+        $titles = $topics->pluck('title', 'id');
+        $itemType = (new ContentItem)->getMorphClass();
+        $questionType = (new Question)->getMorphClass();
+
+        return ContentVersion::query()->with('user:id,name')
+            ->where(fn ($q) => $q->where(fn ($w) => $w->where('versionable_type', $itemType)->whereIn('versionable_id', array_keys($itemTopic)))
+                ->orWhere(fn ($w) => $w->where('versionable_type', $questionType)->whereIn('versionable_id', $questions->keys())))
+            ->latest('id')->limit($limit)->get()
+            ->map(function (ContentVersion $v) use ($itemTopic, $questions, $titles, $itemType) {
+                if ($v->versionable_type === $itemType) {
+                    [$topicId, $item] = $itemTopic[$v->versionable_id];
+                    $asset = Ripple::assetOf($item) ?? 'video_set';
+                    $what = $item->type->label();
+                    $current = $item->version;
+                } else {
+                    $q = $questions[$v->versionable_id];
+                    [$topicId, $asset, $what, $current] = [$q->topic_id, 'questions', "Question L{$q->level} #{$q->id}", $q->version];
+                }
+
+                return [
+                    'id' => $v->id, 'topic_id' => $topicId, 'topic' => $titles[$topicId] ?? '', 'asset' => $asset, 'what' => $what,
+                    'version' => $v->version, 'note' => $v->note, 'by' => $v->user?->name ?? 'AI', 'at' => $v->created_at?->toDateTimeString(),
+                    'current' => $v->version === $current,
+                ];
+            })->values()->all();
     }
 
     /** Readable list of open feedback for a chapter or topic (newest first). */
@@ -438,7 +516,7 @@ class Studio
                 }
             }
             if ($where) {
-                $list[] = ['source' => 'Student report', 'topic_id' => $where[0], 'topic' => $titles[$where[0]], 'asset' => $where[1], 'where' => $where[2],
+                $list[] = ['kind' => 'report', 'id' => $r->id, 'source' => 'Student report', 'topic_id' => $where[0], 'target_id' => $r->reportable_id, 'topic' => $titles[$where[0]], 'asset' => $where[1], 'where' => $where[2],
                     'text' => trim((self::REASONS[$r->reason] ?? Str::headline((string) $r->reason)).($r->note ? ': '.$r->note : '')), 'link' => $where[3], 'at' => $r->created_at?->toDateTimeString()];
             }
         }
@@ -447,9 +525,16 @@ class Studio
             ->each(function (VideoNote $n) use (&$list, $scriptTopic, $titles) {
                 $t = $scriptTopic[$n->video?->content_item_id] ?? null;
                 if ($t) {
-                    $list[] = ['source' => 'Expert note', 'topic_id' => $t, 'topic' => $titles[$t], 'asset' => ($n->video->language ?? 'en') === 'kn' ? 'video_kn' : 'video_en',
+                    $list[] = ['kind' => 'note', 'id' => $n->id, 'source' => 'Expert note', 'topic_id' => $t, 'target_id' => null, 'topic' => $titles[$t], 'asset' => ($n->video->language ?? 'en') === 'kn' ? 'video_kn' : 'video_en',
                         'where' => 'Video at '.gmdate('i:s', (int) $n->at_seconds), 'text' => $n->note, 'link' => "/videos/{$n->lesson_video_id}", 'at' => $n->created_at?->toDateTimeString()];
                 }
+            });
+        StudioFeedback::query()->where('status', 'open')->whereIn('topic_id', $topics->pluck('id'))->with(['user:id,name', 'assignee:id,name'])->latest('id')->get()
+            ->each(function (StudioFeedback $f) use (&$list, $titles) {
+                $list[] = ['kind' => 'staff', 'id' => $f->id, 'source' => $f->user?->name ?? 'Staff', 'topic_id' => $f->topic_id, 'topic' => $titles[$f->topic_id] ?? '',
+                    'asset' => $f->asset, 'where' => $f->anchor ?: (self::ASSETS[$f->asset] ?? $f->asset), 'text' => $f->text, 'target_id' => $f->target_id,
+                    'link' => "/studio/topics/{$f->topic_id}?asset={$f->asset}", 'at' => $f->created_at?->toDateTimeString(),
+                    'assignee' => $f->assignee?->name, 'due_on' => $f->due_on?->toDateString()];
             });
         usort($list, fn ($a, $b) => strcmp((string) $b['at'], (string) $a['at']));
 

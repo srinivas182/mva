@@ -149,3 +149,8 @@ export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' :
 
 /** "Chapter 9: Ray optics" when the label is a number, else "Unit 6: Ray optics". */
 export const chapterName = (label: string, title: string) => `${/^\d+$/.test(label.trim()) ? `Chapter ${label.trim()}` : label}: ${title}`;
+
+export function Chip({ children, tone = 'grey' }: { children: React.ReactNode; tone?: 'grey' | 'orange' | 'indigo' }) {
+    const tones = { grey: 'bg-slate-100 text-slate-700', orange: 'bg-orange-50 text-orange-800', indigo: 'bg-indigo-50 text-indigo-800' };
+    return <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap', tones[tone])}>{children}</span>;
+}

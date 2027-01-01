@@ -8,7 +8,7 @@ import { useState } from 'react';
 export type NavGroup = { label: string; items: NavItem[] };
 
 const KEY = 'mva.nav.open';
-const isActive = (url: string, item: NavItem) => url === item.url || (item.url !== '/dashboard' && url.startsWith(item.url));
+const matches = (url: string, item: NavItem) => url === item.url || (item.url !== '/dashboard' && url.startsWith(item.url));
 
 function saved(): Record<string, boolean> {
     try {
@@ -25,6 +25,12 @@ function saved(): Record<string, boolean> {
 export function NavMain({ items = [], groups }: { items?: NavItem[]; groups?: NavGroup[] }) {
     const page = usePage();
     const all: NavGroup[] = groups ?? [{ label: 'Platform', items }];
+    // Only the closest match is highlighted, so "My work" (/studio/my-work) does not also light up "Content Studio" (/studio).
+    const best = all
+        .flatMap((g) => g.items)
+        .filter((item) => matches(page.url, item))
+        .sort((a, b) => b.url.length - a.url.length)[0]?.url;
+    const isActive = (_url: string, item: NavItem) => item.url === best;
     const [open, setOpen] = useState<Record<string, boolean>>(() => (typeof window === 'undefined' ? {} : saved()));
     const toggle = (label: string, value: boolean) => {
         const next = { ...open, [label]: value };

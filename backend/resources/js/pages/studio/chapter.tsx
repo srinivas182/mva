@@ -1,5 +1,6 @@
 import { Empty, Page, Section } from '@/components/content/ui';
 import { type Feedback, FeedbackList } from '@/components/studio/feedback';
+import { type Version, VersionList } from '@/components/studio/history';
 import { Tabs, useTab } from '@/components/studio/tabs';
 import { chapterName, Count, Legend, Progress, SHORT, StateDot, type Summary } from '@/components/studio/ui';
 import { Link, router } from '@inertiajs/react';
@@ -22,16 +23,17 @@ type Props = {
     topics: Topic[];
     progress: number;
     feedback: Feedback[];
+    history: Version[];
     material: { concept_map: string; cheat_sheet_topics: number; recap_topics: number; first_topic: number | null };
     assets: Record<string, string>;
     canManage: boolean;
 };
 
-const TABS = ['overview', 'topics', 'chapter', 'feedback'] as const;
+const TABS = ['overview', 'topics', 'chapter', 'feedback', 'history'] as const;
 type Tab = (typeof TABS)[number];
 
 /** Sprint 28A: one chapter — overview, topic matrix, chapter-level material and open feedback. */
-export default function StudioChapter({ unit, siblings, topics, progress, feedback, material, assets, canManage }: Props) {
+export default function StudioChapter({ unit, siblings, topics, progress, feedback, history, material, assets, canManage }: Props) {
     const [tab, setTab] = useTab<Tab>(TABS, 'topics');
     const keys = Object.keys(assets);
 
@@ -88,6 +90,7 @@ export default function StudioChapter({ unit, siblings, topics, progress, feedba
                     { key: 'topics', label: `Topics (${topics.length})` },
                     { key: 'chapter', label: 'Chapter material' },
                     { key: 'feedback', label: <>Feedback {feedback.length > 0 && <Count n={feedback.length} label="" tone="orange" />}</> },
+                    { key: 'history', label: 'History' },
                 ]}
             />
 
@@ -227,6 +230,8 @@ export default function StudioChapter({ unit, siblings, topics, progress, feedba
             )}
 
             {tab === 'feedback' && <FeedbackList items={feedback} showTopic />}
+
+            {tab === 'history' && <VersionList items={history} showTopic />}
         </Page>
     );
 }

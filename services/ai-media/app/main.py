@@ -79,6 +79,7 @@ from app.omr import ReadResult, SheetsRequest
 from app.omr import read as omr_read
 from app.omr import sheets_pdf as omr_sheets_pdf
 from app.past_solutions import PastSolution, PastSolveRequest, make_past_solution
+from app.redraft import Redraft, RedraftRequest, make_redraft
 from app.render3d import renderer_available, turntable
 from app.scenes import LookCheckRequest, LookCheckResult, SceneDocOut, SceneDraftRequest, ai_draft, look_check
 from app.syllabus import SyllabusTree, parse_pdf, pdf_to_pages
@@ -245,6 +246,12 @@ def past_solve(req: PastSolveRequest, llm: LLMDep) -> PastSolution:
 def concept_map(req: ConceptMapRequest, llm: LLMDep) -> ConceptMap:
     """Sprint 19B: how a chapter's topics connect."""
     return _run(lambda: make_map(llm, req))
+
+
+@app.post("/v1/generate/redraft", response_model=Redraft)
+def redraft(req: RedraftRequest, llm: LLMDep) -> Redraft:
+    """Sprint 28B: revise one piece of content from feedback; a person compares and accepts it."""
+    return _run(lambda: make_redraft(llm, req))
 
 
 @app.post("/v1/check/explain", response_model=ExplainCheck)
