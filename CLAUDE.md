@@ -9,7 +9,7 @@ Exam-mastery platform for NEET UG, JEE Main and JEE Advanced (students choose NE
 - `services/ai-media/` — Python FastAPI workers for AI generation, checks and video assembly.
 
 ## Sprint rules
-- 26 two-week sprints (Sprint 0–25); see `docs/sprints/sprint-plan.md`. Sprint 26 (security hardening) added by Srini on 27 Dec 2026. Sprint 27 (Sarvam voices, HeyGen removed) added on 1 Jan 2027.
+- 26 two-week sprints (Sprint 0–25); see `docs/sprints/sprint-plan.md`. Sprint 26 (security hardening) added by Srini on 27 Dec 2026. Sprint 27 (Sarvam voices, HeyGen removed) and Sprint 28 (Content Studio, study material) added on 1 Jan 2027.
 - Start of every sprint: requirement, what market leaders (Allen, Aakash, Physics Wallah, Unacademy …) do, their gaps, and the best recommendations to make learning engaging and interactive so students grasp concepts best and get trained for every scenario/question type. Get approval before building.
 - Every sprint keeps these learner promises in view: adaptive exposure to every kind of complex question (toughness rises when answers are correct), cheering and motivation when a day or week goes down, and morning and night tips on what to follow and where students make mistakes or fall into traps.
 - End of every sprint: same review plus status of every requirement and agreed addition.

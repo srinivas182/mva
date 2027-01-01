@@ -40,7 +40,7 @@ export default function StudioIndex({ subjects, exams, exam }: { subjects: Card[
                         <Progress value={s.progress} />
                         <div className="flex flex-wrap items-center gap-1.5">
                             <Count n={s.feedback} label="feedback" tone="orange" />
-                            <Count n={s.attention} label="topics need attention" tone="indigo" />
+                            <Count n={s.attention} label={s.attention === 1 ? 'topic needs attention' : 'topics need attention'} tone="indigo" />
                             {!s.feedback && !s.attention && <span className="text-muted-foreground text-xs">Nothing waiting</span>}
                         </div>
                         <div className="text-muted-foreground mt-auto text-xs">{s.exams.join(', ')}</div>

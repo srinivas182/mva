@@ -106,6 +106,11 @@ export default function StudioSubject({ subject, groups, exams, exam }: Props) {
                         {g.label}
                         <span className="text-muted-foreground text-sm font-normal">{plural(g.chapters.length, 'chapter')}</span>
                     </h2>
+                    {g.class === null && (
+                        <p className="text-muted-foreground -mt-1 text-sm">
+                            The class is read from the NCERT book tagged on a chapter's questions. Until then, HQ can set it on the chapter page.
+                        </p>
+                    )}
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                         {g.chapters.map((c) => (
                             <Link
